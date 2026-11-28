@@ -17,7 +17,7 @@ const HomeMobile = lazyComponent(async () => {
 
 export const HomePage = () => {
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="home-page flex flex-1 flex-col">
       <Hero />
       <div className="container-wide flex flex-col gap-16 pb-24 lg:gap-24">
         <HomeTrending />

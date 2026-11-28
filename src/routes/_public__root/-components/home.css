@@ -50,6 +50,21 @@
   }
 }
 
+@keyframes new-memes-badge-aurora-wander {
+  0% {
+    translate: 0 0;
+  }
+  33% {
+    translate: -18% 10%;
+  }
+  66% {
+    translate: -6% -12%;
+  }
+  100% {
+    translate: -24% 4%;
+  }
+}
+
 @keyframes studio-demo-line-top {
   0%,
   19.9% {
@@ -360,25 +375,113 @@
     }
   }
 
-  .new-memes-badge::before {
-    content: '';
-    position: absolute;
-    z-index: var(--z-behind);
-    top: 50%;
-    left: 50%;
-    width: 150%;
-    aspect-ratio: 1;
-    translate: -50% -50%;
-    background: conic-gradient(
-      var(--color-brand-green),
-      var(--color-brand-cyan),
-      var(--color-brand-violet),
-      var(--color-brand-pink),
-      var(--color-brand-green)
-    );
+  .new-memes-badge {
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: var(--z-behind);
+      top: 50%;
+      left: 50%;
+      width: 150%;
+      aspect-ratio: 1;
+      translate: -50% -50%;
 
-    @variant motion-safe {
-      animation: new-memes-badge-spin var(--duration-badge-spin) linear infinite;
+      @variant motion-safe {
+        animation: new-memes-badge-spin var(--duration-badge-spin) linear
+          infinite;
+      }
+    }
+
+    &::before {
+      background: conic-gradient(
+        var(--color-brand-green),
+        var(--color-brand-cyan),
+        var(--color-brand-violet),
+        var(--color-brand-pink),
+        var(--color-brand-green)
+      );
+    }
+
+    &::after {
+      background: conic-gradient(
+        var(--color-brand-violet),
+        var(--color-brand-green),
+        var(--color-brand-cyan),
+        var(--color-brand-yellow),
+        var(--color-brand-violet)
+      );
+      opacity: 0;
+      transition: opacity var(--duration-base) ease;
+    }
+
+    @variant mouse {
+      &:hover::after {
+        opacity: 1;
+      }
+    }
+  }
+
+  .new-memes-badge-aurora {
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -150% -25%;
+      @variant motion-safe {
+        animation: new-memes-badge-aurora-wander ease-in-out infinite alternate
+          paused;
+      }
+    }
+
+    &::before {
+      background:
+        radial-gradient(
+          30% 30% at 25% 45%,
+          var(--aurora-green),
+          transparent 70%
+        ),
+        radial-gradient(
+          25% 30% at 72% 55%,
+          var(--aurora-violet),
+          transparent 70%
+        );
+      animation-duration: var(--duration-badge-aurora);
+      animation-delay: calc(var(--duration-badge-aurora) / -3);
+
+      @supports (top: random(0px, 1px)) {
+        animation-delay: random(calc(var(--duration-badge-aurora) * -1), 0s);
+      }
+    }
+
+    &::after {
+      background:
+        radial-gradient(
+          28% 30% at 45% 60%,
+          var(--aurora-teal),
+          transparent 70%
+        ),
+        radial-gradient(
+          22% 28% at 88% 40%,
+          var(--aurora-yellow),
+          transparent 70%
+        );
+      animation-duration: calc(var(--duration-badge-aurora) * 1.6);
+      animation-direction: alternate-reverse;
+      animation-delay: calc(var(--duration-badge-aurora) * -0.7);
+
+      @supports (top: random(0px, 1px)) {
+        animation-delay: random(calc(var(--duration-badge-aurora) * -1.6), 0s);
+      }
+    }
+
+    @variant mouse {
+      .new-memes-badge:hover & {
+        &::before,
+        &::after {
+          animation-play-state: running;
+        }
+      }
     }
   }
 
@@ -558,6 +661,17 @@
     @variant motion-safe {
       animation: studio-demo-toast var(--duration-studio-demo)
         var(--ease-out-strong) infinite;
+    }
+  }
+
+  .home-page {
+    @variant overlay-open {
+      &,
+      & *,
+      & ::before,
+      & ::after {
+        animation-play-state: paused !important;
+      }
     }
   }
 }

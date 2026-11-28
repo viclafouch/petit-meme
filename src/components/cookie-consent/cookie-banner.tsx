@@ -101,6 +101,7 @@ export const CookieBanner = () => {
               transition: { duration: 0.3 }
             }}
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
+            data-slot="dialog-overlay"
             className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
             aria-hidden="true"
           />

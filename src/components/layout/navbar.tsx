@@ -11,7 +11,6 @@ import { NavbarSearch } from '~/components/search/navbar-search'
 import { Button } from '~/components/ui/button'
 import { LOGO_PATH } from '~/constants/branding'
 import { ALL_CATEGORY_SLUG } from '~/constants/meme'
-import { useIsLargeScreen } from '~/hooks/use-is-large-screen'
 import { useNeedsScrollFadeFallback } from '~/hooks/use-scroll-fade'
 import { m } from '~/paraglide/messages'
 import { useDialogStore } from '~/stores/dialog.store'
@@ -19,7 +18,7 @@ import { useDialogStore } from '~/stores/dialog.store'
 const NAVBAR_SCROLL_FADE_RANGE = 180
 
 const NAVBAR_BACKDROP_CLASS_NAME =
-  'navbar-scroll-fade absolute inset-0 bg-background max-lg:animate-none max-lg:opacity-100'
+  'navbar-scroll-fade absolute inset-0 bg-background'
 
 const NAVBAR_LINK_CLASS_NAME =
   'flex h-9 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors focus-visible:focus-ring mouse:hover:text-foreground data-[status=active]:bg-secondary data-[status=active]:text-foreground'
@@ -88,13 +87,16 @@ const AccountAction = () => {
   )
 }
 
-export const Navbar = () => {
+type NavbarProps = {
+  isHomePage: boolean
+}
+
+export const Navbar = ({ isHomePage }: NavbarProps) => {
   const needsFallback = useNeedsScrollFadeFallback()
-  const isLargeScreen = useIsLargeScreen()
 
   return (
     <header className="relative h-(--navbar-height) pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]">
-      {needsFallback && isLargeScreen ? (
+      {needsFallback ? (
         <NavbarScrollFadeFallback />
       ) : (
         <div className={NAVBAR_BACKDROP_CLASS_NAME} aria-hidden="true" />
@@ -120,9 +122,11 @@ export const Navbar = () => {
           <NavbarSearch />
         </div>
         <div className="flex min-w-max shrink-0 items-center justify-end gap-2 lg:flex-1 lg:gap-3">
-          <div className="max-lg:hidden">
-            <PremiumNavButton />
-          </div>
+          {isHomePage ? null : (
+            <div className="max-lg:hidden">
+              <PremiumNavButton />
+            </div>
+          )}
           <LanguageSwitcher />
           <ThemeSwitcher className="max-lg:hidden" />
           <div className="max-lg:hidden">

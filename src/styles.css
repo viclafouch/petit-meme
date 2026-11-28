@@ -12,6 +12,8 @@
 
 @custom-variant intro-seen (&:where([data-intro-seen] *));
 
+@custom-variant overlay-open (:root:has([data-slot='dialog-overlay'], [data-slot='alert-dialog-overlay'], [data-slot='sheet-overlay'], [data-slot='drawer-overlay'], .studio-scrim) &);
+
 @font-face {
   font-family: 'Bricolage Grotesque';
   font-style: normal;
@@ -143,6 +145,7 @@
   --duration-meteor-cycle: 120s;
   --duration-entrance: 600ms;
   --duration-badge-spin: 4s;
+  --duration-badge-aurora: 11s;
   --duration-studio-demo: 16s;
   --duration-floating-logo-stagger: 200ms;
   --delay-floating-logos: 1s;
@@ -155,8 +158,8 @@
   --opacity-glow-dim: 45%;
   --opacity-glow: 85%;
   --opacity-star-far: 60%;
-  --opacity-aurora-sky-dim: 20%;
-  --opacity-aurora-sky: 40%;
+  --opacity-aurora-dim: 20%;
+  --opacity-aurora: 40%;
   --focus-width: 2px;
   --focus-offset: 2px;
   --dash-width: 1.5px;
@@ -176,9 +179,6 @@
   --shadow-raised:
     0 0 0 1px var(--color-veil), 0 18px 40px -16px var(--color-shade-strong);
   --shadow-knob: 0 1px 4px var(--color-shade-soft);
-  --shadow-brand-glow: 0 12px 40px -12px var(--color-brand-cyan);
-  --shadow-badge: 0 12px 36px -14px var(--color-brand-violet);
-  --shadow-badge-hover: 0 14px 44px -12px var(--color-brand-cyan);
   --shadow-avatar-ring: 0 0 0 2px var(--secondary);
   --shadow-stage:
     0 0 0 1px oklch(0 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.12),
@@ -206,16 +206,45 @@
     radial-gradient(28% 42% at 72% 45%, rgb(251 200 80 / 0.3), transparent),
     radial-gradient(26% 36% at 30% 56%, rgb(122 178 200 / 0.24), transparent),
     radial-gradient(20% 22% at 62% 76%, rgb(214 41 118 / 0.16), transparent);
-  --gradient-glow-studio:
-    radial-gradient(32% 42% at 74% 48%, rgb(167 139 250 / 0.3), transparent),
-    radial-gradient(22% 30% at 88% 82%, rgb(244 114 182 / 0.22), transparent),
-    radial-gradient(24% 30% at 18% 30%, rgb(34 211 238 / 0.12), transparent);
+  --gradient-aurora-studio:
+    radial-gradient(
+      ellipse min(36rem, 70vw) min(26rem, 50vw) at 70% 45%,
+      var(--aurora-violet),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse min(26rem, 55vw) min(20rem, 42vw) at 78% 70%,
+      var(--aurora-pink),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse min(26rem, 55vw) min(20rem, 42vw) at 22% 35%,
+      var(--aurora-teal),
+      transparent 70%
+    );
+  --gradient-aurora-app:
+    radial-gradient(
+      ellipse min(34rem, 66vw) min(26rem, 50vw) at 70% 45%,
+      var(--aurora-yellow),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse min(28rem, 55vw) min(22rem, 44vw) at 30% 55%,
+      var(--aurora-teal),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse min(24rem, 48vw) min(16rem, 32vw) at 60% 78%,
+      var(--aurora-green),
+      transparent 70%
+    );
 
   --bookmark-foreground: oklch(0.55 0.13 75);
   --aurora-green: rgb(52 211 153 / 0.6);
   --aurora-teal: rgb(34 211 238 / 0.5);
   --aurora-violet: rgb(167 139 250 / 0.5);
   --aurora-pink: rgb(244 114 182 / 0.35);
+  --aurora-yellow: rgb(251 191 36 / 0.45);
   --chip-surface-tone: 0.7 0.14;
   --chip-surface-alpha: 16%;
   --chip-surface-alpha-hover: 28%;
@@ -241,12 +270,14 @@
   );
   --color-premium-foreground: oklch(0.27 0.06 60);
   --color-premium-sheen: oklch(1 0 0 / 55%);
+  --shadow-premium-edge:
+    inset 0 1px 0 oklch(1 0 0 / 60%), 0 0 0 1px oklch(0.55 0.12 65 / 50%);
+  --shadow-premium-edge-hover:
+    inset 0 1px 0 oklch(1 0 0 / 60%), 0 0 0 1px oklch(0.55 0.12 65 / 80%);
   --shadow-premium:
-    inset 0 1px 0 oklch(1 0 0 / 60%), 0 0 0 1px oklch(0.55 0.12 65 / 50%),
-    0 6px 20px -6px oklch(0.8 0.15 78 / 70%);
+    var(--shadow-premium-edge), 0 6px 20px -6px oklch(0.8 0.15 78 / 70%);
   --shadow-premium-hover:
-    inset 0 1px 0 oklch(1 0 0 / 60%), 0 0 0 1px oklch(0.55 0.12 65 / 60%),
-    0 8px 28px -6px oklch(0.8 0.15 78 / 90%);
+    var(--shadow-premium-edge-hover), 0 8px 28px -6px oklch(0.8 0.15 78 / 90%);
 
   @media (width >= 64rem) {
     --tab-bar-space: 0px;
@@ -313,6 +344,7 @@
   --aurora-teal: rgb(8 145 178 / 0.55);
   --aurora-violet: rgb(124 58 237 / 0.55);
   --aurora-pink: rgb(219 39 119 / 0.35);
+  --aurora-yellow: rgb(245 158 11 / 0.4);
   --chip-text-tone: 0.85 0.11;
   --shadow-stage:
     0 0 0 1px oklch(1 0 0 / 0.12), 0 1px 2px oklch(0 0 0 / 0.5),
@@ -457,6 +489,7 @@
   --color-brand-cyan-light: #67e8f9;
   --color-brand-violet-light: #c4b5fd;
   --color-brand-pink: #f472b6;
+  --color-brand-yellow: #fbbf24;
   --color-brand-foreground: oklch(0.18 0 0);
   --text-md: 0.9375rem;
   --text-md--line-height: calc(1.25 / 0.9375);
@@ -634,6 +667,27 @@
     #000103
   );
 }
+@keyframes aurora-breathe {
+  from {
+    opacity: var(--opacity-aurora-dim);
+  }
+  to {
+    opacity: var(--opacity-aurora);
+  }
+}
+
+@utility aurora-glow {
+  opacity: var(--opacity-aurora-dim);
+
+  @variant motion-safe {
+    animation: aurora-breathe var(--duration-aurora-breathe) ease-in-out
+      infinite alternate;
+  }
+
+  @variant overlay-open {
+    animation-play-state: paused;
+  }
+}
 @utility aurora {
   position: relative;
   isolation: isolate;
@@ -685,6 +739,13 @@
     &::before,
     &::after {
       animation: none;
+    }
+  }
+
+  @variant overlay-open {
+    &::before,
+    &::after {
+      animation-play-state: paused;
     }
   }
 }
@@ -839,7 +900,7 @@ input:autofill {
     }
 
     @variant mouse {
-      &:hover:not(:disabled, [data-active]) {
+      &:hover:not(:disabled, [data-active], .pill-brand, .pill-premium) {
         background: --theme(--color-secondary-hover);
       }
     }
@@ -871,12 +932,25 @@ input:autofill {
   }
 
   .pill-brand {
+    position: relative;
+    isolation: isolate;
     background: var(--gradient-brand);
     color: var(--color-brand-foreground);
 
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: var(--z-behind);
+      border-radius: inherit;
+      background: var(--gradient-brand-hover);
+      opacity: 0;
+      transition: opacity var(--duration-base) ease;
+    }
+
     @variant mouse {
-      &:hover:not(:disabled) {
-        background: var(--gradient-brand-hover);
+      &:hover:not(:disabled)::before {
+        opacity: 1;
       }
     }
   }
@@ -912,7 +986,7 @@ input:autofill {
     }
 
     @variant mouse {
-      &:hover {
+      &:hover:not(:disabled) {
         box-shadow: var(--shadow-premium-hover);
       }
 

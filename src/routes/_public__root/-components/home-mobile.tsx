@@ -31,7 +31,7 @@ export const HomeMobile = () => {
       headingId="home-mobile"
       title={m.home_mobile_title()}
       lead={m.home_mobile_lead()}
-      glowClassName="-scale-x-100 bg-(image:--gradient-glow-app)"
+      glowClassName="-scale-x-100 bg-(image:--gradient-aurora-app)"
       isVisualFirst
       visual={
         <div className="relative mx-auto w-64 sm:w-72 lg:w-80 lg:perspective-[112.5rem]">

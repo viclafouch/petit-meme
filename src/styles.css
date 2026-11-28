@@ -141,7 +141,7 @@
   --duration-bookmark-demo: 5s;
   --duration-aurora-cycle: 6s;
   --duration-aurora-breathe: 14s;
-  --duration-star-drift: 60s;
+  --duration-star-drift: 180s;
   --duration-meteor-cycle: 120s;
   --duration-entrance: 600ms;
   --duration-badge-spin: 4s;
@@ -282,6 +282,7 @@
   @media (width >= 64rem) {
     --tab-bar-space: 0px;
     --toast-offset-bottom: 1.5rem;
+    --duration-star-drift: 60s;
   }
   color-scheme: light;
   --radius: 0.625rem;

@@ -2,7 +2,6 @@ import { expect } from '@playwright/test'
 import { m } from '~/paraglide/messages'
 import { E2E_NAMED_MEMES } from './content'
 import { test } from './fixtures'
-import { repeatUntilNavigated } from './hydration'
 import { getFirstMemeCardLink } from './library'
 import { readVideoIsPaused } from './video'
 
@@ -17,12 +16,7 @@ test.describe('the player', () => {
     const playLink = getFirstMemeCardLink(page)
     const memePathname = await playLink.getAttribute('href')
 
-    await repeatUntilNavigated(
-      () => {
-        return playLink.click()
-      },
-      { page, from: LIBRARY_PATHNAME }
-    )
+    await playLink.click()
 
     await expect(page).toHaveURL(memePathname ?? '')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -40,12 +34,7 @@ test.describe('the player', () => {
 
     await expect(firstRelatedMeme).toBeVisible()
 
-    await repeatUntilNavigated(
-      () => {
-        return firstRelatedMeme.click()
-      },
-      { page, from: PLAYABLE_MEME_PATHNAME }
-    )
+    await firstRelatedMeme.click()
 
     await expect(page).toHaveURL(/\/memes\/[^/]+$/u)
     await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(

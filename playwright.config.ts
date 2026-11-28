@@ -67,7 +67,7 @@ export default defineConfig({
     },
     {
       name: 'mobile-chrome',
-      testMatch: /meme-files\.mobile\.spec\.ts/u,
+      testMatch: /(?:meme-files|phone-journey)\.mobile\.spec\.ts/u,
       use: { ...devices['Pixel 7'], locale: 'fr-FR' },
       dependencies: ['auth']
     },

@@ -12,7 +12,7 @@
 
 @custom-variant intro-seen (&:where([data-intro-seen] *));
 
-@custom-variant overlay-open (:root:has([data-slot='dialog-overlay'], [data-slot='alert-dialog-overlay'], [data-slot='sheet-overlay'], [data-slot='drawer-overlay'], .studio-scrim) &);
+@custom-variant overlay-open (:root:has([data-slot$='-overlay']) &);
 
 @font-face {
   font-family: 'Bricolage Grotesque';
@@ -683,11 +683,22 @@
     animation: aurora-breathe var(--duration-aurora-breathe) ease-in-out
       infinite alternate;
   }
-
-  @variant overlay-open {
-    animation-play-state: paused;
+}
+@layer components {
+  [data-public-shell],
+  .stars,
+  .stars-aurora {
+    @variant overlay-open {
+      &,
+      & *,
+      & ::before,
+      & ::after {
+        animation-play-state: paused !important;
+      }
+    }
   }
 }
+
 @utility aurora {
   position: relative;
   isolation: isolate;
@@ -739,13 +750,6 @@
     &::before,
     &::after {
       animation: none;
-    }
-  }
-
-  @variant overlay-open {
-    &::before,
-    &::after {
-      animation-play-state: paused;
     }
   }
 }

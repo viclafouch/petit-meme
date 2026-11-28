@@ -150,13 +150,6 @@
       radial-gradient(34% 60% at 92% 0%, var(--aurora-violet), transparent 70%);
   }
 
-  .stars-layer,
-  .stars-meteor {
-    @variant overlay-open {
-      animation-play-state: paused;
-    }
-  }
-
   @keyframes stars-drift {
     to {
       translate: 0 -100vh;

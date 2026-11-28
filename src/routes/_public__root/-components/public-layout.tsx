@@ -1,5 +1,10 @@
 import React from 'react'
-import { getRouteApi, Outlet, useMatchRoute } from '@tanstack/react-router'
+import {
+  getRouteApi,
+  Outlet,
+  useMatch,
+  useMatchRoute
+} from '@tanstack/react-router'
 import { StarsBackground } from '~/components/animate-ui/backgrounds/stars'
 import { SentryFeedbackWidget } from '~/components/app/sentry-feedback-widget'
 import { Navbar } from '~/components/layout/navbar'
@@ -23,6 +28,10 @@ export const PublicLayout = () => {
     publicRouteApi.useLoaderData()
   const matchRoute = useMatchRoute()
   const isHomePage = matchRoute({ to: '/' }) !== false
+  const memePageMatch = useMatch({
+    from: '/_public__root/memes/$memeId',
+    shouldThrow: false
+  })
   const isStudioOpen = useIsStudioOpen()
 
   return (
@@ -45,7 +54,10 @@ export const PublicLayout = () => {
           data-public-navbar
           className="sticky top-[env(safe-area-inset-top,0px)] z-50"
         >
-          <Navbar isHomePage={isHomePage} />
+          <Navbar
+            isHomePage={isHomePage}
+            isSolidOnPhone={memePageMatch !== undefined}
+          />
         </div>
         <main
           id="main-content"

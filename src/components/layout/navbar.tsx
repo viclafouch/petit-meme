@@ -89,13 +89,20 @@ const AccountAction = () => {
 
 type NavbarProps = {
   isHomePage: boolean
+  isSolidOnPhone: boolean
 }
 
-export const Navbar = ({ isHomePage }: NavbarProps) => {
+export const Navbar = ({ isHomePage, isSolidOnPhone }: NavbarProps) => {
   const needsFallback = useNeedsScrollFadeFallback()
 
   return (
     <header className="relative h-(--navbar-height) pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]">
+      {isSolidOnPhone ? (
+        <div
+          className="absolute inset-0 bg-background lg:hidden"
+          aria-hidden="true"
+        />
+      ) : null}
       {needsFallback ? (
         <NavbarScrollFadeFallback />
       ) : (

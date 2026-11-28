@@ -96,12 +96,17 @@ const NewMemesBadge = () => {
 
   return (
     <Link
+      viewTransition
       to="/memes/category/$slug"
       params={{ slug: ALL_CATEGORY_SLUG }}
       search={{ sort: 'new' }}
-      className="new-memes-badge group relative isolate inline-flex touch-manipulation overflow-hidden rounded-full p-[1.5px] shadow-(--shadow-badge) transition-[scale,box-shadow] duration-(--duration-press) ease-(--ease-out-strong) select-none focus-visible:focus-ring active:scale-(--scale-press) mouse:hover:shadow-(--shadow-badge-hover)"
+      className="new-memes-badge group relative isolate inline-flex touch-manipulation overflow-hidden rounded-full p-[1.5px] transition-[scale] duration-(--duration-press) ease-(--ease-out-strong) select-none focus-visible:focus-ring active:scale-(--scale-press)"
     >
-      <span className="flex items-center gap-2.5 rounded-full bg-background/85 py-1 ps-1.5 pe-3.5 text-sm font-semibold whitespace-nowrap">
+      <span className="relative isolate flex items-center gap-2.5 overflow-hidden rounded-full bg-background/85 py-1 ps-1.5 pe-3.5 text-sm font-semibold whitespace-nowrap">
+        <span
+          aria-hidden="true"
+          className="new-memes-badge-aurora pointer-events-none absolute inset-0 z-(--z-behind) overflow-hidden rounded-[inherit] opacity-0 transition-opacity duration-(--duration-base) ease-[ease] mouse:group-hover:opacity-100"
+        />
         <span aria-hidden="true" className="flex -space-x-2">
           {newMemesQuery.data.memes
             .slice(0, BADGE_THUMBNAIL_COUNT)
@@ -147,10 +152,6 @@ export const Hero = () => {
     >
       <IntroOncePerSessionScript introKey={HERO_INTRO_KEY} />
       <div className="relative flex w-full flex-col items-center gap-6">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-x-24 -top-32 -bottom-24 -z-10 bg-(image:--gradient-glow) opacity-(--opacity-glow) [mask-image:radial-gradient(closest-side,black_55%,transparent)]"
-        />
         <div className={cn(ENTRANCE_CLASS_NAME, 'delay-500')}>
           <ErrorBoundary fallback={null}>
             <NewMemesBadge />
@@ -169,7 +170,7 @@ export const Hero = () => {
           >
             <Link
               viewTransition
-              className="pill pill-brand min-h-13 px-7 text-base shadow-(--shadow-brand-glow)"
+              className="pill pill-brand min-h-13 px-7 text-base"
               to="/memes/category/$slug"
               params={{ slug: ALL_CATEGORY_SLUG }}
             >
@@ -180,7 +181,7 @@ export const Hero = () => {
             </Link>
             <Link
               viewTransition
-              className="pill pill-premium min-h-13 px-7 text-base"
+              className="pill pill-premium min-h-13 px-7 text-base shadow-(--shadow-premium-edge) mouse:hover:shadow-(--shadow-premium-edge-hover)"
               to="/pricing"
             >
               <Crown aria-hidden="true" className="size-5" />

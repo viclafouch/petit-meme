@@ -45,7 +45,7 @@ export const PublicLayout = () => {
           data-public-navbar
           className="sticky top-[env(safe-area-inset-top,0px)] z-50"
         >
-          <Navbar />
+          <Navbar isHomePage={isHomePage} />
         </div>
         <main
           id="main-content"

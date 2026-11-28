@@ -26,6 +26,7 @@
     left: 0;
     border-radius: var(--radius-pill);
     box-shadow: var(--stars-fallback);
+    will-change: transform;
   }
 
   .stars-far {
@@ -140,18 +141,19 @@
     position: absolute;
     inset-inline: 0;
     top: 0;
-    height: 100vh;
+    height: min(100vh, 62.5vw);
     pointer-events: none;
     background:
-      radial-gradient(38% 55% at 14% 0%, var(--aurora-green), transparent 70%),
-      radial-gradient(30% 45% at 46% 0%, var(--aurora-teal), transparent 70%),
-      radial-gradient(34% 60% at 72% 0%, var(--aurora-violet), transparent 70%),
-      radial-gradient(22% 40% at 94% 0%, var(--aurora-pink), transparent 70%);
-    opacity: var(--opacity-aurora-sky-dim);
+      radial-gradient(38% 55% at 8% 0%, var(--aurora-green), transparent 70%),
+      radial-gradient(30% 45% at 36% 0%, var(--aurora-teal), transparent 70%),
+      radial-gradient(26% 40% at 64% 0%, var(--aurora-yellow), transparent 70%),
+      radial-gradient(34% 60% at 92% 0%, var(--aurora-violet), transparent 70%);
+  }
 
-    @variant motion-safe {
-      animation: stars-aurora-breathe var(--duration-aurora-breathe) ease-in-out
-        infinite alternate;
+  .stars-layer,
+  .stars-meteor {
+    @variant overlay-open {
+      animation-play-state: paused;
     }
   }
 
@@ -182,15 +184,6 @@
     100% {
       opacity: 0;
       translate: --spacing(-72) --spacing(34);
-    }
-  }
-
-  @keyframes stars-aurora-breathe {
-    from {
-      opacity: var(--opacity-aurora-sky-dim);
-    }
-    to {
-      opacity: var(--opacity-aurora-sky);
     }
   }
 }

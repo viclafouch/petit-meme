@@ -28,7 +28,7 @@ export const HomeShowcaseSection = ({
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute -inset-x-4 inset-y-0 -z-10',
+          'aurora-glow pointer-events-none absolute -inset-x-4 inset-y-0 -z-10',
           glowClassName
         )}
       />

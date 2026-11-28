@@ -8,9 +8,25 @@ const matchHasReloadedRecently = () => {
   return Date.now() - lastReloadAt < MINUTE
 }
 
+const matchLeavesTheDocument = (event: NavigateEvent) => {
+  return !event.destination.sameDocument && event.downloadRequest === null
+}
+
 export const reloadOnStaleChunk = () => {
+  let isImportCancelledByLeaving = false
+
+  window.navigation?.addEventListener('navigate', (event) => {
+    isImportCancelledByLeaving = matchLeavesTheDocument(event)
+  })
+
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      isImportCancelledByLeaving = false
+    }
+  })
+
   window.addEventListener('vite:preloadError', () => {
-    if (matchHasReloadedRecently()) {
+    if (isImportCancelledByLeaving || matchHasReloadedRecently()) {
       return
     }
 

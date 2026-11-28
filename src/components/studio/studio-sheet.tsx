@@ -105,6 +105,7 @@ export const StudioSheet = ({ meme, onClose }: StudioSheetProps) => {
       <div
         ref={scrimRef}
         aria-hidden="true"
+        data-slot="studio-overlay"
         className="studio-scrim"
         onClick={onClose}
       />

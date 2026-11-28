@@ -448,10 +448,6 @@
         );
       animation-duration: var(--duration-badge-aurora);
       animation-delay: calc(var(--duration-badge-aurora) / -3);
-
-      @supports (top: random(0px, 1px)) {
-        animation-delay: random(calc(var(--duration-badge-aurora) * -1), 0s);
-      }
     }
 
     &::after {
@@ -469,10 +465,6 @@
       animation-duration: calc(var(--duration-badge-aurora) * 1.6);
       animation-direction: alternate-reverse;
       animation-delay: calc(var(--duration-badge-aurora) * -0.7);
-
-      @supports (top: random(0px, 1px)) {
-        animation-delay: random(calc(var(--duration-badge-aurora) * -1.6), 0s);
-      }
     }
 
     @variant mouse {
@@ -661,17 +653,6 @@
     @variant motion-safe {
       animation: studio-demo-toast var(--duration-studio-demo)
         var(--ease-out-strong) infinite;
-    }
-  }
-
-  .home-page {
-    @variant overlay-open {
-      &,
-      & *,
-      & ::before,
-      & ::after {
-        animation-play-state: paused !important;
-      }
     }
   }
 }

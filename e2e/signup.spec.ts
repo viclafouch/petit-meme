@@ -64,9 +64,15 @@ test.describe('the sign up', () => {
     })
     expect(createdUser?.image).toBeTruthy()
 
-    await page.goto(await buildEmailVerificationUrl(SIGNUP_USER.email))
+    const verificationUrl = await buildEmailVerificationUrl(SIGNUP_USER.email)
+
+    await page.goto(verificationUrl)
 
     await repeatUntilVisible(async () => {
+      if (!page.url().endsWith(verificationUrl)) {
+        await page.goto(verificationUrl)
+      }
+
       const passwordField = page.getByLabel(m.common_password())
       await passwordField.clear()
       await passwordField.fill(E2E_PASSWORD)

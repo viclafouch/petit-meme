@@ -7,8 +7,8 @@ import {
 import { matchIsYearlyInterval, type PaymentKind } from '~/helpers/subscription'
 import { SITE_URL } from './constants'
 import {
-  BoldText,
   type EmailDetail,
+  BoldText,
   EmailButton,
   EmailDetails,
   EmailParagraph

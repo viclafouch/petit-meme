@@ -2,17 +2,16 @@ import React from 'react'
 import { Minus } from 'lucide-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi, Link } from '@tanstack/react-router'
-import { Container } from '~/components/ui/container'
 import { UserAvatar } from '~/components/user/user-avatar'
 import { INITIAL_PAGINATION } from '~/constants/admin'
 import { groupToMap } from '~/helpers/array'
 import { getPremiumStatus, type PremiumSource } from '~/helpers/premium'
 import { listAdminUsersQueryOpts } from '~/queries/admin/user'
+import { AdminListPage } from '~/routes/admin/-components/admin-list-page'
 import { AdminTable } from '~/routes/admin/-components/admin-table'
 import { EmptyCell } from '~/routes/admin/-components/empty-cell'
 import { FilterTab } from '~/routes/admin/-components/filter-tab'
 import { FilterTabs } from '~/routes/admin/-components/filter-tabs'
-import { PageHeader } from '~/routes/admin/-components/page-header'
 import { RelativeDateTooltip } from '~/routes/admin/-components/relative-date-tooltip'
 import { createAppColumnHelper, useAppTable } from '~/routes/admin/-lib/table'
 import { UserActionsCell } from '~/routes/admin/users/-components/user-actions-cell'
@@ -207,15 +206,12 @@ export const UsersPage = () => {
   })
 
   return (
-    <Container>
-      <PageHeader title="Utilisateurs" />
-      <div className="flex flex-col gap-6 py-6">
-        <PremiumFilterTabs
-          currentFilter={premium ?? 'all'}
-          counts={premiumCounts}
-        />
-        <AdminTable table={table} caption="Liste des utilisateurs" />
-      </div>
-    </Container>
+    <AdminListPage title="Utilisateurs">
+      <PremiumFilterTabs
+        currentFilter={premium ?? 'all'}
+        counts={premiumCounts}
+      />
+      <AdminTable table={table} caption="Liste des utilisateurs" />
+    </AdminListPage>
   )
 }

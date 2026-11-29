@@ -1,4 +1,5 @@
-const STANDALONE_QUERY = '(display-mode: standalone)'
+import { STANDALONE_QUERY } from '~/constants/media-query'
+import { subscribeToMediaQuery } from '~/lib/media-query'
 
 export type DisplayMode = 'standalone' | 'browser'
 
@@ -14,11 +15,5 @@ export const getDisplayMode = (): DisplayMode => {
 }
 
 export const subscribeToDisplayMode = (listener: () => void) => {
-  const standaloneQuery = window.matchMedia(STANDALONE_QUERY)
-
-  standaloneQuery.addEventListener('change', listener)
-
-  return () => {
-    standaloneQuery.removeEventListener('change', listener)
-  }
+  return subscribeToMediaQuery(STANDALONE_QUERY, listener)
 }

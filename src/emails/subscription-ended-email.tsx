@@ -1,10 +1,10 @@
 import type { Locale } from '~/paraglide/runtime'
-import { buildEmailUrl, CONTACT_EMAIL } from './constants'
+import { buildEmailUrl } from './constants'
 import {
   BoldText,
   EmailButton,
   EmailCallout,
-  EmailNote,
+  EmailContactNote,
   EmailParagraph
 } from './email-blocks'
 import { EmailLayout } from './email-layout'
@@ -18,10 +18,7 @@ const translations = {
     },
     notice:
       'Ton compte reste actif et toute la bibliothèque reste accessible gratuitement.',
-    cta: 'Repasser Premium',
-    contact: (email: string) => {
-      return `Une erreur ? Écris-nous à **${email}**.`
-    }
+    cta: 'Repasser Premium'
   },
   en: {
     preview: 'Your account stays active and the library stays free.',
@@ -30,10 +27,7 @@ const translations = {
       return `Hi ${username}, the payment for your **Petit Meme** subscription never went through, so your Premium subscription has ended.`
     },
     notice: 'Your account stays active and the whole library is still free.',
-    cta: 'Get Premium again',
-    contact: (email: string) => {
-      return `A mistake? Write to us at **${email}**.`
-    }
+    cta: 'Get Premium again'
   }
 } as const satisfies Record<Locale, Record<string, unknown>>
 
@@ -57,9 +51,7 @@ export const SubscriptionEndedEmail = ({
       <EmailButton href={buildEmailUrl('/pricing', locale)}>
         {tr.cta}
       </EmailButton>
-      <EmailNote>
-        <BoldText text={tr.contact(CONTACT_EMAIL)} />
-      </EmailNote>
+      <EmailContactNote locale={locale} kind="mistake" />
     </EmailLayout>
   )
 }

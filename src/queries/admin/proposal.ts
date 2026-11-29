@@ -1,13 +1,11 @@
 import { queryOptions } from '@tanstack/react-query'
 import { PRIVATE_QUERY_META } from '~/constants/query'
-import { MINUTE } from '~/constants/time'
+import { FIVE_MINUTES_MS, TWO_MINUTES_MS } from '~/constants/time'
 import type { MemeProposalStatus } from '~/db/generated/prisma/enums'
 import {
   countAdminPendingProposals,
   listAdminProposals
 } from '~/server/admin/proposal/proposal.functions'
-
-const BACKGROUND_STALE_MINUTES = 5
 
 export const listAdminProposalsQueryOpts = (
   statusFilter?: MemeProposalStatus
@@ -18,7 +16,7 @@ export const listAdminProposalsQueryOpts = (
     queryFn: () => {
       return listAdminProposals({ data: statusFilter })
     },
-    staleTime: 2 * MINUTE
+    staleTime: TWO_MINUTES_MS
   })
 }
 
@@ -31,7 +29,7 @@ export const countAdminPendingProposalsQueryOpts = () => {
     queryFn: () => {
       return countAdminPendingProposals()
     },
-    staleTime: BACKGROUND_STALE_MINUTES * MINUTE
+    staleTime: FIVE_MINUTES_MS
   })
 }
 

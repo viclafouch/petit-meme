@@ -34,8 +34,23 @@ import { getLocale } from '~/paraglide/runtime'
 import type { PremiumSubscription } from '~/server/subscription/subscription.functions'
 import { exportUserData } from '~/server/user/user.functions'
 
-const SETTINGS_ROW_CLASS_NAME =
-  'flex md:items-center justify-between gap-6 flex-col md:flex-row'
+type SettingsRowProps = {
+  label: string
+  description: React.ReactNode
+  action?: React.ReactNode
+}
+
+const SettingsRow = ({ label, description, action }: SettingsRowProps) => {
+  return (
+    <div className="flex md:items-center justify-between gap-6 flex-col md:flex-row">
+      <div className="space-y-1">
+        <Label className="text-base">{label}</Label>
+        <p className="text-muted-foreground text-sm">{description}</p>
+      </div>
+      {action}
+    </div>
+  )
+}
 
 type ProfileContentProps = {
   user: SessionUser
@@ -69,12 +84,10 @@ const SubscriptionRow = ({
           }
 
     return (
-      <div className={SETTINGS_ROW_CLASS_NAME}>
-        <div className="space-y-1">
-          <Label className="text-base">
-            {m.settings_current_subscription()}
-          </Label>
-          <p className="text-muted-foreground text-sm">
+      <SettingsRow
+        label={m.settings_current_subscription()}
+        description={
+          <>
             {getPremiumPlan().title} -{' '}
             {
               getSubscriptionDisplayInfo({
@@ -91,59 +104,57 @@ const SubscriptionRow = ({
                 </span>
               </>
             ) : null}
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          onClick={(event) => {
-            event.preventDefault()
-            void goToBillingPortal()
-          }}
-        >
-          <CreditCard />
-          {m.nav_manage_subscription()}
-        </Button>
-      </div>
+          </>
+        }
+        action={
+          <Button
+            variant="outline"
+            onClick={(event) => {
+              event.preventDefault()
+              void goToBillingPortal()
+            }}
+          >
+            <CreditCard />
+            {m.nav_manage_subscription()}
+          </Button>
+        }
+      />
     )
   }
 
   if (matchIsPremiumGranted(user)) {
     return (
-      <div className={SETTINGS_ROW_CLASS_NAME}>
-        <div className="space-y-1">
-          <Label className="text-base">
-            {m.settings_current_subscription()}
-          </Label>
-          <p className="text-muted-foreground text-sm">
+      <SettingsRow
+        label={m.settings_current_subscription()}
+        description={
+          <>
             {getPremiumPlan().title} -{' '}
             <span className="text-info">{m.premium_granted_for_life()}</span>
-          </p>
-        </div>
-      </div>
+          </>
+        }
+      />
     )
   }
 
   return (
-    <div className={SETTINGS_ROW_CLASS_NAME}>
-      <div className="space-y-1">
-        <Label className="text-base">{m.settings_current_subscription()}</Label>
-        <p className="text-muted-foreground text-sm">
-          {getFreePlan().title} - {m.pricing_free_label()}
-        </p>
-      </div>
-      <Link
-        to="/pricing"
-        className={cn(
-          buttonVariants({
-            className:
-              'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-400/30 dark:bg-amber-400/15 dark:text-amber-400 dark:hover:bg-amber-400/25'
-          })
-        )}
-      >
-        <Sparkles />
-        {m.nav_upgrade_premium()}
-      </Link>
-    </div>
+    <SettingsRow
+      label={m.settings_current_subscription()}
+      description={`${getFreePlan().title} - ${m.pricing_free_label()}`}
+      action={
+        <Link
+          to="/pricing"
+          className={cn(
+            buttonVariants({
+              className:
+                'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-400/30 dark:bg-amber-400/15 dark:text-amber-400 dark:hover:bg-amber-400/25'
+            })
+          )}
+        >
+          <Sparkles />
+          {m.nav_upgrade_premium()}
+        </Link>
+      }
+    />
   )
 }
 
@@ -200,42 +211,38 @@ export const ProfileContent = ({
               premiumSubscription={premiumSubscription}
             />
             <Separator />
-            <div className={SETTINGS_ROW_CLASS_NAME}>
-              <div className="space-y-1">
-                <Label className="text-base">{m.common_password()}</Label>
-                <p className="text-muted-foreground text-sm">
-                  {m.settings_password_description()}
-                </p>
-              </div>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setIsUpdatePasswordOpened(true)
-                }}
-              >
-                <Key />
-                {m.settings_change_password()}
-              </Button>
-            </div>
+            <SettingsRow
+              label={m.common_password()}
+              description={m.settings_password_description()}
+              action={
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setIsUpdatePasswordOpened(true)
+                  }}
+                >
+                  <Key />
+                  {m.settings_change_password()}
+                </Button>
+              }
+            />
             <Separator />
-            <div className={SETTINGS_ROW_CLASS_NAME}>
-              <div className="space-y-1">
-                <Label className="text-base">{m.settings_data_label()}</Label>
-                <p className="text-muted-foreground text-sm">
-                  {m.settings_data_description()}
-                </p>
-              </div>
-              <LoadingButton
-                variant="outline"
-                isLoading={exportMutation.isPending}
-                onClick={() => {
-                  exportMutation.mutate()
-                }}
-              >
-                <Download />
-                {m.settings_download_data()}
-              </LoadingButton>
-            </div>
+            <SettingsRow
+              label={m.settings_data_label()}
+              description={m.settings_data_description()}
+              action={
+                <LoadingButton
+                  variant="outline"
+                  isLoading={exportMutation.isPending}
+                  onClick={() => {
+                    exportMutation.mutate()
+                  }}
+                >
+                  <Download />
+                  {m.settings_download_data()}
+                </LoadingButton>
+              }
+            />
           </CardContent>
         </Card>
         <Card className="border-destructive/50">
@@ -246,34 +253,30 @@ export const ProfileContent = ({
             <CardDescription>{m.settings_danger_description()}</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className={SETTINGS_ROW_CLASS_NAME}>
-              <div className="space-y-1">
-                <Label className="text-base">
+            <SettingsRow
+              label={m.settings_delete_account()}
+              description={m.settings_delete_account_description()}
+              action={
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    if (
+                      premiumSubscription &&
+                      !matchIsCancellationPending(premiumSubscription)
+                    ) {
+                      toast.error(m.settings_cancel_subscription_first())
+
+                      return
+                    }
+
+                    setIsDeleteAccountOpened(true)
+                  }}
+                >
+                  <Trash />
                   {m.settings_delete_account()}
-                </Label>
-                <p className="text-muted-foreground text-sm">
-                  {m.settings_delete_account_description()}
-                </p>
-              </div>
-              <Button
-                variant="destructive"
-                onClick={() => {
-                  if (
-                    premiumSubscription &&
-                    !matchIsCancellationPending(premiumSubscription)
-                  ) {
-                    toast.error(m.settings_cancel_subscription_first())
-
-                    return
-                  }
-
-                  setIsDeleteAccountOpened(true)
-                }}
-              >
-                <Trash />
-                {m.settings_delete_account()}
-              </Button>
-            </div>
+                </Button>
+              }
+            />
           </CardContent>
         </Card>
       </div>

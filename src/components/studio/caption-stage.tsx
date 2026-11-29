@@ -1,6 +1,6 @@
 import React from 'react'
 import { MediaProvider } from 'media-chrome/react/media-store'
-import { usePrefetchQuery } from '@tanstack/react-query'
+import { queryOptions, usePrefetchQuery, useQuery } from '@tanstack/react-query'
 import { MemePlayer, MemePlayerTransport } from '~/components/meme/meme-player'
 import { useMemeHls } from '~/components/meme/use-meme-hls'
 import {
@@ -26,6 +26,7 @@ import {
   type CaptionLayout
 } from '~/helpers/caption'
 import { getWatermarkMargin } from '~/helpers/watermark'
+import { useResizeObserver } from '~/hooks/use-resize-observer'
 import { buildVideoImageUrl } from '~/lib/bunny-public-urls'
 import {
   loadCaptionFonts,
@@ -162,48 +163,28 @@ const CaptionText = ({
   )
 }
 
-const useCaptionFontsReady = () => {
-  const [isReady, setIsReady] = React.useState(false)
-
-  React.useEffect(() => {
-    let isMounted = true
-
-    const waitForFonts = async () => {
+const getCaptionFontsQueryOpts = () => {
+  return queryOptions({
+    queryKey: ['caption-fonts'],
+    queryFn: async () => {
       await loadCaptionFonts()
 
-      if (isMounted) {
-        setIsReady(true)
-      }
-    }
+      return true
+    },
+    staleTime: Infinity,
+    retry: false
+  })
+}
 
-    void waitForFonts()
-
-    return () => {
-      isMounted = false
-    }
-  }, [])
-
-  return isReady
+const useCaptionFontsReady = () => {
+  return useQuery(getCaptionFontsQueryOpts()).isSuccess
 }
 
 const useElementWidth = () => {
   const [width, setWidth] = React.useState(0)
-  const observerRef = React.useRef<ResizeObserver | null>(null)
-
-  const ref = React.useCallback((element: HTMLElement | null) => {
-    observerRef.current?.disconnect()
-
-    if (element === null) {
-      return
-    }
-
-    observerRef.current = new ResizeObserver(([entry]) => {
-      if (entry !== undefined) {
-        setWidth(entry.contentRect.width)
-      }
-    })
-    observerRef.current.observe(element)
-  }, [])
+  const ref = useResizeObserver<HTMLElement>((entry) => {
+    setWidth(entry.contentRect.width)
+  })
 
   return [ref, width] as const
 }

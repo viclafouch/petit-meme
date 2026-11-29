@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
+import { USER_PREVIEW_SELECT } from '~/constants/user'
 import { prismaClient } from '~/db/client.server'
 import type { Prisma } from '~/db/generated/prisma/client'
 import { truncateToUtcDay } from '~/helpers/date'
@@ -13,13 +14,7 @@ const AI_SEARCH_LOG_SELECT = {
   locale: true,
   resultCount: true,
   createdAt: true,
-  user: {
-    select: {
-      id: true,
-      name: true,
-      image: true
-    }
-  }
+  user: { select: USER_PREVIEW_SELECT }
 } as const satisfies Prisma.AiSearchLogSelect
 
 export type AdminAiSearchLog = Prisma.AiSearchLogGetPayload<{

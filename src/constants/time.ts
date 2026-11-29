@@ -23,3 +23,4 @@ export const ONE_YEAR_MS = DAYS_PER_YEAR * DAY
 export const FIVE_MINUTES_MS = FIVE_MINUTES_IN_SECONDS * SECOND
 export const TEN_MINUTES_MS = 2 * FIVE_MINUTES_MS
 export const THIRTY_MINUTES_MS = HOUR / 2
+export const TWO_MINUTES_MS = 2 * MINUTE

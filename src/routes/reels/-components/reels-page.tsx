@@ -1,12 +1,14 @@
-import React from 'react'
 import { TabBar } from '~/components/layout/tab-bar/tab-bar'
-import { useSettledViewportHeight } from '~/routes/reels/-lib/use-settled-viewport-height'
+import { useSettledViewportHeight } from '~/hooks/use-settled-viewport-height'
 import { ReelsFeed } from './reels-feed'
 
-export const ReelsPage = () => {
-  const pageRef = React.useRef<HTMLDivElement>(null)
+const VIEWPORT_SETTLE_MS = 250
 
-  useSettledViewportHeight(pageRef)
+export const ReelsPage = () => {
+  const pageRef = useSettledViewportHeight({
+    property: '--reels-viewport-height',
+    waitMs: VIEWPORT_SETTLE_MS
+  })
 
   return (
     <div ref={pageRef} className="dark reels-page bg-black text-foreground">

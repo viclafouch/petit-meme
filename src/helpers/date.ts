@@ -203,3 +203,7 @@ export function generateDateSeries({
 export const getCurrentYear = () => {
   return new Date().getFullYear()
 }
+
+export const toUnixSeconds = (date: Date) => {
+  return Math.floor(date.getTime() / SECOND)
+}

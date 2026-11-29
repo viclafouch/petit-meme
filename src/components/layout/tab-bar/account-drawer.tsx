@@ -11,7 +11,6 @@ import {
   Star
 } from 'lucide-react'
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
-import { useQuery } from '@tanstack/react-query'
 import {
   type LinkOptions,
   Link,
@@ -20,12 +19,10 @@ import {
 } from '@tanstack/react-router'
 import { useSelector } from '@tanstack/react-store'
 import { ThemeSwitcher } from '~/components/animate-ui/theme-switcher'
-import { useSignOut } from '~/components/auth/use-sign-out'
 import { FLAG_ICON_CLASS, LOCALE_FLAGS } from '~/components/icon/flags'
 import { useInstallApp } from '~/components/install/use-install-app'
 import { TAB_ITEM_CLASS } from '~/components/layout/tab-bar/tab-item-class'
-import { useIsPremium } from '~/components/premium/use-is-premium'
-import { useStripeCheckout } from '~/components/premium/use-stripe-checkout'
+import { useAccountMenu } from '~/components/layout/use-account-menu'
 import { buttonVariants } from '~/components/ui/button'
 import {
   Drawer,
@@ -42,12 +39,11 @@ import { UserAvatar } from '~/components/user/user-avatar'
 import { getLegalLinks } from '~/constants/navigation'
 import { getLocaleDisplayName } from '~/helpers/locale'
 import { matchIsUserAdmin, type SessionUser } from '~/helpers/role'
+import { useActionAfterClose } from '~/hooks/use-action-after-close'
 import { changeLocale } from '~/lib/change-locale'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 import { getLocale, locales, type Locale } from '~/paraglide/runtime'
-import { countBookmarksQueryOpts } from '~/queries/bookmark'
-import { getPremiumSubscriptionQueryOpts } from '~/queries/subscription'
 import { useCookieConsentStore } from '~/stores/cookie-consent.store'
 import { useDialogStore } from '~/stores/dialog.store'
 
@@ -203,11 +199,13 @@ type UserSectionsProps = InstallAfterCloseProps & {
 }
 
 const UserSections = ({ user, onInstall }: UserSectionsProps) => {
-  const { goToBillingPortal } = useStripeCheckout()
-  const { signOut } = useSignOut()
-  const bookmarkCountQuery = useQuery(countBookmarksQueryOpts())
-  const premiumSubscriptionQuery = useQuery(getPremiumSubscriptionQueryOpts())
-  const isPremium = useIsPremium()
+  const {
+    bookmarkCount,
+    hasSubscription,
+    isPremium,
+    goToBillingPortal,
+    signOut
+  } = useAccountMenu()
 
   return (
     <>
@@ -230,9 +228,9 @@ const UserSections = ({ user, onInstall }: UserSectionsProps) => {
         <AccountLink to="/memes/bookmarks">
           <Star />
           {m.nav_my_bookmarks()}
-          {bookmarkCountQuery.data ? (
+          {bookmarkCount ? (
             <span className="ml-auto text-sm text-muted-foreground tabular-nums">
-              {bookmarkCountQuery.data}
+              {bookmarkCount}
             </span>
           ) : null}
         </AccountLink>
@@ -240,7 +238,7 @@ const UserSections = ({ user, onInstall }: UserSectionsProps) => {
           <Settings />
           {m.nav_settings()}
         </AccountLink>
-        {premiumSubscriptionQuery.data ? (
+        {hasSubscription ? (
           <DrawerClose
             className={ROW_CLASS}
             onClick={() => {
@@ -304,10 +302,7 @@ export const AccountDrawer = () => {
   const dialogStore = useDialogStore()
   const matchRoute = useMatchRoute()
   const { openSettings } = useCookieConsentStore().actions
-  const pendingActionRef = React.useRef<(() => void) | null>(null)
-  const runAfterClose = (action: () => void) => {
-    pendingActionRef.current = action
-  }
+  const { runAfterClose, handleOpenChangeComplete } = useActionAfterClose()
 
   const installAfterClose = (install: () => Promise<void>) => {
     runAfterClose(() => {
@@ -321,15 +316,7 @@ export const AccountDrawer = () => {
     <Drawer
       handle={accountDrawerHandle}
       showSwipeHandle
-      onOpenChangeComplete={(isOpen) => {
-        if (isOpen) {
-          return
-        }
-
-        const pendingAction = pendingActionRef.current
-        pendingActionRef.current = null
-        pendingAction?.()
-      }}
+      onOpenChangeComplete={handleOpenChangeComplete}
     >
       <DrawerTrigger
         data-current={isAccountPage ? '' : undefined}

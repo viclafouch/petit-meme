@@ -9,11 +9,8 @@ import {
   Settings,
   Star
 } from 'lucide-react'
-import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { useSignOut } from '~/components/auth/use-sign-out'
-import { useIsPremium } from '~/components/premium/use-is-premium'
-import { useStripeCheckout } from '~/components/premium/use-stripe-checkout'
+import { useAccountMenu } from '~/components/layout/use-account-menu'
 import { Button } from '~/components/ui/button'
 import {
   DropdownMenu,
@@ -28,8 +25,6 @@ import {
 import { UserAvatar } from '~/components/user/user-avatar'
 import { matchIsUserAdmin, type SessionUser } from '~/helpers/role'
 import { m } from '~/paraglide/messages'
-import { countBookmarksQueryOpts } from '~/queries/bookmark'
-import { getPremiumSubscriptionQueryOpts } from '~/queries/subscription'
 
 type UserDropdownProps = {
   user: SessionUser
@@ -37,12 +32,13 @@ type UserDropdownProps = {
 
 export const UserDropdown = ({ user }: UserDropdownProps) => {
   const [isOpen, setIsOpen] = React.useState(false)
-  const { goToBillingPortal } = useStripeCheckout()
-  const { signOut } = useSignOut()
-
-  const bookmarkCountQuery = useQuery(countBookmarksQueryOpts())
-  const premiumSubscriptionQuery = useQuery(getPremiumSubscriptionQueryOpts())
-  const isPremium = useIsPremium()
+  const {
+    bookmarkCount,
+    hasSubscription,
+    isPremium,
+    goToBillingPortal,
+    signOut
+  } = useAccountMenu()
 
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
@@ -86,7 +82,7 @@ export const UserDropdown = ({ user }: UserDropdownProps) => {
               {m.nav_upgrade_premium()}
             </DropdownMenuLinkItem>
           )}
-          {premiumSubscriptionQuery.data ? (
+          {hasSubscription ? (
             <DropdownMenuItem
               onClick={() => {
                 void goToBillingPortal()
@@ -105,9 +101,9 @@ export const UserDropdown = ({ user }: UserDropdownProps) => {
           <DropdownMenuLinkItem render={<Link to="/memes/bookmarks" />}>
             <Star />
             {m.nav_my_bookmarks()}
-            {bookmarkCountQuery.data ? (
+            {bookmarkCount ? (
               <span className="ml-auto text-xs text-muted-foreground tabular-nums">
-                {bookmarkCountQuery.data}
+                {bookmarkCount}
               </span>
             ) : null}
           </DropdownMenuLinkItem>

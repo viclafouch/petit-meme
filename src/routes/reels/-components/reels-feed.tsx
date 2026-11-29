@@ -3,8 +3,9 @@ import { useHotkeys } from '@tanstack/react-hotkeys'
 import { useDebouncedCallback } from '@tanstack/react-pacer'
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
 import { Button } from '~/components/ui/button'
+import { useAnimationFrameCallback } from '~/hooks/use-animation-frame-callback'
+import { useSaveData } from '~/hooks/use-save-data'
 import { buildVideoFirstFrameUrl } from '~/lib/bunny-public-urls'
-import { matchIsDataSaverOn } from '~/lib/data-saver'
 import { m } from '~/paraglide/messages'
 import { listReelsQueryOpts } from '~/queries/meme'
 import { findReelSnapshotImage } from '~/routes/reels/-lib/reel-snapshot'
@@ -60,21 +61,23 @@ const resolveThumbnailPriority = (visibleDistance: number) => {
 type ResolveReelLoadingParams = {
   distance: number
   isActiveReelBuffered: boolean
+  isDataSaverOn: boolean
 }
 
 const resolveReelLoading = ({
   distance,
-  isActiveReelBuffered
+  isActiveReelBuffered,
+  isDataSaverOn
 }: ResolveReelLoadingParams): ReelLoading => {
   if (distance === 0) {
     return 'play'
   }
 
-  if (distance === -1 && !matchIsDataSaverOn()) {
+  if (distance === -1 && !isDataSaverOn) {
     return 'preload'
   }
 
-  if (distance === 1 && isActiveReelBuffered && !matchIsDataSaverOn()) {
+  if (distance === 1 && isActiveReelBuffered && !isDataSaverOn) {
     return 'preload'
   }
 
@@ -91,7 +94,7 @@ export const ReelsFeed = () => {
   const [visibleIndex, setVisibleIndex] = React.useState(activeIndex)
   const [bufferedIndex, setBufferedIndex] = React.useState<number | null>(null)
   const [sound, setSound] = React.useState<ReelsSound>('on')
-  const scrollFrameRequestIdRef = React.useRef<number | null>(null)
+  const isDataSaverOn = useSaveData()
 
   const reels = reelsQuery.data.pages.flatMap((page, pageIndex) => {
     return page.reels.map((reel, reelIndex) => {
@@ -155,9 +158,7 @@ export const ReelsFeed = () => {
     { wait: SCROLL_SETTLE_FALLBACK_MS }
   )
 
-  const followVisibleReel = () => {
-    scrollFrameRequestIdRef.current = null
-
+  const followVisibleReel = useAnimationFrameCallback(() => {
     const feed = feedRef.current
 
     if (!feed) {
@@ -168,23 +169,15 @@ export const ReelsFeed = () => {
 
     setVisibleIndex(index)
     fetchNextPageNear(index)
-  }
+  })
 
   const followScroll = () => {
-    scrollFrameRequestIdRef.current ??= requestAnimationFrame(followVisibleReel)
+    followVisibleReel()
 
     if (!IS_SCROLL_END_SUPPORTED) {
       activateSnappedReelAfterScroll()
     }
   }
-
-  React.useEffect(() => {
-    return () => {
-      if (scrollFrameRequestIdRef.current !== null) {
-        cancelAnimationFrame(scrollFrameRequestIdRef.current)
-      }
-    }
-  }, [])
 
   React.useEffect(() => {
     if (firstPage) {
@@ -286,7 +279,8 @@ export const ReelsFeed = () => {
                   signedStream={reel.signedStream}
                   loading={resolveReelLoading({
                     distance,
-                    isActiveReelBuffered: bufferedIndex === activeIndex
+                    isActiveReelBuffered: bufferedIndex === activeIndex,
+                    isDataSaverOn
                   })}
                   sound={sound}
                   onSoundChange={setSound}

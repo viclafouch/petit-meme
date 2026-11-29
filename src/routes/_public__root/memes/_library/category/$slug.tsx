@@ -5,7 +5,7 @@ import {
   LEGACY_SORT_CATEGORY_SLUGS,
   MEMES_SEARCH_SCHEMA
 } from '~/constants/meme'
-import { resolveLibraryFilters } from '~/helpers/memes-sort'
+import { buildCategoryPathname } from '~/helpers/pathname'
 import { buildCategoryCrumb } from '~/lib/seo/json-ld'
 import { buildSeo } from '~/lib/seo/meta'
 import {
@@ -19,7 +19,7 @@ import {
   countLibraryMemesQueryOpts,
   listCategoriesQueryOpts
 } from '~/queries/category'
-import { listMemesPagesQueryOpts } from '~/queries/meme'
+import { listLibraryPagesQueryOpts } from '~/queries/meme'
 import { buildLibraryDescription } from '~/routes/_public__root/memes/-lib/library'
 import { MemesLibraryPage } from '~/routes/_public__root/memes/_library/-components/memes-library-page'
 
@@ -72,14 +72,12 @@ export const Route = createFileRoute(
     const [libraryCount, memesPages] = await Promise.all([
       context.queryClient.query(countLibraryMemesQueryOpts(getLocale())),
       context.queryClient.infiniteQuery(
-        listMemesPagesQueryOpts(
-          resolveLibraryFilters({
-            slug: params.slug,
-            query: deps.query,
-            sort: deps.sort
-          }),
-          firstPageNumber
-        )
+        listLibraryPagesQueryOpts({
+          slug: params.slug,
+          query: deps.query,
+          sort: deps.sort,
+          page: firstPageNumber
+        })
       )
     ])
     const firstPageMemes = memesPages.pages[0]?.memes ?? []
@@ -112,45 +110,28 @@ export const Route = createFileRoute(
       match.search.page && match.search.page > 1
         ? `?page=${match.search.page}`
         : ''
-    if (!category) {
-      const title = m.meme_seo_library_title()
-      const seo = buildSeo({
-        title,
-        pathname: `/memes/category/${ALL_CATEGORY_SLUG}${pageSuffix}`,
-        description: loaderData?.description,
-        noindex: isSearch || loaderData?.isEmpty,
-        image: buildOgImage(
-          {
-            type: 'category',
-            title,
-            subtitle: m.meme_seo_library_description(),
-            locale
-          },
-          title
-        )
-      })
+    const ogTitle = category?.title ?? m.meme_seo_library_title()
 
-      return seo
-    }
-
-    const seo = buildSeo({
-      title: m.meme_seo_category_title({ title: category.title }),
-      pathname: `/memes/category/${category.slug}${pageSuffix}`,
+    return buildSeo({
+      title: category
+        ? m.meme_seo_category_title({ title: category.title })
+        : ogTitle,
+      pathname: `${buildCategoryPathname(category?.slug ?? ALL_CATEGORY_SLUG)}${pageSuffix}`,
       description: loaderData?.description,
       noindex: isSearch || loaderData?.isEmpty,
-      keywords: category.keywords.join(', '),
+      keywords: category?.keywords.join(', '),
       image: buildOgImage(
         {
           type: 'category',
-          title: category.title,
-          subtitle: m.meme_seo_category_description({ title: category.title }),
+          title: ogTitle,
+          subtitle: category
+            ? m.meme_seo_category_description({ title: category.title })
+            : m.meme_seo_library_description(),
           locale
         },
-        category.title
+        ogTitle
       )
     })
-
-    return seo
   },
   component: MemesLibraryPage
 })

@@ -1,10 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { MEME_TRANSLATION_SELECT } from '~/constants/meme'
+import { ONE_HOUR_IN_SECONDS } from '~/constants/time'
 import { prismaClient } from '~/db/client.server'
 import {
   CONTENT_LOCALE_TO_SITE_LOCALES,
   resolveMemeTranslation
 } from '~/helpers/i18n-content'
+import { buildMemePathname } from '~/helpers/pathname'
 import { buildVideoImageUrl } from '~/lib/bunny-public-urls'
 import { buildEmbedUrl, buildUrl } from '~/lib/seo/url'
 import {
@@ -40,7 +42,7 @@ export const Route = createFileRoute('/sitemap-memes.xml')({
               CONTENT_LOCALE_TO_SITE_LOCALES[meme.contentLocale]
             const { bunnyId } = meme.video
             const thumbnailUrl = buildVideoImageUrl(bunnyId)
-            const memePath = `/memes/${meme.id}`
+            const memePath = buildMemePathname(meme.id)
             const lastmod = meme.updatedAt.toISOString()
 
             return targetLocales.map((locale) => {
@@ -73,7 +75,7 @@ export const Route = createFileRoute('/sitemap-memes.xml')({
 
         return buildSitemapResponse({
           body: wrapUrlset(entries, VIDEO_SITEMAP_NAMESPACES),
-          maxAge: 3600
+          maxAge: ONE_HOUR_IN_SECONDS
         })
       }
     }

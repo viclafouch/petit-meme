@@ -1,4 +1,4 @@
-import { queryOptions } from '@tanstack/react-query'
+import { queryOptions, type QueryClient } from '@tanstack/react-query'
 import { TEN_MINUTES_MS } from '~/constants/time'
 import type { Locale } from '~/paraglide/runtime'
 import {
@@ -17,6 +17,12 @@ export const listCategoriesQueryOpts = (locale: Locale) => {
 }
 
 listCategoriesQueryOpts.all = ['categories-list'] as const
+
+export const invalidateCategories = (queryClient: QueryClient) => {
+  return queryClient.invalidateQueries({
+    queryKey: listCategoriesQueryOpts.all
+  })
+}
 
 export const countLibraryMemesQueryOpts = (locale: Locale) => {
   return queryOptions({

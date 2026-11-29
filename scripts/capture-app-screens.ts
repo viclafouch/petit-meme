@@ -5,11 +5,11 @@ import { devices, type Locator, type Page, webkit } from '@playwright/test'
 import {
   CONSENT_COOKIE_KEY,
   CONSENT_VERSION,
-  COOKIE_LOCALE_BANNER_DISMISSED_KEY
+  COOKIE_LOCALE_BANNER_DISMISSED_KEY,
+  COOKIE_THEME_KEY
 } from '~/constants/cookie'
 import { SITE_URL } from '~/emails/constants'
 import { APP_SCREEN_SIZE, buildAppScreenPath } from '~/helpers/web-app-assets'
-import { THEME_COOKIE_KEY } from '~/lib/theme'
 import { m } from '~/paraglide/messages'
 import { type Locale, locales, localizeUrl } from '~/paraglide/runtime'
 
@@ -76,7 +76,7 @@ const openPage = async (locale: Locale) => {
 
   await context.addCookies(
     [
-      [THEME_COOKIE_KEY, 'dark'],
+      [COOKIE_THEME_KEY, 'dark'],
       [COOKIE_LOCALE_BANNER_DISMISSED_KEY, '1'],
       [
         CONSENT_COOKIE_KEY,

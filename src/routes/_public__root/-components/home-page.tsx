@@ -21,11 +21,7 @@ export const HomePage = () => {
       <Hero />
       <div className="container-wide flex flex-col gap-16 pb-24 lg:gap-24">
         <HomeTrending />
-        <React.Suspense
-          fallback={
-            <div className="min-h-[calc(100svh-var(--navbar-space)-var(--tab-bar-space))]" />
-          }
-        >
+        <React.Suspense fallback={<div className="min-h-content-screen" />}>
           <HomeStudio />
           <HomeMobile />
         </React.Suspense>

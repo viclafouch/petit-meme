@@ -1,6 +1,5 @@
 import type { Locale } from '~/paraglide/runtime'
-import { CONTACT_EMAIL } from './constants'
-import { BoldText, EmailNote, EmailParagraph } from './email-blocks'
+import { BoldText, EmailContactNote, EmailParagraph } from './email-blocks'
 import { EmailLayout } from './email-layout'
 
 const translations = {
@@ -12,10 +11,7 @@ const translations = {
     },
     reasons:
       'Le plus souvent, le mème y est déjà, la vidéo manque de qualité ou elle ne respecte pas les règles du site.',
-    encourage: 'Tu peux proposer d’autres mèmes à tout moment.',
-    contact: (email: string) => {
-      return `Une question ? Écris-nous à **${email}**.`
-    }
+    encourage: 'Tu peux proposer d’autres mèmes à tout moment.'
   },
   en: {
     preview: 'Your meme won’t join the library.',
@@ -25,10 +21,7 @@ const translations = {
     },
     reasons:
       'Most often, the meme is already there, the video lacks quality or it breaks the site rules.',
-    encourage: 'You can propose other memes at any time.',
-    contact: (email: string) => {
-      return `A question? Write to us at **${email}**.`
-    }
+    encourage: 'You can propose other memes at any time.'
   }
 } as const satisfies Record<Locale, Record<string, unknown>>
 
@@ -52,9 +45,7 @@ export const ProposalRejectedEmail = ({
       </EmailParagraph>
       <EmailParagraph>{tr.reasons}</EmailParagraph>
       <EmailParagraph>{tr.encourage}</EmailParagraph>
-      <EmailNote>
-        <BoldText text={tr.contact(CONTACT_EMAIL)} />
-      </EmailNote>
+      <EmailContactNote locale={locale} kind="question" />
     </EmailLayout>
   )
 }

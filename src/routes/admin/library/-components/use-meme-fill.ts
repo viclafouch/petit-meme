@@ -1,4 +1,3 @@
-import React from 'react'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import {
@@ -11,10 +10,11 @@ import type { Meme } from '~/db/generated/prisma/client'
 import { MemeFillStatus } from '~/db/generated/prisma/enums'
 import { getErrorMessage } from '~/helpers/error'
 import { matchIsFillInFlight } from '~/helpers/meme-fill'
+import { useChangeEffect } from '~/hooks/use-change-effect'
 import { getAdminMemeFillQueryOpts } from '~/queries/admin/ai-assist'
 import {
   getAdminMemeQueryOpts,
-  markAdminMemesOverviewStale
+  invalidateAdminMemesOverview
 } from '~/queries/admin/meme'
 import {
   buildFillSuggestionFromMeme,
@@ -116,7 +116,7 @@ export function useMemeFill({
         ...getAdminMemeQueryOpts(memeId),
         staleTime: 0
       }),
-      markAdminMemesOverviewStale(queryClient)
+      invalidateAdminMemesOverview(queryClient, { refetchType: 'none' })
     ])
 
     if (matchHasUnsavedEdits()) {
@@ -156,25 +156,14 @@ export function useMemeFill({
     }
   }
 
-  const handleFillSettled = React.useEffectEvent(() => {
-    void settleFill()
-  })
-
-  const isInFlight = matchIsFillInFlight(fillQuery.data.status)
-  const wasInFlightRef = React.useRef(isInFlight)
-
-  React.useEffect(() => {
-    if (isInFlight) {
-      wasInFlightRef.current = true
-
-      return
+  useChangeEffect(
+    matchIsFillInFlight(fillQuery.data.status),
+    (isInFlight, wasInFlight) => {
+      if (wasInFlight && !isInFlight) {
+        void settleFill()
+      }
     }
-
-    if (wasInFlightRef.current) {
-      wasInFlightRef.current = false
-      handleFillSettled()
-    }
-  }, [isInFlight])
+  )
 
   return {
     fill: fillQuery.data,

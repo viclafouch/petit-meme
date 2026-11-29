@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { PRIVATE_QUERY_META } from '~/constants/query'
-import { MINUTE } from '~/constants/time'
+import { TEN_MINUTES_MS } from '~/constants/time'
 import {
   getAdminDashboardChart,
   getAdminDashboardTotals,
@@ -9,8 +9,6 @@ import {
   type DashboardPeriod
 } from '~/server/admin/dashboard/dashboard.functions'
 
-const DASHBOARD_STALE_MINUTES = 10
-
 export const getAdminDashboardTotalsQueryOpts = () => {
   return queryOptions({
     queryKey: [...getAdminDashboardTotalsQueryOpts.all],
@@ -18,7 +16,7 @@ export const getAdminDashboardTotalsQueryOpts = () => {
     queryFn: () => {
       return getAdminDashboardTotals()
     },
-    staleTime: DASHBOARD_STALE_MINUTES * MINUTE
+    staleTime: TEN_MINUTES_MS
   })
 }
 
@@ -31,7 +29,7 @@ export const getAdminDashboardChartQueryOpts = (period: DashboardPeriod) => {
     queryFn: () => {
       return getAdminDashboardChart({ data: period })
     },
-    staleTime: DASHBOARD_STALE_MINUTES * MINUTE
+    staleTime: TEN_MINUTES_MS
   })
 }
 
@@ -44,7 +42,7 @@ export const listAdminRecentAuditQueryOpts = () => {
     queryFn: () => {
       return listAdminRecentAudit()
     },
-    staleTime: DASHBOARD_STALE_MINUTES * MINUTE
+    staleTime: TEN_MINUTES_MS
   })
 }
 
@@ -57,7 +55,7 @@ export const listAdminTrendingMemesQueryOpts = () => {
     queryFn: () => {
       return listAdminTrendingMemes()
     },
-    staleTime: DASHBOARD_STALE_MINUTES * MINUTE
+    staleTime: TEN_MINUTES_MS
   })
 }
 

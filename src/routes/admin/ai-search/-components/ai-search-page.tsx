@@ -3,13 +3,12 @@ import { Activity, Hash, Search, CircleX } from 'lucide-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { FLAG_ICON_CLASS, LOCALE_FLAGS } from '~/components/icon/flags'
 import { Badge } from '~/components/ui/badge'
-import { Container } from '~/components/ui/container'
-import { UserAvatar } from '~/components/user/user-avatar'
 import { INITIAL_PAGINATION } from '~/constants/admin'
 import { listAdminAiSearchLogsQueryOpts } from '~/queries/admin/ai-search'
+import { AdminListPage } from '~/routes/admin/-components/admin-list-page'
 import { AdminTable } from '~/routes/admin/-components/admin-table'
-import { PageHeader } from '~/routes/admin/-components/page-header'
 import { RelativeDateTooltip } from '~/routes/admin/-components/relative-date-tooltip'
+import { UserCell } from '~/routes/admin/-components/user-cell'
 import { createAppColumnHelper, useAppTable } from '~/routes/admin/-lib/table'
 import type { AdminAiSearchLog } from '~/server/admin/ai-search/ai-search.functions'
 
@@ -21,14 +20,7 @@ const getColumns = (now: number) => {
       header: 'Utilisateur',
       enableSorting: false,
       cell: (info) => {
-        const user = info.getValue()
-
-        return (
-          <div className="flex items-center gap-2">
-            <UserAvatar name={user.name} image={user.image} />
-            <span className="font-medium truncate max-w-24">{user.name}</span>
-          </div>
-        )
+        return <UserCell user={info.getValue()} />
       }
     }),
     columnHelper.accessor('prompt', {
@@ -131,33 +123,30 @@ export const AiSearchPage = () => {
   })
 
   return (
-    <Container>
-      <PageHeader title="Recherche IA" />
-      <div className="flex flex-col gap-6 py-6">
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatCard
-            label="Total recherches"
-            value={logsQuery.data.stats.totalCount}
-            icon={<Hash className="size-5" aria-hidden="true" />}
-          />
-          <StatCard
-            label="Aujourd'hui"
-            value={logsQuery.data.stats.todayCount}
-            icon={<Activity className="size-5" aria-hidden="true" />}
-          />
-          <StatCard
-            label="Affichées"
-            value={logsQuery.data.stats.displayedCount}
-            icon={<Search className="size-5" aria-hidden="true" />}
-          />
-          <StatCard
-            label="0 résultat"
-            value={logsQuery.data.stats.zeroResultCount}
-            icon={<CircleX className="size-5" aria-hidden="true" />}
-          />
-        </div>
-        <AdminTable table={table} caption="Logs de recherche IA" />
+    <AdminListPage title="Recherche IA">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard
+          label="Total recherches"
+          value={logsQuery.data.stats.totalCount}
+          icon={<Hash className="size-5" aria-hidden="true" />}
+        />
+        <StatCard
+          label="Aujourd'hui"
+          value={logsQuery.data.stats.todayCount}
+          icon={<Activity className="size-5" aria-hidden="true" />}
+        />
+        <StatCard
+          label="Affichées"
+          value={logsQuery.data.stats.displayedCount}
+          icon={<Search className="size-5" aria-hidden="true" />}
+        />
+        <StatCard
+          label="0 résultat"
+          value={logsQuery.data.stats.zeroResultCount}
+          icon={<CircleX className="size-5" aria-hidden="true" />}
+        />
       </div>
-    </Container>
+      <AdminTable table={table} caption="Logs de recherche IA" />
+    </AdminListPage>
   )
 }

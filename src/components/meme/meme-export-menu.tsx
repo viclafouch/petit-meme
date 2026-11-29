@@ -14,13 +14,10 @@ import {
 } from '~/components/ui/dropdown-menu'
 import { MEME_DERIVED_FORMATS, type MemeDerivedFormat } from '~/constants/bunny'
 import type { MemeExportMode } from '~/constants/meme'
+import { matchIsFormatLocked } from '~/helpers/premium'
 import { cn } from '~/lib/utils'
 
 const MENU_ITEM_CLASS_NAME = 'py-2.5 md:py-1.5'
-
-const matchIsFormatLocked = (format: MemeDerivedFormat, isPremium: boolean) => {
-  return format === 'mp3' && !isPremium
-}
 
 type FormatContentProps = {
   mode: MemeExportMode

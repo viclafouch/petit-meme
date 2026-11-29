@@ -1,12 +1,7 @@
 @reference '../../styles.css';
+@import '../../styles/turn.css';
 
 @layer theme, base, components, utilities;
-
-@keyframes meme-player-spin {
-  to {
-    rotate: 1turn;
-  }
-}
 
 @layer components {
   .meme-player,
@@ -111,7 +106,9 @@
     }
   }
 
-  .meme-player-center {
+  .meme-player-center,
+  .meme-player-paused,
+  .meme-player-loading {
     position: absolute;
     inset: 0;
     margin: auto;
@@ -121,6 +118,19 @@
     height: --spacing(16);
     border-radius: var(--radius-pill);
     background: var(--color-shade);
+
+    & svg {
+      width: --spacing(7);
+      height: --spacing(7);
+    }
+  }
+
+  .meme-player-center .meme-player-center-play,
+  .meme-player-paused svg {
+    margin-inline-start: --spacing(0.75);
+  }
+
+  .meme-player-center {
     opacity: var(--meme-player-controls-opacity);
     pointer-events: var(--meme-player-controls-pointer-events);
     touch-action: manipulation;
@@ -133,13 +143,7 @@
     @apply press;
 
     & svg {
-      width: --spacing(7);
-      height: --spacing(7);
       fill: currentColor;
-    }
-
-    & .meme-player-center-play {
-      margin-inline-start: --spacing(0.75);
     }
 
     &:focus-visible {
@@ -346,25 +350,11 @@
 
   .meme-player-paused,
   .meme-player-loading {
-    position: absolute;
-    inset: 0;
     z-index: var(--z-floating);
-    margin: auto;
-    display: grid;
-    place-items: center;
-    width: --spacing(16);
-    height: --spacing(16);
-    border-radius: var(--radius-pill);
-    background: var(--color-shade);
     -webkit-backdrop-filter: blur(--theme(--blur-sm));
     backdrop-filter: blur(--theme(--blur-sm));
     color: --theme(--color-white);
     pointer-events: none;
-
-    & svg {
-      width: --spacing(7);
-      height: --spacing(7);
-    }
   }
 
   .meme-player-loading {
@@ -375,7 +365,7 @@
     }
 
     & svg {
-      animation: meme-player-spin var(--duration-spin) linear infinite;
+      animation: turn var(--duration-spin) linear infinite;
     }
 
     @variant motion-reduce {
@@ -384,7 +374,6 @@
   }
 
   .meme-player-paused svg {
-    margin-inline-start: --spacing(0.75);
     fill: currentColor;
   }
 }

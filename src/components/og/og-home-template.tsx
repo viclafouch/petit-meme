@@ -1,3 +1,4 @@
+import { OG_BACKGROUND_COLOR, OG_FONT_FAMILY } from '~/constants/og'
 import { m } from '~/paraglide/messages'
 import type { Locale } from '~/paraglide/runtime'
 import andrasArato from './assets/andras-arato.png?inline'
@@ -89,7 +90,10 @@ export const OgHomeTemplate = ({ locale, hostname }: OgHomeTemplateProps) => {
   return (
     <div
       tw="flex flex-col w-full h-full relative"
-      style={{ backgroundColor: '#0a0a0a', fontFamily: 'Bricolage Grotesque' }}
+      style={{
+        backgroundColor: OG_BACKGROUND_COLOR,
+        fontFamily: OG_FONT_FAMILY
+      }}
     >
       <div
         tw="absolute top-0 left-0 right-0 bottom-0 flex"

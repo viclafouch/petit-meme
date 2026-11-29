@@ -1,30 +1,8 @@
 @reference '../../../../../styles.css';
+@import '../../../../../styles/side-rail.css';
+@import '../../../../../styles/turn.css';
 
 @layer theme, base, components, utilities;
-
-@property --category-directory-fade-start {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --category-directory-fade-end {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
-@keyframes category-directory-reveal-fade-start {
-  to {
-    --category-directory-fade-start: var(--category-directory-fade-size);
-  }
-}
-
-@keyframes category-directory-hide-fade-end {
-  from {
-    --category-directory-fade-end: var(--category-directory-fade-size);
-  }
-}
 
 @layer components {
   .memes-library-sidebar {
@@ -38,17 +16,12 @@
       var(--foreground) 8%,
       transparent
     );
-    position: sticky;
-    top: calc(var(--navbar-space) + --spacing(6));
-    height: calc(100svh - var(--navbar-space) - --spacing(12));
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    @apply side-rail side-rail-scroll side-rail-fade;
+    height: var(--side-rail-height);
     margin-inline-start: --spacing(-3);
     padding: --spacing(1) --spacing(2) --spacing(1) --spacing(1);
     scrollbar-color: var(--category-directory-thumb)
       var(--category-directory-track);
-    scrollbar-gutter: stable;
-    scrollbar-width: thin;
 
     @supports not (scrollbar-color: auto) {
       scrollbar-width: auto;
@@ -66,31 +39,6 @@
         border-radius: var(--radius-pill);
         background: var(--category-directory-track);
       }
-    }
-
-    @supports (animation-timeline: scroll()) {
-      --category-directory-fade-size: --spacing(16);
-      scroll-padding-block: var(--category-directory-fade-size);
-      -webkit-mask:
-        linear-gradient(black, black) no-clip subtract,
-        linear-gradient(to bottom, black, transparent) 0 0 / 100%
-          var(--category-directory-fade-start) no-repeat no-clip,
-        linear-gradient(to bottom, transparent, black) 0 100% / 100%
-          var(--category-directory-fade-end) no-repeat no-clip;
-      mask:
-        linear-gradient(black, black) no-clip subtract,
-        linear-gradient(to bottom, black, transparent) 0 0 / 100%
-          var(--category-directory-fade-start) no-repeat no-clip,
-        linear-gradient(to bottom, transparent, black) 0 100% / 100%
-          var(--category-directory-fade-end) no-repeat no-clip;
-      animation:
-        category-directory-reveal-fade-start linear both,
-        category-directory-hide-fade-end linear both;
-      animation-duration: auto;
-      animation-timeline: scroll(self block);
-      animation-range:
-        0 var(--category-directory-fade-size),
-        calc(100% - var(--category-directory-fade-size)) 100%;
     }
   }
 }
@@ -114,12 +62,6 @@
       background: var(--foreground);
       transition: inline-size var(--duration-base) ease-out;
     }
-  }
-}
-
-@keyframes bookmark-demo-turn {
-  to {
-    rotate: 1turn;
   }
 }
 
@@ -228,8 +170,7 @@
       );
 
       @variant motion-safe {
-        animation: bookmark-demo-turn var(--duration-aurora-cycle) linear
-          infinite;
+        animation: turn var(--duration-aurora-cycle) linear infinite;
       }
     }
   }

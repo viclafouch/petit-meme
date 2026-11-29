@@ -1,12 +1,10 @@
-import { CircleAlert } from 'lucide-react'
 import { toast } from 'sonner'
 import type { z } from 'zod'
 import { formOptions, revalidateLogic } from '@tanstack/react-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { FormErrorAlert } from '~/components/form/form-alerts'
+import { TermsConsentLabel } from '~/components/form/terms-consent-label'
 import { useAppForm } from '~/components/form/use-app-form'
-import { useErrorFocus } from '~/components/form/use-error-focus'
-import { Alert, AlertDescription } from '~/components/ui/alert'
 import {
   FormControl,
   FormItem,
@@ -111,126 +109,96 @@ export const ProposalForm = ({
     }
   })
 
-  const errorRef = useErrorFocus(submitMutation.error)
-
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault()
-        void form.handleSubmit()
-      }}
-      noValidate
-      className="flex flex-col gap-4"
-    >
-      <form.AppField
-        name="title"
-        children={(field) => {
-          return (
-            <field.TextField
-              label={m.submit_field_title()}
-              required
-              type="text"
-              placeholder={m.submit_field_title_placeholder()}
-              maxLength={100}
-            />
-          )
-        }}
-      />
-      <form.AppField
-        name="url"
-        children={(field) => {
-          return (
-            <field.ClipboardPasteField
-              label={m.submit_field_link()}
-              required
-              type="url"
-              placeholder={m.submit_field_link_placeholder()}
-            />
-          )
-        }}
-      />
-      <form.Field
-        name="contentLocale"
-        children={(field) => {
-          return (
-            <FormItem error={getFieldErrorMessage(field)}>
-              <FormLabel>{m.submit_field_language()}</FormLabel>
-              <Select
-                items={contentLocaleOptions}
-                value={field.state.value}
-                onValueChange={(value) => {
-                  if (value !== null) {
-                    field.handleChange(value)
-                  }
-                }}
-              >
-                <FormControl render={<SelectTrigger />}>
-                  <SelectValue />
-                </FormControl>
-                <SelectContent>
-                  {contentLocaleOptions.map((option) => {
-                    return (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    )
-                  })}
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )
-        }}
-      />
-      <form.AppField
-        name="acceptTerms"
-        children={(field) => {
-          return (
-            <field.CheckboxField
-              label={
-                <>
-                  {m.submit_accept_terms_prefix()}
-                  <Link
-                    to="/terms-of-use"
-                    className="text-info underline"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {m.submit_terms_link_text()}
-                  </Link>
-                  {m.submit_accept_terms_and()}
-                  <Link
-                    to="/privacy"
-                    className="text-info underline"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {m.submit_privacy_link_text()}
-                  </Link>
-                </>
-              }
-            />
-          )
-        }}
-      />
-      <p className="text-sm text-muted-foreground">
-        {m.submit_pending_count({ remaining })}
-      </p>
-      <LoadingButton
-        isLoading={submitMutation.isPending}
-        type="submit"
-        className="w-full"
-      >
-        {m.submit_submit_button()}
-      </LoadingButton>
-      {submitMutation.error ? (
-        <Alert ref={errorRef} variant="destructive" role="alert" tabIndex={-1}>
-          <CircleAlert aria-hidden="true" />
-          <AlertDescription className="text-destructive-foreground">
-            {getProposalErrorMessage(submitMutation.error)}
-          </AlertDescription>
-        </Alert>
-      ) : null}
-    </form>
+    <form.AppForm>
+      <form.Form className="flex flex-col gap-4">
+        <form.AppField
+          name="title"
+          children={(field) => {
+            return (
+              <field.TextField
+                label={m.submit_field_title()}
+                required
+                type="text"
+                placeholder={m.submit_field_title_placeholder()}
+                maxLength={100}
+              />
+            )
+          }}
+        />
+        <form.AppField
+          name="url"
+          children={(field) => {
+            return (
+              <field.ClipboardPasteField
+                label={m.submit_field_link()}
+                required
+                type="url"
+                placeholder={m.submit_field_link_placeholder()}
+              />
+            )
+          }}
+        />
+        <form.Field
+          name="contentLocale"
+          children={(field) => {
+            return (
+              <FormItem error={getFieldErrorMessage(field)}>
+                <FormLabel>{m.submit_field_language()}</FormLabel>
+                <Select
+                  items={contentLocaleOptions}
+                  value={field.state.value}
+                  onValueChange={(value) => {
+                    if (value !== null) {
+                      field.handleChange(value)
+                    }
+                  }}
+                >
+                  <FormControl render={<SelectTrigger />}>
+                    <SelectValue />
+                  </FormControl>
+                  <SelectContent>
+                    {contentLocaleOptions.map((option) => {
+                      return (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      )
+                    })}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )
+          }}
+        />
+        <form.AppField
+          name="acceptTerms"
+          children={(field) => {
+            return (
+              <field.CheckboxField
+                label={
+                  <TermsConsentLabel prefix={m.submit_accept_terms_prefix()} />
+                }
+              />
+            )
+          }}
+        />
+        <p className="text-sm text-muted-foreground">
+          {m.submit_pending_count({ remaining })}
+        </p>
+        <LoadingButton
+          isLoading={submitMutation.isPending}
+          type="submit"
+          className="w-full"
+        >
+          {m.submit_submit_button()}
+        </LoadingButton>
+        <FormErrorAlert
+          error={submitMutation.error}
+          getMessage={getProposalErrorMessage}
+        />
+      </form.Form>
+    </form.AppForm>
   )
 }

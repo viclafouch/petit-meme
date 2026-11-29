@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { BUNNY_API_VIDEO_STATUS } from '~/constants/bunny'
 import { serverEnv } from '~/env/server.server'
 import { fetchWithZod } from '~/server/http/fetch.server'
 import { checkMemeFileExists } from '~/server/meme/meme-file.server'
@@ -8,8 +9,6 @@ import {
   type BunnyZone,
   runZoneProbe
 } from './lib/bunny-zone-contract'
-
-const API_FINISHED_VIDEO_STATUS = 4
 
 const CANDIDATE_VIDEO_COUNT = 10
 
@@ -32,7 +31,7 @@ const findPlayableVideoId = async () => {
   )
   const finishedVideoIds = items
     .filter((video) => {
-      return video.status === API_FINISHED_VIDEO_STATUS
+      return video.status === BUNNY_API_VIDEO_STATUS.FINISHED
     })
     .map((video) => {
       return video.guid

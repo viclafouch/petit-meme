@@ -1,4 +1,6 @@
 import React from 'react'
+import { useEventListener } from '~/hooks/use-event-listener'
+import { useInertOutside } from '~/hooks/use-inert-outside'
 
 const STAYS_INTERACTIVE = [
   'script',
@@ -6,34 +8,6 @@ const STAYS_INTERACTIVE = [
   '[aria-live]',
   ':has([data-sonner-toaster])'
 ].join(',')
-
-const makeOutsideInert = (dialog: HTMLElement) => {
-  const madeInert: Element[] = []
-  let node = dialog
-
-  while (node.parentElement !== null && node !== document.body) {
-    const parent: HTMLElement = node.parentElement
-
-    for (const sibling of parent.children) {
-      if (
-        sibling !== node &&
-        !sibling.hasAttribute('inert') &&
-        !sibling.matches(STAYS_INTERACTIVE)
-      ) {
-        sibling.setAttribute('inert', '')
-        madeInert.push(sibling)
-      }
-    }
-
-    node = parent
-  }
-
-  return () => {
-    for (const element of madeInert) {
-      element.removeAttribute('inert')
-    }
-  }
-}
 
 const pauseMediaOutside = (dialog: HTMLElement) => {
   for (const media of document.querySelectorAll<HTMLMediaElement>(
@@ -55,38 +29,32 @@ const matchIsFocusInside = (dialog: HTMLElement) => {
   )
 }
 
-export const useSheetDialog = (onClose: () => void) => {
-  const dialogRef = React.useRef<HTMLDialogElement>(null)
-  const handleClose = React.useEffectEvent(onClose)
+type UseSheetDialogParams = {
+  dialog: HTMLDialogElement | null
+  onClose: () => void
+}
+
+export const useSheetDialog = ({ dialog, onClose }: UseSheetDialogParams) => {
+  useInertOutside(dialog, { keepInteractive: STAYS_INTERACTIVE })
 
   React.useEffect(() => {
-    const dialog = dialogRef.current
-
-    if (dialog === null) {
-      return () => {}
+    if (dialog !== null) {
+      pauseMediaOutside(dialog)
     }
+  }, [dialog])
 
-    const restoreOutside = makeOutsideInert(dialog)
-
-    pauseMediaOutside(dialog)
-
-    const handleKeyDown = (event: KeyboardEvent) => {
+  useEventListener({
+    target: globalThis.document,
+    types: 'keydown',
+    onEvent: (event) => {
       if (
+        dialog !== null &&
         event.key === 'Escape' &&
         !event.defaultPrevented &&
         matchIsFocusInside(dialog)
       ) {
-        handleClose()
+        onClose()
       }
     }
-
-    document.addEventListener('keydown', handleKeyDown)
-
-    return () => {
-      restoreOutside()
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [])
-
-  return dialogRef
+  })
 }

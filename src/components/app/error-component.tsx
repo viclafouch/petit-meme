@@ -6,10 +6,10 @@ import {
   Link,
   useRouter
 } from '@tanstack/react-router'
+import { useCaptureException } from '~/components/app/use-capture-exception'
 import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert'
 import { Button, buttonVariants } from '~/components/ui/button'
 import { IS_PRODUCTION } from '~/constants/env'
-import { captureException } from '~/lib/sentry'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 
@@ -20,9 +20,7 @@ export const ErrorComponent = ({ error }: ErrorComponentProps) => {
 
   const queryErrorResetBoundary = useQueryErrorResetBoundary()
 
-  React.useEffect(() => {
-    captureException(error)
-  }, [error])
+  useCaptureException(error)
 
   React.useEffect(() => {
     queryErrorResetBoundary.reset()

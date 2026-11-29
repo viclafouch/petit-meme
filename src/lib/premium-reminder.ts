@@ -1,11 +1,13 @@
 import { PREMIUM_REMINDER_STORAGE_KEY } from '~/constants/plan'
+import {
+  readStorageTimestamp,
+  writeStorageTimestamp
+} from '~/lib/storage-timestamp'
 
 export const snoozePremiumReminder = () => {
-  localStorage.setItem(PREMIUM_REMINDER_STORAGE_KEY, String(Date.now()))
+  writeStorageTimestamp(localStorage, PREMIUM_REMINDER_STORAGE_KEY)
 }
 
 export const readPremiumReminderSnoozedAt = () => {
-  const snoozedAt = localStorage.getItem(PREMIUM_REMINDER_STORAGE_KEY)
-
-  return snoozedAt === null ? null : Number(snoozedAt)
+  return readStorageTimestamp(localStorage, PREMIUM_REMINDER_STORAGE_KEY)
 }

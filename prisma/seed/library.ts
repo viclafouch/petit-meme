@@ -1,9 +1,11 @@
 import { setTimeout as wait } from 'node:timers/promises'
 import { z } from 'zod'
+import { BUNNY_API_VIDEO_STATUS } from '~/constants/bunny'
 import { MEME_ALGOLIA_INCLUDE } from '~/constants/meme'
 import { DAY } from '~/constants/time'
 import { prismaClient } from '~/db/client.server'
 import type { MemeStatus } from '~/db/generated/prisma/enums'
+import { processWithConcurrency } from '~/helpers/promise'
 import { fetchWithZod } from '~/server/http/fetch.server'
 import { replaceAllIndicesWithMemes } from '~/server/meme/meme-index.server'
 import {
@@ -12,7 +14,6 @@ import {
   getBunnyHeaders,
   uploadVideo
 } from '~/server/platforms/bunny.server'
-import { processWithConcurrency } from '../../scripts/lib/concurrency'
 import {
   downloadProductionOriginal,
   type ProductionCategory,
@@ -23,10 +24,9 @@ import {
 const UPLOAD_CONCURRENCY = 3
 const BUNNY_PAGE_SIZE = 1000
 const ENCODING_WAIT = { pollIntervalMs: 10_000, timeoutMs: 2_700_000 } as const
-const BUNNY_STATUS = { finished: 4, error: 5, uploadFailed: 6 } as const
 const BUNNY_FAILED_STATUSES = new Set<number>([
-  BUNNY_STATUS.error,
-  BUNNY_STATUS.uploadFailed
+  BUNNY_API_VIDEO_STATUS.ERROR,
+  BUNNY_API_VIDEO_STATUS.UPLOAD_FAILED
 ])
 
 export const copyCategories = async (categories: ProductionCategory[]) => {
@@ -146,14 +146,14 @@ const markFinishedVideos = async () => {
       bunnyId: {
         in: items
           .filter(({ status }) => {
-            return status === BUNNY_STATUS.finished
+            return status === BUNNY_API_VIDEO_STATUS.FINISHED
           })
           .map(({ guid }) => {
             return guid
           })
       }
     },
-    data: { bunnyStatus: BUNNY_STATUS.finished }
+    data: { bunnyStatus: BUNNY_API_VIDEO_STATUS.FINISHED }
   })
 }
 
@@ -166,7 +166,7 @@ export const waitForEncodedVideos = async () => {
 
     // oxlint-disable-next-line no-await-in-loop -- polling waits for Bunny between rounds
     const encodingCount = await prismaClient.video.count({
-      where: { bunnyStatus: { not: BUNNY_STATUS.finished } }
+      where: { bunnyStatus: { not: BUNNY_API_VIDEO_STATUS.FINISHED } }
     })
 
     if (encodingCount === 0) {

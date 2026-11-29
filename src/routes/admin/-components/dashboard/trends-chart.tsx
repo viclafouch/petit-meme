@@ -230,13 +230,11 @@ export const TrendsChart = ({ data, period }: TrendsChartProps) => {
 
   const totals = computeMetricTotals(data)
 
-  const definition = React.useMemo(() => {
-    return defineTrendsChart({
-      rows: toTrendRows(data, hiddenMetrics),
-      period,
-      locale
-    })
-  }, [data, hiddenMetrics, period, locale])
+  const definition = defineTrendsChart({
+    rows: toTrendRows(data, hiddenMetrics),
+    period,
+    locale
+  })
 
   const handleLegendClick = (metricKey: MetricKey) => {
     setHiddenMetrics((prev) => {

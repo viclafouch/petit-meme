@@ -13,11 +13,13 @@ import { prismaClient } from '~/db/client.server'
 import type { Prisma } from '~/db/generated/prisma/client'
 import { MemeStatus } from '~/db/generated/prisma/enums'
 import { serverEnv } from '~/env/server.server'
+import { toErrorText } from '~/helpers/error'
+import { processWithConcurrency } from '~/helpers/promise'
 import {
   checkMemeFileExists,
   uploadMemeFile
 } from '~/server/meme/meme-file.server'
-import { countResults, processWithConcurrency } from './lib/concurrency'
+import { countResults } from './lib/concurrency'
 import { logEnvironmentInfo } from './lib/env-guard'
 import { downloadOriginalVideo } from './lib/original-video'
 
@@ -309,8 +311,7 @@ const runUpload = async (options: ParsedOptions) => {
 
         return result
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error)
-        console.error(`${prefix} FAILED: ${message}`)
+        console.error(`${prefix} FAILED: ${toErrorText(error)}`)
 
         return 'error'
       }
@@ -374,8 +375,7 @@ const main = async () => {
         return result
       } catch (error) {
         const prefix = formatProgress(index, memes.length, meme.video.bunnyId)
-        const message = error instanceof Error ? error.message : String(error)
-        console.error(`${prefix} FAILED: ${message}`)
+        console.error(`${prefix} FAILED: ${toErrorText(error)}`)
 
         return 'error'
       }

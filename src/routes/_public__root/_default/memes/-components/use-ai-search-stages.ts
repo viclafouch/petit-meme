@@ -6,6 +6,8 @@ import {
   AI_SEARCH_STAGE_MIN_DELAY_MS
 } from '~/constants/ai-search'
 import { getRandomFloatInRange } from '~/helpers/number'
+import { useAdjustStateOnChange } from '~/hooks/use-adjust-state-on-change'
+import { useTimeout } from '~/hooks/use-timeout'
 
 export type Stage = {
   key: (typeof AI_SEARCH_STAGE_KEYS)[number]
@@ -28,7 +30,7 @@ const LAST_STAGE_INDEX = INITIAL_STAGES.length - 1
 
 const COMPLETED_INDEX = INITIAL_STAGES.length
 
-function buildStages(activeIndex: number): readonly Stage[] {
+const buildStages = (activeIndex: number): readonly Stage[] => {
   return INITIAL_STAGES.map((stage, index) => {
     if (index < activeIndex) {
       return { ...stage, status: 'completed' }
@@ -42,61 +44,47 @@ function buildStages(activeIndex: number): readonly Stage[] {
   })
 }
 
-function getRandomStageDelay() {
+const getRandomStageDelay = () => {
   return getRandomFloatInRange(
     AI_SEARCH_STAGE_MIN_DELAY_MS,
     AI_SEARCH_STAGE_MAX_DELAY_MS
   )
 }
 
-export function useAiSearchStages(isPending: boolean): StagesState {
+export const useAiSearchStages = (isPending: boolean): StagesState => {
   const [activeIndex, setActiveIndex] = React.useState(
     isPending ? 0 : IDLE_INDEX
   )
-  const [previousIsPending, setPreviousIsPending] = React.useState(isPending)
 
-  if (isPending !== previousIsPending) {
-    setPreviousIsPending(isPending)
-
+  useAdjustStateOnChange(isPending, () => {
     if (isPending) {
       setActiveIndex(0)
     } else if (activeIndex === LAST_STAGE_INDEX) {
       setActiveIndex(COMPLETED_INDEX)
     }
-  }
+  })
 
-  React.useEffect(() => {
-    const isAdvancing = activeIndex >= 0 && activeIndex < LAST_STAGE_INDEX
-    const isWaitingToComplete = activeIndex === LAST_STAGE_INDEX && !isPending
+  const isAdvancing = activeIndex >= 0 && activeIndex < LAST_STAGE_INDEX
+  const isWaitingToComplete = activeIndex === LAST_STAGE_INDEX && !isPending
 
-    if (!isAdvancing && !isWaitingToComplete) {
-      return
-    }
-
-    const stageTimer = setTimeout(() => {
+  useTimeout({
+    callback: () => {
       setActiveIndex((previousIndex) => {
         return previousIndex + 1
       })
-    }, getRandomStageDelay())
+    },
+    delayMs: getRandomStageDelay,
+    isEnabled: isAdvancing || isWaitingToComplete,
+    resetKey: `${activeIndex}:${isPending}`
+  })
 
-    return () => {
-      clearTimeout(stageTimer)
-    }
-  }, [activeIndex, isPending])
-
-  React.useEffect(() => {
-    if (activeIndex !== COMPLETED_INDEX) {
-      return
-    }
-
-    const hideTimer = setTimeout(() => {
+  useTimeout({
+    callback: () => {
       setActiveIndex(IDLE_INDEX)
-    }, AI_SEARCH_STAGE_LINGER_MS)
-
-    return () => {
-      clearTimeout(hideTimer)
-    }
-  }, [activeIndex])
+    },
+    delayMs: AI_SEARCH_STAGE_LINGER_MS,
+    isEnabled: activeIndex === COMPLETED_INDEX
+  })
 
   const reset = () => {
     setActiveIndex(IDLE_INDEX)

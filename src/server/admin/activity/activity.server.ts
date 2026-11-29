@@ -1,6 +1,7 @@
 import { createServerOnlyFn } from '@tanstack/react-start'
 import { PAGE_SIZE } from '~/constants/admin'
 import { DAY } from '~/constants/time'
+import { USER_CONTACT_SELECT } from '~/constants/user'
 import { prismaClient } from '~/db/client.server'
 import type { Prisma } from '~/db/generated/prisma/client'
 import { ActivityEventType } from '~/db/generated/prisma/enums'
@@ -28,7 +29,7 @@ export const ACTIVITY_ROW_SELECT = {
   country: true,
   metadata: true,
   format: true,
-  user: { select: { id: true, name: true, email: true, image: true } },
+  user: { select: USER_CONTACT_SELECT },
   meme: { select: { id: true, title: true } }
 } as const satisfies Prisma.ActivityEventSelect
 

@@ -6,25 +6,13 @@ import {
 import { isBannerDismissed } from '~/lib/banner-dismissal'
 import { getLocaleSuggestion } from '~/lib/locale-suggestion'
 import { getLocale } from '~/paraglide/runtime'
-import { listBookmarkIdsQueryOpts } from '~/queries/bookmark'
 import { listCategoriesQueryOpts } from '~/queries/category'
-import { getPremiumSubscriptionQueryOpts } from '~/queries/subscription'
+import { warmUserQueries } from '~/queries/user'
 import { PublicLayout } from './-components/public-layout'
 
 export const Route = createFileRoute('/_public__root')({
   loader: async ({ context }) => {
-    if (context.user) {
-      void Promise.allSettled([
-        context.queryClient.query({
-          ...listBookmarkIdsQueryOpts(),
-          staleTime: 'static'
-        }),
-        context.queryClient.query({
-          ...getPremiumSubscriptionQueryOpts(),
-          staleTime: 'static'
-        })
-      ])
-    }
+    warmUserQueries(context)
 
     await context.queryClient.query({
       ...listCategoriesQueryOpts(getLocale()),

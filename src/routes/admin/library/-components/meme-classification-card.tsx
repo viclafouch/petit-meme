@@ -20,12 +20,12 @@ import {
 import {
   Field,
   FieldDescription,
-  FieldError,
   FieldGroup,
   FieldLabel
 } from '~/components/ui/field'
 import { Input } from '~/components/ui/input'
-import { matchIsFieldInvalid } from '~/lib/form'
+import { InvalidFieldError } from '~/routes/admin/-components/invalid-field-error'
+import { getFieldA11y } from '~/routes/admin/-lib/field-a11y'
 import { MemeSectionTitle } from './meme-section-title'
 import type { MemeFormApi, useMemeForm } from './use-meme-form'
 
@@ -91,7 +91,7 @@ export const MemeClassificationCard = ({
           <form.Field
             name="categoryIds"
             children={(field) => {
-              const isInvalid = matchIsFieldInvalid(field)
+              const { isInvalid, controlProps } = getFieldA11y(field)
 
               return (
                 <Field data-invalid={isInvalid}>
@@ -120,10 +120,7 @@ export const MemeClassificationCard = ({
                               })}
                               <ComboboxChipsInput
                                 id={CATEGORIES_FIELD_ID}
-                                aria-invalid={isInvalid}
-                                aria-describedby={
-                                  isInvalid ? `${field.name}-error` : undefined
-                                }
+                                {...controlProps}
                                 placeholder={
                                   categoryIds.length > 0
                                     ? undefined
@@ -153,12 +150,7 @@ export const MemeClassificationCard = ({
                       </ComboboxList>
                     </ComboboxContent>
                   </Combobox>
-                  {isInvalid ? (
-                    <FieldError
-                      id={`${field.name}-error`}
-                      errors={field.state.meta.errors}
-                    />
-                  ) : null}
+                  <InvalidFieldError field={field} />
                 </Field>
               )
             }}
@@ -166,7 +158,12 @@ export const MemeClassificationCard = ({
           <form.Field
             name="tweetUrl"
             children={(field) => {
-              const isInvalid = matchIsFieldInvalid(field)
+              const { isInvalid, descriptionId, controlProps } = getFieldA11y(
+                field,
+                {
+                  hasDescription: true
+                }
+              )
 
               return (
                 <Field data-invalid={isInvalid}>
@@ -182,27 +179,17 @@ export const MemeClassificationCard = ({
                     spellCheck={false}
                     autoCapitalize="none"
                     placeholder="https://x.com/..."
-                    aria-invalid={isInvalid}
-                    aria-describedby={
-                      isInvalid
-                        ? `${field.name}-description ${field.name}-error`
-                        : `${field.name}-description`
-                    }
+                    {...controlProps}
                     value={field.state.value ?? ''}
                     onBlur={field.handleBlur}
                     onChange={(event) => {
                       field.handleChange(event.target.value)
                     }}
                   />
-                  <FieldDescription id={`${field.name}-description`}>
+                  <FieldDescription id={descriptionId}>
                     Optionnel. Rempli tout seul pour un import depuis X.
                   </FieldDescription>
-                  {isInvalid ? (
-                    <FieldError
-                      id={`${field.name}-error`}
-                      errors={field.state.meta.errors}
-                    />
-                  ) : null}
+                  <InvalidFieldError field={field} />
                 </Field>
               )
             }}

@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { PRIVATE_QUERY_META } from '~/constants/query'
-import { MINUTE } from '~/constants/time'
+import { TWO_MINUTES_MS } from '~/constants/time'
 import { listAdminAiSearchLogs } from '~/server/admin/ai-search/ai-search.functions'
 
 export const listAdminAiSearchLogsQueryOpts = () => {
@@ -10,7 +10,7 @@ export const listAdminAiSearchLogsQueryOpts = () => {
     queryFn: () => {
       return listAdminAiSearchLogs()
     },
-    staleTime: 2 * MINUTE
+    staleTime: TWO_MINUTES_MS
   })
 }
 

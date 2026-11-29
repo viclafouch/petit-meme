@@ -3,6 +3,7 @@ import { getRouteApi, Link, Navigate } from '@tanstack/react-router'
 import { CreateNewPasswordForm } from '~/components/auth/create-new-password-form'
 import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert'
 import { m } from '~/paraglide/messages'
+import { AuthCard } from './auth-card'
 
 const createNewPasswordRouteApi = getRouteApi(
   '/_public__root/_default/password/create-new'
@@ -35,10 +36,8 @@ export const CreateNewPasswordPage = () => {
   }
 
   return (
-    <div className="flex justify-center">
-      <div className="min-w-md border-muted bg-background flex w-full max-w-sm flex-col items-center gap-y-4 rounded-md border px-6 py-8 shadow-md">
-        <CreateNewPasswordForm token={search.token} />
-      </div>
-    </div>
+    <AuthCard>
+      <CreateNewPasswordForm token={search.token} />
+    </AuthCard>
   )
 }

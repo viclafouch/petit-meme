@@ -539,6 +539,7 @@
     system-ui, sans-serif;
   --text-3xs: 0.5rem;
   --text-2xs: 0.625rem;
+  --text-caption: 0.6875rem;
   --animate-background-shine: background-shine 2s linear infinite;
   --animate-aurora-drift: aurora-drift linear infinite;
 
@@ -605,6 +606,24 @@
 @utility max-h-dialog {
   max-height: calc(100dvh - 2rem);
 }
+@utility hover-preview {
+  display: none;
+  opacity: 0;
+  transition:
+    opacity var(--duration-base) ease-out,
+    display var(--duration-base) allow-discrete;
+}
+@utility hover-preview-shown {
+  display: block;
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+@utility min-h-content-screen {
+  min-height: calc(100svh - var(--navbar-space) - var(--tab-bar-space));
+}
 @utility max-h-sticky-aside {
   max-height: calc(100dvh - 5rem);
 }
@@ -616,9 +635,6 @@
 }
 @utility grid-cols-detail-aside {
   grid-template-columns: minmax(0, 1fr) 22rem;
-}
-@utility grid-cols-meme-page {
-  grid-template-columns: auto 18.75rem;
 }
 @utility chart-tooltip-popover {
   --ts-chart-tooltip-background: var(--popover);
@@ -636,24 +652,11 @@
   --tw-leading: 1.2;
   line-height: 1.2;
 }
-@utility text-caption {
-  font-size: 0.6875rem;
-}
 @utility rounded-swatch {
   border-radius: 2px;
 }
 @utility interpolate-size-keywords {
   interpolate-size: allow-keywords;
-}
-@utility video-filter-transition {
-  & video {
-    transition-property: filter;
-    transition-timing-function: var(
-      --tw-ease,
-      var(--default-transition-timing-function)
-    );
-    transition-duration: var(--tw-duration, var(--default-transition-duration));
-  }
 }
 @utility shine-gradient-light {
   background-image: linear-gradient(110deg, #fff, 45%, #fffbeb, 55%, #fff);
@@ -828,9 +831,6 @@
 }
 @utility max-h-banner {
   max-height: calc(100dvh - 2.5rem);
-}
-@utility text-banner {
-  font-size: 0.8125rem;
 }
 @utility pb-banner-safe {
   padding-bottom: calc(var(--banner-gap) + env(safe-area-inset-bottom));
@@ -1011,19 +1011,15 @@ input:autofill {
   .pill-veil {
     background: var(--color-veil);
     color: var(--color-veil-text);
-
-    @variant mouse {
-      &:hover:not(:disabled) {
-        background: var(--color-veil-strong);
-        color: --theme(--color-white);
-      }
-    }
   }
 
   .pill-quiet {
     background: transparent;
     color: var(--color-veil-text-muted);
+  }
 
+  .pill-veil,
+  .pill-quiet {
     @variant mouse {
       &:hover:not(:disabled) {
         background: var(--color-veil-strong);

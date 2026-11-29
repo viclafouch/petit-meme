@@ -3,11 +3,9 @@ import dotenv from 'dotenv'
 import { Pool } from 'pg'
 import { z } from 'zod'
 import { PrismaPg } from '@prisma/adapter-pg'
-import { ORIGINAL_ACCESS_HEADER } from '~/constants/bunny'
-import { FIVE_MINUTES_IN_SECONDS, SECOND } from '~/constants/time'
 import { type Prisma, PrismaClient } from '~/db/generated/prisma/client'
 import { serverEnv } from '~/env/server.server'
-import { signVideoFileUrl } from '~/server/platforms/bunny-token.server'
+import { fetchSignedOriginal } from '~/server/platforms/bunny.server'
 
 const PRODUCTION_ENV_FILE = '.env.production'
 const READ_TIMEOUT_MS = 60_000
@@ -117,16 +115,12 @@ export const downloadProductionOriginal = async (
   source: ProductionSource,
   bunnyId: string
 ) => {
-  const url = await signVideoFileUrl({
+  const response = await fetchSignedOriginal({
     hostname: source.VITE_BUNNY_HOSTNAME,
-    videoId: bunnyId,
-    file: 'original',
     securityKey: source.BUNNY_TOKEN_AUTH_KEY,
-    expiresAt: Math.floor(Date.now() / SECOND) + FIVE_MINUTES_IN_SECONDS
-  })
-  const response = await fetch(url, {
-    headers: { [ORIGINAL_ACCESS_HEADER]: source.BUNNY_ORIGINAL_ACCESS_KEY },
-    signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS)
+    originalAccessKey: source.BUNNY_ORIGINAL_ACCESS_KEY,
+    videoId: bunnyId,
+    init: { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) }
   })
 
   if (!response.ok) {

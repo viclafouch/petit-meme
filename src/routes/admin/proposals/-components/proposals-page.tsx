@@ -6,8 +6,6 @@ import { CONTENT_LOCALE_FLAGS, FLAG_ICON_CLASS } from '~/components/icon/flags'
 import { XTwitterIcon } from '~/components/icon/x-twitter'
 import { YoutubeIcon } from '~/components/icon/youtube'
 import { Badge } from '~/components/ui/badge'
-import { Container } from '~/components/ui/container'
-import { UserAvatar } from '~/components/user/user-avatar'
 import { INITIAL_PAGINATION } from '~/constants/admin'
 import { PROPOSAL_STATUS_BADGE_VARIANT } from '~/constants/meme-proposal'
 import {
@@ -15,11 +13,12 @@ import {
   type MemeProposalUrlType
 } from '~/db/generated/prisma/enums'
 import { listAdminProposalsQueryOpts } from '~/queries/admin/proposal'
+import { AdminListPage } from '~/routes/admin/-components/admin-list-page'
 import { AdminTable } from '~/routes/admin/-components/admin-table'
 import { FilterTab } from '~/routes/admin/-components/filter-tab'
 import { FilterTabs } from '~/routes/admin/-components/filter-tabs'
-import { PageHeader } from '~/routes/admin/-components/page-header'
 import { RelativeDateTooltip } from '~/routes/admin/-components/relative-date-tooltip'
+import { UserCell } from '~/routes/admin/-components/user-cell'
 import { createAppColumnHelper, useAppTable } from '~/routes/admin/-lib/table'
 import { ProposalActionsCell } from '~/routes/admin/proposals/-components/proposal-actions-cell'
 import type { AdminProposal } from '~/server/admin/proposal/proposal.functions'
@@ -58,14 +57,7 @@ const getColumns = (now: number) => {
       header: 'Utilisateur',
       enableSorting: false,
       cell: (info) => {
-        const user = info.getValue()
-
-        return (
-          <div className="flex items-center gap-2">
-            <UserAvatar name={user.name} image={user.image} />
-            <span className="font-medium truncate max-w-24">{user.name}</span>
-          </div>
-        )
+        return <UserCell user={info.getValue()} />
       }
     }),
     columnHelper.accessor('title', {
@@ -217,22 +209,19 @@ export const ProposalsPage = () => {
   })
 
   return (
-    <Container>
-      <PageHeader title="Propositions" />
-      <div className="flex flex-col gap-6 py-6">
-        <StatusFilterTabs
-          currentStatus={proposalStatus ?? 'all'}
-          statusCounts={{
-            ...proposalsQuery.data.statusCounts,
-            all: allCount
-          }}
-        />
-        {proposalsQuery.data.proposals.length > 0 ? (
-          <AdminTable table={table} caption="Liste des propositions" />
-        ) : (
-          <EmptyState hasFilter={proposalStatus !== undefined} />
-        )}
-      </div>
-    </Container>
+    <AdminListPage title="Propositions">
+      <StatusFilterTabs
+        currentStatus={proposalStatus ?? 'all'}
+        statusCounts={{
+          ...proposalsQuery.data.statusCounts,
+          all: allCount
+        }}
+      />
+      {proposalsQuery.data.proposals.length > 0 ? (
+        <AdminTable table={table} caption="Liste des propositions" />
+      ) : (
+        <EmptyState hasFilter={proposalStatus !== undefined} />
+      )}
+    </AdminListPage>
   )
 }

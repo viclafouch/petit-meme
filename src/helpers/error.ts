@@ -54,3 +54,7 @@ export const getErrorMessage = (error: unknown) => {
 export const matchIsRateLimitError = (error: unknown) => {
   return getAppErrorCode(error) === 'RATE_LIMITED'
 }
+
+export const toErrorText = (error: unknown) => {
+  return error instanceof Error ? error.message : String(error)
+}

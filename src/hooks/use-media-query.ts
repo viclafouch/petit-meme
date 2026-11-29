@@ -1,4 +1,5 @@
 import React from 'react'
+import { subscribeToMediaQuery } from '~/lib/media-query'
 
 const getServerSnapshot = () => {
   return false
@@ -6,12 +7,7 @@ const getServerSnapshot = () => {
 
 export const useMediaQuery = (query: string) => {
   const subscribe = (onStoreChange: () => void) => {
-    const mediaQueryList = window.matchMedia(query)
-    mediaQueryList.addEventListener('change', onStoreChange)
-
-    return () => {
-      mediaQueryList.removeEventListener('change', onStoreChange)
-    }
+    return subscribeToMediaQuery(query, onStoreChange)
   }
 
   const getSnapshot = () => {

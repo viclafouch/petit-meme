@@ -1,15 +1,15 @@
-import { toast } from 'sonner'
 import { useMutation } from '@tanstack/react-query'
 import { useRouteContext } from '@tanstack/react-router'
 import { useExportFollowUp } from '~/components/meme/use-export-follow-up'
 import { useIsPremium } from '~/components/premium/use-is-premium'
 import type { MemeDerivedFormat } from '~/constants/bunny'
 import type { MemeExportMode } from '~/constants/meme'
-import { getErrorMessage } from '~/helpers/error'
+import { matchIsFormatLocked } from '~/helpers/premium'
 import type { InsightsTracking } from '~/lib/algolia-insights'
 import { exportMeme, type ExportableMeme } from '~/lib/meme-export'
 import { snoozePremiumReminder } from '~/lib/premium-reminder'
 import { captureWithFeature } from '~/lib/sentry'
+import { toastPromise } from '~/lib/toast'
 import { m } from '~/paraglide/messages'
 import { useDialogStore } from '~/stores/dialog.store'
 
@@ -23,7 +23,7 @@ type MemeExportRequest = {
   format: MemeDerivedFormat
 }
 
-export const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
+const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
   const dialogStore = useDialogStore()
   const { user } = useRouteContext({ from: '__root__' })
   const isPremium = useIsPremium()
@@ -41,10 +41,7 @@ export const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
         format,
         tracking,
         onFileRequested: (filePromise) => {
-          toast.promise(filePromise, {
-            loading: m.common_loading(),
-            error: getErrorMessage
-          })
+          void toastPromise(filePromise, { loading: m.common_loading() })
         }
       })
     },
@@ -63,7 +60,7 @@ export const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
       return
     }
 
-    if (format === 'mp3' && !isPremium) {
+    if (matchIsFormatLocked(format, isPremium)) {
       snoozePremiumReminder()
       dialogStore.actions.showDialog('audio-upsell', { meme, mode, tracking })
 
@@ -77,4 +74,23 @@ export const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
     trigger,
     isPending: exportMutation.isPending
   }
+}
+
+export const useMemeExports = ({
+  queryID
+}: Pick<UseMemeExportParams, 'queryID'> = {}) => {
+  const share = useMemeExport({ mode: 'share', queryID })
+  const download = useMemeExport({ mode: 'download', queryID })
+
+  const trigger = (
+    mode: MemeExportMode,
+    meme: ExportableMeme,
+    format: MemeDerivedFormat
+  ) => {
+    const exportMutation = mode === 'share' ? share : download
+
+    exportMutation.trigger(meme, format)
+  }
+
+  return { share, download, trigger }
 }

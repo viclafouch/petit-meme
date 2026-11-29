@@ -13,19 +13,21 @@ export const PREMIUM_SUBSCRIPTION_WHERE = {
   status: { in: [...PREMIUM_SUBSCRIPTION_STATUSES] }
 } as const satisfies Prisma.SubscriptionWhereInput
 
+export const SUBSCRIPTION_STATE_SELECT = {
+  status: true,
+  billingInterval: true,
+  periodEnd: true,
+  cancelAt: true,
+  cancelAtPeriodEnd: true,
+  endedAt: true
+} as const satisfies Prisma.SubscriptionSelect
+
 export const findPremiumSubscription = createServerOnlyFn(
   async (userId: User['id']) => {
     return prismaClient.subscription.findFirst({
       where: { ...PREMIUM_SUBSCRIPTION_WHERE, referenceId: userId },
       orderBy: { periodEnd: 'desc' },
-      select: {
-        status: true,
-        billingInterval: true,
-        periodEnd: true,
-        cancelAt: true,
-        cancelAtPeriodEnd: true,
-        endedAt: true
-      }
+      select: SUBSCRIPTION_STATE_SELECT
     })
   }
 )

@@ -3,14 +3,16 @@ import { Download, Play, Share2 } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { MemeExportPanel } from '~/components/meme/meme-export-panel'
 import { ToggleBookmarkButton } from '~/components/meme/toggle-bookmark-button'
-import { useMediaSession } from '~/components/meme/use-media-session'
-import { useMemeExport } from '~/components/meme/use-meme-export'
+import { useMemeExports } from '~/components/meme/use-meme-export'
 import { type SignedStream, useMemeHls } from '~/components/meme/use-meme-hls'
+import { useMemeMediaSession } from '~/components/meme/use-meme-media-session'
 import { useRegisterMemeView } from '~/components/meme/use-register-meme-view'
-import { useScreenWakeLock } from '~/components/meme/use-screen-wake-lock'
 import { VideoPlaybackError } from '~/components/meme/video-playback-error'
 import { LoadingSpinner } from '~/components/ui/spinner'
 import type { MemeWithVideo } from '~/constants/meme'
+import { useEventListener } from '~/hooks/use-event-listener'
+import { useScreenWakeLock } from '~/hooks/use-screen-wake-lock'
+import { useVideoState } from '~/hooks/use-video-state'
 import { cn } from '~/lib/utils'
 import {
   matchIsVideoBuffered,
@@ -29,7 +31,6 @@ import {
   playReel,
   type ReelsSound
 } from '~/routes/reels/-lib/reels-playback'
-import { useVideoState } from '~/routes/reels/-lib/use-video-state'
 import { ReelProgress } from './reel-progress'
 
 export type ReelLoading = VideoBuffering | 'poster'
@@ -108,8 +109,7 @@ export const Reel = ({
     isEnabled: loading !== 'poster'
   })
   const videoState = useVideoState(video)
-  const shareMutation = useMemeExport({ mode: 'share' })
-  const downloadMutation = useMemeExport({ mode: 'download' })
+  const memeExports = useMemeExports()
   const shouldPlay = isActive && isOnScreen && !isPausedByUser
   const isWaiting = shouldPlay && videoState !== 'playing'
 
@@ -118,7 +118,7 @@ export const Reel = ({
   }
 
   useRegisterMemeView({ memeId: meme.id, video, enabled: isActive })
-  useMediaSession({
+  useMemeMediaSession({
     video,
     isActive,
     meme,
@@ -143,26 +143,18 @@ export const Reel = ({
     }
   }, [video, sound])
 
-  React.useEffect(() => {
-    if (!video) {
-      return () => {}
-    }
-
-    const fitVideoBoxToPicture = () => {
-      if (video.videoHeight > 0) {
+  useEventListener({
+    target: video,
+    types: 'resize',
+    onEvent: () => {
+      if (video && video.videoHeight > 0) {
         video.style.setProperty(
           '--video-ratio',
           String(video.videoWidth / video.videoHeight)
         )
       }
     }
-
-    video.addEventListener('resize', fitVideoBoxToPicture)
-
-    return () => {
-      video.removeEventListener('resize', fitVideoBoxToPicture)
-    }
-  }, [video])
+  })
 
   React.useEffect(() => {
     if (!video) {
@@ -221,31 +213,24 @@ export const Reel = ({
     }
   }, [video, meme.id])
 
-  React.useEffect(() => {
-    if (!video || !isActive || videoState !== 'playing') {
-      return () => {}
-    }
+  const isFollowingBuffer = isActive && videoState === 'playing'
 
-    const reportWhenBuffered = () => {
-      if (matchIsVideoBuffered(video)) {
+  React.useEffect(() => {
+    if (video && isFollowingBuffer && matchIsVideoBuffered(video)) {
+      onBuffered(index)
+    }
+  }, [video, isFollowingBuffer, index, onBuffered])
+
+  useEventListener({
+    target: video,
+    types: ['progress', 'timeupdate'],
+    isEnabled: isFollowingBuffer,
+    onEvent: () => {
+      if (video && matchIsVideoBuffered(video)) {
         onBuffered(index)
       }
     }
-
-    const abortController = new AbortController()
-
-    reportWhenBuffered()
-
-    for (const eventName of ['progress', 'timeupdate'] as const) {
-      video.addEventListener(eventName, reportWhenBuffered, {
-        signal: abortController.signal
-      })
-    }
-
-    return () => {
-      abortController.abort()
-    }
-  }, [video, isActive, videoState, index, onBuffered])
+  })
 
   const pauseLabel = isPausedByUser ? m.meme_play_video() : m.meme_pause_video()
   const tapLabel = sound === 'blocked' ? m.meme_unmute() : pauseLabel
@@ -313,9 +298,9 @@ export const Reel = ({
           <MemeExportPanel
             mode="share"
             meme={meme}
-            isPending={shareMutation.isPending}
+            isPending={memeExports.share.isPending}
             onExport={(format) => {
-              shareMutation.trigger(meme, format)
+              memeExports.share.trigger(meme, format)
             }}
             render={
               <button
@@ -330,9 +315,9 @@ export const Reel = ({
           <MemeExportPanel
             mode="download"
             meme={meme}
-            isPending={downloadMutation.isPending}
+            isPending={memeExports.download.isPending}
             onExport={(format) => {
-              downloadMutation.trigger(meme, format)
+              memeExports.download.trigger(meme, format)
             }}
             render={
               <button

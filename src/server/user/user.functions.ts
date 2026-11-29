@@ -8,10 +8,11 @@ import {
 } from '~/constants/avatar'
 import { HTTP_STATUS } from '~/constants/http'
 import { LOCALE_SCHEMA } from '~/constants/locale'
+import { MEME_TRANSLATION_SELECT } from '~/constants/meme'
 import { RATE_LIMIT_UPDATE_AVATAR } from '~/constants/rate-limit'
 import { prismaClient } from '~/db/client.server'
 import { matchIsAvatarPath, resolveAvatar } from '~/helpers/avatar'
-import { resolveMemeTranslation } from '~/helpers/i18n-content'
+import { localizeMeme } from '~/helpers/i18n-content'
 import { authLogger } from '~/lib/logger'
 import { getLocale } from '~/paraglide/runtime'
 import { userRequiredMiddleware } from '~/server/auth/auth.middleware'
@@ -154,9 +155,7 @@ export const exportUserData = createServerFn({ method: 'GET' })
                   title: true,
                   description: true,
                   contentLocale: true,
-                  translations: {
-                    select: { locale: true, title: true, description: true }
-                  }
+                  translations: { select: MEME_TRANSLATION_SELECT }
                 }
               }
             }
@@ -217,14 +216,7 @@ export const exportUserData = createServerFn({ method: 'GET' })
       accounts,
       sessions,
       bookmarks: bookmarks.map(({ meme, createdAt }) => {
-        const { title } = resolveMemeTranslation({
-          translations: meme.translations,
-          contentLocale: meme.contentLocale,
-          requestedLocale: locale,
-          fallback: meme
-        })
-
-        return { memeTitle: title, createdAt }
+        return { memeTitle: localizeMeme(meme, locale).title, createdAt }
       }),
       subscriptions,
       studioGenerations,

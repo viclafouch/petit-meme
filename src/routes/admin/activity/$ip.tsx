@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ACTIVITY_PAGE_SCHEMA } from '~/constants/activity'
+import { buildAdminPageHead } from '~/lib/seo/meta'
 import { getAdminVisitorQueryOpts } from '~/queries/admin/visitor'
 import { VisitorPage } from '~/routes/admin/activity/-components/visitor-page'
 
@@ -15,6 +16,6 @@ export const Route = createFileRoute('/admin/activity/$ip')({
     return { crumb: params.ip }
   },
   head: ({ params }) => {
-    return { meta: [{ title: `Admin Petit Meme - ${params.ip}` }] }
+    return buildAdminPageHead(params.ip)
   }
 })

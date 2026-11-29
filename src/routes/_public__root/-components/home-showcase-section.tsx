@@ -23,7 +23,7 @@ export const HomeShowcaseSection = ({
   return (
     <section
       aria-labelledby={headingId}
-      className="relative isolate grid min-h-[calc(100svh-var(--navbar-space)-var(--tab-bar-space))] items-center gap-14 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-20 lg:py-12"
+      className="relative isolate grid min-h-content-screen items-center gap-14 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-20 lg:py-12"
     >
       <span
         aria-hidden="true"

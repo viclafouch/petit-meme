@@ -3,7 +3,8 @@ import {
   ORIGINAL_ACCESS_HEADER
 } from '~/constants/bunny'
 import { HTTP_STATUS } from '~/constants/http'
-import { FIVE_MINUTES_IN_SECONDS, SECOND } from '~/constants/time'
+import { FIVE_MINUTES_IN_SECONDS } from '~/constants/time'
+import { toUnixSeconds } from '~/helpers/date'
 import {
   signVideoFileUrl,
   signVideoPlaybackUrl
@@ -50,7 +51,7 @@ const buildImagesZoneUrl = (zone: BunnyZone, file: string) => {
 }
 
 const getExpiresAt = () => {
-  return Math.floor(Date.now() / SECOND) + FIVE_MINUTES_IN_SECONDS
+  return toUnixSeconds(new Date()) + FIVE_MINUTES_IN_SECONDS
 }
 
 const signPlaybackUrl = (zone: BunnyZone, file: string) => {

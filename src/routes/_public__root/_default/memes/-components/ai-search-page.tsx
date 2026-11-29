@@ -50,8 +50,9 @@ export const AiSearchPage = () => {
   const { user } = useRouteContext({ from: '__root__' })
   const queryClient = useQueryClient()
 
+  const quotaQueryOpts = getAiSearchQuotaQueryOpts()
   const quotaQuery = useQuery({
-    ...getAiSearchQuotaQueryOpts(),
+    ...quotaQueryOpts,
     enabled: Boolean(user)
   })
 
@@ -61,10 +62,7 @@ export const AiSearchPage = () => {
       return searchMemesWithAi({ data })
     },
     onSuccess: (result) => {
-      queryClient.setQueryData(
-        getAiSearchQuotaQueryOpts().queryKey,
-        result.quota
-      )
+      queryClient.setQueryData(quotaQueryOpts.queryKey, result.quota)
     },
     onError: (error) => {
       searchStagesResetRef.current()
@@ -73,7 +71,7 @@ export const AiSearchPage = () => {
 
       if (errorCode === 'AI_SEARCH_QUOTA_EXCEEDED') {
         queryClient.setQueryData(
-          getAiSearchQuotaQueryOpts().queryKey,
+          quotaQueryOpts.queryKey,
           buildReachedCapState('aiSearch')
         )
         snoozePremiumReminder()

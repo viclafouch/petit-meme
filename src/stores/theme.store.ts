@@ -1,7 +1,8 @@
 import { createStoreContext, type Store } from '@tanstack/react-store'
+import { COOKIE_THEME_KEY } from '~/constants/cookie'
 import { ONE_YEAR_IN_SECONDS } from '~/constants/time'
 import { createClientCookie } from '~/lib/cookie'
-import { getStoredTheme, type Theme, THEME_COOKIE_KEY } from '~/lib/theme'
+import { getStoredTheme, type Theme } from '~/lib/theme'
 
 type ThemeState = {
   theme: Theme
@@ -44,7 +45,7 @@ export const createThemeActions = ({
   return {
     setTheme: (theme: Theme) => {
       showTheme(theme, false)
-      createClientCookie(THEME_COOKIE_KEY, theme, {
+      createClientCookie(COOKIE_THEME_KEY, theme, {
         maxAge: ONE_YEAR_IN_SECONDS
       })
       broadcastTheme(theme)

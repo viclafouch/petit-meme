@@ -3,12 +3,10 @@ import type { Stripe } from 'stripe'
 import { expect, type Page, request } from '@playwright/test'
 import { STRIPE_API_VERSION } from '~/constants/stripe'
 import { prismaClient } from '~/db/client.server'
+import { toUnixSeconds } from '~/helpers/date'
 import { m } from '~/paraglide/messages'
 import type { Locale } from '~/paraglide/runtime'
-import {
-  getStripeClient,
-  toUnixSeconds
-} from '~/server/platforms/stripe.server'
+import { getStripeClient } from '~/server/platforms/stripe.server'
 import { STRIPE_TEST_PAYMENT_METHOD } from './constants'
 import { E2E_BASE_URL, E2E_STRIPE_WEBHOOK_SECRET } from './env'
 import { repeatUntilRequested } from './hydration'

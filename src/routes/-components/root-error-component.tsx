@@ -4,8 +4,8 @@ import {
   HeadContent,
   Scripts
 } from '@tanstack/react-router'
+import { useCaptureException } from '~/components/app/use-capture-exception'
 import { IS_PRODUCTION } from '~/constants/env'
-import { captureException } from '~/lib/sentry'
 import { m } from '~/paraglide/messages'
 import { getLocale, getTextDirection, localizeHref } from '~/paraglide/runtime'
 
@@ -33,9 +33,7 @@ export const RootErrorComponent = ({
   error,
   reset
 }: RootErrorComponentProps) => {
-  React.useEffect(() => {
-    captureException(error)
-  }, [error])
+  useCaptureException(error)
 
   return (
     <RootErrorDocument>

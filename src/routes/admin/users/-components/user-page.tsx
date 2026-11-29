@@ -12,7 +12,7 @@ import {
   listAdminUserActivityQueryOpts,
   getAdminUserQueryOpts
 } from '~/queries/admin/user'
-import { ActivityTimeline } from '~/routes/admin/-components/activity-timeline'
+import { ActivityJournalSection } from '~/routes/admin/-components/activity-timeline'
 import {
   SectionCard,
   SectionHeading
@@ -131,21 +131,14 @@ export const UserPage = () => {
             </SectionCard>
           </div>
         </div>
-        <section aria-label="Journal d'activité">
-          <SectionHeading title="Journal d'activité" />
-          <ActivityTimeline
-            rows={activityQuery.data}
-            total={detailQuery.data.summary.total}
-            page={page}
-            onPageChange={handlePageChange}
-            caption={`Activité de ${detailQuery.data.user.name}`}
-            isPending={activityQuery.isPending}
-            isError={activityQuery.isError}
-            error={activityQuery.error}
-            now={activityQuery.dataUpdatedAt}
-            scope="user"
-          />
-        </section>
+        <ActivityJournalSection
+          activityQuery={activityQuery}
+          total={detailQuery.data.summary.total}
+          page={page}
+          onPageChange={handlePageChange}
+          caption={`Activité de ${detailQuery.data.user.name}`}
+          scope="user"
+        />
       </div>
     </Container>
   )

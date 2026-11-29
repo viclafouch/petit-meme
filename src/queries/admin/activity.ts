@@ -1,13 +1,11 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import type { ActivityFilters } from '~/constants/activity'
 import { PRIVATE_QUERY_META } from '~/constants/query'
-import { MINUTE } from '~/constants/time'
+import { MINUTE, TEN_MINUTES_MS } from '~/constants/time'
 import {
   listAdminActivity,
   listAdminRecentActivity
 } from '~/server/admin/activity/activity.functions'
-
-const DASHBOARD_STALE_MINUTES = 10
 
 export const listAdminActivityQueryOpts = (filters: ActivityFilters) => {
   return queryOptions({
@@ -30,7 +28,7 @@ export const listAdminRecentActivityQueryOpts = () => {
     queryFn: () => {
       return listAdminRecentActivity()
     },
-    staleTime: DASHBOARD_STALE_MINUTES * MINUTE
+    staleTime: TEN_MINUTES_MS
   })
 }
 

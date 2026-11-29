@@ -1,10 +1,9 @@
 import type { Locale } from '~/paraglide/runtime'
-import { CONTACT_EMAIL } from './constants'
 import {
   BoldText,
   EmailButton,
   EmailCallout,
-  EmailNote,
+  EmailContactNote,
   EmailParagraph
 } from './email-blocks'
 import { EmailLayout } from './email-layout'
@@ -18,10 +17,7 @@ const translations = {
     },
     warning:
       'Sans mise à jour de ton moyen de paiement, ton abonnement Premium prendra fin.',
-    cta: 'Mettre à jour mon paiement',
-    contact: (email: string) => {
-      return `Une erreur ? Écris-nous à **${email}**.`
-    }
+    cta: 'Mettre à jour mon paiement'
   },
   en: {
     preview: 'Update your payment method to keep Premium.',
@@ -31,10 +27,7 @@ const translations = {
     },
     warning:
       'Without an updated payment method, your Premium subscription will end.',
-    cta: 'Update my payment',
-    contact: (email: string) => {
-      return `A mistake? Write to us at **${email}**.`
-    }
+    cta: 'Update my payment'
   }
 } as const satisfies Record<Locale, Record<string, unknown>>
 
@@ -58,9 +51,7 @@ export const PaymentFailedEmail = ({
       </EmailParagraph>
       <EmailCallout tone="danger">{tr.warning}</EmailCallout>
       <EmailButton href={billingPortalUrl}>{tr.cta}</EmailButton>
-      <EmailNote>
-        <BoldText text={tr.contact(CONTACT_EMAIL)} />
-      </EmailNote>
+      <EmailContactNote locale={locale} kind="mistake" />
     </EmailLayout>
   )
 }

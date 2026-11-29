@@ -16,11 +16,19 @@ export const SectionHeading = ({ title, action }: SectionHeadingProps) => {
 
 type SectionCardProps = SectionHeadingProps & {
   children: React.ReactNode
+  ariaLabel?: string
+  className?: string
 }
 
-export const SectionCard = ({ title, action, children }: SectionCardProps) => {
+export const SectionCard = ({
+  title,
+  action,
+  children,
+  ariaLabel = title,
+  className
+}: SectionCardProps) => {
   return (
-    <section aria-label={title}>
+    <section className={className} aria-label={ariaLabel}>
       <SectionHeading title={title} action={action} />
       <div className="rounded-xl border bg-card p-4">{children}</div>
     </section>

@@ -7,8 +7,8 @@ import { emailSubjects } from '~/emails/subjects'
 import { VerificationReminderEmail } from '~/emails/verification-reminder-email'
 import { serverEnv } from '~/env/server.server'
 import { cronLogger } from '~/lib/logger'
-import { verifyCronSecret } from '~/server/auth/cron-auth.server'
 import { createEmailVerificationPath } from '~/server/auth/email-verification.server'
+import { buildCronHandler } from '~/server/http/cron-handler.server'
 import { sendEmail } from '~/server/platforms/resend.server'
 
 const log = cronLogger.child({ job: 'verification-reminder' })
@@ -106,29 +106,10 @@ const runVerificationReminders = async () => {
 export const Route = createFileRoute('/api/cron/verification-reminder')({
   server: {
     handlers: {
-      GET: async ({ request }) => {
-        const authError = verifyCronSecret({
-          request,
-          secret: serverEnv.CRON_SECRET
-        })
-
-        if (authError) {
-          return authError
-        }
-
-        try {
-          const result = await runVerificationReminders()
-
-          return Response.json({ success: true, ...result })
-        } catch (error) {
-          log.error({ error }, 'Verification reminder cron failed')
-
-          return Response.json(
-            { success: false, error: 'Internal error' },
-            { status: 500 }
-          )
-        }
-      }
+      GET: buildCronHandler({
+        log,
+        run: runVerificationReminders
+      })
     }
   }
 })

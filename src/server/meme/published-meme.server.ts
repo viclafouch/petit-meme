@@ -1,5 +1,14 @@
+import { MEME_BUNNY_ID_SELECT, MEME_TRANSLATION_SELECT } from '~/constants/meme'
 import { prismaClient } from '~/db/client.server'
-import { MemeStatus } from '~/db/generated/prisma/enums'
+import type { Prisma } from '~/db/generated/prisma/client'
+import { type MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
+
+export const buildVisibleMemeWhere = (contentLocales: MemeContentLocale[]) => {
+  return {
+    status: MemeStatus.PUBLISHED,
+    contentLocale: { in: contentLocales }
+  } satisfies Prisma.MemeWhereInput
+}
 
 export const findPublishedMeme = (memeId: string) => {
   return prismaClient.meme.findFirst({
@@ -8,10 +17,8 @@ export const findPublishedMeme = (memeId: string) => {
       title: true,
       description: true,
       contentLocale: true,
-      translations: {
-        select: { locale: true, title: true, description: true }
-      },
-      video: { select: { bunnyId: true } }
+      translations: { select: MEME_TRANSLATION_SELECT },
+      ...MEME_BUNNY_ID_SELECT
     }
   })
 }

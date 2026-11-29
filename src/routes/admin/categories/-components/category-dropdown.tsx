@@ -1,25 +1,16 @@
 import React from 'react'
-import { EllipsisVertical } from 'lucide-react'
-import { toast } from 'sonner'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Button } from '~/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle
-} from '~/components/ui/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
+  DropdownMenuItem
 } from '~/components/ui/dropdown-menu'
-import { getErrorMessage } from '~/helpers/error'
-import { captureException } from '~/lib/sentry'
-import { listCategoriesQueryOpts } from '~/queries/category'
+import { captureWithFeature } from '~/lib/sentry'
+import { toastPromise } from '~/lib/toast'
+import { invalidateCategories } from '~/queries/category'
 import { ConfirmAlertDialog } from '~/routes/admin/-components/confirm-alert-dialog'
+import { FormDialog } from '~/routes/admin/-components/form-dialog'
+import { RowActionsTrigger } from '~/routes/admin/-components/row-actions-trigger'
 import { CategoryForm } from '~/routes/admin/categories/-components/category-form'
 import { deleteCategory } from '~/server/admin/category/category.functions'
 import type { CategoryListItem } from '~/server/category/category.server'
@@ -33,58 +24,27 @@ export const CategoryDropdown = ({ category }: CategoryDropdownProps) => {
   const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = React.useState(false)
 
-  const invalidateCategories = () => {
-    return queryClient.invalidateQueries({
-      queryKey: listCategoriesQueryOpts.all
-    })
-  }
-
-  const handleDeleteSuccess = () => {
-    setIsDeleteDialogOpen(false)
-
-    return invalidateCategories()
-  }
-
-  const handleEditSuccess = () => {
-    setIsEditDialogOpen(false)
-
-    return invalidateCategories()
-  }
-
   const deleteMutation = useMutation({
     mutationFn: async () => {
-      const promise = deleteCategory({ data: category.id })
-      toast.promise(promise, {
+      return toastPromise(deleteCategory({ data: category.id }), {
         loading: 'Suppression en cours...',
-        success: 'Catégorie supprimée',
-        error: getErrorMessage
+        success: 'Catégorie supprimée'
       })
-
-      return promise
     },
-    onSuccess: handleDeleteSuccess,
+    onSuccess: () => {
+      setIsDeleteDialogOpen(false)
+
+      return invalidateCategories(queryClient)
+    },
     onError: (error) => {
-      captureException(error, {
-        tags: { feature: 'admin-category-delete' }
-      })
+      captureWithFeature(error, 'admin-category-delete')
     }
   })
 
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant="ghost"
-              className="data-popup-open:bg-muted text-muted-foreground flex size-9 float-right"
-              size="icon"
-            />
-          }
-        >
-          <EllipsisVertical />
-          <span className="sr-only">Actions</span>
-        </DropdownMenuTrigger>
+        <RowActionsTrigger className="size-9 float-right" />
         <DropdownMenuContent align="end" className="w-32">
           <DropdownMenuItem
             onClick={() => {
@@ -115,24 +75,24 @@ export const CategoryDropdown = ({ category }: CategoryDropdownProps) => {
           deleteMutation.mutate()
         }}
       />
-      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Modifier une catégorie</DialogTitle>
-            <DialogDescription className="sr-only">
-              Modifier le titre, slug et mots-clés de la catégorie
-            </DialogDescription>
-          </DialogHeader>
-          <CategoryForm
-            type="edit"
-            onClose={() => {
-              setIsEditDialogOpen(false)
-            }}
-            category={category}
-            onSuccess={handleEditSuccess}
-          />
-        </DialogContent>
-      </Dialog>
+      <FormDialog
+        isOpen={isEditDialogOpen}
+        onOpenChange={setIsEditDialogOpen}
+        title="Modifier une catégorie"
+        description="Modifier le titre, slug et mots-clés de la catégorie"
+        isDescriptionHidden
+      >
+        <CategoryForm
+          type="edit"
+          onClose={() => {
+            setIsEditDialogOpen(false)
+          }}
+          category={category}
+          onSuccess={() => {
+            setIsEditDialogOpen(false)
+          }}
+        />
+      </FormDialog>
     </>
   )
 }

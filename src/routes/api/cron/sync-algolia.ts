@@ -1,9 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { MEME_ALGOLIA_INCLUDE, type MemeAlgoliaData } from '~/constants/meme'
 import { prismaClient } from '~/db/client.server'
-import { serverEnv } from '~/env/server.server'
 import { cronLogger } from '~/lib/logger'
-import { verifyCronSecret } from '~/server/auth/cron-auth.server'
+import { buildCronHandler } from '~/server/http/cron-handler.server'
 import { replaceAllIndicesWithMemes } from '~/server/meme/meme-index.server'
 
 const log = cronLogger.child({ job: 'sync-algolia' })
@@ -39,46 +38,24 @@ const fetchAllMemes = async ({
 export const Route = createFileRoute('/api/cron/sync-algolia')({
   server: {
     handlers: {
-      GET: async ({ request }) => {
-        const authError = verifyCronSecret({
-          request,
-          secret: serverEnv.CRON_SECRET
-        })
-
-        if (authError) {
-          return authError
-        }
-
-        try {
+      GET: buildCronHandler({
+        log,
+        run: async () => {
           const allMemes = await fetchAllMemes({ memes: [] })
 
           const results = await replaceAllIndicesWithMemes(allMemes)
 
-          const summary = Object.fromEntries(
+          const indices = Object.fromEntries(
             results.map(({ locale, count }) => {
               return [locale, count]
             })
           )
 
-          log.info(
-            { totalMemes: allMemes.length, indices: summary },
-            'Sync completed'
-          )
+          log.info({ totalMemes: allMemes.length, indices }, 'Sync completed')
 
-          return Response.json({
-            success: true,
-            totalMemes: allMemes.length,
-            indices: summary
-          })
-        } catch (error) {
-          log.error({ error }, 'Algolia sync cron failed')
-
-          return Response.json(
-            { success: false, error: 'Internal error' },
-            { status: 500 }
-          )
+          return { totalMemes: allMemes.length, indices }
         }
-      }
+      })
     }
   }
 })

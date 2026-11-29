@@ -6,6 +6,7 @@ import { RadioGroup } from '@base-ui/react/radio-group'
 import { getRouteApi } from '@tanstack/react-router'
 import { MEMES_SORTS, type MemesSort } from '~/constants/meme'
 import { resolveLibraryFilters, resolveMemesSort } from '~/helpers/memes-sort'
+import { useResettableState } from '~/hooks/use-resettable-state'
 import { m } from '~/paraglide/messages'
 
 const categoryRouteApi = getRouteApi(
@@ -36,9 +37,7 @@ export const MemesSortControl = () => {
     query: search.query,
     sort: search.sort
   })
-  const [sort, setSort] = React.useState(resolvedSort)
-  const [previousResolvedSort, setPreviousResolvedSort] =
-    React.useState(resolvedSort)
+  const [sort, setSort] = useResettableState(resolvedSort)
   const pillId = React.useId()
   const isReducedMotion = useReducedMotion()
   const defaultSort = resolveMemesSort({ query: search.query, category })
@@ -48,11 +47,6 @@ export const MemesSortControl = () => {
       option
     )
   })
-
-  if (previousResolvedSort !== resolvedSort) {
-    setPreviousResolvedSort(resolvedSort)
-    setSort(resolvedSort)
-  }
 
   const handleValueChange = (nextSort: MemesSort) => {
     setSort(nextSort)

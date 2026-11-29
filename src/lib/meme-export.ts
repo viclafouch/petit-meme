@@ -5,7 +5,12 @@ import {
   type ConversionEventName,
   type InsightsTracking
 } from '~/lib/algolia-insights'
-import { downloadBlob, matchIsBlobShareable, shareBlob } from '~/lib/download'
+import {
+  downloadBlob,
+  matchIsBlobShareable,
+  shareBlob,
+  shareBlobOrThrow
+} from '~/lib/download'
 import { lowPriorityServerFnFetch } from '~/lib/server-fn-fetch'
 import {
   getMemeExportFile,
@@ -46,16 +51,19 @@ type DeliverMemeBlobParams = {
   title: string
   mode: MemeExportMode
   format: MemeDerivedFormat
+  shareErrors?: 'capture' | 'throw'
 }
 
 export const deliverMemeBlob = async ({
   blob,
   title,
   mode,
-  format
+  format,
+  shareErrors = 'capture'
 }: DeliverMemeBlobParams): Promise<MemeExportMode | null> => {
   if (mode === 'share' && matchIsBlobShareable(blob, title, format)) {
-    const wasShared = await shareBlob(blob, title, format)
+    const share = shareErrors === 'throw' ? shareBlobOrThrow : shareBlob
+    const wasShared = await share(blob, title, format)
 
     return wasShared ? 'share' : null
   }

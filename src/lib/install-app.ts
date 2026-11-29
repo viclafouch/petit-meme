@@ -3,6 +3,10 @@ import { INSTALL_OFFER_STORAGE_KEY } from '~/constants/pwa'
 import { resolveInstallMethod, type InstallMethod } from '~/helpers/install-app'
 import { matchIsStandalone, subscribeToDisplayMode } from '~/lib/display-mode'
 import { captureWithFeature } from '~/lib/sentry'
+import {
+  readStorageTimestamp,
+  writeStorageTimestamp
+} from '~/lib/storage-timestamp'
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>
@@ -81,11 +85,11 @@ export const getServerInstallMethod = () => {
 }
 
 export const matchWasInstallOffered = () => {
-  return localStorage.getItem(INSTALL_OFFER_STORAGE_KEY) !== null
+  return readStorageTimestamp(localStorage, INSTALL_OFFER_STORAGE_KEY) !== null
 }
 
 export const recordInstallOffer = () => {
-  localStorage.setItem(INSTALL_OFFER_STORAGE_KEY, String(Date.now()))
+  writeStorageTimestamp(localStorage, INSTALL_OFFER_STORAGE_KEY)
   track(INSTALL_ANALYTICS_EVENTS.offerShown, { surface: 'export-toast' })
 }
 
@@ -120,8 +124,8 @@ const trackAppInstalled = () => {
 const trackStandaloneLaunch = () => {
   track(INSTALL_ANALYTICS_EVENTS.launched)
 
-  if (localStorage.getItem(FIRST_LAUNCH_STORAGE_KEY) === null) {
-    localStorage.setItem(FIRST_LAUNCH_STORAGE_KEY, String(Date.now()))
+  if (readStorageTimestamp(localStorage, FIRST_LAUNCH_STORAGE_KEY) === null) {
+    writeStorageTimestamp(localStorage, FIRST_LAUNCH_STORAGE_KEY)
     track(INSTALL_ANALYTICS_EVENTS.firstLaunch)
   }
 }

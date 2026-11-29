@@ -1,4 +1,5 @@
 import React from 'react'
+import type { UseQueryResult } from '@tanstack/react-query'
 import type { OnChangeFn, PaginationState } from '@tanstack/react-table'
 import { LoadingSpinner } from '~/components/ui/spinner'
 import { PAGE_SIZE } from '~/constants/admin'
@@ -9,6 +10,7 @@ import {
   ACTIVITY_TIMELINE_SCOPES
 } from '~/routes/admin/-components/activity-columns'
 import { AdminTable } from '~/routes/admin/-components/admin-table'
+import { SectionHeading } from '~/routes/admin/-components/section-heading'
 import { useAppTable } from '~/routes/admin/-lib/table'
 import type { AdminActivityRow } from '~/server/admin/activity/activity.server'
 
@@ -80,4 +82,33 @@ export const ActivityTimeline = ({
   }
 
   return <AdminTable table={table} caption={caption} />
+}
+
+type ActivityJournalSectionProps = Pick<
+  ActivityTimelineProps,
+  'total' | 'page' | 'onPageChange' | 'caption' | 'scope'
+> & {
+  activityQuery: Pick<
+    UseQueryResult<AdminActivityRow[]>,
+    'data' | 'isPending' | 'isError' | 'error' | 'dataUpdatedAt'
+  >
+}
+
+export const ActivityJournalSection = ({
+  activityQuery,
+  ...timelineProps
+}: ActivityJournalSectionProps) => {
+  return (
+    <section aria-label="Journal d'activité">
+      <SectionHeading title="Journal d'activité" />
+      <ActivityTimeline
+        {...timelineProps}
+        rows={activityQuery.data}
+        isPending={activityQuery.isPending}
+        isError={activityQuery.isError}
+        error={activityQuery.error}
+        now={activityQuery.dataUpdatedAt}
+      />
+    </section>
+  )
 }

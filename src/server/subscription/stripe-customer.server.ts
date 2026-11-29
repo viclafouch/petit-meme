@@ -4,6 +4,7 @@ import { LOCALE_SCHEMA } from '~/constants/locale'
 import { stripeLogger } from '~/lib/logger'
 import { captureWithFeature } from '~/lib/sentry'
 import type { Locale } from '~/paraglide/runtime'
+import { getExpandableId } from '~/server/platforms/stripe.server'
 
 export const buildStripeCustomerCreateParams = async (user: User) => {
   const result = LOCALE_SCHEMA.safeParse(user)
@@ -104,7 +105,7 @@ export const giveUserLocaleToCheckoutStripeCustomer = async ({
 
   await updateStripeCustomerLocale({
     stripeClient,
-    customerId: typeof customer === 'string' ? customer : customer.id,
+    customerId: getExpandableId(customer),
     locale
   })
 }

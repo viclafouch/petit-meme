@@ -1,12 +1,14 @@
 import { Badge } from '~/components/ui/badge'
 import { formatClockDuration } from '~/helpers/duration'
 import {
+  toThumbnailLoadingProps,
+  type ThumbnailPriority
+} from '~/helpers/thumbnail'
+import {
   buildVideoImageUrl,
   buildVideoPreviewUrl
 } from '~/lib/bunny-public-urls'
 import { getLocale } from '~/paraglide/runtime'
-
-type ThumbnailPriority = 'lcp' | 'eager' | 'lazy'
 
 type MemeVideoThumbnailProps = {
   bunnyId: string
@@ -26,8 +28,7 @@ export const MemeVideoThumbnail = ({
       <img
         src={buildVideoImageUrl(bunnyId)}
         alt=""
-        loading={priority === 'lazy' ? 'lazy' : undefined}
-        fetchPriority={priority === 'lcp' ? 'high' : undefined}
+        {...toThumbnailLoadingProps(priority)}
         decoding="async"
         className="absolute size-full inset-0 object-cover"
       />

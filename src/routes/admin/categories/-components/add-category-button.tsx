@@ -1,15 +1,6 @@
 import React from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '~/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger
-} from '~/components/ui/dialog'
-import { listCategoriesQueryOpts } from '~/queries/category'
+import { FormDialog } from '~/routes/admin/-components/form-dialog'
 import { CategoryForm } from '~/routes/admin/categories/-components/category-form'
 
 type AddCategoryButtonProps = Partial<React.ComponentProps<typeof Button>>
@@ -18,28 +9,22 @@ export const AddCategoryButton = ({
   ...restButtonProps
 }: AddCategoryButtonProps) => {
   const [isOpen, setIsOpen] = React.useState(false)
-  const queryClient = useQueryClient()
-
-  const handleSuccess = () => {
-    setIsOpen(false)
-
-    return queryClient.invalidateQueries({
-      queryKey: listCategoriesQueryOpts.all
-    })
-  }
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger render={<Button {...restButtonProps} />} />
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Ajouter une catégorie</DialogTitle>
-          <DialogDescription className="sr-only">
-            Renseigner le titre, slug et mots-clés de la catégorie
-          </DialogDescription>
-        </DialogHeader>
-        <CategoryForm type="add" onSuccess={handleSuccess} />
-      </DialogContent>
-    </Dialog>
+    <FormDialog
+      isOpen={isOpen}
+      onOpenChange={setIsOpen}
+      trigger={<Button {...restButtonProps} />}
+      title="Ajouter une catégorie"
+      description="Renseigner le titre, slug et mots-clés de la catégorie"
+      isDescriptionHidden
+    >
+      <CategoryForm
+        type="add"
+        onSuccess={() => {
+          setIsOpen(false)
+        }}
+      />
+    </FormDialog>
   )
 }

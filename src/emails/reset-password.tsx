@@ -1,8 +1,7 @@
 import type { Locale } from '~/paraglide/runtime'
 import {
   BoldText,
-  EmailButton,
-  EmailFallbackLink,
+  EmailLinkButton,
   EmailNote,
   EmailParagraph
 } from './email-blocks'
@@ -40,8 +39,9 @@ export const ResetPassword = ({ resetUrl, locale }: ResetPasswordProps) => {
       <EmailParagraph>
         <BoldText text={tr.body} />
       </EmailParagraph>
-      <EmailButton href={resetUrl}>{tr.cta}</EmailButton>
-      <EmailFallbackLink href={resetUrl} locale={locale} />
+      <EmailLinkButton href={resetUrl} locale={locale}>
+        {tr.cta}
+      </EmailLinkButton>
       <EmailNote>
         <BoldText text={tr.expiry} />
       </EmailNote>

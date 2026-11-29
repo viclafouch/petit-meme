@@ -3,10 +3,9 @@ import { prismaClient } from '~/db/client.server'
 import { MemeProposalStatus } from '~/db/generated/prisma/enums'
 import { CONTACT_EMAIL } from '~/emails/constants'
 import { PendingProposalsReminderEmail } from '~/emails/pending-proposals-reminder-email'
-import { serverEnv } from '~/env/server.server'
 import { formatDate, truncateToUtcDay } from '~/helpers/date'
 import { cronLogger } from '~/lib/logger'
-import { verifyCronSecret } from '~/server/auth/cron-auth.server'
+import { buildCronHandler } from '~/server/http/cron-handler.server'
 import { sendEmail } from '~/server/platforms/resend.server'
 
 const log = cronLogger.child({ job: 'pending-proposals-reminder' })
@@ -67,29 +66,10 @@ const runPendingProposalsReminder = async () => {
 export const Route = createFileRoute('/api/cron/pending-proposals-reminder')({
   server: {
     handlers: {
-      GET: async ({ request }) => {
-        const authError = verifyCronSecret({
-          request,
-          secret: serverEnv.CRON_SECRET
-        })
-
-        if (authError) {
-          return authError
-        }
-
-        try {
-          const result = await runPendingProposalsReminder()
-
-          return Response.json({ success: true, ...result })
-        } catch (error) {
-          log.error({ error }, 'Pending proposals reminder cron failed')
-
-          return Response.json(
-            { success: false, error: 'Internal error' },
-            { status: 500 }
-          )
-        }
-      }
+      GET: buildCronHandler({
+        log,
+        run: runPendingProposalsReminder
+      })
     }
   }
 })

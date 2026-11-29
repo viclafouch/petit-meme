@@ -56,6 +56,7 @@ export type SentryFeature =
   | 'admin-downloader'
   | 'admin-meme-files'
   | 'admin-category'
+  | 'admin-category-delete'
   | 'watermark-fallback'
   | 'ai-search'
   | 'activity-event'

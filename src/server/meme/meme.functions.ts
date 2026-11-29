@@ -5,6 +5,7 @@ import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { MEME_DERIVED_FORMATS } from '~/constants/bunny'
 import {
+  MEME_BUNNY_ID_SELECT,
   MEME_EXPORT_MODES,
   MEME_FULL_INCLUDE,
   MEME_VIDEO_INTENTS,
@@ -19,9 +20,9 @@ import {
 import { HOUR } from '~/constants/time'
 import { prismaClient } from '~/db/client.server'
 import {
+  type ActivityEventType,
   ActivityEventType as ActivityEventTypeEnum,
-  MemeStatus,
-  type ActivityEventType
+  MemeStatus
 } from '~/db/generated/prisma/enums'
 import { serverEnv } from '~/env/server.server'
 import { truncateToUtcDay } from '~/helpers/date'
@@ -40,6 +41,7 @@ import { getLocale } from '~/paraglide/runtime'
 import { recordActivityEvent } from '~/server/activity/activity.server'
 import { findCachedSession } from '~/server/auth/auth.server'
 import { serveMemeExport } from '~/server/meme/meme-file.server'
+import { buildVisibleMemeWhere } from '~/server/meme/published-meme.server'
 import {
   getAlgoliaInsightsClient,
   resolveAlgoliaIndexName,
@@ -145,7 +147,7 @@ export const getMemePlaybackUrl = createServerFn({ method: 'GET' })
   .handler(async ({ data: memeId }) => {
     const meme = await prismaClient.meme.findUnique({
       where: { id: memeId },
-      select: { status: true, video: { select: { bunnyId: true } } }
+      select: { status: true, ...MEME_BUNNY_ID_SELECT }
     })
 
     if (!meme || !(await matchCanRequestViewMeme(meme.status))) {
@@ -165,8 +167,7 @@ export const getRandomMeme = createServerFn({ method: 'GET' })
   })
   .handler(async ({ data }) => {
     const whereCondition = {
-      status: MemeStatus.PUBLISHED,
-      contentLocale: { in: VISIBLE_CONTENT_LOCALES[getLocale()] },
+      ...buildVisibleMemeWhere(VISIBLE_CONTENT_LOCALES[getLocale()]),
       ...(!data.exceptId ? {} : { id: { not: data.exceptId } })
     }
 
@@ -200,7 +201,7 @@ export const getMemeExportFile = createServerFn({ method: 'GET' })
     const [meme, session] = await Promise.all([
       prismaClient.meme.findUnique({
         where: { id: memeId },
-        select: { status: true, video: { select: { bunnyId: true } } }
+        select: { status: true, ...MEME_BUNNY_ID_SELECT }
       }),
       findCachedSession(headers)
     ])

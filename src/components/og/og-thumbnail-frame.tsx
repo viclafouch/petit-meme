@@ -1,5 +1,5 @@
 import type React from 'react'
-import { OG_MEME_THUMBNAIL_SOURCE } from '~/constants/og'
+import { OG_BACKGROUND_COLOR, OG_MEME_THUMBNAIL_SOURCE } from '~/constants/og'
 
 const BACKDROP_BLEED = '-8%'
 
@@ -11,7 +11,7 @@ export const OgThumbnailFrame = ({ children }: OgThumbnailFrameProps) => {
   return (
     <div
       tw="flex w-full h-full relative items-center justify-center overflow-hidden"
-      style={{ backgroundColor: '#0a0a0a' }}
+      style={{ backgroundColor: OG_BACKGROUND_COLOR }}
     >
       <img
         src={OG_MEME_THUMBNAIL_SOURCE}

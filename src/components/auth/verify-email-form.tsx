@@ -1,16 +1,15 @@
-import { CircleAlert } from 'lucide-react'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { formOptions } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
-import { Link, useRouter } from '@tanstack/react-router'
+import { useRouter } from '@tanstack/react-router'
+import { ForgotPasswordLink } from '~/components/auth/forgot-password-link'
 import { useResetAccountData } from '~/components/auth/use-reset-account-data'
+import { FormErrorAlert } from '~/components/form/form-alerts'
 import { useAppForm } from '~/components/form/use-app-form'
-import { useErrorFocus } from '~/components/form/use-error-focus'
-import { Alert, AlertDescription } from '~/components/ui/alert'
 import { LoadingButton } from '~/components/ui/loading-button'
 import { getErrorMessage, matchIsRateLimitError } from '~/helpers/error'
-import { getAuthErrorMessage } from '~/lib/auth-errors'
+import { toAuthErrorMessage } from '~/lib/auth-errors'
 import { focusFirstInvalidField } from '~/lib/form'
 import { captureWithFeature } from '~/lib/sentry'
 import { m } from '~/paraglide/messages'
@@ -51,8 +50,6 @@ export const VerifyEmailForm = ({ token }: VerifyEmailFormProps) => {
     }
   })
 
-  const errorRef = useErrorFocus(verifyEmailMutation.error)
-
   const form = useAppForm({
     ...getVerifyEmailFormOpts(),
     onSubmitInvalid: focusFirstInvalidField,
@@ -62,59 +59,39 @@ export const VerifyEmailForm = ({ token }: VerifyEmailFormProps) => {
   })
 
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault()
-        void form.handleSubmit()
-      }}
-      noValidate
-      className="flex flex-col items-center gap-y-4 w-full"
-    >
-      <h1 className="text-xl font-semibold text-center text-balance">
-        {m.auth_verify_email_heading()}
-      </h1>
-      <p className="text-sm text-muted-foreground text-center text-pretty">
-        {m.auth_verify_email_description()}
-      </p>
-      <form.AppField
-        name="password"
-        children={(field) => {
-          return (
-            <field.TextField
-              label={m.common_password()}
-              required
-              type="password"
-              autoComplete="current-password"
-              placeholder="******"
-            />
-          )
-        }}
-      />
-      <div className="w-full flex justify-end">
-        <Link
-          to="/password/reset"
-          className="underline text-xs text-muted-foreground py-2"
+    <form.AppForm>
+      <form.Form className="flex flex-col items-center gap-y-4 w-full">
+        <h1 className="text-xl font-semibold text-center text-balance">
+          {m.auth_verify_email_heading()}
+        </h1>
+        <p className="text-sm text-muted-foreground text-center text-pretty">
+          {m.auth_verify_email_description()}
+        </p>
+        <form.AppField
+          name="password"
+          children={(field) => {
+            return (
+              <field.PasswordField label={m.common_password()} kind="current" />
+            )
+          }}
+        />
+        <ForgotPasswordLink />
+        <LoadingButton
+          isLoading={verifyEmailMutation.isPending}
+          type="submit"
+          className="w-full"
         >
-          {m.auth_forgot_password()}
-        </Link>
-      </div>
-      <LoadingButton
-        isLoading={verifyEmailMutation.isPending}
-        type="submit"
-        className="w-full"
-      >
-        {m.auth_verify_email_submit()}
-      </LoadingButton>
-      {verifyEmailMutation.error ? (
-        <Alert ref={errorRef} variant="destructive" role="alert" tabIndex={-1}>
-          <CircleAlert aria-hidden="true" />
-          <AlertDescription className="text-destructive-foreground">
-            {matchIsRateLimitError(verifyEmailMutation.error)
-              ? getErrorMessage(verifyEmailMutation.error)
-              : getAuthErrorMessage(verifyEmailMutation.error.message)}
-          </AlertDescription>
-        </Alert>
-      ) : null}
-    </form>
+          {m.auth_verify_email_submit()}
+        </LoadingButton>
+        <FormErrorAlert
+          error={verifyEmailMutation.error}
+          getMessage={(error) => {
+            return matchIsRateLimitError(error)
+              ? getErrorMessage(error)
+              : toAuthErrorMessage(error)
+          }}
+        />
+      </form.Form>
+    </form.AppForm>
   )
 }

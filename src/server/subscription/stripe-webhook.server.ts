@@ -1,6 +1,6 @@
 import type { Stripe } from 'stripe'
+import { USER_EMAIL_RECIPIENT_SELECT } from '~/constants/user'
 import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
 import { ActivityEventType } from '~/db/generated/prisma/enums'
 import { CONTACT_EMAIL } from '~/emails/constants'
 import { PaymentFailedEmail } from '~/emails/payment-failed-email'
@@ -59,16 +59,10 @@ type NotifySubscriptionEndedParams = {
   stripeSubscription: Pick<Stripe.Subscription, 'id' | 'cancellation_details'>
 }
 
-const USER_EMAIL_SELECT = {
-  email: true,
-  name: true,
-  locale: true
-} as const satisfies Prisma.UserSelect
-
 const findEmailRecipient = (userId: string) => {
   return prismaClient.user.findUnique({
     where: { id: userId },
-    select: USER_EMAIL_SELECT
+    select: USER_EMAIL_RECIPIENT_SELECT
   })
 }
 
@@ -99,7 +93,7 @@ export const notifyPaymentFailed = async (event: PaymentFailedEvent) => {
 
   const user = await prismaClient.user.findFirst({
     where: { stripeCustomerId: customerId },
-    select: USER_EMAIL_SELECT
+    select: USER_EMAIL_RECIPIENT_SELECT
   })
 
   if (!user) {

@@ -1,11 +1,11 @@
 import { z } from 'zod'
 import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { HTTP_STATUS } from '~/constants/http'
 import {
   ADMIN_MEMES_FILTERS_SCHEMA,
   type AdminMemesFilters,
   MEME_ALGOLIA_INCLUDE,
+  MEME_BUNNY_ID_SELECT,
   MEME_FULL_INCLUDE,
   MEMES_PER_PAGE
 } from '~/constants/meme'
@@ -19,6 +19,7 @@ import type { Prisma } from '~/db/generated/prisma/client'
 import { type MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
 import {
   CONTENT_LOCALE_TO_LOCALE,
+  findTranslationByLocale,
   REQUIRED_TRANSLATION_LOCALES
 } from '~/helpers/i18n-content'
 import { normalizeKeywords } from '~/helpers/keywords'
@@ -26,8 +27,9 @@ import { adminLogger } from '~/lib/logger'
 import { baseLocale } from '~/paraglide/runtime'
 import { READY_MEME_DRAFT_WHERE } from '~/server/admin/ai-assist/meme-fill.server'
 import { logAuditAction } from '~/server/admin/audit/audit.server'
+import { throwMemeNotFound } from '~/server/admin/meme/meme.server'
 import { adminRequiredMiddleware } from '~/server/auth/auth.middleware'
-import { throwWithStatus } from '~/server/http/http.server'
+import { throwUnprocessable } from '~/server/http/http.server'
 import {
   deleteMemeFiles,
   findMissingMemeFiles
@@ -46,10 +48,6 @@ import {
   resolveAlgoliaReplicaCreated,
   safeAlgoliaOp
 } from '~/server/platforms/algolia.server'
-
-const throwMemeNotFound = () => {
-  return throwWithStatus(HTTP_STATUS.NOT_FOUND, new Error('Mème introuvable'))
-}
 
 export const getAdminMeme = createServerFn({ method: 'GET' })
   .validator((data) => {
@@ -187,9 +185,8 @@ export const updateMeme = createServerFn({ method: 'POST' })
       isPublished &&
       !PUBLISHABLE_MEME_FORM_SCHEMA.safeParse(values).success
     ) {
-      return throwWithStatus(
-        HTTP_STATUS.UNPROCESSABLE_CONTENT,
-        new Error('Un Meme en ligne garde un titre dans chaque langue')
+      return throwUnprocessable(
+        'Un Meme en ligne garde un titre dans chaque langue'
       )
     }
 
@@ -275,7 +272,7 @@ export const updateMemeStatus = createServerFn({ method: 'POST' })
         viewCount: true,
         contentLocale: true,
         translations: { select: { locale: true, title: true } },
-        video: { select: { bunnyId: true } }
+        ...MEME_BUNNY_ID_SELECT
       }
     })
 
@@ -296,9 +293,7 @@ export const updateMemeStatus = createServerFn({ method: 'POST' })
       const untitledLocales = REQUIRED_TRANSLATION_LOCALES[
         meme.contentLocale
       ].filter((locale) => {
-        const translation = meme.translations.find((candidate) => {
-          return candidate.locale === locale
-        })
+        const translation = findTranslationByLocale(meme.translations, locale)
 
         return !REQUIRED_MEME_TRANSLATION_SCHEMA.shape.title.safeParse(
           translation?.title
@@ -306,22 +301,16 @@ export const updateMemeStatus = createServerFn({ method: 'POST' })
       })
 
       if (untitledLocales.length > 0) {
-        return throwWithStatus(
-          HTTP_STATUS.UNPROCESSABLE_CONTENT,
-          new Error(
-            `Impossible de publier : titre manquant (${untitledLocales.join(', ')})`
-          )
+        return throwUnprocessable(
+          `Impossible de publier : titre manquant (${untitledLocales.join(', ')})`
         )
       }
 
       const missingFiles = await findMissingMemeFiles(meme.video.bunnyId)
 
       if (missingFiles.length > 0) {
-        return throwWithStatus(
-          HTTP_STATUS.UNPROCESSABLE_CONTENT,
-          new Error(
-            `Impossible de publier : fichier manquant (${missingFiles.join(', ')})`
-          )
+        return throwUnprocessable(
+          `Impossible de publier : fichier manquant (${missingFiles.join(', ')})`
         )
       }
     }
@@ -376,7 +365,7 @@ export const deleteMeme = createServerFn({ method: 'POST' })
         id: true,
         title: true,
         videoId: true,
-        video: { select: { bunnyId: true } }
+        ...MEME_BUNNY_ID_SELECT
       }
     })
 

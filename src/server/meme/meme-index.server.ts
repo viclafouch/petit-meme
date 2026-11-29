@@ -17,10 +17,7 @@ import {
 import { buildVideoImageUrl } from '~/lib/bunny-public-urls'
 import { algoliaLogger } from '~/lib/logger'
 import { locales, type Locale } from '~/paraglide/runtime'
-import {
-  readRecommendCache,
-  writeRecommendCache
-} from '~/server/meme/recommend-cache.server'
+import { findThroughRecommendCache } from '~/server/meme/recommend-cache.server'
 import { createAlgoliaCache } from '~/server/platforms/algolia-cache.server'
 import {
   getAlgoliaAdminClient,
@@ -446,29 +443,25 @@ const buildRecommendationRequest = (
   }
 }
 
-export const recommendMemes = async (params: RecommendMemesParams) => {
-  const cachedHits = await readRecommendCache(params.cacheKey)
+export const recommendMemes = (params: RecommendMemesParams) => {
+  return findThroughRecommendCache({
+    key: params.cacheKey,
+    ttl: params.ttl,
+    parse: (data) => {
+      return Array.isArray(data)
+        ? parseMemeHits(data).map(normalizeMemeHit)
+        : null
+    },
+    compute: async () => {
+      const response = await getAlgoliaRecommendClient().getRecommendations({
+        requests: [buildRecommendationRequest(params)]
+      })
 
-  if (Array.isArray(cachedHits)) {
-    return parseMemeHits(cachedHits).map(normalizeMemeHit)
-  }
-
-  const response = await getAlgoliaRecommendClient().getRecommendations({
-    requests: [buildRecommendationRequest(params)]
+      return parseMemeHits(response.results[0]?.hits ?? []).map(
+        normalizeMemeHit
+      )
+    }
   })
-  const memes = parseMemeHits(response.results[0]?.hits ?? []).map(
-    normalizeMemeHit
-  )
-
-  if (memes.length > 0) {
-    void writeRecommendCache({
-      key: params.cacheKey,
-      data: memes,
-      ttl: params.ttl
-    })
-  }
-
-  return memes
 }
 
 export const searchAdminMemes = async ({

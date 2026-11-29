@@ -1,7 +1,6 @@
 import { createServerOnlyFn } from '@tanstack/react-start'
 import {
-  MEME_TRANSLATION_SELECT,
-  MEME_VIDEO_INCLUDE,
+  MEME_LOCALIZABLE_INCLUDE,
   MEMES_PER_PAGE,
   TRENDING_CATEGORY_CACHE_TTL,
   TRENDING_CATEGORY_DAYS,
@@ -12,12 +11,14 @@ import {
 import { DAY } from '~/constants/time'
 import { prismaClient } from '~/db/client.server'
 import { Prisma } from '~/db/generated/prisma/client'
-import { MemeStatus, type MemeContentLocale } from '~/db/generated/prisma/enums'
+import { type MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
+import { orderByIds } from '~/helpers/array'
 import { localizeMemes } from '~/helpers/i18n-content'
 import type { Locale } from '~/paraglide/runtime'
+import { buildVisibleMemeWhere } from '~/server/meme/published-meme.server'
 import {
-  readCachedMemeIds,
-  writeRecommendCache
+  parseCachedMemeIds,
+  findThroughRecommendCache
 } from '~/server/meme/recommend-cache.server'
 
 type TrendingMemeRow = {
@@ -29,11 +30,6 @@ type FindMostViewedMemesParams = {
   visibleLocales: MemeContentLocale[]
   count?: number
 }
-
-const MEME_WITH_VIDEO_AND_TRANSLATIONS_INCLUDE = {
-  ...MEME_VIDEO_INCLUDE,
-  translations: { select: MEME_TRANSLATION_SELECT }
-} as const satisfies Prisma.MemeInclude
 
 export const buildTrendingSignalsSql = (since: Date) => {
   return Prisma.sql`
@@ -83,8 +79,12 @@ export const TRENDING_SCORE_SQL = Prisma.sql`(
   + COALESCE(ds.shares, 0) * ${TRENDING_WEIGHTS.shares}
 )`
 
+export const buildTrendingSince = () => {
+  return new Date(Date.now() - TRENDING_CATEGORY_DAYS * DAY)
+}
+
 const findTrendingMemeIds = async (visibleLocales: MemeContentLocale[]) => {
-  const since = new Date(Date.now() - TRENDING_CATEGORY_DAYS * DAY)
+  const since = buildTrendingSince()
 
   const rows = await prismaClient.$queryRaw<TrendingMemeRow[]>`
     SELECT m.id AS "memeId"
@@ -102,25 +102,15 @@ const findTrendingMemeIds = async (visibleLocales: MemeContentLocale[]) => {
   })
 }
 
-const readTrendingMemeIds = async (visibleLocales: MemeContentLocale[]) => {
-  const cacheKey = `trending-category:${visibleLocales.join(',')}`
-  const cachedIds = await readCachedMemeIds(cacheKey)
-
-  if (cachedIds) {
-    return cachedIds
-  }
-
-  const memeIds = await findTrendingMemeIds(visibleLocales)
-
-  if (memeIds.length > 0) {
-    void writeRecommendCache({
-      key: cacheKey,
-      data: memeIds,
-      ttl: TRENDING_CATEGORY_CACHE_TTL
-    })
-  }
-
-  return memeIds
+const readTrendingMemeIds = (visibleLocales: MemeContentLocale[]) => {
+  return findThroughRecommendCache({
+    key: `trending-category:${visibleLocales.join(',')}`,
+    ttl: TRENDING_CATEGORY_CACHE_TTL,
+    parse: parseCachedMemeIds,
+    compute: () => {
+      return findTrendingMemeIds(visibleLocales)
+    }
+  })
 }
 
 export const findTrendingFirstPageIds = createServerOnlyFn(
@@ -136,8 +126,7 @@ export const findTrendingFirstPageIds = createServerOnlyFn(
       select: { id: true },
       orderBy: { viewCount: 'desc' },
       where: {
-        status: MemeStatus.PUBLISHED,
-        contentLocale: { in: visibleLocales },
+        ...buildVisibleMemeWhere(visibleLocales),
         id: { notIn: trendingIds }
       }
     })
@@ -155,24 +144,10 @@ export const findMemesInOrder = createServerOnlyFn(
   async (memeIds: string[], locale: Locale) => {
     const memes = await prismaClient.meme.findMany({
       where: { id: { in: memeIds } },
-      include: MEME_WITH_VIDEO_AND_TRANSLATIONS_INCLUDE
+      include: MEME_LOCALIZABLE_INCLUDE
     })
 
-    const memeById = new Map(
-      memes.map((meme) => {
-        return [meme.id, meme]
-      })
-    )
-
-    const orderedMemes = memeIds
-      .map((memeId) => {
-        return memeById.get(memeId)
-      })
-      .filter((meme) => {
-        return meme !== undefined
-      })
-
-    return localizeMemes(orderedMemes, locale)
+    return localizeMemes(orderByIds(memes, memeIds), locale)
   }
 )
 
@@ -184,12 +159,9 @@ export const findMostViewedMemes = createServerOnlyFn(
   }: FindMostViewedMemesParams) => {
     const memes = await prismaClient.meme.findMany({
       take: count,
-      include: MEME_WITH_VIDEO_AND_TRANSLATIONS_INCLUDE,
+      include: MEME_LOCALIZABLE_INCLUDE,
       orderBy: { viewCount: 'desc' },
-      where: {
-        status: MemeStatus.PUBLISHED,
-        contentLocale: { in: visibleLocales }
-      }
+      where: buildVisibleMemeWhere(visibleLocales)
     })
 
     return localizeMemes(memes, locale)

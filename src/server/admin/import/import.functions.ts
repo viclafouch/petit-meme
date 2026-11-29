@@ -20,7 +20,7 @@ import { captureWithFeature } from '~/lib/sentry'
 import { baseLocale } from '~/paraglide/runtime'
 import { logAuditAction } from '~/server/admin/audit/audit.server'
 import { adminRequiredMiddleware } from '~/server/auth/auth.middleware'
-import { throwWithStatus } from '~/server/http/http.server'
+import { throwUnprocessable, throwWithStatus } from '~/server/http/http.server'
 import { deleteMemeFiles } from '~/server/meme/meme-file.server'
 import {
   deleteMemeFromAllIndices,
@@ -199,10 +199,7 @@ export const createMemeFromTweet = createServerFn({ method: 'POST' })
         'Video size too big from Twitter'
       )
 
-      return throwWithStatus(
-        HTTP_STATUS.UNPROCESSABLE_CONTENT,
-        new Error(`La vidéo est trop volumineuse : ${videoSize}`)
-      )
+      return throwUnprocessable(`La vidéo est trop volumineuse : ${videoSize}`)
     }
 
     return createMemeWithVideo({

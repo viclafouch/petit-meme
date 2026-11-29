@@ -1,5 +1,4 @@
 import { CircleCheck, Sparkles } from 'lucide-react'
-import { Link } from '@tanstack/react-router'
 import type { WithDialog } from '~/@types/dialog'
 import {
   Dialog,
@@ -8,10 +7,9 @@ import {
   DialogHeader,
   DialogTitle
 } from '~/components/animate-ui/base/dialog'
-import { buttonVariants } from '~/components/ui/button'
-import { getPremiumPlan, PREMIUM_PLAN_PRICING } from '~/constants/plan'
-import { formatCentsToEuros } from '~/helpers/number'
-import { cn } from '~/lib/utils'
+import { PremiumUpgradeLink } from '~/components/premium/premium-upgrade-link'
+import { getPremiumPlan } from '~/constants/plan'
+import { formatMonthlyPremiumPrice } from '~/helpers/premium'
 import { m } from '~/paraglide/messages'
 import { getLocale } from '~/paraglide/runtime'
 
@@ -31,10 +29,7 @@ export const PremiumUpsellDialog = ({
   secondaryAction
 }: PremiumUpsellDialogProps) => {
   const premiumPlan = getPremiumPlan()
-  const monthlyPrice = formatCentsToEuros(
-    PREMIUM_PLAN_PRICING.monthly.priceInCents,
-    { locale: getLocale() }
-  )
+  const monthlyPrice = formatMonthlyPremiumPrice(getLocale())
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -87,18 +82,12 @@ export const PremiumUpsellDialog = ({
             {m.watermark_upsell_price_from({ price: monthlyPrice })}
           </p>
           <div className="flex flex-col gap-2">
-            <Link
-              to="/pricing"
-              className={cn(
-                buttonVariants({ size: 'lg', className: 'w-full' })
-              )}
-              onClick={() => {
+            <PremiumUpgradeLink
+              icon={Sparkles}
+              onNavigate={() => {
                 onOpenChange(false)
               }}
-            >
-              <Sparkles className="size-4" aria-hidden="true" />
-              {m.nav_upgrade_premium()}
-            </Link>
+            />
             {secondaryAction}
           </div>
         </div>

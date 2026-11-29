@@ -6,7 +6,7 @@ import { Link } from '@tanstack/react-router'
 import { useSelector } from '@tanstack/react-store'
 import { Button } from '~/components/ui/button'
 import { CONSENT_BANNER_DELAY_MS } from '~/constants/cookie'
-import { useIsMobile } from '~/hooks/use-mobile'
+import { useIsMobile } from '~/hooks/use-is-mobile'
 import { useTimeout } from '~/hooks/use-timeout'
 import { m } from '~/paraglide/messages'
 import { useCookieConsentStore } from '~/stores/cookie-consent.store'
@@ -141,7 +141,7 @@ export const CookieBanner = () => {
                     />
                   </h2>
                 </div>
-                <p className="text-banner leading-relaxed text-muted-foreground">
+                <p className="text-label leading-relaxed text-muted-foreground">
                   {m.cookie_description()}{' '}
                   <Link
                     to="/privacy"

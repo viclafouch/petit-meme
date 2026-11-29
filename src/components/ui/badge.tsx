@@ -2,9 +2,10 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { cn } from '~/lib/utils'
+import { STATUS_TONE_CLASS } from './control-classes'
 
 const badgeVariants = cva(
-  'group/badge inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-md border border-transparent whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!',
+  'group/badge inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-md border border-transparent whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!',
   {
     variants: {
       variant: {
@@ -14,11 +15,9 @@ const badgeVariants = cva(
         black: 'bg-black/70 text-white [a]:hover:bg-secondary/90',
         destructive:
           'border-destructive-foreground/10 bg-destructive text-destructive-foreground dark:bg-destructive/60',
-        success:
-          'border-success-foreground/10 bg-success text-success-foreground',
-        warning:
-          'border-warning-foreground/10 bg-warning text-warning-foreground',
-        info: 'border-info-foreground/10 bg-info text-info-foreground',
+        success: STATUS_TONE_CLASS.success,
+        warning: STATUS_TONE_CLASS.warning,
+        info: STATUS_TONE_CLASS.info,
         outline:
           'border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground',
         amber:

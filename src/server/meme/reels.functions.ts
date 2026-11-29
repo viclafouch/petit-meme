@@ -3,7 +3,6 @@ import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 import { getCookie } from '@tanstack/react-start/server'
 import { COOKIE_REELS_POSITION_KEY } from '~/constants/cookie'
 import { MEME_VIDEO_INCLUDE } from '~/constants/meme'
-import { MEME_FILL_OMIT } from '~/constants/meme-fill'
 import { RATE_LIMIT_REELS } from '~/constants/rate-limit'
 import {
   MAX_REELS_SEED,
@@ -14,6 +13,7 @@ import {
 import { prismaClient } from '~/db/client.server'
 import { Prisma } from '~/db/generated/prisma/client'
 import type { MemeContentLocale } from '~/db/generated/prisma/enums'
+import { orderByIds } from '~/helpers/array'
 import { localizeMeme, VISIBLE_CONTENT_LOCALES } from '~/helpers/i18n-content'
 import { withDefaultMemeTitle } from '~/helpers/meme'
 import { parseReelsPositionCookie, toNextReelsCursor } from '~/helpers/reels'
@@ -75,38 +75,21 @@ export const listReels = createServerFn({ method: 'GET' })
       VISIBLE_CONTENT_LOCALES[locale]
     )
 
+    const memeIds = shuffledIds.map(({ id }) => {
+      return id
+    })
     const memes = await prismaClient.meme.findMany({
-      where: {
-        id: {
-          in: shuffledIds.map(({ id }) => {
-            return id
-          })
-        }
-      },
-      include: { ...MEME_VIDEO_INCLUDE, translations: true },
-      omit: MEME_FILL_OMIT
+      where: { id: { in: memeIds } },
+      include: { ...MEME_VIDEO_INCLUDE, translations: true }
     })
 
-    const memeById = new Map(
-      memes.map((meme) => {
-        return [meme.id, meme] as const
-      })
-    )
-
     const reels = await Promise.all(
-      shuffledIds
-        .map(({ id }) => {
-          return memeById.get(id)
-        })
-        .filter((meme) => {
-          return meme !== undefined
-        })
-        .map(async (meme) => {
-          return {
-            meme: withDefaultMemeTitle(localizeMeme(meme, locale)),
-            streamUrl: await buildSignedStreamUrl(meme.video.bunnyId)
-          }
-        })
+      orderByIds(memes, memeIds).map(async (meme) => {
+        return {
+          meme: withDefaultMemeTitle(localizeMeme(meme, locale)),
+          streamUrl: await buildSignedStreamUrl(meme.video.bunnyId)
+        }
+      })
     )
 
     return {

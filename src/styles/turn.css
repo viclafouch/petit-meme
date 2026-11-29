@@ -1,0 +1,8 @@
+/* One full turn, shared by the sheets that spin something. Imported, not
+   global: only the pages that spin pay for it. */
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}

@@ -16,10 +16,7 @@ import {
 import { useSpinDelay } from 'spin-delay'
 import { Slider } from '@base-ui/react/slider'
 import { ClientOnly } from '@tanstack/react-router'
-import {
-  listenToVideoTaps,
-  useControlsVisibility
-} from '~/components/meme/use-controls-visibility'
+import { useControlsVisibility } from '~/components/meme/use-controls-visibility'
 import { VideoPlaybackError } from '~/components/meme/video-playback-error'
 import { VideoPlayer } from '~/components/ui/kibo-ui/video-player'
 import {
@@ -29,6 +26,10 @@ import {
 } from '~/components/ui/tooltip'
 import { PERCENT_SCALE } from '~/constants/number'
 import { formatClockDuration } from '~/helpers/duration'
+import { useAnimationFrameLoop } from '~/hooks/use-animation-frame-loop'
+import { useEventListener } from '~/hooks/use-event-listener'
+import { useIsMediaPlaying } from '~/hooks/use-is-media-playing'
+import { useTouchTap } from '~/hooks/use-touch-tap'
 import { buildVideoFirstFrameUrl } from '~/lib/bunny-public-urls'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
@@ -221,60 +222,48 @@ const readPlaybackProgress = (video: HTMLVideoElement) => {
     : 0
 }
 
+const writePlaybackProgress = (
+  video: HTMLVideoElement,
+  elements: (HTMLElement | null)[]
+) => {
+  const progress = String(readPlaybackProgress(video))
+
+  for (const element of elements) {
+    element?.style.setProperty(PLAYBACK_PROGRESS_PROPERTY, progress)
+  }
+}
+
 const useFollowPlaybackProgress = (video: HTMLVideoElement | null) => {
   const indicatorRef = React.useRef<HTMLSpanElement>(null)
   const thumbRef = React.useRef<HTMLDivElement>(null)
+  const isPlaying = useIsMediaPlaying(video)
+
+  const writeProgress = () => {
+    if (video) {
+      writePlaybackProgress(video, [indicatorRef.current, thumbRef.current])
+    }
+  }
 
   React.useEffect(() => {
-    if (!video) {
-      return () => {}
-    }
-
-    let frameRequestId = 0
-
-    const writeProgress = () => {
-      const progress = String(readPlaybackProgress(video))
-
-      for (const element of [indicatorRef.current, thumbRef.current]) {
-        element?.style.setProperty(PLAYBACK_PROGRESS_PROPERTY, progress)
-      }
-    }
-
-    const followFrame = () => {
-      writeProgress()
-      frameRequestId = requestAnimationFrame(followFrame)
-    }
-
-    const startFollowing = () => {
-      cancelAnimationFrame(frameRequestId)
-      frameRequestId = requestAnimationFrame(followFrame)
-    }
-
-    const stopFollowing = () => {
-      cancelAnimationFrame(frameRequestId)
-      writeProgress()
-    }
-
-    writeProgress()
-
-    if (!video.paused) {
-      startFollowing()
-    }
-
-    const listeners = new AbortController()
-    const { signal } = listeners
-
-    video.addEventListener('play', startFollowing, { signal })
-    video.addEventListener('pause', stopFollowing, { signal })
-    video.addEventListener('seeking', writeProgress, { signal })
-    video.addEventListener('durationchange', writeProgress, { signal })
-    video.addEventListener('emptied', writeProgress, { signal })
-
-    return () => {
-      listeners.abort()
-      cancelAnimationFrame(frameRequestId)
+    if (video) {
+      writePlaybackProgress(video, [indicatorRef.current, thumbRef.current])
     }
   }, [video])
+
+  useAnimationFrameLoop({
+    onFrame: () => {
+      writeProgress()
+
+      return 'continue'
+    },
+    isEnabled: isPlaying
+  })
+
+  useEventListener({
+    target: video,
+    types: ['pause', 'seeking', 'durationchange', 'emptied'],
+    onEvent: writeProgress
+  })
 
   return { indicatorRef, thumbRef }
 }
@@ -449,13 +438,19 @@ const CenterPlayButton = () => {
 
 type PlayerControlsProps = {
   video: HTMLVideoElement | null
+  player: HTMLElement | null
   hasFullscreen: boolean
 }
 
-const PlayerControls = ({ video, hasFullscreen }: PlayerControlsProps) => {
+const PlayerControls = ({
+  video,
+  player,
+  hasFullscreen
+}: PlayerControlsProps) => {
   const { isPaused } = usePlayback()
   const { controlsRef, isShown } = useControlsVisibility({
     video,
+    player,
     isPaused
   })
 
@@ -482,20 +477,14 @@ const PlayerControls = ({ video, hasFullscreen }: PlayerControlsProps) => {
 
 type TapToPlayProps = {
   video: HTMLVideoElement | null
+  player: HTMLElement | null
   isAwaitingAutoplay: boolean
 }
 
-const TapToPlay = ({ video, isAwaitingAutoplay }: TapToPlayProps) => {
+const TapToPlay = ({ video, player, isAwaitingAutoplay }: TapToPlayProps) => {
   const { isPaused, togglePlay } = usePlayback()
-  const handleTap = React.useEffectEvent(togglePlay)
 
-  React.useEffect(() => {
-    if (!video) {
-      return () => {}
-    }
-
-    return listenToVideoTaps(video, handleTap)
-  }, [video])
+  useTouchTap({ surface: player, target: video, onTap: togglePlay })
 
   if (!isPaused || isAwaitingAutoplay) {
     return null
@@ -584,6 +573,7 @@ export const MemePlayer = ({
   children
 }: MemePlayerProps) => {
   const [video, setVideo] = React.useState<HTMLVideoElement | null>(null)
+  const [player, setPlayer] = React.useState<HTMLElement | null>(null)
   const [startedBunnyId, setStartedBunnyId] = React.useState<string | null>(
     null
   )
@@ -601,6 +591,7 @@ export const MemePlayer = ({
   const handleVideoChange = React.useCallback(
     (nextVideo: HTMLVideoElement | null) => {
       setVideo(nextVideo)
+      setPlayer(nextVideo?.closest<HTMLElement>('media-controller') ?? null)
       onVideoChange(nextVideo)
     },
     [onVideoChange]
@@ -645,9 +636,17 @@ export const MemePlayer = ({
           isAwaitingAutoplay={isAwaitingAutoplay && hasLoadStarted}
         />
         {hasControls ? (
-          <PlayerControls video={video} hasFullscreen={hasFullscreen} />
+          <PlayerControls
+            video={video}
+            player={player}
+            hasFullscreen={hasFullscreen}
+          />
         ) : (
-          <TapToPlay video={video} isAwaitingAutoplay={isAwaitingAutoplay} />
+          <TapToPlay
+            video={video}
+            player={player}
+            isAwaitingAutoplay={isAwaitingAutoplay}
+          />
         )}
       </ClientOnly>
       {playbackFailure ? (

@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { prismaClient } from '~/db/client.server'
 import { adminLogger } from '~/lib/logger'
 
@@ -14,14 +15,18 @@ export type AuditAction =
 
 type AuditTargetType = 'category' | 'meme' | 'proposal' | 'user'
 
-export type AuditMetadata = {
-  title?: string
-  slug?: string
-  banReason?: string
-  from?: string
-  to?: string
-  source?: string
-}
+export const AUDIT_METADATA_SCHEMA = z
+  .object({
+    title: z.string(),
+    slug: z.string(),
+    banReason: z.string(),
+    from: z.string(),
+    to: z.string(),
+    source: z.string()
+  })
+  .partial()
+
+export type AuditMetadata = z.infer<typeof AUDIT_METADATA_SCHEMA>
 
 type LogAuditActionParams = {
   action: AuditAction

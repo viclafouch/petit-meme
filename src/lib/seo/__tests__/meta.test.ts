@@ -1,36 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest'
+import { PUBLISHED_MEME_FAKE } from '~/constants/__tests__/meme.fakes'
 import type { MemeWithCategories, MemeWithVideo } from '~/constants/meme'
 import { buildMemeSeo, buildSeo } from '~/lib/seo/meta'
 import { buildOgImage } from '~/lib/seo/url'
 import { getLocale, type Locale, overwriteGetLocale } from '~/paraglide/runtime'
 
 const initialGetLocale = getLocale
-
-const PUBLISHED_MEME = {
-  id: 'meme-id',
-  title: 'Meme title',
-  videoId: 1,
-  viewCount: 10,
-  shareCount: 0,
-  downloadCount: 0,
-  tweetUrl: null,
-  description: 'Meme description',
-  keywords: ['keyword'],
-  contentLocale: 'FR',
-  createdAt: new Date('2026-01-01T00:00:00Z'),
-  updatedAt: new Date('2026-01-01T00:00:00Z'),
-  publishedAt: new Date('2026-01-02T00:00:00Z'),
-  status: 'PUBLISHED',
-  video: {
-    id: 1,
-    bunnyId: 'video-guid',
-    duration: 12,
-    width: null,
-    height: null,
-    bunnyStatus: 3
-  },
-  categories: []
-} as const satisfies MemeWithVideo & MemeWithCategories
 
 const MEME_IMAGE_URL =
   'https://www.petit-meme.io/api/og?type=meme&id=meme-id&v=6'
@@ -44,7 +19,7 @@ const PRICING_IMAGE_URL =
   'https://www.petit-meme.io/api/og?type=pricing&locale=en&v=6'
 
 const PENDING_MEME = {
-  ...PUBLISHED_MEME,
+  ...PUBLISHED_MEME_FAKE,
   status: 'PENDING',
   publishedAt: null
 } as const satisfies MemeWithVideo & MemeWithCategories
@@ -107,7 +82,7 @@ describe('the Meme page tags', () => {
     (locale) => {
       useLocale(locale)
 
-      const { meta } = buildMemeSeo(PUBLISHED_MEME)
+      const { meta } = buildMemeSeo(PUBLISHED_MEME_FAKE)
 
       expect(readImageTags(meta)).toStrictEqual({
         url: MEME_IMAGE_URL,
@@ -127,7 +102,7 @@ describe('the Meme page tags', () => {
     (locale) => {
       useLocale(locale)
 
-      const { links } = buildMemeSeo(PUBLISHED_MEME, {
+      const { links } = buildMemeSeo(PUBLISHED_MEME_FAKE, {
         pathname: '/memes/meme-id'
       })
 
@@ -141,7 +116,7 @@ describe('the Meme page tags', () => {
   )
 
   it('should keep every video URL out of the tags', () => {
-    const { meta } = buildMemeSeo(PUBLISHED_MEME)
+    const { meta } = buildMemeSeo(PUBLISHED_MEME_FAKE)
 
     expect(listVideoTags(meta)).toStrictEqual([])
     expect(JSON.stringify(meta)).not.toContain('video-guid')

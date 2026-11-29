@@ -1,4 +1,3 @@
-import React from 'react'
 import { toast } from 'sonner'
 import { type QueryClient, useQueryClient } from '@tanstack/react-query'
 import { type LinkOptions, useRouteContext } from '@tanstack/react-router'
@@ -9,15 +8,18 @@ import {
 } from '~/constants/plan'
 import { getErrorMessage } from '~/helpers/error'
 import { createLatch, type LatchEnd } from '~/helpers/promise'
+import { useEventListener } from '~/hooks/use-event-listener'
+import { loadAuthClient } from '~/lib/load-auth-client'
 import { yieldToMain } from '~/lib/main-thread'
 import { captureWithFeature } from '~/lib/sentry'
+import { toastPromise } from '~/lib/toast'
 import { m } from '~/paraglide/messages'
 import { getLocale } from '~/paraglide/runtime'
 import { getPremiumSubscriptionQueryOpts } from '~/queries/subscription'
 import { useDialogStore } from '~/stores/dialog.store'
 
 const openBillingPortal = async () => {
-  const { authClient } = await import('~/lib/auth-client')
+  const authClient = await loadAuthClient()
   const { error } = await authClient.subscription.billingPortal({
     locale: getLocale(),
     returnUrl: '/settings'
@@ -48,7 +50,7 @@ const startCheckout = async (
     return showAlreadySubscribed()
   }
 
-  const { authClient } = await import('~/lib/auth-client')
+  const authClient = await loadAuthClient()
   const { error } = await authClient.subscription.upgrade({
     plan: PREMIUM_PLAN_NAME,
     annual: billingPeriod === 'yearly',
@@ -70,14 +72,9 @@ const startCheckout = async (
 
 const checkoutLatch = createLatch(
   async (queryClient: QueryClient, billingPeriod: BillingPeriod) => {
-    const promise = startCheckout(queryClient, billingPeriod)
-
-    toast.promise(promise, {
-      loading: m.common_loading(),
-      error: getErrorMessage
+    return toastPromise(startCheckout(queryClient, billingPeriod), {
+      loading: m.common_loading()
     })
-
-    return promise
   }
 )
 
@@ -86,19 +83,15 @@ export const useStripeCheckout = () => {
   const { user } = useRouteContext({ from: '__root__' })
   const queryClient = useQueryClient()
 
-  React.useEffect(() => {
-    const releaseOnBackForwardRestore = (event: PageTransitionEvent) => {
+  useEventListener({
+    target: globalThis.window,
+    types: 'pageshow',
+    onEvent: (event) => {
       if (event.persisted) {
         checkoutLatch.release()
       }
     }
-
-    window.addEventListener('pageshow', releaseOnBackForwardRestore)
-
-    return () => {
-      window.removeEventListener('pageshow', releaseOnBackForwardRestore)
-    }
-  }, [])
+  })
 
   const goToBillingPortal = async () => {
     if (!user) {
@@ -108,14 +101,7 @@ export const useStripeCheckout = () => {
     }
 
     try {
-      const promise = openBillingPortal()
-
-      toast.promise(promise, {
-        loading: m.common_loading(),
-        error: getErrorMessage
-      })
-
-      await promise
+      await toastPromise(openBillingPortal(), { loading: m.common_loading() })
     } catch (error) {
       captureWithFeature(error, 'stripe-checkout')
     }

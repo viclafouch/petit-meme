@@ -1,9 +1,10 @@
 import { prismaClient } from '~/db/client.server'
+import { toErrorText } from '~/helpers/error'
+import { processWithConcurrency } from '~/helpers/promise'
 import {
   listLibraryVideos,
   toVideoDimensions
 } from '~/server/platforms/bunny.server'
-import { processWithConcurrency } from './concurrency'
 
 const CONCURRENCY = 3
 
@@ -56,8 +57,7 @@ export const backfillVideoDimensions = async (dryRun: boolean) => {
 
         return 'done'
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error)
-        console.error(`${prefix} FAILED: ${message}`)
+        console.error(`${prefix} FAILED: ${toErrorText(error)}`)
 
         return 'failed'
       }

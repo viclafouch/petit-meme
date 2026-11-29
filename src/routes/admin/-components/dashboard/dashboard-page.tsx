@@ -11,7 +11,7 @@ import {
   listAdminTrendingMemesQueryOpts
 } from '~/queries/admin/dashboard'
 import { PageHeader } from '~/routes/admin/-components/page-header'
-import { SectionHeading } from '~/routes/admin/-components/section-heading'
+import { SectionCard } from '~/routes/admin/-components/section-heading'
 import type { DashboardPeriod } from '~/server/admin/dashboard/dashboard.functions'
 import { ActivityEventsFeed } from './activity-events-feed'
 import { AuditFeed } from './audit-feed'
@@ -97,42 +97,38 @@ export const DashboardPage = () => {
         <TotalsContent />
       </DashboardSection>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        <section className="lg:col-span-3" aria-label="Memes tendances">
-          <SectionHeading title="Tendances — 7 derniers jours" />
-          <div className="rounded-xl border bg-card p-4">
-            <DashboardSection fallback={<TrendingSkeleton />}>
-              <TrendingContent />
-            </DashboardSection>
-          </div>
-        </section>
-        <section className="lg:col-span-2" aria-label="Activité récente">
-          <SectionHeading
-            title="Activité récente"
-            action={
-              <Link
-                to="/admin/activity"
-                className="flex items-center gap-1 py-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Tout voir
-                <ArrowRight className="size-3" aria-hidden />
-              </Link>
-            }
-          />
-          <div className="rounded-xl border bg-card p-4">
-            <DashboardSection fallback={<FeedSkeleton />}>
-              <ActivityContent />
-            </DashboardSection>
-          </div>
-        </section>
-      </div>
-      <section aria-label="Journal d'administration">
-        <SectionHeading title="Journal d'administration" />
-        <div className="rounded-xl border bg-card p-4">
-          <DashboardSection fallback={<FeedSkeleton />}>
-            <AuditContent />
+        <SectionCard
+          className="lg:col-span-3"
+          ariaLabel="Memes tendances"
+          title="Tendances — 7 derniers jours"
+        >
+          <DashboardSection fallback={<TrendingSkeleton />}>
+            <TrendingContent />
           </DashboardSection>
-        </div>
-      </section>
+        </SectionCard>
+        <SectionCard
+          className="lg:col-span-2"
+          title="Activité récente"
+          action={
+            <Link
+              to="/admin/activity"
+              className="flex items-center gap-1 py-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Tout voir
+              <ArrowRight className="size-3" aria-hidden />
+            </Link>
+          }
+        >
+          <DashboardSection fallback={<FeedSkeleton />}>
+            <ActivityContent />
+          </DashboardSection>
+        </SectionCard>
+      </div>
+      <SectionCard title="Journal d'administration">
+        <DashboardSection fallback={<FeedSkeleton />}>
+          <AuditContent />
+        </DashboardSection>
+      </SectionCard>
     </div>
   )
 }

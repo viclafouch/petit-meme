@@ -1,32 +1,18 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { buildSeo } from '~/lib/seo/meta'
+import { buildPageSeo } from '~/lib/seo/meta'
 import {
   getBreadcrumbJsonLd,
   renderJsonLdScripts
 } from '~/lib/seo/page-json-ld'
-import { buildOgImage } from '~/lib/seo/url'
 import { m } from '~/paraglide/messages'
-import { getLocale } from '~/paraglide/runtime'
-import { listBookmarkIdsQueryOpts } from '~/queries/bookmark'
 import { listReelsQueryOpts } from '~/queries/meme'
-import { getPremiumSubscriptionQueryOpts } from '~/queries/subscription'
+import { warmUserQueries } from '~/queries/user'
 import { ReelsPage } from './-components/reels-page'
 
 export const Route = createFileRoute('/reels')({
   component: ReelsPage,
   loader: async ({ context }) => {
-    if (context.user) {
-      void Promise.allSettled([
-        context.queryClient.query({
-          ...listBookmarkIdsQueryOpts(),
-          staleTime: 'static'
-        }),
-        context.queryClient.query({
-          ...getPremiumSubscriptionQueryOpts(),
-          staleTime: 'static'
-        })
-      ])
-    }
+    warmUserQueries(context)
 
     await context.queryClient.infiniteQuery(listReelsQueryOpts())
 
@@ -38,20 +24,11 @@ export const Route = createFileRoute('/reels')({
   },
   scripts: renderJsonLdScripts,
   head: () => {
-    const locale = getLocale()
-
-    return buildSeo({
+    return buildPageSeo({
+      ogType: 'reels',
       title: m.seo_reels_title(),
-      pathname: '/reels',
       description: m.meme_seo_library_description(),
-      image: buildOgImage(
-        {
-          type: 'reels',
-          subtitle: m.meme_seo_library_description(),
-          locale
-        },
-        m.seo_reels_title()
-      )
+      pathname: '/reels'
     })
   }
 })

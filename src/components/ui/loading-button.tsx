@@ -1,7 +1,7 @@
 import React from 'react'
-import { LoaderCircleIcon } from 'lucide-react'
 import { useSpinDelay } from 'spin-delay'
 import { Button } from '~/components/ui/button'
+import { LoadingSpinner } from '~/components/ui/spinner'
 import { m } from '~/paraglide/messages'
 
 export const LoadingButton = ({
@@ -20,7 +20,7 @@ export const LoadingButton = ({
     <Button {...props} disabled={disabled || isLoading} aria-busy={isLoading}>
       {showSpinner ? (
         <>
-          <LoaderCircleIcon className="animate-spin" />
+          <LoadingSpinner />
           {loadingText}
         </>
       ) : (

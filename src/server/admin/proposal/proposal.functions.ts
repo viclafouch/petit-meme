@@ -1,6 +1,9 @@
 import { z } from 'zod'
 import { createServerFn } from '@tanstack/react-start'
-import { HTTP_STATUS } from '~/constants/http'
+import {
+  USER_EMAIL_RECIPIENT_SELECT,
+  USER_PREVIEW_SELECT
+} from '~/constants/user'
 import { prismaClient } from '~/db/client.server'
 import type { Prisma } from '~/db/generated/prisma/client'
 import {
@@ -15,7 +18,7 @@ import { proposalLogger } from '~/lib/logger'
 import { captureWithFeature } from '~/lib/sentry'
 import { logAuditAction } from '~/server/admin/audit/audit.server'
 import { adminRequiredMiddleware } from '~/server/auth/auth.middleware'
-import { throwWithStatus } from '~/server/http/http.server'
+import { throwNotFound, throwUnprocessable } from '~/server/http/http.server'
 import { sendEmailInBackground } from '~/server/platforms/resend.server'
 
 const ADMIN_NOTE_MAX_LENGTH = 500
@@ -30,13 +33,7 @@ const PROPOSAL_ADMIN_SELECT = {
   adminNote: true,
   memeId: true,
   createdAt: true,
-  user: {
-    select: {
-      id: true,
-      name: true,
-      image: true
-    }
-  }
+  user: { select: USER_PREVIEW_SELECT }
 } as const satisfies Prisma.MemeProposalSelect
 
 export type AdminProposal = Prisma.MemeProposalGetPayload<{
@@ -88,10 +85,7 @@ export const listAdminProposals = createServerFn({ method: 'GET' })
   })
 
 const throwProposalNotFound = () => {
-  return throwWithStatus(
-    HTTP_STATUS.NOT_FOUND,
-    new Error('Proposition introuvable')
-  )
+  return throwNotFound('Proposition introuvable')
 }
 
 const UPDATE_PROPOSAL_STATUS_SCHEMA = z.discriminatedUnion('status', [
@@ -156,7 +150,7 @@ export const updateProposalStatus = createServerFn({ method: 'POST' })
           status: true,
           title: true,
           userId: true,
-          user: { select: { email: true, name: true, locale: true } }
+          user: { select: USER_EMAIL_RECIPIENT_SELECT }
         }
       })
 
@@ -165,9 +159,8 @@ export const updateProposalStatus = createServerFn({ method: 'POST' })
       }
 
       if (found.status !== MemeProposalStatus.PENDING) {
-        return throwWithStatus(
-          HTTP_STATUS.UNPROCESSABLE_CONTENT,
-          new Error('Seule une proposition en attente peut être modifiée')
+        return throwUnprocessable(
+          'Seule une proposition en attente peut être modifiée'
         )
       }
 

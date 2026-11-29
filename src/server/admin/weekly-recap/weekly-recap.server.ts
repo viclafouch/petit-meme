@@ -1,6 +1,7 @@
 import type { MemeExportMode } from '~/constants/meme'
 import { THIRTY_DAYS_MS } from '~/constants/time'
 import { prismaClient } from '~/db/client.server'
+import { toUnixSeconds } from '~/helpers/date'
 import {
   type Comparison,
   countDatesWithin,
@@ -16,8 +17,7 @@ import {
   fromUnixSeconds,
   getStripeClient,
   toBillingInvoice,
-  toBillingSubscription,
-  toUnixSeconds
+  toBillingSubscription
 } from '~/server/platforms/stripe.server'
 
 const STRIPE_LIST_MAX_ITEMS = 10_000

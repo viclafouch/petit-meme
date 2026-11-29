@@ -1,9 +1,4 @@
-import {
-  CircleCheckBig,
-  LoaderCircle,
-  RefreshCw,
-  TriangleAlert
-} from 'lucide-react'
+import { CircleCheckBig, RefreshCw, TriangleAlert } from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import {
@@ -14,6 +9,7 @@ import {
   CardHeader
 } from '~/components/ui/card'
 import { LoadingButton } from '~/components/ui/loading-button'
+import { LoadingSpinner } from '~/components/ui/spinner'
 import { MEME_STORED_FILES, type MemeStoredFile } from '~/constants/bunny'
 import type { MemeFullData } from '~/constants/meme'
 import { MemeStatus } from '~/db/generated/prisma/enums'
@@ -100,7 +96,7 @@ export const FileBadge = ({ file, missingFiles }: FileBadgeProps) => {
   if (!missingFiles) {
     return (
       <Badge variant="secondary" size="md">
-        <LoaderCircle className="animate-spin" aria-hidden />
+        <LoadingSpinner />
         {labels.name}
       </Badge>
     )

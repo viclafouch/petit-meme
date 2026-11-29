@@ -8,7 +8,7 @@ import {
 } from '~/constants/activity'
 import { matchIsAuthProviderId, type AuthProviderId } from '~/constants/auth'
 import { BAN_REASONS, type BanReason } from '~/constants/ban'
-import { HTTP_STATUS } from '~/constants/http'
+import { USER_EMAIL_RECIPIENT_SELECT } from '~/constants/user'
 import { prismaClient } from '~/db/client.server'
 import type { Prisma, User } from '~/db/generated/prisma/client'
 import { AccountBannedEmail } from '~/emails/account-banned-email'
@@ -32,13 +32,16 @@ import {
 } from '~/server/admin/audit/audit.server'
 import { adminRequiredMiddleware } from '~/server/auth/auth.middleware'
 import { auth } from '~/server/auth/auth.server'
-import { throwWithStatus } from '~/server/http/http.server'
+import { throwNotFound, throwUnprocessable } from '~/server/http/http.server'
 import { sendEmailInBackground } from '~/server/platforms/resend.server'
 import {
   fetchCustomerBilling,
   getStripeClient
 } from '~/server/platforms/stripe.server'
-import { PREMIUM_SUBSCRIPTION_WHERE } from '~/server/subscription/subscription.server'
+import {
+  PREMIUM_SUBSCRIPTION_WHERE,
+  SUBSCRIPTION_STATE_SELECT
+} from '~/server/subscription/subscription.server'
 
 const USER_IP_LIST_SIZE = 8
 
@@ -57,13 +60,8 @@ const USER_LIST_SELECT = {
 } as const satisfies Prisma.UserSelect
 
 const SUBSCRIPTION_LIST_SELECT = {
-  referenceId: true,
-  status: true,
-  billingInterval: true,
-  periodEnd: true,
-  cancelAt: true,
-  cancelAtPeriodEnd: true,
-  endedAt: true
+  ...SUBSCRIPTION_STATE_SELECT,
+  referenceId: true
 } as const satisfies Prisma.SubscriptionSelect
 
 const USER_DETAIL_SELECT = {
@@ -82,11 +80,9 @@ const USER_DETAIL_SELECT = {
 } as const satisfies Prisma.UserSelect
 
 const TARGET_USER_SELECT = {
+  ...USER_EMAIL_RECIPIENT_SELECT,
   role: true,
   banned: true,
-  email: true,
-  name: true,
-  locale: true,
   stripeCustomerId: true
 } as const satisfies Prisma.UserSelect
 
@@ -131,10 +127,6 @@ const buildUserActivityWhere = (userId: string) => {
   return buildRetainedActivityWhere({ userId }, ACTIVITY_RETENTION_DAYS)
 }
 
-const rejectUserAction = (message: string) => {
-  return throwWithStatus(HTTP_STATUS.UNPROCESSABLE_CONTENT, new Error(message))
-}
-
 const findTargetUser = async (userId: string) => {
   const user = await prismaClient.user.findUnique({
     where: { id: userId },
@@ -142,10 +134,7 @@ const findTargetUser = async (userId: string) => {
   })
 
   if (!user) {
-    return throwWithStatus(
-      HTTP_STATUS.NOT_FOUND,
-      new Error('Utilisateur introuvable')
-    )
+    return throwNotFound('Utilisateur introuvable')
   }
 
   return user
@@ -374,17 +363,17 @@ export const banUser = createServerFn({ method: 'POST' })
   .validator(BAN_USER_SCHEMA)
   .handler(async ({ data, context }) => {
     if (data.userId === context.user.id) {
-      return rejectUserAction('Impossible de vous bannir vous-même')
+      return throwUnprocessable('Impossible de vous bannir vous-même')
     }
 
     const targetUser = await findTargetUser(data.userId)
 
     if (matchIsUserBanned(targetUser)) {
-      return rejectUserAction('Cet utilisateur est déjà banni')
+      return throwUnprocessable('Cet utilisateur est déjà banni')
     }
 
     if (matchIsUserAdmin(targetUser)) {
-      return rejectUserAction('Impossible de bannir un administrateur')
+      return throwUnprocessable('Impossible de bannir un administrateur')
     }
 
     const { headers } = getRequest()
@@ -452,13 +441,13 @@ export const deleteUser = createServerFn({ method: 'POST' })
   .validator(z.string())
   .handler(async ({ data: userId, context }) => {
     if (userId === context.user.id) {
-      return rejectUserAction('Impossible de supprimer votre propre compte')
+      return throwUnprocessable('Impossible de supprimer votre propre compte')
     }
 
     const targetUser = await findTargetUser(userId)
 
     if (matchIsUserAdmin(targetUser)) {
-      return rejectUserAction('Impossible de supprimer un administrateur')
+      return throwUnprocessable('Impossible de supprimer un administrateur')
     }
 
     await auth.api.removeUser({
@@ -483,11 +472,11 @@ export const grantPremium = createServerFn({ method: 'POST' })
     const targetUser = await findTargetUser(userId)
 
     if (matchIsUserAdmin(targetUser)) {
-      return rejectUserAction('Un administrateur est déjà Premium')
+      return throwUnprocessable('Un administrateur est déjà Premium')
     }
 
     if (matchIsUserBanned(targetUser)) {
-      return rejectUserAction(
+      return throwUnprocessable(
         "Impossible d'offrir Premium à un utilisateur banni"
       )
     }
@@ -497,7 +486,7 @@ export const grantPremium = createServerFn({ method: 'POST' })
     })
 
     if (premiumSubscriptionCount > 0) {
-      return rejectUserAction('Abonnement payant en cours')
+      return throwUnprocessable('Abonnement payant en cours')
     }
 
     const { count } = await prismaClient.user.updateMany({
@@ -506,7 +495,7 @@ export const grantPremium = createServerFn({ method: 'POST' })
     })
 
     if (count === 0) {
-      return rejectUserAction('Premium est déjà offert à cet utilisateur')
+      return throwUnprocessable('Premium est déjà offert à cet utilisateur')
     }
 
     sendEmailInBackground({
@@ -539,7 +528,7 @@ export const revokePremium = createServerFn({ method: 'POST' })
     })
 
     if (count === 0) {
-      return rejectUserAction("Premium n'est pas offert à cet utilisateur")
+      return throwUnprocessable("Premium n'est pas offert à cet utilisateur")
     }
 
     recordUserAction({

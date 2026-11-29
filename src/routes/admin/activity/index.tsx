@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ACTIVITY_FILTERS_SCHEMA } from '~/constants/activity'
+import { buildAdminPageHead } from '~/lib/seo/meta'
 import { ActivityPage } from '~/routes/admin/activity/-components/activity-page'
 
 export const Route = createFileRoute('/admin/activity/')({
@@ -9,6 +10,6 @@ export const Route = createFileRoute('/admin/activity/')({
     return { crumb: 'Activité' }
   },
   head: () => {
-    return { meta: [{ title: 'Admin Petit Meme - Activité' }] }
+    return buildAdminPageHead('Activité')
   }
 })

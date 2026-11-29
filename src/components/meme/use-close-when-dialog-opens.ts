@@ -1,5 +1,5 @@
-import React from 'react'
 import { useSelector } from '@tanstack/react-store'
+import { useAdjustStateOnRise } from '~/hooks/use-adjust-state-on-rise'
 import { useDialogStore } from '~/stores/dialog.store'
 
 export const useCloseWhenDialogOpens = (close: () => void) => {
@@ -7,13 +7,6 @@ export const useCloseWhenDialogOpens = (close: () => void) => {
   const isDialogOpen = useSelector(dialogStore, (state) => {
     return state.isOpen
   })
-  const [wasDialogOpen, setWasDialogOpen] = React.useState(isDialogOpen)
 
-  if (isDialogOpen !== wasDialogOpen) {
-    setWasDialogOpen(isDialogOpen)
-
-    if (isDialogOpen) {
-      close()
-    }
-  }
+  useAdjustStateOnRise(isDialogOpen, close)
 }

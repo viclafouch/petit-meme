@@ -11,9 +11,14 @@ import { getFieldErrorMessage } from '~/lib/form'
 
 type TextFieldProps = {
   label: string
+  transform?: (value: string) => string
 } & Omit<React.ComponentProps<typeof Input>, 'value' | 'onChange' | 'onBlur'>
 
-export const TextField = ({ label, ...inputProps }: TextFieldProps) => {
+export const TextField = ({
+  label,
+  transform,
+  ...inputProps
+}: TextFieldProps) => {
   const field = useFieldContext<string>()
 
   return (
@@ -27,7 +32,9 @@ export const TextField = ({ label, ...inputProps }: TextFieldProps) => {
             value={field.state.value}
             onBlur={field.handleBlur}
             onChange={(event) => {
-              field.handleChange(event.target.value)
+              field.handleChange(
+                transform ? transform(event.target.value) : event.target.value
+              )
             }}
           />
         }

@@ -7,12 +7,7 @@ import {
   CardFooter,
   CardHeader
 } from '~/components/ui/card'
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel
-} from '~/components/ui/field'
+import { Field, FieldGroup, FieldLabel } from '~/components/ui/field'
 import { Input } from '~/components/ui/input'
 import {
   InputGroup,
@@ -26,10 +21,11 @@ import {
   MEME_TITLE_MIN_LENGTH
 } from '~/constants/meme-form'
 import { LOCALE_META } from '~/helpers/i18n-content'
-import { matchIsFieldInvalid } from '~/lib/form'
 import type { Locale } from '~/paraglide/runtime'
+import { InvalidFieldError } from '~/routes/admin/-components/invalid-field-error'
 import { KeywordsField } from '~/routes/admin/-components/keywords-field'
 import type { useKeywordsField } from '~/routes/admin/-components/use-keywords-field'
+import { getFieldA11y } from '~/routes/admin/-lib/field-a11y'
 import { MemeSectionTitle } from './meme-section-title'
 import type { MemeFormApi } from './use-meme-form'
 
@@ -70,7 +66,7 @@ export const MemeTranslationCard = ({
           <form.Field
             name={`translations.${locale}.title`}
             children={(field) => {
-              const isInvalid = matchIsFieldInvalid(field)
+              const { isInvalid, controlProps } = getFieldA11y(field)
 
               return (
                 <Field data-invalid={isInvalid}>
@@ -81,22 +77,14 @@ export const MemeTranslationCard = ({
                     required
                     autoComplete="off"
                     lang={locale}
-                    aria-invalid={isInvalid}
-                    aria-describedby={
-                      isInvalid ? `${field.name}-error` : undefined
-                    }
+                    {...controlProps}
                     value={field.state.value}
                     onBlur={field.handleBlur}
                     onChange={(event) => {
                       field.handleChange(event.target.value)
                     }}
                   />
-                  {isInvalid ? (
-                    <FieldError
-                      id={`${field.name}-error`}
-                      errors={field.state.meta.errors}
-                    />
-                  ) : null}
+                  <InvalidFieldError field={field} />
                 </Field>
               )
             }}
@@ -104,7 +92,7 @@ export const MemeTranslationCard = ({
           <form.Field
             name={`translations.${locale}.description`}
             children={(field) => {
-              const isInvalid = matchIsFieldInvalid(field)
+              const { isInvalid, controlProps } = getFieldA11y(field)
 
               return (
                 <Field data-invalid={isInvalid}>
@@ -116,10 +104,7 @@ export const MemeTranslationCard = ({
                       rows={3}
                       lang={locale}
                       className="min-h-20"
-                      aria-invalid={isInvalid}
-                      aria-describedby={
-                        isInvalid ? `${field.name}-error` : undefined
-                      }
+                      {...controlProps}
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(event) => {
@@ -132,12 +117,7 @@ export const MemeTranslationCard = ({
                       </InputGroupText>
                     </InputGroupAddon>
                   </InputGroup>
-                  {isInvalid ? (
-                    <FieldError
-                      id={`${field.name}-error`}
-                      errors={field.state.meta.errors}
-                    />
-                  ) : null}
+                  <InvalidFieldError field={field} />
                 </Field>
               )
             }}

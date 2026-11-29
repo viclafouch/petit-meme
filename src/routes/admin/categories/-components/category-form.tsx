@@ -1,26 +1,19 @@
-import { toast } from 'sonner'
 import type { z } from 'zod'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAppForm } from '~/components/form/use-app-form'
 import { FLAG_ICON_CLASS, LOCALE_FLAGS } from '~/components/icon/flags'
-import {
-  FormControl,
-  FormItem,
-  FormLabel,
-  FormMessage
-} from '~/components/ui/form'
-import { Input } from '~/components/ui/input'
 import { matchIsCategoryEmoji } from '~/constants/category'
 import { CATEGORY_FORM_SCHEMA } from '~/constants/category-form'
-import { getErrorMessage } from '~/helpers/error'
 import {
   buildLocaleRecord,
   findTranslationByLocale,
   LOCALE_META
 } from '~/helpers/i18n-content'
-import { focusFirstInvalidField, getFieldErrorMessage } from '~/lib/form'
+import { focusFirstInvalidField } from '~/lib/form'
 import { captureWithFeature } from '~/lib/sentry'
+import { toastPromise } from '~/lib/toast'
 import { locales, type Locale } from '~/paraglide/runtime'
+import { invalidateCategories } from '~/queries/category'
 import { KeywordsField } from '~/routes/admin/-components/keywords-field'
 import { useKeywordsField } from '~/routes/admin/-components/use-keywords-field'
 import {
@@ -38,14 +31,18 @@ export type CategoryFormProps =
       type: 'edit'
       onClose?: () => void
       category: CategoryListItem
-      onSuccess?: () => Promise<void>
+      onSuccess?: () => void
     }
   | {
       type: 'add'
       onClose?: () => void
       category?: never
-      onSuccess?: () => Promise<void>
+      onSuccess?: () => void
     }
+
+const toLowerCase = (value: string) => {
+  return value.toLowerCase()
+}
 
 export const CategoryForm = ({
   type,
@@ -53,38 +50,34 @@ export const CategoryForm = ({
   onSuccess,
   onClose
 }: CategoryFormProps) => {
+  const queryClient = useQueryClient()
   const manageCategoryMutation = useMutation({
     mutationFn: async (body: z.infer<typeof CATEGORY_FORM_SCHEMA>) => {
       if (type === 'edit') {
-        const promise = updateCategory({
-          data: {
-            ...body,
-            id: category.id
+        return toastPromise(
+          updateCategory({
+            data: {
+              ...body,
+              id: category.id
+            }
+          }),
+          {
+            loading: 'Modification en cours...',
+            success: 'Catégorie modifiée avec succès !'
           }
-        })
-        toast.promise(promise, {
-          loading: 'Modification en cours...',
-          success: () => {
-            return 'Catégorie modifiée avec succès !'
-          },
-          error: getErrorMessage
-        })
-
-        return promise
+        )
       }
 
-      const promise = createCategory({ data: body })
-      toast.promise(promise, {
+      return toastPromise(createCategory({ data: body }), {
         loading: 'Ajout en cours...',
-        success: () => {
-          return 'Catégorie ajoutée avec succès !'
-        },
-        error: getErrorMessage
+        success: 'Catégorie ajoutée avec succès !'
       })
-
-      return promise
     },
-    onSuccess,
+    onSuccess: () => {
+      onSuccess?.()
+
+      return invalidateCategories(queryClient)
+    },
     onError: (error) => {
       captureWithFeature(error, 'admin-category')
     }
@@ -151,100 +144,87 @@ export const CategoryForm = ({
   } satisfies Record<Locale, ReturnType<typeof useKeywordsField>>
 
   return (
-    <form
-      id={`${type}-category-form`}
-      noValidate
-      className="w-full flex flex-col gap-6"
-      onSubmit={(event) => {
-        event.preventDefault()
-
-        for (const locale of locales) {
-          keywordsFields[locale].handleAddKeyword()
-        }
-
-        void form.handleSubmit()
-      }}
-    >
-      <div className="flex flex-col gap-6">
-        <form.Field
-          name="slug"
-          children={(field) => {
-            return (
-              <FormItem error={getFieldErrorMessage(field)}>
-                <FormLabel>Slug</FormLabel>
-                <FormControl
-                  render={
-                    <Input
-                      required
-                      type="text"
-                      name={field.name}
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(event) => {
-                        field.handleChange(event.target.value.toLowerCase())
-                      }}
-                    />
-                  }
+    <form.AppForm>
+      <form.Form
+        id={`${type}-category-form`}
+        className="w-full flex flex-col gap-6"
+        onBeforeSubmit={() => {
+          for (const locale of locales) {
+            keywordsFields[locale].handleAddKeyword()
+          }
+        }}
+      >
+        <div className="flex flex-col gap-6">
+          <form.AppField
+            name="slug"
+            children={(field) => {
+              return (
+                <field.TextField
+                  label="Slug"
+                  required
+                  type="text"
+                  transform={toLowerCase}
                 />
-                <FormMessage />
-              </FormItem>
-            )
-          }}
-        />
-        <form.Field
-          name="family"
-          children={(field) => {
-            return (
-              <CategoryFamilyField
-                value={field.state.value}
-                onValueChange={field.handleChange}
-              />
-            )
-          }}
-        />
-        <form.Field
-          name="emoji"
-          children={(field) => {
-            return (
-              <CategoryEmojiField
-                value={field.state.value}
-                onValueChange={field.handleChange}
-              />
-            )
-          }}
-        />
-        {locales.map((locale) => {
-          const meta = LOCALE_META[locale]
-          const Flag = LOCALE_FLAGS[locale]
+              )
+            }}
+          />
+          <form.Field
+            name="family"
+            children={(field) => {
+              return (
+                <CategoryFamilyField
+                  value={field.state.value}
+                  onValueChange={field.handleChange}
+                />
+              )
+            }}
+          />
+          <form.Field
+            name="emoji"
+            children={(field) => {
+              return (
+                <CategoryEmojiField
+                  value={field.state.value}
+                  onValueChange={field.handleChange}
+                />
+              )
+            }}
+          />
+          {locales.map((locale) => {
+            const meta = LOCALE_META[locale]
+            const Flag = LOCALE_FLAGS[locale]
 
-          return (
-            <fieldset
-              key={locale}
-              className="flex flex-col gap-4 rounded-lg border p-4"
-            >
-              <legend className="flex items-center gap-1.5 px-2 text-sm font-medium">
-                <Flag className={FLAG_ICON_CLASS} />
-                {meta.label}
-              </legend>
-              <form.AppField
-                name={`translations.${locale}.title`}
-                children={(field) => {
-                  return (
-                    <field.TextField label={meta.label} required type="text" />
-                  )
-                }}
-              />
-              <form.AppField
-                name={`translations.${locale}.keywords`}
-                children={() => {
-                  return <KeywordsField {...keywordsFields[locale]} />
-                }}
-              />
-            </fieldset>
-          )
-        })}
-      </div>
-      <form.AppForm>
+            return (
+              <fieldset
+                key={locale}
+                className="flex flex-col gap-4 rounded-lg border p-4"
+              >
+                <legend className="flex items-center gap-1.5 px-2 text-sm font-medium">
+                  <Flag className={FLAG_ICON_CLASS} />
+                  {meta.label}
+                </legend>
+                <form.AppField
+                  name={`translations.${locale}.title`}
+                  children={(field) => {
+                    return (
+                      <field.TextField
+                        label={meta.label}
+                        required
+                        type="text"
+                      />
+                    )
+                  }}
+                />
+                <form.AppField
+                  name={`translations.${locale}.keywords`}
+                  children={() => {
+                    return <KeywordsField {...keywordsFields[locale]} />
+                  }}
+                />
+              </fieldset>
+            )
+          })}
+        </div>
         <form.FormFooter
           onCancel={() => {
             return onClose?.()
@@ -253,7 +233,7 @@ export const CategoryForm = ({
           isLoadingButton
           isPending={manageCategoryMutation.isPending}
         />
-      </form.AppForm>
-    </form>
+      </form.Form>
+    </form.AppForm>
   )
 }

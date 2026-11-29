@@ -3,19 +3,19 @@ import { CircleAlert } from 'lucide-react'
 import { z } from 'zod'
 import { formOptions } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { ForgotPasswordLink } from '~/components/auth/forgot-password-link'
 import { LastLoginBadge } from '~/components/auth/last-login-badge'
 import { useResetAccountData } from '~/components/auth/use-reset-account-data'
+import { FormErrorAlert } from '~/components/form/form-alerts'
 import { useAppForm } from '~/components/form/use-app-form'
-import { useErrorFocus } from '~/components/form/use-error-focus'
 import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert'
 import { LoadingButton } from '~/components/ui/loading-button'
 import { getEmailSchema } from '~/constants/auth'
 import { authClient } from '~/lib/auth-client'
 import {
   captureUnexpectedAuthError,
-  extractAuthErrorCode,
-  getAuthErrorMessage
+  toAuthErrorMessage,
+  unwrapAuthResult
 } from '~/lib/auth-errors'
 import { focusFirstInvalidField } from '~/lib/form'
 import { m } from '~/paraglide/messages'
@@ -58,14 +58,7 @@ export const LoginForm = ({
       email: string
       password: string
     }) => {
-      const { error } = await authClient.signIn.email({
-        email,
-        password
-      })
-
-      if (error) {
-        throw new Error(extractAuthErrorCode(error))
-      }
+      await unwrapAuthResult(authClient.signIn.email({ email, password }))
     },
     onError: (error) => {
       captureUnexpectedAuthError(error, 'sign-in')
@@ -76,8 +69,6 @@ export const LoginForm = ({
       onOpenChange?.(false)
     }
   })
-
-  const errorRef = useErrorFocus(signInMutation.error)
 
   const isEmailNotVerified =
     signInMutation.error?.message === 'EMAIL_NOT_VERIFIED'
@@ -96,79 +87,50 @@ export const LoginForm = ({
   const isLastLoginEmail = lastLoginMethod === 'email'
 
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault()
-        void form.handleSubmit()
-      }}
-      noValidate
-      className="flex flex-col items-center gap-y-4 w-full"
-    >
-      <form.AppField
-        name="email"
-        children={(field) => {
-          return (
-            <field.TextField
-              label={m.common_email()}
-              required
-              type="email"
-              autoComplete="username"
-              spellCheck={false}
-              placeholder={m.auth_email_placeholder()}
-            />
-          )
-        }}
-      />
-      <form.AppField
-        name="password"
-        children={(field) => {
-          return (
-            <field.TextField
-              label={m.common_password()}
-              required
-              type="password"
-              autoComplete="current-password"
-              placeholder="******"
-            />
-          )
-        }}
-      />
-      <div className="w-full flex justify-end">
-        <Link
-          to="/password/reset"
-          className="underline text-xs text-muted-foreground py-2"
-          onClick={() => {
-            return onOpenChange?.(false)
+    <form.AppForm>
+      <form.Form className="flex flex-col items-center gap-y-4 w-full">
+        <form.AppField
+          name="email"
+          children={(field) => {
+            return <field.EmailField />
           }}
+        />
+        <form.AppField
+          name="password"
+          children={(field) => {
+            return (
+              <field.PasswordField label={m.common_password()} kind="current" />
+            )
+          }}
+        />
+        <ForgotPasswordLink
+          onClick={() => {
+            onOpenChange?.(false)
+          }}
+        />
+        <LoadingButton
+          isLoading={signInMutation.isPending}
+          type="submit"
+          className="w-full relative"
         >
-          {m.auth_forgot_password()}
-        </Link>
-      </div>
-      <LoadingButton
-        isLoading={signInMutation.isPending}
-        type="submit"
-        className="w-full relative"
-      >
-        {m.nav_sign_in()}
-        {isLastLoginEmail ? <LastLoginBadge /> : null}
-      </LoadingButton>
-      {signInMutation.error && !isEmailNotVerified ? (
-        <Alert ref={errorRef} variant="destructive" role="alert" tabIndex={-1}>
-          <CircleAlert aria-hidden="true" />
-          <AlertDescription>
-            {getAuthErrorMessage(signInMutation.error.message)}
-          </AlertDescription>
-        </Alert>
-      ) : null}
-      {isEmailNotVerified ? (
-        <Alert variant="destructive" role="alert">
-          <CircleAlert aria-hidden="true" />
-          <AlertTitle>{m.auth_email_not_verified_title()}</AlertTitle>
-          <AlertDescription>
-            {m.auth_email_not_verified_description()}
-          </AlertDescription>
-        </Alert>
-      ) : null}
-    </form>
+          {m.nav_sign_in()}
+          {isLastLoginEmail ? <LastLoginBadge /> : null}
+        </LoadingButton>
+        <FormErrorAlert
+          error={isEmailNotVerified ? null : signInMutation.error}
+          getMessage={toAuthErrorMessage}
+          descriptionClassName=""
+        />
+        {isEmailNotVerified ? (
+          <Alert variant="destructive" role="alert">
+            <CircleAlert aria-hidden="true" />
+            <AlertTitle>{m.auth_email_not_verified_title()}</AlertTitle>
+            <AlertDescription>
+              {m.auth_email_not_verified_description()}
+            </AlertDescription>
+          </Alert>
+        ) : null}
+      </form.Form>
+    </form.AppForm>
   )
 }

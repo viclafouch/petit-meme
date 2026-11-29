@@ -4,9 +4,9 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi, Link, Outlet, useMatch } from '@tanstack/react-router'
 import { MemeLanguageBadge } from '~/components/meme/meme-language-badge'
 import { MemePlayer } from '~/components/meme/meme-player'
-import { useMediaSession } from '~/components/meme/use-media-session'
-import { useMemeExport } from '~/components/meme/use-meme-export'
+import { useMemeExports } from '~/components/meme/use-meme-export'
 import { useMemeHls } from '~/components/meme/use-meme-hls'
+import { useMemeMediaSession } from '~/components/meme/use-meme-media-session'
 import { useRegisterMemeView } from '~/components/meme/use-register-meme-view'
 import type { MemeDerivedFormat } from '~/constants/bunny'
 import { ALL_CATEGORY_SLUG, type MemeExportMode } from '~/constants/meme'
@@ -192,10 +192,9 @@ export const MemePage = () => {
     memeId: meme.id,
     isEnabled: isPlaybackWanted
   })
-  const shareMutation = useMemeExport({ mode: 'share' })
-  const downloadMutation = useMemeExport({ mode: 'download' })
+  const memeExports = useMemeExports()
 
-  useMediaSession({ video, isActive: true, meme })
+  useMemeMediaSession({ video, isActive: true, meme })
   useRegisterMemeView({
     memeId: meme.id,
     video,
@@ -216,9 +215,7 @@ export const MemePage = () => {
 
   const handleExport = (mode: MemeExportMode, format: MemeDerivedFormat) => {
     handlePause()
-    const exportMutation = mode === 'share' ? shareMutation : downloadMutation
-
-    exportMutation.trigger(meme, format)
+    memeExports.trigger(mode, meme, format)
   }
 
   return (
@@ -263,8 +260,8 @@ export const MemePage = () => {
                 </div>
                 <MemeActions
                   meme={meme}
-                  isSharing={shareMutation.isPending}
-                  isDownloading={downloadMutation.isPending}
+                  isSharing={memeExports.share.isPending}
+                  isDownloading={memeExports.download.isPending}
                   onPause={handlePause}
                   onExport={handleExport}
                 />

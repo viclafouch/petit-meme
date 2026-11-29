@@ -3,9 +3,12 @@ import type { QueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { createIsomorphicFn } from '@tanstack/react-start'
 import { MemeStatus } from '~/db/generated/prisma/enums'
-import { clientEnv } from '~/env/client'
-import { buildVideoFirstFrameUrl } from '~/lib/bunny-public-urls'
-import { buildMemeSeo } from '~/lib/seo/meta'
+import {
+  BUNNY_IMAGES_ORIGIN,
+  BUNNY_ORIGIN,
+  buildVideoFirstFrameUrl
+} from '~/lib/bunny-public-urls'
+import { buildMemeSeo, withLinks } from '~/lib/seo/meta'
 import { renderJsonLdScripts } from '~/lib/seo/page-json-ld'
 import { warmVideoStream } from '~/lib/video'
 import {
@@ -67,11 +70,11 @@ const buildMemePageLinks = () => {
     { rel: 'stylesheet', href: memePageCss },
     {
       rel: 'preconnect',
-      href: `https://${clientEnv.VITE_BUNNY_IMAGES_HOSTNAME}`
+      href: BUNNY_IMAGES_ORIGIN
     },
     {
       rel: 'preconnect',
-      href: `https://${clientEnv.VITE_BUNNY_HOSTNAME}`,
+      href: BUNNY_ORIGIN,
       crossOrigin: 'anonymous' as const
     }
   ]
@@ -107,15 +110,13 @@ export const Route = createFileRoute('/_public__root/memes/$memeId')({
   scripts: renderJsonLdScripts,
   head: ({ loaderData, match }) => {
     if (loaderData?.meme) {
-      const seo = buildMemeSeo(loaderData.meme, {
-        pathname: match.pathname,
-        noindex: loaderData.meme.status !== MemeStatus.PUBLISHED
-      })
-
-      return {
-        ...seo,
-        links: [...seo.links, ...buildMemePageLinks()]
-      }
+      return withLinks(
+        buildMemeSeo(loaderData.meme, {
+          pathname: match.pathname,
+          noindex: loaderData.meme.status !== MemeStatus.PUBLISHED
+        }),
+        ...buildMemePageLinks()
+      )
     }
 
     return { links: buildMemePageLinks() }

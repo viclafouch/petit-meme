@@ -1,4 +1,5 @@
 import React from 'react'
+import { useTimeout } from '~/hooks/use-timeout'
 import {
   getPublishRunTarget,
   pacePublishRun,
@@ -7,25 +8,20 @@ import {
 
 const STEP_REVEAL_MS = 450
 
-export function usePacedPublishRun(run: MemePublishRun) {
+export const usePacedPublishRun = (run: MemePublishRun) => {
   const [revealedCount, setRevealedCount] = React.useState(0)
   const target = getPublishRunTarget(run)
 
-  React.useEffect(() => {
-    if (revealedCount >= target) {
-      return
-    }
-
-    const timeoutId = setTimeout(() => {
+  useTimeout({
+    callback: () => {
       setRevealedCount((count) => {
         return count + 1
       })
-    }, STEP_REVEAL_MS)
-
-    return () => {
-      clearTimeout(timeoutId)
-    }
-  }, [revealedCount, target])
+    },
+    delayMs: STEP_REVEAL_MS,
+    isEnabled: revealedCount < target,
+    resetKey: `${revealedCount}/${target}`
+  })
 
   return pacePublishRun(run, revealedCount)
 }

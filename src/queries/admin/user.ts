@@ -1,6 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { PRIVATE_QUERY_META } from '~/constants/query'
-import { MINUTE } from '~/constants/time'
+import { FIVE_MINUTES_MS, MINUTE } from '~/constants/time'
 import type { User } from '~/db/generated/prisma/client'
 import {
   getAdminUser,
@@ -10,8 +10,6 @@ import {
   type AdminUserActivityFilters
 } from '~/server/admin/user/user.functions'
 
-const BACKGROUND_STALE_MINUTES = 5
-
 export const listAdminUsersQueryOpts = () => {
   return queryOptions({
     queryKey: [...listAdminUsersQueryOpts.all],
@@ -19,7 +17,7 @@ export const listAdminUsersQueryOpts = () => {
     queryFn: () => {
       return listAdminUsers()
     },
-    staleTime: BACKGROUND_STALE_MINUTES * MINUTE
+    staleTime: FIVE_MINUTES_MS
   })
 }
 
@@ -47,7 +45,7 @@ export const getAdminUserSubscriptionHistoryQueryOpts = (
     queryFn: () => {
       return getAdminUserSubscriptionHistory({ data: userId })
     },
-    staleTime: BACKGROUND_STALE_MINUTES * MINUTE
+    staleTime: FIVE_MINUTES_MS
   })
 }
 

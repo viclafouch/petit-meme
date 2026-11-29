@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { ErrorComponent } from '~/components/app/error-component'
 import { FLAG_CDN_ORIGIN } from '~/helpers/country'
+import { NOINDEX_NOFOLLOW_META } from '~/lib/seo/meta'
 import { AdminLayout } from '~/routes/admin/-components/admin-layout'
 
 export const Route = createFileRoute('/admin')({
@@ -15,7 +16,7 @@ export const Route = createFileRoute('/admin')({
   },
   head: () => {
     return {
-      meta: [{ name: 'robots', content: 'noindex,nofollow' }],
+      meta: [NOINDEX_NOFOLLOW_META],
       links: [{ rel: 'preconnect', href: FLAG_CDN_ORIGIN }]
     }
   }

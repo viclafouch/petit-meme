@@ -63,56 +63,52 @@ export const DownloadFromTwitterForm = () => {
   })
 
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault()
-        void form.handleSubmit()
-      }}
-      noValidate
-    >
-      <Card className="md:max-w-lg">
-        <CardHeader>
-          <CardTitle>Télécharger une vidéo depuis un tweet</CardTitle>
-          <CardDescription>
-            Ajouter un mème à la bibliothèque depuis un tweet.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-3">
-            <form.AppField
-              name="url"
-              children={(field) => {
+    <form.AppForm>
+      <form.Form>
+        <Card className="md:max-w-lg">
+          <CardHeader>
+            <CardTitle>Télécharger une vidéo depuis un tweet</CardTitle>
+            <CardDescription>
+              Ajouter un mème à la bibliothèque depuis un tweet.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-3">
+              <form.AppField
+                name="url"
+                children={(field) => {
+                  return (
+                    <field.ClipboardPasteField
+                      label="Tweet URL"
+                      required
+                      type="text"
+                      name="twitter-link"
+                    />
+                  )
+                }}
+              />
+            </div>
+          </CardContent>
+          <CardFooter>
+            <form.Subscribe
+              selector={(state) => {
+                return state.canSubmit
+              }}
+              children={(canSubmit) => {
                 return (
-                  <field.ClipboardPasteField
-                    label="Tweet URL"
-                    required
-                    type="text"
-                    name="twitter-link"
-                  />
+                  <LoadingButton
+                    type="submit"
+                    isLoading={downloadFileFromTweetMutation.isPending}
+                    disabled={!canSubmit}
+                  >
+                    Extraire et télécharger
+                  </LoadingButton>
                 )
               }}
             />
-          </div>
-        </CardContent>
-        <CardFooter>
-          <form.Subscribe
-            selector={(state) => {
-              return state.canSubmit
-            }}
-            children={(canSubmit) => {
-              return (
-                <LoadingButton
-                  type="submit"
-                  isLoading={downloadFileFromTweetMutation.isPending}
-                  disabled={!canSubmit}
-                >
-                  Extraire et télécharger
-                </LoadingButton>
-              )
-            }}
-          />
-        </CardFooter>
-      </Card>
-    </form>
+          </CardFooter>
+        </Card>
+      </form.Form>
+    </form.AppForm>
   )
 }

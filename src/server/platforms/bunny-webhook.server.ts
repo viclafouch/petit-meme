@@ -97,7 +97,10 @@ export const handleBunnyWebhook = async (request: Request) => {
   if (!jsonBody.isValid) {
     bunnyLogger.error({ error: jsonBody.error }, 'Invalid JSON in webhook body')
 
-    return Response.json({ success: false }, { status: 400 })
+    return Response.json(
+      { success: false },
+      { status: HTTP_STATUS.BAD_REQUEST }
+    )
   }
 
   const { data } = jsonBody
@@ -106,7 +109,10 @@ export const handleBunnyWebhook = async (request: Request) => {
   if (!payload.success) {
     bunnyLogger.error({ error: payload.error, data }, 'Invalid webhook payload')
 
-    return Response.json({ success: false }, { status: 400 })
+    return Response.json(
+      { success: false },
+      { status: HTTP_STATUS.BAD_REQUEST }
+    )
   }
 
   const result = payload.data
@@ -202,6 +208,9 @@ export const handleBunnyWebhook = async (request: Request) => {
     )
     captureWithFeature(error, 'bunny-webhook')
 
-    return Response.json({ success: false }, { status: 500 })
+    return Response.json(
+      { success: false },
+      { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }
+    )
   }
 }

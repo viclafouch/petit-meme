@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { buildAdminPageHead } from '~/lib/seo/meta'
 import { listAdminAiSearchLogsQueryOpts } from '~/queries/admin/ai-search'
 import { AiSearchPage } from '~/routes/admin/ai-search/-components/ai-search-page'
 
@@ -13,6 +14,6 @@ export const Route = createFileRoute('/admin/ai-search/')({
     return { crumb: 'Recherche IA' }
   },
   head: () => {
-    return { meta: [{ title: 'Admin Petit Meme - Recherche IA' }] }
+    return buildAdminPageHead('Recherche IA')
   }
 })

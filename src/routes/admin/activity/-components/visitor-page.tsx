@@ -11,13 +11,10 @@ import {
   listAdminVisitorActivityQueryOpts,
   getAdminVisitorQueryOpts
 } from '~/queries/admin/visitor'
-import { ActivityTimeline } from '~/routes/admin/-components/activity-timeline'
+import { ActivityJournalSection } from '~/routes/admin/-components/activity-timeline'
 import { CountryFlag } from '~/routes/admin/-components/country-flag'
 import { PageHeader } from '~/routes/admin/-components/page-header'
-import {
-  SectionCard,
-  SectionHeading
-} from '~/routes/admin/-components/section-heading'
+import { SectionCard } from '~/routes/admin/-components/section-heading'
 import { StatTiles } from '~/routes/admin/-components/stat-tiles'
 import { formatEventCount } from '~/routes/admin/-lib/activity'
 import { buildActivityTiles } from '~/routes/admin/-lib/activity-tiles'
@@ -134,21 +131,14 @@ export const VisitorPage = () => {
                 />
               </SectionCard>
             </div>
-            <section aria-label="Journal d'activité">
-              <SectionHeading title="Journal d'activité" />
-              <ActivityTimeline
-                rows={activityQuery.data}
-                total={detailQuery.data.summary.total}
-                page={page}
-                onPageChange={handlePageChange}
-                caption={`Activité de ${ip}`}
-                isPending={activityQuery.isPending}
-                isError={activityQuery.isError}
-                error={activityQuery.error}
-                now={activityQuery.dataUpdatedAt}
-                scope="visitor"
-              />
-            </section>
+            <ActivityJournalSection
+              activityQuery={activityQuery}
+              total={detailQuery.data.summary.total}
+              page={page}
+              onPageChange={handlePageChange}
+              caption={`Activité de ${ip}`}
+              scope="visitor"
+            />
           </>
         ) : (
           <VisitorEmptyState />

@@ -1,5 +1,6 @@
 import { getRouteApi, Navigate } from '@tanstack/react-router'
 import { VerifyEmailForm } from '~/components/auth/verify-email-form'
+import { AuthCard } from './auth-card'
 
 const verifyEmailRouteApi = getRouteApi('/_public__root/_default/verify-email')
 
@@ -11,10 +12,8 @@ export const VerifyEmailPage = () => {
   }
 
   return (
-    <div className="flex justify-center">
-      <div className="min-w-md border-muted bg-background flex w-full max-w-sm flex-col items-center gap-y-4 rounded-md border px-6 py-8 shadow-md">
-        <VerifyEmailForm token={search.token} />
-      </div>
-    </div>
+    <AuthCard>
+      <VerifyEmailForm token={search.token} />
+    </AuthCard>
   )
 }

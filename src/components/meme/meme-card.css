@@ -104,13 +104,9 @@
   }
 
   .meme-card-preview {
-    display: none;
+    @apply hover-preview;
     object-fit: cover;
-    opacity: 0;
     will-change: opacity;
-    transition:
-      opacity var(--duration-base) ease-out,
-      display var(--duration-base) allow-discrete;
 
     .meme-card[data-fit='contain'] & {
       clip-path: inset(
@@ -121,12 +117,7 @@
 
     @variant mouse {
       .meme-card:has(.meme-card-link:is(:hover, :focus-visible)) & {
-        display: block;
-        opacity: 1;
-
-        @starting-style {
-          opacity: 0;
-        }
+        @apply hover-preview-shown;
       }
     }
 

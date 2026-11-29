@@ -3,6 +3,7 @@ import { useReducedMotion } from 'motion/react'
 import * as motion from 'motion/react-m'
 import { Link } from '@tanstack/react-router'
 import { buttonVariants } from '~/components/ui/button'
+import { useTimeout } from '~/hooks/use-timeout'
 import { m } from '~/paraglide/messages'
 import {
   PageDescription,
@@ -28,21 +29,15 @@ export const CheckoutSuccessPage = () => {
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const isReducedMotion = useReducedMotion() === true
 
-  React.useEffect(() => {
-    const canvas = canvasRef.current
-
-    if (!canvas || isReducedMotion) {
-      return () => {}
-    }
-
-    const timeoutId = setTimeout(() => {
-      void showCanvas(canvas)
-    }, CONFETTI_DELAY_MS)
-
-    return () => {
-      clearTimeout(timeoutId)
-    }
-  }, [isReducedMotion])
+  useTimeout({
+    callback: () => {
+      if (canvasRef.current) {
+        void showCanvas(canvasRef.current)
+      }
+    },
+    delayMs: CONFETTI_DELAY_MS,
+    isEnabled: !isReducedMotion
+  })
 
   return (
     <motion.div

@@ -1,4 +1,4 @@
-import { expect, test as base } from '@playwright/test'
+import { expect, type Request, test as base } from '@playwright/test'
 import { prismaClient } from '~/db/client.server'
 import { applyCleanVisitor } from '../scripts/lib/clean-visitor'
 import { matchIsLeavingTheMachine } from './loopback'
@@ -19,7 +19,21 @@ export const test = base.extend<object, E2eWorkerFixtures>({
       return route.abort('blockedbyclient')
     })
 
+    const routedServerFunctionCalls = new WeakSet<Request>()
+    const serverFunctionCallsMissingTheirIp: string[] = []
+
+    context.on('requestfinished', (request) => {
+      if (
+        SERVER_FUNCTION_URL_PATTERN.test(request.url()) &&
+        !routedServerFunctionCalls.has(request)
+      ) {
+        serverFunctionCallsMissingTheirIp.push(request.url())
+      }
+    })
+
     await context.route(SERVER_FUNCTION_URL_PATTERN, (route) => {
+      routedServerFunctionCalls.add(route.request())
+
       return route.fallback({
         headers: {
           ...route.request().headers(),
@@ -47,6 +61,10 @@ export const test = base.extend<object, E2eWorkerFixtures>({
     await provide(context)
 
     expect(pageErrors, 'uncaught errors on our own pages').toStrictEqual([])
+    expect(
+      serverFunctionCallsMissingTheirIp,
+      'server function calls that skipped the routing, and its per-test IP'
+    ).toStrictEqual([])
     expect(
       requestsLeavingTheMachine,
       'requests that leave the machine: point them at an e2e emulator'

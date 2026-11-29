@@ -52,7 +52,8 @@ export default defineConfig({
     {
       name: 'auth',
       testMatch: /auth\.setup\.ts/u,
-      dependencies: ['seed']
+      dependencies: ['seed'],
+      teardown: 'last'
     },
     {
       name: 'chromium',
@@ -76,8 +77,7 @@ export default defineConfig({
     {
       name: 'last',
       testMatch: /.*\.last\.spec\.ts/u,
-      use: { ...devices['Desktop Chrome'], locale: 'fr-FR' },
-      dependencies: ['chromium', 'mobile-safari', 'mobile-chrome']
+      use: { ...devices['Desktop Chrome'], locale: 'fr-FR' }
     }
   ]
 })

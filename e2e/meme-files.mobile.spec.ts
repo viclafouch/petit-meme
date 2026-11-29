@@ -139,6 +139,8 @@ const buildExpectedFile = (format: MemeDerivedFormat) => {
   }
 }
 
+test.describe.configure({ mode: 'parallel' })
+
 for (const audience of AUDIENCES) {
   const videoQuality: VideoQuality = audience.isPremium
     ? 'original'

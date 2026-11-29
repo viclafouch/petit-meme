@@ -8,12 +8,8 @@ import { cn } from '~/lib/utils'
 import { FIELD_FOCUS_INVALID_CLASS } from './control-classes'
 import type { SelectPopupProps } from './select-popup'
 
-const loadSelectPopup = async () => {
-  return import('./select-popup')
-}
-
 const LazySelectPopup = lazyComponent(async () => {
-  const { SelectPopup } = await loadSelectPopup()
+  const { SelectPopup } = await import('./select-popup')
 
   return SelectPopup
 })
@@ -63,7 +59,7 @@ const SelectTrigger = ({
         "flex w-fit items-center justify-between gap-1.5 rounded-md border border-input bg-transparent py-2 pr-2 pl-2.5 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none disabled:cursor-not-allowed disabled:opacity-50 data-placeholder:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 dark:hover:bg-input/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
-      {...mergeProps(preloadOnIntent(loadSelectPopup), props)}
+      {...mergeProps(preloadOnIntent(LazySelectPopup.preload), props)}
     >
       {children}
       <SelectPrimitive.Icon

@@ -8,12 +8,8 @@ import { lazyComponent } from '~/lib/lazy-component'
 import { cn } from '~/lib/utils'
 import type { ComboboxPopupProps } from './combobox-popup'
 
-const loadComboboxPopup = async () => {
-  return import('./combobox-popup')
-}
-
 const LazyComboboxPopup = lazyComponent(async () => {
-  const { ComboboxPopup } = await loadComboboxPopup()
+  const { ComboboxPopup } = await import('./combobox-popup')
 
   return ComboboxPopup
 })
@@ -153,7 +149,7 @@ const ComboboxChipsInput = ({
     <ComboboxPrimitive.Input
       data-slot="combobox-chip-input"
       className={cn('min-w-16 flex-1 outline-none', className)}
-      {...mergeProps(preloadOnIntent(loadComboboxPopup), props)}
+      {...mergeProps(preloadOnIntent(LazyComboboxPopup.preload), props)}
     />
   )
 }

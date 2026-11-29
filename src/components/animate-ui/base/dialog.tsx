@@ -66,7 +66,7 @@ const DialogTrigger = (props: DialogTriggerProps) => {
   return (
     <DialogPrimitive.Trigger
       data-slot="dialog-trigger"
-      {...mergeProps(preloadOnIntent(loadDialogPopup), props)}
+      {...mergeProps(preloadOnIntent(LazyDialogPopup.preload), props)}
     />
   )
 }
@@ -77,12 +77,8 @@ const DialogClose = (props: DialogCloseProps) => {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 }
 
-const loadDialogPopup = async () => {
-  return import('./dialog-popup')
-}
-
 const LazyDialogPopup = lazyComponent(async () => {
-  const { DialogPopup } = await loadDialogPopup()
+  const { DialogPopup } = await import('./dialog-popup')
 
   return DialogPopup
 })

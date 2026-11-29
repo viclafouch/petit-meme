@@ -6,12 +6,8 @@ import { lazyComponent } from '~/lib/lazy-component'
 import { cn } from '~/lib/utils'
 import type { DrawerContextProps, DrawerPopupProps } from './drawer-popup'
 
-const loadDrawerPopup = async () => {
-  return import('./drawer-popup')
-}
-
 const LazyDrawerPopup = lazyComponent(async () => {
-  const { DrawerPopup } = await loadDrawerPopup()
+  const { DrawerPopup } = await import('./drawer-popup')
 
   return DrawerPopup
 })
@@ -63,7 +59,7 @@ const DrawerTrigger = ({ ...props }: DrawerTriggerProps) => {
   return (
     <DrawerPrimitive.Trigger
       data-slot="drawer-trigger"
-      {...mergeProps(preloadOnIntent(loadDrawerPopup), props)}
+      {...mergeProps(preloadOnIntent(LazyDrawerPopup.preload), props)}
     />
   )
 }

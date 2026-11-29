@@ -6,12 +6,8 @@ import { lazyComponent } from '~/lib/lazy-component'
 import { cn } from '~/lib/utils'
 import type { SheetPopupProps } from './sheet-popup'
 
-const loadSheetPopup = async () => {
-  return import('./sheet-popup')
-}
-
 const LazySheetPopup = lazyComponent(async () => {
-  const { SheetPopup } = await loadSheetPopup()
+  const { SheetPopup } = await import('./sheet-popup')
 
   return SheetPopup
 })
@@ -28,7 +24,7 @@ const SheetTrigger = ({ ...props }: SheetTriggerProps) => {
   return (
     <SheetPrimitive.Trigger
       data-slot="sheet-trigger"
-      {...mergeProps(preloadOnIntent(loadSheetPopup), props)}
+      {...mergeProps(preloadOnIntent(LazySheetPopup.preload), props)}
     />
   )
 }

@@ -5,12 +5,8 @@ import { preloadOnIntent } from '~/components/ui/preload-on-intent'
 import { lazyComponent } from '~/lib/lazy-component'
 import type { TooltipPopupProps } from './tooltip-popup'
 
-const loadTooltipPopup = async () => {
-  return import('./tooltip-popup')
-}
-
 const LazyTooltipPopup = lazyComponent(async () => {
-  const { TooltipPopup } = await loadTooltipPopup()
+  const { TooltipPopup } = await import('./tooltip-popup')
 
   return TooltipPopup
 })
@@ -43,7 +39,7 @@ const TooltipTrigger = ({ ...props }: TooltipTriggerProps) => {
   return (
     <TooltipPrimitive.Trigger
       data-slot="tooltip-trigger"
-      {...mergeProps(preloadOnIntent(loadTooltipPopup), props)}
+      {...mergeProps(preloadOnIntent(LazyTooltipPopup.preload), props)}
     />
   )
 }

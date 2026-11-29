@@ -27,11 +27,7 @@ export const fromNullableUnixSeconds = (seconds: number | null) => {
   return seconds === null ? null : fromUnixSeconds(seconds)
 }
 
-export const toUnixSeconds = (date: Date) => {
-  return Math.floor(date.getTime() / SECOND)
-}
-
-const getExpandableId = (field: string | { id: string }) => {
+export const getExpandableId = (field: string | { id: string }) => {
   return typeof field === 'string' ? field : field.id
 }
 

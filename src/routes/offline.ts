@@ -1,6 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { SITE_NAME } from '~/constants/branding'
-import { OFFLINE_ICON_PATHNAME, WEB_APP_THEME_COLOR } from '~/constants/pwa'
+import {
+  OFFLINE_ICON_PATHNAME,
+  VIEWPORT_CONTENT,
+  WEB_APP_THEME_COLOR
+} from '~/constants/pwa'
+import { buildPageTitle } from '~/lib/seo/meta'
 import { m } from '~/paraglide/messages'
 import {
   baseLocale,
@@ -91,11 +95,11 @@ const renderOfflinePage = (locale: Locale) => {
 <html lang="${locale}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="${VIEWPORT_CONTENT}">
 <meta name="text-scale" content="scale">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="${WEB_APP_THEME_COLOR}">
-<title>${SITE_NAME} - ${title}</title>
+<title>${buildPageTitle(title)}</title>
 <style>${OFFLINE_PAGE_STYLE}</style>
 </head>
 <body>

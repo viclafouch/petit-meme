@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { createServerFn } from '@tanstack/react-start'
 import { DASHBOARD_FEED_SIZE } from '~/constants/admin'
-import { TRENDING_CATEGORY_DAYS } from '~/constants/meme'
 import { DAY } from '~/constants/time'
 import { prismaClient } from '~/db/client.server'
 import { Prisma } from '~/db/generated/prisma/client'
@@ -14,10 +13,14 @@ import {
   truncateToUtcDay
 } from '~/helpers/date'
 import { READY_MEME_DRAFT_WHERE } from '~/server/admin/ai-assist/meme-fill.server'
-import type { AuditMetadata } from '~/server/admin/audit/audit.server'
+import {
+  AUDIT_METADATA_SCHEMA,
+  type AuditMetadata
+} from '~/server/admin/audit/audit.server'
 import { adminRequiredMiddleware } from '~/server/auth/auth.middleware'
 import {
   buildTrendingSignalsSql,
+  buildTrendingSince,
   TRENDING_ACTIVITY_SQL,
   TRENDING_SCORE_SQL
 } from '~/server/meme/trending.server'
@@ -238,17 +241,6 @@ export type AuditLogEntry = Omit<RawAuditLogEntry, 'metadata'> & {
   metadata: AuditMetadata
 }
 
-const AUDIT_METADATA_SCHEMA = z
-  .object({
-    title: z.string(),
-    slug: z.string(),
-    banReason: z.string(),
-    from: z.string(),
-    to: z.string(),
-    source: z.string()
-  })
-  .partial() satisfies z.ZodType<AuditMetadata>
-
 const parseAuditMetadata = (metadata: RawAuditLogEntry['metadata']) => {
   const result = AUDIT_METADATA_SCHEMA.safeParse(metadata)
 
@@ -305,7 +297,7 @@ export type TrendingMeme = {
 }
 
 const findTrendingMemes = async () => {
-  const since = new Date(Date.now() - TRENDING_CATEGORY_DAYS * DAY)
+  const since = buildTrendingSince()
 
   const rows = await prismaClient.$queryRaw<RawTrendingRow[]>`
     SELECT

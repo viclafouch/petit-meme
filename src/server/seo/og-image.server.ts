@@ -9,7 +9,6 @@ import {
   CDN_CACHE_CONTROL_HEADER,
   DAILY_CDN_CACHE_CONTROL,
   HTTP_STATUS,
-  UNCACHED_CDN_HEADERS,
   YEARLY_CDN_CACHE_CONTROL
 } from '~/constants/http'
 import {
@@ -24,6 +23,7 @@ import { buildVideoImageUrl } from '~/lib/bunny-public-urls'
 import { captureWithFeature } from '~/lib/sentry'
 import { websiteOrigin } from '~/lib/seo/url'
 import type { Locale } from '~/paraglide/runtime'
+import { buildUncachedResponse } from '~/server/http/response.server'
 import { findPublishedMeme } from '~/server/meme/published-meme.server'
 
 type OgImageOutput = { format: 'png' } | { format: 'jpeg'; quality: number }
@@ -89,10 +89,10 @@ const renderOgImage = async ({
 
     return response
   } catch {
-    return new Response('Failed to render the OG image', {
-      status: HTTP_STATUS.INTERNAL_SERVER_ERROR,
-      headers: UNCACHED_CDN_HEADERS
-    })
+    return buildUncachedResponse(
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      'Failed to render the OG image'
+    )
   }
 }
 
@@ -173,19 +173,16 @@ const renderFromPublishedMeme = async (
   const meme = await findPublishedMeme(memeId)
 
   if (meme === null) {
-    return new Response('Meme not found', {
-      status: HTTP_STATUS.NOT_FOUND,
-      headers: UNCACHED_CDN_HEADERS
-    })
+    return buildUncachedResponse(HTTP_STATUS.NOT_FOUND, 'Meme not found')
   }
 
   const thumbnail = await fetchThumbnail(meme.video.bunnyId)
 
   if (thumbnail === null) {
-    return new Response('Failed to load the Meme thumbnail', {
-      status: HTTP_STATUS.BAD_GATEWAY,
-      headers: UNCACHED_CDN_HEADERS
-    })
+    return buildUncachedResponse(
+      HTTP_STATUS.BAD_GATEWAY,
+      'Failed to load the Meme thumbnail'
+    )
   }
 
   return render(thumbnail)

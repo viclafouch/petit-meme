@@ -1,6 +1,7 @@
 import React from 'react'
 import { ChevronDownIcon } from 'lucide-react'
 import type { FaqItem } from '~/constants/faq'
+import { useEventListener } from '~/hooks/use-event-listener'
 
 type FaqSectionProps = {
   items: readonly FaqItem[]
@@ -13,29 +14,23 @@ type FaqQuestionProps = FaqItem
 
 const FaqQuestion = ({ question, answer }: FaqQuestionProps) => {
   const [isOpen, setIsOpen] = React.useState(false)
-  const answerRef = React.useRef<HTMLDivElement>(null)
+  const [answerNode, setAnswerNode] = React.useState<HTMLDivElement | null>(
+    null
+  )
 
   React.useLayoutEffect(() => {
-    const answerNode = answerRef.current
-
-    if (!answerNode) {
-      return () => {}
-    }
-
-    if (!isOpen) {
+    if (answerNode && !isOpen) {
       answerNode.setAttribute('hidden', 'until-found')
     }
+  }, [answerNode, isOpen])
 
-    const open = () => {
+  useEventListener({
+    target: answerNode,
+    types: 'beforematch',
+    onEvent: () => {
       setIsOpen(true)
     }
-
-    answerNode.addEventListener('beforematch', open)
-
-    return () => {
-      answerNode.removeEventListener('beforematch', open)
-    }
-  }, [isOpen])
+  })
 
   return (
     <div className="not-last:border-b">
@@ -58,7 +53,7 @@ const FaqQuestion = ({ question, answer }: FaqQuestionProps) => {
         </button>
       </h3>
       <div
-        ref={answerRef}
+        ref={setAnswerNode}
         hidden={!isOpen}
         className="pb-4 text-muted-foreground"
       >

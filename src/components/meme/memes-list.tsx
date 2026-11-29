@@ -1,9 +1,7 @@
 import { MemeCard, type MemeCardProps } from '~/components/meme/meme-card'
-import {
-  toThumbnailPriority,
-  useMemesViewEvent
-} from '~/components/meme/meme-grid'
+import { useMemesViewEvent } from '~/components/meme/meme-grid'
 import { MEMES_PER_PAGE } from '~/constants/meme'
+import { toThumbnailPriority } from '~/helpers/thumbnail'
 import { m } from '~/paraglide/messages'
 import memeCardCss from './meme-card.css?url'
 

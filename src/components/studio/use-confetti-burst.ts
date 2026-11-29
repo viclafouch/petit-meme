@@ -1,6 +1,7 @@
 import React from 'react'
 import type { ExportCompletion } from '~/components/studio/use-studio-export'
 import type { MemeExportMode } from '~/constants/meme'
+import { matchIsReducedMotion } from '~/lib/motion'
 
 const CONFETTI_COLORS = [
   'var(--color-brand-green)',
@@ -124,7 +125,7 @@ export const useConfettiBurst = (completion: ExportCompletion | null) => {
       burstId === null ||
       mode === null ||
       actions === null ||
-      globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches
+      matchIsReducedMotion()
     ) {
       return () => {}
     }

@@ -1,6 +1,7 @@
 import type { Offer, Product } from 'schema-dts'
 import { createIsomorphicFn } from '@tanstack/react-start'
 import { SITE_NAME } from '~/constants/branding'
+import { CURRENCY } from '~/constants/number'
 import { getFreePlan, getPremiumPlan, type Plan } from '~/constants/plan'
 import { convertCentsToEuros } from '~/helpers/number'
 import {
@@ -34,13 +35,13 @@ const buildPlanOffer = ({
     name: `${plan.title}${nameSuffix}`,
     description: plan.description,
     price: priceEuros,
-    priceCurrency: 'EUR',
+    priceCurrency: CURRENCY,
     url: offerUrl,
     availability: 'https://schema.org/InStock',
     priceSpecification: {
       '@type': 'UnitPriceSpecification',
       price: priceEuros,
-      priceCurrency: 'EUR',
+      priceCurrency: CURRENCY,
       referenceQuantity: {
         '@type': 'QuantitativeValue',
         value: 1,
@@ -90,7 +91,7 @@ const buildSubscriptionProductNode = (plans: readonly Plan[]): Product => {
     brand: { '@type': 'Brand', name: SITE_NAME },
     offers: {
       '@type': 'AggregateOffer',
-      priceCurrency: 'EUR',
+      priceCurrency: CURRENCY,
       offerCount: plans.length,
       lowPrice: Math.min(...monthlyPrices).toFixed(2),
       highPrice: Math.max(...monthlyPrices).toFixed(2),

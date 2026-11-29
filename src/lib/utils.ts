@@ -3,7 +3,7 @@ import { createCn, validators } from 'cn/config'
 export const cn = createCn({
   extend: {
     classGroups: {
-      'font-size': [{ text: ['caption', 'banner'] }],
+      'font-size': [{ text: ['caption', 'label'] }],
       leading: [{ leading: ['display', 'heading'] }],
       'max-h': [
         {
@@ -16,7 +16,7 @@ export const cn = createCn({
         }
       ],
       w: [{ w: ['banner'] }],
-      'grid-cols': [{ 'grid-cols': ['submit', 'meme-page'] }],
+      'grid-cols': [{ 'grid-cols': ['submit'] }],
       rounded: [{ rounded: ['swatch'] }],
       'rounded-bl': [{ 'rounded-bl': ['banner'] }],
       'rounded-br': [{ 'rounded-br': ['banner'] }],

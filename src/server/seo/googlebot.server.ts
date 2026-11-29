@@ -1,10 +1,11 @@
 import { BlockList, isIP } from 'node:net'
 import { z } from 'zod'
-import { getCache, waitUntil } from '@vercel/functions'
+import { getCache } from '@vercel/functions'
 import { ONE_DAY_IN_SECONDS } from '~/constants/time'
 import { extractClientIp } from '~/helpers/request'
 import { captureWithFeature } from '~/lib/sentry'
 import { fetchWithZod } from '~/server/http/fetch.server'
+import { fetchThroughRuntimeCache } from '~/server/platforms/vercel-runtime-cache.server'
 
 const IPV4_FAMILY = 4
 const GOOGLEBOT_IP_RANGES_URL =
@@ -59,28 +60,16 @@ export const matchIsGooglebotIp = ({
   )
 }
 
-const readGooglebotIpRanges = async () => {
-  const runtimeCache = getCache({ namespace: 'googlebot' })
-  const cached = GOOGLEBOT_IP_RANGES_SCHEMA.safeParse(
-    await runtimeCache.get(GOOGLEBOT_IP_RANGES_CACHE_KEY)
-  )
-
-  if (cached.success) {
-    return cached.data
-  }
-
-  const ranges = await fetchWithZod(
-    GOOGLEBOT_IP_RANGES_SCHEMA,
-    GOOGLEBOT_IP_RANGES_URL
-  )
-
-  waitUntil(
-    runtimeCache.set(GOOGLEBOT_IP_RANGES_CACHE_KEY, ranges, {
-      ttl: ONE_DAY_IN_SECONDS
-    })
-  )
-
-  return ranges
+const readGooglebotIpRanges = () => {
+  return fetchThroughRuntimeCache({
+    cache: getCache({ namespace: 'googlebot' }),
+    key: GOOGLEBOT_IP_RANGES_CACHE_KEY,
+    schema: GOOGLEBOT_IP_RANGES_SCHEMA,
+    fetchFresh: () => {
+      return fetchWithZod(GOOGLEBOT_IP_RANGES_SCHEMA, GOOGLEBOT_IP_RANGES_URL)
+    },
+    options: { ttl: ONE_DAY_IN_SECONDS }
+  })
 }
 
 export const matchIsVerifiedGooglebot = async (headers: Headers) => {

@@ -1,9 +1,9 @@
 import type { Locale } from '~/paraglide/runtime'
-import { buildEmailUrl, CONTACT_EMAIL } from './constants'
+import { buildEmailUrl } from './constants'
 import {
   BoldText,
   EmailButton,
-  EmailNote,
+  EmailContactNote,
   EmailParagraph
 } from './email-blocks'
 import { EmailLayout } from './email-layout'
@@ -15,10 +15,7 @@ const translations = {
     body: (username: string) => {
       return `Salut ${username}, la suspension de ton compte **Petit Meme** est levée. Tu peux de nouveau te connecter et utiliser le site.`
     },
-    cta: 'Se connecter',
-    contact: (email: string) => {
-      return `Une question ? Écris-nous à **${email}**.`
-    }
+    cta: 'Se connecter'
   },
   en: {
     preview: 'You can sign in again.',
@@ -26,10 +23,7 @@ const translations = {
     body: (username: string) => {
       return `Hi ${username}, the suspension on your **Petit Meme** account has been lifted. You can sign in and use the site again.`
     },
-    cta: 'Sign in',
-    contact: (email: string) => {
-      return `A question? Write to us at **${email}**.`
-    }
+    cta: 'Sign in'
   }
 } as const satisfies Record<Locale, Record<string, unknown>>
 
@@ -50,9 +44,7 @@ export const AccountUnbannedEmail = ({
         <BoldText text={tr.body(username)} />
       </EmailParagraph>
       <EmailButton href={buildEmailUrl('/', locale)}>{tr.cta}</EmailButton>
-      <EmailNote>
-        <BoldText text={tr.contact(CONTACT_EMAIL)} />
-      </EmailNote>
+      <EmailContactNote locale={locale} kind="question" />
     </EmailLayout>
   )
 }

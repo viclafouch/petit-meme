@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '~/lib/utils'
+import { STATUS_TONE_CLASS } from './control-classes'
 
 const alertVariants = cva(
   'relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-lg border px-4 py-3 text-sm has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current',
@@ -9,12 +10,10 @@ const alertVariants = cva(
       variant: {
         default: 'bg-card text-card-foreground',
         destructive:
-          'bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 [&>svg]:text-current',
-        success:
-          'bg-success text-success-foreground *:data-[slot=alert-description]:text-success-foreground/90 border border-success-foreground/10 [&>svg]:text-current',
-        warning:
-          'bg-warning text-warning-foreground *:data-[slot=alert-description]:text-warning-foreground/90 border border-warning-foreground/10 [&>svg]:text-current',
-        info: 'bg-info text-info-foreground *:data-[slot=alert-description]:text-info-foreground/90 border border-info-foreground/10 [&>svg]:text-current'
+          'bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90',
+        success: `${STATUS_TONE_CLASS.success} *:data-[slot=alert-description]:text-success-foreground/90`,
+        warning: `${STATUS_TONE_CLASS.warning} *:data-[slot=alert-description]:text-warning-foreground/90`,
+        info: `${STATUS_TONE_CLASS.info} *:data-[slot=alert-description]:text-info-foreground/90`
       }
     },
     defaultVariants: {

@@ -1,5 +1,6 @@
 import React from 'react'
 import { useCreateStore } from '@tanstack/react-store'
+import { useBroadcastChannel } from '~/hooks/use-broadcast-channel'
 import { matchIsTheme, type Theme } from '~/lib/theme'
 import {
   createThemeActions,
@@ -21,19 +22,11 @@ export const ThemeProvider = ({
     createThemeActions
   )
 
-  React.useEffect(() => {
-    const channel = new BroadcastChannel(THEME_CHANNEL_NAME)
-
-    channel.addEventListener('message', (event: MessageEvent<unknown>) => {
-      if (matchIsTheme(event.data)) {
-        themeStore.actions.syncTheme(event.data)
-      }
-    })
-
-    return () => {
-      channel.close()
+  useBroadcastChannel(THEME_CHANNEL_NAME, (data) => {
+    if (matchIsTheme(data)) {
+      themeStore.actions.syncTheme(data)
     }
-  }, [themeStore])
+  })
 
   return <ThemeStoreProvider value={themeStore}>{children}</ThemeStoreProvider>
 }

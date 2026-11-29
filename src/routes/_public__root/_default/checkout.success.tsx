@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { buildPrivatePageHead } from '~/lib/seo/meta'
 import { m } from '~/paraglide/messages'
 import { CheckoutSuccessPage } from './-components/checkout-success-page'
 
@@ -7,11 +8,6 @@ export const Route = createFileRoute(
 )({
   component: CheckoutSuccessPage,
   head: () => {
-    return {
-      meta: [
-        { title: m.checkout_success_title() },
-        { name: 'robots', content: 'noindex,nofollow' }
-      ]
-    }
+    return buildPrivatePageHead(m.checkout_success_title())
   }
 })

@@ -6,11 +6,11 @@ import { StudioEditor } from '~/components/studio/studio-editor'
 import studioCss from '~/components/studio/studio.css?url'
 import { useSheetDialog } from '~/components/studio/use-sheet-dialog'
 import { useSheetDrag } from '~/components/studio/use-sheet-drag'
-import { useSheetEntrance } from '~/components/studio/use-sheet-entrance'
 import { useSheetKeyboard } from '~/components/studio/use-sheet-keyboard'
 import { useStudio } from '~/components/studio/use-studio'
 import { LOGO_PATH, SITE_NAME } from '~/constants/branding'
 import { CAPTION_FONT_FILES, type StudioMeme } from '~/constants/studio'
+import { useAnimationsFinished } from '~/hooks/use-animations-finished'
 import { m } from '~/paraglide/messages'
 
 const preloadCaptionFonts = () => {
@@ -83,19 +83,21 @@ type StudioSheetProps = {
 export const StudioSheet = ({ meme, onClose }: StudioSheetProps) => {
   const isHydrated = useHydrated()
   const studio = useStudio(meme)
-  const dialogRef = useSheetDialog(onClose)
-  const sheetRef = useSheetKeyboard()
-  const hasEntered = useSheetEntrance(sheetRef)
-  const scrimRef = React.useRef<HTMLDivElement>(null)
+  const [dialog, setDialog] = React.useState<HTMLDialogElement | null>(null)
+  const [sheet, setSheet] = React.useState<HTMLDivElement | null>(null)
+  const [scrim, setScrim] = React.useState<HTMLDivElement | null>(null)
   const titleId = React.useId()
 
   preloadCaptionFonts()
 
-  useSheetDrag({ sheetRef, scrimRef, onDismiss: onClose })
+  useSheetDialog({ dialog, onClose })
+  useSheetKeyboard(sheet)
+  const hasEntered = useAnimationsFinished(sheet)
+  useSheetDrag({ sheet, scrim, onDismiss: onClose })
 
   return (
     <dialog
-      ref={dialogRef}
+      ref={setDialog}
       open
       aria-labelledby={titleId}
       className="studio dark"
@@ -103,13 +105,13 @@ export const StudioSheet = ({ meme, onClose }: StudioSheetProps) => {
     >
       <link rel="stylesheet" href={studioCss} precedence="default" />
       <div
-        ref={scrimRef}
+        ref={setScrim}
         aria-hidden="true"
         data-slot="studio-overlay"
         className="studio-scrim"
         onClick={onClose}
       />
-      <div ref={sheetRef} className="studio-sheet">
+      <div ref={setSheet} className="studio-sheet">
         <span aria-hidden="true" className="studio-sheet-grabber" />
         <StudioHeader meme={meme} titleId={titleId} onClose={onClose} />
         <StudioEditor

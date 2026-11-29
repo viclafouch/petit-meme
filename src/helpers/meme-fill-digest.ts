@@ -1,5 +1,7 @@
+import { pickFrenchPlural } from '~/helpers/number'
+
 const formatCount = (count: number, singular: string, plural: string) => {
-  return `${count} ${count > 1 ? plural : singular}`
+  return `${count} ${pickFrenchPlural(count, singular, plural)}`
 }
 
 export const formatReadyDraftsLabel = (count: number) => {

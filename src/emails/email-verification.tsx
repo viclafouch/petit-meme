@@ -1,8 +1,7 @@
 import type { Locale } from '~/paraglide/runtime'
 import {
   BoldText,
-  EmailButton,
-  EmailFallbackLink,
+  EmailLinkButton,
   EmailNote,
   EmailParagraph
 } from './email-blocks'
@@ -41,8 +40,9 @@ export const EmailVerification = ({
       <EmailParagraph>
         <BoldText text={tr.body} />
       </EmailParagraph>
-      <EmailButton href={verificationUrl}>{tr.cta}</EmailButton>
-      <EmailFallbackLink href={verificationUrl} locale={locale} />
+      <EmailLinkButton href={verificationUrl} locale={locale}>
+        {tr.cta}
+      </EmailLinkButton>
       <EmailNote>{tr.ignore}</EmailNote>
     </EmailLayout>
   )

@@ -9,7 +9,7 @@ import { captureWithFeature } from '~/lib/sentry'
 import {
   getAdminMemeQueryOpts,
   invalidateSavedMeme,
-  markAdminMemesOverviewStale
+  invalidateAdminMemesOverview
 } from '~/queries/admin/meme'
 import { updateMeme } from '~/server/admin/meme/meme.functions'
 import type { MemeFormValues } from './use-meme-form'
@@ -37,7 +37,7 @@ export function useMemeAutosave(meme: MemeFullData) {
     onSuccess: async () => {
       await Promise.all([
         invalidateSavedMeme(queryClient, meme.id),
-        markAdminMemesOverviewStale(queryClient)
+        invalidateAdminMemesOverview(queryClient, { refetchType: 'none' })
       ])
       toast.success('Enregistré', { id: toastId })
     },

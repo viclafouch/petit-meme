@@ -2,11 +2,7 @@ import { z } from 'zod'
 import { notFound } from '@tanstack/react-router'
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
-import {
-  MEME_TRANSLATION_SELECT,
-  MEME_VIDEO_INCLUDE,
-  MEMES_PER_PAGE
-} from '~/constants/meme'
+import { MEME_LOCALIZABLE_INCLUDE, MEMES_PER_PAGE } from '~/constants/meme'
 import { prismaClient } from '~/db/client.server'
 import type { Meme } from '~/db/generated/prisma/client'
 import { ActivityEventType } from '~/db/generated/prisma/enums'
@@ -75,10 +71,7 @@ export const listBookmarks = createServerFn({ method: 'GET' })
           id: true,
           createdAt: true,
           meme: {
-            include: {
-              ...MEME_VIDEO_INCLUDE,
-              translations: { select: MEME_TRANSLATION_SELECT }
-            }
+            include: MEME_LOCALIZABLE_INCLUDE
           }
         }
       })

@@ -148,7 +148,7 @@ export const Hero = () => {
       as="div"
       ref={introRef}
       suppressHydrationWarning
-      className="container isolate min-h-[calc(100svh-var(--navbar-space)-var(--tab-bar-space))] justify-center pt-10 pb-20 lg:py-16"
+      className="container isolate min-h-content-screen justify-center pt-10 pb-20 lg:py-16"
     >
       <IntroOncePerSessionScript introKey={HERO_INTRO_KEY} />
       <div className="relative flex w-full flex-col items-center gap-6">

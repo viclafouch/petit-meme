@@ -1,4 +1,4 @@
-import { CENTS_PER_EURO } from '~/constants/number'
+import { CENTS_PER_EURO, CURRENCY } from '~/constants/number'
 import type { Locale } from '~/paraglide/runtime'
 
 type FormatCurrencyParams = {
@@ -8,7 +8,7 @@ type FormatCurrencyParams = {
 const DEFAULT_CURRENCY_OPTIONS = {
   style: 'currency',
   minimumFractionDigits: 0,
-  currency: 'EUR'
+  currency: CURRENCY
 } as const satisfies Intl.NumberFormatOptions
 
 function formatEuros(
@@ -44,4 +44,12 @@ export const formatCount = (
   notation: 'standard' | 'compact'
 ) => {
   return new Intl.NumberFormat(locale, { notation }).format(count)
+}
+
+export const pickFrenchPlural = (
+  count: number,
+  singular: string,
+  plural: string
+) => {
+  return count > 1 ? plural : singular
 }

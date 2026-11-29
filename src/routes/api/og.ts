@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
-import { HTTP_STATUS, UNCACHED_CDN_HEADERS } from '~/constants/http'
+import { HTTP_STATUS } from '~/constants/http'
 import { THUMBNAIL_RATIOS } from '~/constants/og'
 import {
   type OgDefaultedType,
@@ -8,6 +8,7 @@ import {
   OG_TITLED_TYPE_VALUES
 } from '~/lib/seo/url'
 import { type Locale, locales } from '~/paraglide/runtime'
+import { buildUncachedResponse } from '~/server/http/response.server'
 
 const OG_SUBTITLE_MAX_LENGTH = 500
 const OG_TITLE_MAX_LENGTH = 200
@@ -88,10 +89,10 @@ export const Route = createFileRoute('/api/og')({
         )
 
         if (!parsed.success) {
-          return new Response('Invalid parameters', {
-            status: HTTP_STATUS.BAD_REQUEST,
-            headers: UNCACHED_CDN_HEADERS
-          })
+          return buildUncachedResponse(
+            HTTP_STATUS.BAD_REQUEST,
+            'Invalid parameters'
+          )
         }
 
         const query = parsed.data

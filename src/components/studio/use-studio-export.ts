@@ -9,11 +9,9 @@ import type {
 import { getAppErrorCode } from '~/constants/error'
 import type { MemeExportMode } from '~/constants/meme'
 import { STUDIO_CELEBRATION_MS } from '~/constants/studio'
-import {
-  downloadBlob,
-  matchIsBlobShareable,
-  shareBlobOrThrow
-} from '~/lib/download'
+import { useChangeEffect } from '~/hooks/use-change-effect'
+import { useTimeout } from '~/hooks/use-timeout'
+import { deliverMemeBlob } from '~/lib/meme-export'
 import { m } from '~/paraglide/messages'
 import { getGenerationQuotaQueryOpts } from '~/queries/studio'
 import { createGeneration } from '~/server/studio/studio.functions'
@@ -35,6 +33,45 @@ const wait = (milliseconds: number) => {
   return new Promise((resolve) => {
     setTimeout(resolve, milliseconds)
   })
+}
+
+type RenderThenDeliverParams = {
+  mode: MemeExportMode
+  renderNow: () => Promise<RenderedFile>
+  deliver: (rendered: RenderedFile, mode: MemeExportMode) => Promise<void>
+  onRendered: () => void
+  onShareAwaitingTap: (key: RenderedFile['key']) => void
+}
+
+const renderThenDeliver = async ({
+  mode,
+  renderNow,
+  deliver,
+  onRendered,
+  onShareAwaitingTap
+}: RenderThenDeliverParams) => {
+  try {
+    const rendered = await renderNow()
+
+    onRendered()
+    await wait(COMPLETE_HOLD_MS)
+
+    try {
+      await deliver(rendered, mode)
+    } catch (error) {
+      if (mode === 'download' || !matchIsActivationError(error)) {
+        throw error
+      }
+
+      onShareAwaitingTap(rendered.key)
+    }
+  } catch (error) {
+    toast.error(
+      getAppErrorCode(error) === 'RATE_LIMITED'
+        ? m.studio_rate_limited()
+        : m.studio_render_failed()
+    )
+  }
 }
 
 type UseStudioExportParams = {
@@ -78,11 +115,11 @@ export const useStudioExport = ({
     followUpExport()
   })
 
-  React.useEffect(() => {
-    if (celebratedId === null) {
+  useChangeEffect(celebratedId, (nextCelebratedId) => {
+    if (nextCelebratedId === null) {
       settleFollowUp()
     }
-  }, [celebratedId])
+  })
 
   React.useEffect(() => {
     return () => {
@@ -90,23 +127,18 @@ export const useStudioExport = ({
     }
   }, [])
 
-  React.useEffect(() => {
-    if (celebratedId === null) {
-      return () => {}
-    }
-
-    const timer = window.setTimeout(() => {
+  useTimeout({
+    callback: (armedId) => {
       setCompletion((previous) => {
-        return previous?.id === celebratedId
+        return previous !== null && previous.id === armedId
           ? { ...previous, isVisible: false }
           : previous
       })
-    }, STUDIO_CELEBRATION_MS)
-
-    return () => {
-      window.clearTimeout(timer)
-    }
-  }, [celebratedId])
+    },
+    delayMs: STUDIO_CELEBRATION_MS,
+    isEnabled: celebratedId !== null,
+    resetKey: celebratedId
+  })
 
   const recordGeneration = async () => {
     await Promise.allSettled([createGeneration({ data: { memeId } })])
@@ -114,19 +146,16 @@ export const useStudioExport = ({
   }
 
   const deliver = async (rendered: RenderedFile, mode: MemeExportMode) => {
-    const deliveredMode: MemeExportMode =
-      mode === 'share' && matchIsBlobShareable(rendered.blob, title, 'mp4')
-        ? 'share'
-        : 'download'
+    const deliveredMode = await deliverMemeBlob({
+      blob: rendered.blob,
+      title,
+      mode,
+      format: 'mp4',
+      shareErrors: 'throw'
+    })
 
-    if (deliveredMode === 'share') {
-      const wasShared = await shareBlobOrThrow(rendered.blob, title, 'mp4')
-
-      if (!wasShared) {
-        return
-      }
-    } else {
-      downloadBlob(rendered.blob, `${title}.mp4`)
+    if (deliveredMode === null) {
+      return
     }
 
     setCompletion((previous) => {
@@ -156,32 +185,17 @@ export const useStudioExport = ({
 
   const deliverAfterRender = async (mode: MemeExportMode) => {
     setPendingMode(mode)
-
-    try {
-      const rendered = await render.renderNow()
-
-      setIsCompleting(true)
-      await wait(COMPLETE_HOLD_MS)
-
-      try {
-        await deliver(rendered, mode)
-      } catch (error) {
-        if (mode === 'download' || !matchIsActivationError(error)) {
-          throw error
-        }
-
-        setShareKeyAwaitingTap(rendered.key)
-      }
-    } catch (error) {
-      toast.error(
-        getAppErrorCode(error) === 'RATE_LIMITED'
-          ? m.studio_rate_limited()
-          : m.studio_render_failed()
-      )
-    } finally {
-      setPendingMode(null)
-      setIsCompleting(false)
-    }
+    await renderThenDeliver({
+      mode,
+      renderNow: render.renderNow,
+      deliver,
+      onRendered: () => {
+        setIsCompleting(true)
+      },
+      onShareAwaitingTap: setShareKeyAwaitingTap
+    })
+    setPendingMode(null)
+    setIsCompleting(false)
   }
 
   const deliverOnceQuotaKnown = async (mode: MemeExportMode) => {

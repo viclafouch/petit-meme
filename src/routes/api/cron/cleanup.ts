@@ -10,10 +10,9 @@ import {
 } from '~/constants/auth'
 import { DAY, DAYS_PER_YEAR } from '~/constants/time'
 import { prismaClient } from '~/db/client.server'
-import { serverEnv } from '~/env/server.server'
 import { cronLogger } from '~/lib/logger'
 import { auth } from '~/server/auth/auth.server'
-import { verifyCronSecret } from '~/server/auth/cron-auth.server'
+import { buildCronHandler } from '~/server/http/cron-handler.server'
 
 const log = cronLogger.child({ job: 'cleanup' })
 
@@ -279,30 +278,15 @@ const runUnverifiedCleanup = async () => {
 export const Route = createFileRoute('/api/cron/cleanup')({
   server: {
     handlers: {
-      GET: async ({ request }) => {
-        const authError = verifyCronSecret({
-          request,
-          secret: serverEnv.CRON_SECRET
-        })
-
-        if (authError) {
-          return authError
-        }
-
-        try {
+      GET: buildCronHandler({
+        log,
+        run: async () => {
           const retention = await runRetentionCleanup()
           const unverified = await runUnverifiedCleanup()
 
-          return Response.json({ success: true, retention, unverified })
-        } catch (error) {
-          log.error({ error }, 'Cleanup cron failed')
-
-          return Response.json(
-            { success: false, error: 'Internal error' },
-            { status: 500 }
-          )
+          return { retention, unverified }
         }
-      }
+      })
     }
   }
 })

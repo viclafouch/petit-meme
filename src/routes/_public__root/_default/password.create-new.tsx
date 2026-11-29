@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
+import { buildPrivatePageHead } from '~/lib/seo/meta'
 import { m } from '~/paraglide/messages'
 import { CreateNewPasswordPage } from './-components/create-new-password-page'
 
@@ -18,11 +19,6 @@ export const Route = createFileRoute(
   },
   component: CreateNewPasswordPage,
   head: () => {
-    return {
-      meta: [
-        { title: m.auth_new_password_page_title() },
-        { name: 'robots', content: 'noindex,nofollow' }
-      ]
-    }
+    return buildPrivatePageHead(m.auth_new_password_page_title())
   }
 })

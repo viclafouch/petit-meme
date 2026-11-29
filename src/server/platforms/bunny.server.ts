@@ -5,8 +5,9 @@ import {
   ORIGINAL_ACCESS_HEADER,
   PLAYBACK_TOKEN_TTL_SECONDS
 } from '~/constants/bunny'
-import { FIVE_MINUTES_IN_SECONDS, SECOND } from '~/constants/time'
+import { FIVE_MINUTES_IN_SECONDS } from '~/constants/time'
 import { serverEnv } from '~/env/server.server'
+import { toUnixSeconds } from '~/helpers/date'
 import { bunnyLogger } from '~/lib/logger'
 import { fetchWithZod } from '~/server/http/fetch.server'
 import {
@@ -33,26 +34,43 @@ const DEFAULT_RESPONSE_SCHEMA = z.object({
   success: z.literal(true)
 })
 
-const getUnixTimeInSeconds = () => {
-  return Math.floor(Date.now() / SECOND)
+type FetchSignedOriginalParams = {
+  hostname: string
+  securityKey: string
+  originalAccessKey: string
+  videoId: string
+  init?: RequestInit
 }
 
-const signOriginalUrl = (videoId: string) => {
-  return signVideoFileUrl({
-    hostname: serverEnv.VITE_BUNNY_HOSTNAME,
+export const fetchSignedOriginal = async ({
+  hostname,
+  securityKey,
+  originalAccessKey,
+  videoId,
+  init = {}
+}: FetchSignedOriginalParams) => {
+  const url = await signVideoFileUrl({
+    hostname,
     videoId,
     file: 'original',
-    securityKey: serverEnv.BUNNY_TOKEN_AUTH_KEY,
-    expiresAt: getUnixTimeInSeconds() + FIVE_MINUTES_IN_SECONDS
+    securityKey,
+    expiresAt: toUnixSeconds(new Date()) + FIVE_MINUTES_IN_SECONDS
   })
+  const headers = new Headers(init.headers)
+  headers.set(ORIGINAL_ACCESS_HEADER, originalAccessKey)
+
+  return fetch(url, { ...init, headers })
 }
 
 export const fetchOriginalVideo = createServerOnlyFn(
-  async (videoId: string, init: RequestInit = {}) => {
-    const headers = new Headers(init.headers)
-    headers.set(ORIGINAL_ACCESS_HEADER, serverEnv.BUNNY_ORIGINAL_ACCESS_KEY)
-
-    return fetch(await signOriginalUrl(videoId), { ...init, headers })
+  (videoId: string, init: RequestInit = {}) => {
+    return fetchSignedOriginal({
+      hostname: serverEnv.VITE_BUNNY_HOSTNAME,
+      securityKey: serverEnv.BUNNY_TOKEN_AUTH_KEY,
+      originalAccessKey: serverEnv.BUNNY_ORIGINAL_ACCESS_KEY,
+      videoId,
+      init
+    })
   }
 )
 
@@ -69,7 +87,7 @@ const signVideoStreamUrl = (videoId: string, expiresAt: number) => {
 export const buildSignedStreamUrl = createServerOnlyFn((videoId: string) => {
   return signVideoStreamUrl(
     videoId,
-    toSharedExpiresAt(getUnixTimeInSeconds(), PLAYBACK_TOKEN_TTL_SECONDS)
+    toSharedExpiresAt(toUnixSeconds(new Date()), PLAYBACK_TOKEN_TTL_SECONDS)
   )
 })
 

@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { SITE_NAME } from '~/constants/branding'
 import {
+  APP_ICONS,
   WEB_APP_BACKGROUND_COLOR,
   WEB_APP_ID,
   WEB_APP_THEME_COLOR
@@ -10,23 +11,13 @@ import {
   type ScreenshotFormFactor
 } from '~/helpers/web-app-assets'
 import { m } from '~/paraglide/messages'
-import { baseLocale, getLocale } from '~/paraglide/runtime'
+import { getLocale, localizeHref } from '~/paraglide/runtime'
 
 const NARROW_SCREENSHOT_SIZE = '780x1328'
 const WIDE_SCREENSHOT_SIZE = '1440x900'
 
-const getLocalizedPathname = (pathname: string) => {
-  const locale = getLocale()
-
-  if (locale === baseLocale) {
-    return pathname
-  }
-
-  return `/${locale}${pathname}`
-}
-
 const withLauncherTracking = (pathname: string) => {
-  return `${getLocalizedPathname(pathname)}?utm_medium=PWA&utm_source=launcher`
+  return `${localizeHref(pathname, { locale: getLocale() })}?utm_medium=PWA&utm_source=launcher`
 }
 
 type BuildScreenshotParams = {
@@ -72,18 +63,9 @@ const buildManifest = () => {
       m.manifest_category_social()
     ],
     icons: [
-      {
-        src: '/android-chrome-192x192.png',
-        type: 'image/png',
-        sizes: '192x192',
-        purpose: 'any'
-      },
-      {
-        src: '/android-chrome-512x512.png',
-        type: 'image/png',
-        sizes: '512x512',
-        purpose: 'any'
-      },
+      ...APP_ICONS.map(({ pathname, sizes }) => {
+        return { src: pathname, type: 'image/png', sizes, purpose: 'any' }
+      }),
       {
         src: '/maskable-icon-512x512.png',
         type: 'image/png',
@@ -151,7 +133,7 @@ const buildManifest = () => {
     },
     handle_links: 'preferred',
     share_target: {
-      action: getLocalizedPathname('/submit'),
+      action: localizeHref('/submit', { locale: getLocale() }),
       method: 'GET',
       enctype: 'application/x-www-form-urlencoded',
       params: {

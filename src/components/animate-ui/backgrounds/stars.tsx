@@ -1,8 +1,8 @@
 import type React from 'react'
 import { useScroll, useTransform } from 'motion/react'
 import * as motion from 'motion/react-m'
+import { SCROLL_TIMELINE_SUPPORT } from '~/constants/media-query'
 import { useNeedsCssFallback } from '~/hooks/use-needs-css-fallback'
-import { useNeedsScrollFadeFallback } from '~/hooks/use-scroll-fade'
 import { cn } from '~/lib/utils'
 import starsCss from './stars.css?url'
 
@@ -66,7 +66,7 @@ const DriftScrollFadeFallback = ({ children }: React.PropsWithChildren) => {
 }
 
 const Drift = ({ children }: React.PropsWithChildren) => {
-  const needsScrollFadeFallback = useNeedsScrollFadeFallback()
+  const needsScrollFadeFallback = useNeedsCssFallback(SCROLL_TIMELINE_SUPPORT)
 
   if (needsScrollFadeFallback) {
     return <DriftScrollFadeFallback>{children}</DriftScrollFadeFallback>

@@ -1,14 +1,12 @@
-import { EllipsisVertical } from 'lucide-react'
 import { getRouteApi } from '@tanstack/react-router'
-import { Button } from '~/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger
+  DropdownMenuLabel
 } from '~/components/ui/dropdown-menu'
+import { RowActionsTrigger } from '~/routes/admin/-components/row-actions-trigger'
 import type { AdminUserListItem } from '~/server/admin/user/user.functions'
 import {
   getUserActionPermissions,
@@ -38,18 +36,7 @@ export const UserActionsCell = ({ user }: UserActionsCellProps) => {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant="ghost"
-              className="data-popup-open:bg-muted text-muted-foreground flex ml-auto"
-              size="icon"
-            />
-          }
-        >
-          <EllipsisVertical />
-          <span className="sr-only">Actions</span>
-        </DropdownMenuTrigger>
+        <RowActionsTrigger />
         <DropdownMenuContent align="end" className="w-32">
           {permissions.canUnban ? (
             <DropdownMenuItem

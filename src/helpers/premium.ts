@@ -1,4 +1,6 @@
-import type { BillingPeriod } from '~/constants/plan'
+import type { MemeDerivedFormat } from '~/constants/bunny'
+import { PREMIUM_PLAN_PRICING, type BillingPeriod } from '~/constants/plan'
+import { formatCentsToEuros } from '~/helpers/number'
 import { matchIsUserAdmin, type UserRoleHolder } from '~/helpers/role'
 import {
   getBillingPeriodFromInterval,
@@ -9,6 +11,20 @@ import {
   type SubscriptionEnding,
   type SubscriptionState
 } from '~/helpers/subscription'
+import type { Locale } from '~/paraglide/runtime'
+
+export const matchIsFormatLocked = (
+  format: MemeDerivedFormat,
+  isPremium: boolean
+) => {
+  return format === 'mp3' && !isPremium
+}
+
+export const formatMonthlyPremiumPrice = (locale: Locale) => {
+  return formatCentsToEuros(PREMIUM_PLAN_PRICING.monthly.priceInCents, {
+    locale
+  })
+}
 
 export const PREMIUM_PLAN_LABELS = {
   monthly: 'Premium mensuel',

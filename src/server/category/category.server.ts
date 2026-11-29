@@ -5,6 +5,7 @@ import type { Prisma } from '~/db/generated/prisma/client'
 import { MemeStatus } from '~/db/generated/prisma/enums'
 import { VISIBLE_CONTENT_LOCALES } from '~/helpers/i18n-content'
 import type { Locale } from '~/paraglide/runtime'
+import { buildVisibleMemeWhere } from '~/server/meme/published-meme.server'
 
 const CATEGORIES_CACHE_TTL_MS = DAY
 const CATEGORY_COUNTS_CACHE_TTL_MS = HOUR
@@ -32,30 +33,39 @@ export type CategoryListItem = Awaited<
   ReturnType<typeof findCategories>
 >[number]
 
-type CategoriesCacheEntry = {
-  categories: CategoryListItem[]
-  expiresAt: number
+const buildTtlCache = <TValue>(ttlMs: number) => {
+  const entries = new Map<string, { value: TValue; expiresAt: number }>()
+
+  return {
+    readThrough: async (key: string, compute: () => Promise<TValue>) => {
+      const cached = entries.get(key)
+
+      if (cached && cached.expiresAt > Date.now()) {
+        return cached.value
+      }
+
+      const value = await compute()
+
+      entries.set(key, { value, expiresAt: Date.now() + ttlMs })
+
+      return value
+    },
+    clear: () => {
+      entries.clear()
+    }
+  }
 }
 
-let categoriesCache: CategoriesCacheEntry | null = null
+const categoriesCache = buildTtlCache<CategoryListItem[]>(
+  CATEGORIES_CACHE_TTL_MS
+)
 
-export const readCachedCategories = createServerOnlyFn(async () => {
-  if (categoriesCache && categoriesCache.expiresAt > Date.now()) {
-    return categoriesCache.categories
-  }
-
-  const categories = await findCategories()
-
-  categoriesCache = {
-    categories,
-    expiresAt: Date.now() + CATEGORIES_CACHE_TTL_MS
-  }
-
-  return categories
+export const readCachedCategories = createServerOnlyFn(() => {
+  return categoriesCache.readThrough('all', findCategories)
 })
 
 export const invalidateCategoriesCache = createServerOnlyFn(() => {
-  categoriesCache = null
+  categoriesCache.clear()
   categoryCountsCache.clear()
 })
 
@@ -64,20 +74,16 @@ type CategoryMemeCounts = {
   total: number
 }
 
-type CategoryCountsCacheEntry = {
-  counts: CategoryMemeCounts
-  expiresAt: number
-}
-
-const categoryCountsCache = new Map<Locale, CategoryCountsCacheEntry>()
+const categoryCountsCache = buildTtlCache<CategoryMemeCounts>(
+  CATEGORY_COUNTS_CACHE_TTL_MS
+)
 
 const findPublishedMemeCounts = async (
   locale: Locale
 ): Promise<CategoryMemeCounts> => {
-  const visibleMemeWhere = {
-    status: MemeStatus.PUBLISHED,
-    contentLocale: { in: VISIBLE_CONTENT_LOCALES[locale] }
-  }
+  const visibleMemeWhere = buildVisibleMemeWhere(
+    VISIBLE_CONTENT_LOCALES[locale]
+  )
   const [groups, total] = await Promise.all([
     prismaClient.memeCategory.groupBy({
       by: ['categoryId'],
@@ -98,20 +104,9 @@ const findPublishedMemeCounts = async (
 }
 
 export const readCachedCategoryMemeCounts = createServerOnlyFn(
-  async (locale: Locale) => {
-    const cached = categoryCountsCache.get(locale)
-
-    if (cached && cached.expiresAt > Date.now()) {
-      return cached.counts
-    }
-
-    const counts = await findPublishedMemeCounts(locale)
-
-    categoryCountsCache.set(locale, {
-      counts,
-      expiresAt: Date.now() + CATEGORY_COUNTS_CACHE_TTL_MS
+  (locale: Locale) => {
+    return categoryCountsCache.readThrough(locale, () => {
+      return findPublishedMemeCounts(locale)
     })
-
-    return counts
   }
 )

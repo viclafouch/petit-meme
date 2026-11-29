@@ -8,6 +8,7 @@ import {
   useRouteContext,
   type HistoryState
 } from '@tanstack/react-router'
+import { useMemesViewEvent } from '~/components/meme/meme-grid'
 import { Badge } from '~/components/ui/badge'
 import { Skeleton } from '~/components/ui/skeleton'
 import { ALL_CATEGORY_SLUG } from '~/constants/meme'
@@ -15,7 +16,7 @@ import { MEME_LINK_PRELOAD_DELAY_MS } from '~/constants/navigation'
 import { formatClockDuration } from '~/helpers/duration'
 import { formatCount } from '~/helpers/number'
 import { useIsCoarsePointer } from '~/hooks/use-is-coarse-pointer'
-import { sendClickEvent, sendViewEvent } from '~/lib/algolia-insights'
+import { sendClickEvent } from '~/lib/algolia-insights'
 import {
   buildVideoImageUrl,
   buildVideoPreviewUrl
@@ -168,7 +169,6 @@ type RelatedMemesListProps = {
 }
 
 const RelatedMemesList = ({ memeId, title }: RelatedMemesListProps) => {
-  const { user } = useRouteContext({ from: '__root__' })
   const relatedMemesQuery = useSuspenseQuery(
     listRelatedMemesQueryOpts({ memeId, title })
   )
@@ -188,22 +188,8 @@ const RelatedMemesList = ({ memeId, title }: RelatedMemesListProps) => {
     ),
     seenMemeIds
   )
-  const relatedMemeIdsKey = relatedMemes
-    .map((relatedMeme) => {
-      return relatedMeme.id
-    })
-    .join(',')
 
-  React.useEffect(() => {
-    if (relatedMemeIdsKey === '') {
-      return
-    }
-
-    sendViewEvent({
-      objectIDs: relatedMemeIdsKey.split(','),
-      authenticatedUserToken: user?.id
-    })
-  }, [relatedMemeIdsKey, user?.id])
+  useMemesViewEvent(relatedMemes)
 
   if (relatedMemes.length === 0) {
     return (

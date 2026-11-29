@@ -4,6 +4,7 @@ import { HLS_MIME_TYPE } from '~/constants/bunny'
 import type { MemeWithCategories, MemeWithVideo } from '~/constants/meme'
 import { THUMBNAIL_RATIOS } from '~/constants/og'
 import { ONE_HOUR_IN_SECONDS, SECONDS_PER_MINUTE } from '~/constants/time'
+import { buildMemePathname } from '~/helpers/pathname'
 import { buildVideoImageUrl } from '~/lib/bunny-public-urls'
 import { getCrawlerStreamUrl } from '~/lib/crawler-video'
 import {
@@ -59,7 +60,7 @@ export const buildVideoNode = (
 
   return {
     '@type': 'VideoObject',
-    '@id': `${buildUrl(`/memes/${meme.id}`, locale)}#video`,
+    '@id': `${buildUrl(buildMemePathname(meme.id), locale)}#video`,
     name: meme.title,
     description: meme.description,
     thumbnailUrl: buildThumbnailUrls(meme),
@@ -83,7 +84,7 @@ export const getMemeJsonLd = createIsomorphicFn()
         buildVideoNode(meme, crawlerStreamUrl),
         buildBreadcrumbNode([
           buildCategoryCrumb(meme.categories[0]?.category),
-          { name: meme.title, pathname: `/memes/${meme.id}` }
+          { name: meme.title, pathname: buildMemePathname(meme.id) }
         ])
       ])
     }

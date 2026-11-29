@@ -4,6 +4,7 @@ import {
   ACTIVITY_IP_RETENTION_DAYS,
   ACTIVITY_PAGE_SCHEMA
 } from '~/constants/activity'
+import { USER_CONTACT_SELECT } from '~/constants/user'
 import { prismaClient } from '~/db/client.server'
 import {
   buildRetainedActivityWhere,
@@ -97,7 +98,7 @@ export const getAdminVisitor = createServerFn({ method: 'GET' })
             })
           }
         },
-        select: { id: true, name: true, email: true, image: true }
+        select: USER_CONTACT_SELECT
       })
     ])
 

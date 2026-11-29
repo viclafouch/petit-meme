@@ -1,6 +1,5 @@
 import React from 'react'
-
-const MOTION_ALLOWED_QUERY = '(prefers-reduced-motion: no-preference)'
+import { matchIsReducedMotion } from '~/lib/motion'
 
 export const useErrorFocus = (error: Error | null) => {
   const errorRef = React.useRef<HTMLDivElement>(null)
@@ -8,9 +7,7 @@ export const useErrorFocus = (error: Error | null) => {
   React.useEffect(() => {
     if (error !== null && errorRef.current) {
       errorRef.current.scrollIntoView({
-        behavior: window.matchMedia(MOTION_ALLOWED_QUERY).matches
-          ? 'smooth'
-          : 'auto',
+        behavior: matchIsReducedMotion() ? 'auto' : 'smooth',
         block: 'nearest'
       })
       errorRef.current.focus({ preventScroll: true })

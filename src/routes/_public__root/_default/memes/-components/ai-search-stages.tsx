@@ -1,6 +1,7 @@
-import { CheckIcon, LoaderCircleIcon } from 'lucide-react'
+import { CheckIcon } from 'lucide-react'
 import { AnimatePresence, useReducedMotion } from 'motion/react'
 import * as motion from 'motion/react-m'
+import { LoadingSpinner } from '~/components/ui/spinner'
 import { EASE_OUT } from '~/constants/motion'
 import { m } from '~/paraglide/messages'
 import type { Stage } from '~/routes/_public__root/_default/memes/-components/use-ai-search-stages'
@@ -105,10 +106,7 @@ const StageItem = ({ stage, isReducedMotion }: StageItemProps) => {
                 : { opacity: 0, transition: { duration: 0.1 } }
             }
           >
-            <LoaderCircleIcon
-              className="text-amber-500 size-4 animate-spin"
-              aria-hidden="true"
-            />
+            <LoadingSpinner className="text-amber-500 size-4" />
           </motion.div>
         )}
       </AnimatePresence>

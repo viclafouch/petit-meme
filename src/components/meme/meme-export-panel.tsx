@@ -30,8 +30,10 @@ import { MEME_DERIVED_FORMATS, type MemeDerivedFormat } from '~/constants/bunny'
 import type { MemeExportMode, MemeWithVideo } from '~/constants/meme'
 import { MESSAGING_APPS } from '~/constants/messaging-apps'
 import { formatClockDuration } from '~/helpers/duration'
-import { subscribeToNothing } from '~/helpers/external-store'
+import { buildMemePathname } from '~/helpers/pathname'
+import { matchIsFormatLocked } from '~/helpers/premium'
 import { useActionAfterClose } from '~/hooks/use-action-after-close'
+import { useClientSnapshot } from '~/hooks/use-client-snapshot'
 import { useIsCoarsePointer } from '~/hooks/use-is-coarse-pointer'
 import { buildVideoImageUrl } from '~/lib/bunny-public-urls'
 import { matchCanShareFiles } from '~/lib/download'
@@ -62,19 +64,11 @@ const recordShare = (memeId: string) => {
 }
 
 const buildMemeUrl = (memeId: string) => {
-  return buildUrl(`/memes/${memeId}`, getLocale())
-}
-
-const getServerCanShareFilesSnapshot = () => {
-  return true
+  return buildUrl(buildMemePathname(memeId), getLocale())
 }
 
 const useCanShareFiles = () => {
-  return React.useSyncExternalStore(
-    subscribeToNothing,
-    matchCanShareFiles,
-    getServerCanShareFilesSnapshot
-  )
+  return useClientSnapshot(matchCanShareFiles, true)
 }
 
 type FormatDetailParams = {
@@ -106,7 +100,7 @@ const FormatRows = ({ mode, isPending, onSelect }: FormatRowsProps) => {
       {MEME_DERIVED_FORMATS.map((format) => {
         const FormatIcon = MEME_FORMAT_DISPLAY[format].icon
         const HoverIcon = FORMAT_ROW_HOVER_ICONS[format]
-        const isLocked = format === 'mp3' && !isPremium
+        const isLocked = matchIsFormatLocked(format, isPremium)
 
         return (
           <button

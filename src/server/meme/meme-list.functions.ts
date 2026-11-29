@@ -10,7 +10,6 @@ import {
   type MemesSort
 } from '~/constants/meme'
 import { THIRTY_DAYS_MS } from '~/constants/time'
-import { MemeStatus } from '~/db/generated/prisma/enums'
 import { VISIBLE_CONTENT_LOCALES } from '~/helpers/i18n-content'
 import { resolveMemesSort } from '~/helpers/memes-sort'
 import { algoliaLogger } from '~/lib/logger'
@@ -143,7 +142,7 @@ export const countRecentMemes = createServerFn({ method: 'GET' }).handler(
         cacheKey: `recent-count:${locale}`,
         indexName: resolveAlgoliaIndexName(locale),
         filters: [
-          `status:${MemeStatus.PUBLISHED}`,
+          buildAlgoliaPublishedFilter(),
           `publishedAtTime >= ${Date.now() - THIRTY_DAYS_MS}`
         ].join(' AND ')
       })

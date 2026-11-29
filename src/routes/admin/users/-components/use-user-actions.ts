@@ -1,11 +1,10 @@
 import React from 'react'
-import { toast } from 'sonner'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { BAN_REASONS, type BanReason } from '~/constants/ban'
-import { getErrorMessage } from '~/helpers/error'
 import { getPremiumStatus, type SubscriptionInfo } from '~/helpers/premium'
 import { matchIsPremiumGranted } from '~/helpers/role'
 import { captureWithFeature, type SentryFeature } from '~/lib/sentry'
+import { toastPromise } from '~/lib/toast'
 import {
   getAdminUserQueryOpts,
   listAdminUsersQueryOpts,
@@ -137,15 +136,10 @@ export const useUserActions = ({ userId, onDeleted }: UseUserActionsParams) => {
   const userActionMutation = useMutation({
     mutationFn: (dialog: UserActionDialog) => {
       const action = USER_ACTIONS[dialog]
-      const promise = action.run({ userId, banReason })
-
-      toast.promise(promise, {
+      return toastPromise(action.run({ userId, banReason }), {
         loading: action.loading,
-        success: action.success,
-        error: getErrorMessage
+        success: action.success
       })
-
-      return promise
     },
     onSuccess: (_result, dialog) => {
       handleClose()

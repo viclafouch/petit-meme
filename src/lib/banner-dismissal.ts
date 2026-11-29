@@ -1,16 +1,6 @@
-import { createIsomorphicFn } from '@tanstack/react-start'
-import { getCookie } from '@tanstack/react-start/server'
 import type { BannerDismissal } from '~/constants/banner'
 import { ONE_YEAR_IN_SECONDS } from '~/constants/time'
-import { createClientCookie, readClientCookie } from '~/lib/cookie'
-
-const readCookie = createIsomorphicFn()
-  .server((name: string) => {
-    return getCookie(name)
-  })
-  .client((name: string) => {
-    return readClientCookie(name)
-  })
+import { createClientCookie, readCookie } from '~/lib/cookie'
 
 export const isBannerDismissed = ({
   cookieKey,

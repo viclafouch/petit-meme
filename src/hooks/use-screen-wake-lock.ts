@@ -1,4 +1,5 @@
 import React from 'react'
+import { usePageVisibility } from '~/hooks/use-page-visibility'
 
 const requestScreenWakeLock = async () => {
   try {
@@ -13,8 +14,10 @@ type UseScreenWakeLockParams = {
 }
 
 export const useScreenWakeLock = ({ enabled }: UseScreenWakeLockParams) => {
+  const isPageVisible = usePageVisibility()
+
   React.useEffect(() => {
-    if (!enabled || !('wakeLock' in navigator)) {
+    if (!enabled || !isPageVisible || !('wakeLock' in navigator)) {
       return () => {}
     }
 
@@ -22,35 +25,18 @@ export const useScreenWakeLock = ({ enabled }: UseScreenWakeLockParams) => {
     let isReleased = false
 
     const acquire = async () => {
-      if (
-        document.visibilityState !== 'visible' ||
-        sentinel?.released === false
-      ) {
-        return
-      }
-
-      const nextSentinel = await requestScreenWakeLock()
+      sentinel = await requestScreenWakeLock()
 
       if (isReleased) {
-        void nextSentinel?.release()
-
-        return
+        void sentinel?.release()
       }
-
-      sentinel = nextSentinel
     }
 
-    const acquireWhenVisible = () => {
-      void acquire()
-    }
-
-    acquireWhenVisible()
-    document.addEventListener('visibilitychange', acquireWhenVisible)
+    void acquire()
 
     return () => {
       isReleased = true
-      document.removeEventListener('visibilitychange', acquireWhenVisible)
       void sentinel?.release()
     }
-  }, [enabled])
+  }, [enabled, isPageVisible])
 }

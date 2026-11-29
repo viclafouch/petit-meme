@@ -1,16 +1,7 @@
-import React from 'react'
-import { subscribeToNothing } from '~/helpers/external-store'
-
-const getServerNeedsFallbackSnapshot = () => {
-  return false
-}
+import { useClientSnapshot } from '~/hooks/use-client-snapshot'
 
 export const useNeedsCssFallback = (supportCondition: string): boolean => {
-  return React.useSyncExternalStore(
-    subscribeToNothing,
-    () => {
-      return !CSS.supports(supportCondition)
-    },
-    getServerNeedsFallbackSnapshot
-  )
+  return useClientSnapshot(() => {
+    return !CSS.supports(supportCondition)
+  }, false)
 }

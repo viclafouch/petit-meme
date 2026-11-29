@@ -62,3 +62,31 @@ export const fetchWithZod = async <TValue>(
     clearTimeout(timeoutId)
   }
 }
+
+export const fetchWithHeadersTimeout = async (
+  sendRequest: (signal: AbortSignal) => Promise<Response>
+) => {
+  const headersController = new AbortController()
+  const headersTimeoutId = setTimeout(() => {
+    headersController.abort()
+  }, DEFAULT_FETCH_TIMEOUT_MS)
+
+  try {
+    return await sendRequest(headersController.signal)
+  } finally {
+    clearTimeout(headersTimeoutId)
+  }
+}
+
+export const buildProxyResponse = (
+  upstream: Response,
+  headers: Record<string, string>
+) => {
+  const contentLength = upstream.headers.get('Content-Length')
+
+  return new Response(upstream.body, {
+    headers: contentLength
+      ? { ...headers, 'Content-Length': contentLength }
+      : headers
+  })
+}

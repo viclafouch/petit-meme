@@ -10,8 +10,9 @@ import { PremiumNavButton } from '~/components/premium/premium-nav-button'
 import { NavbarSearch } from '~/components/search/navbar-search'
 import { Button } from '~/components/ui/button'
 import { LOGO_PATH } from '~/constants/branding'
+import { SCROLL_TIMELINE_SUPPORT } from '~/constants/media-query'
 import { ALL_CATEGORY_SLUG } from '~/constants/meme'
-import { useNeedsScrollFadeFallback } from '~/hooks/use-scroll-fade'
+import { useNeedsCssFallback } from '~/hooks/use-needs-css-fallback'
 import { m } from '~/paraglide/messages'
 import { useDialogStore } from '~/stores/dialog.store'
 
@@ -93,7 +94,7 @@ type NavbarProps = {
 }
 
 export const Navbar = ({ isHomePage, isSolidOnPhone }: NavbarProps) => {
-  const needsFallback = useNeedsScrollFadeFallback()
+  const needsFallback = useNeedsCssFallback(SCROLL_TIMELINE_SUPPORT)
 
   return (
     <header className="relative h-(--navbar-height) pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]">

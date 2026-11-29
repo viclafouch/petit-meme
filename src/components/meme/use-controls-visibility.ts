@@ -1,54 +1,9 @@
 import React from 'react'
+import { useEventListener } from '~/hooks/use-event-listener'
+import { useTimeoutCallback } from '~/hooks/use-timeout-callback'
+import { useTouchTap } from '~/hooks/use-touch-tap'
 
 const CONTROLS_IDLE_DELAY_MS = 2500
-
-export const listenToVideoTaps = (
-  video: HTMLVideoElement,
-  onTap: () => void
-) => {
-  const player = video.closest<HTMLElement>('media-controller')
-
-  if (!player) {
-    return () => {}
-  }
-
-  let isVideoTap = false
-  const listeners = new AbortController()
-  const { signal } = listeners
-
-  player.addEventListener(
-    'pointerdown',
-    (event) => {
-      isVideoTap = event.pointerType === 'touch' && event.target === video
-    },
-    { signal }
-  )
-  player.addEventListener(
-    'pointercancel',
-    () => {
-      isVideoTap = false
-    },
-    { signal }
-  )
-  player.addEventListener(
-    'click',
-    (event) => {
-      if (!isVideoTap) {
-        return
-      }
-
-      isVideoTap = false
-      event.stopPropagation()
-      event.preventDefault()
-      onTap()
-    },
-    { signal, capture: true }
-  )
-
-  return () => {
-    listeners.abort()
-  }
-}
 
 const matchIsHoverPointer = (pointerType: string) => {
   return pointerType !== 'touch'
@@ -77,125 +32,125 @@ const matchIsHoldingControls = (
 
 type UseControlsVisibilityParams = {
   video: HTMLVideoElement | null
+  player: HTMLElement | null
   isPaused: boolean
 }
 
 export const useControlsVisibility = ({
   video,
+  player,
   isPaused
 }: UseControlsVisibilityParams) => {
   const controlsRef = React.useRef<HTMLDivElement>(null)
   const isHoverPointerRef = React.useRef(false)
   const [isShown, setIsShown] = React.useState(false)
+  const idleTimer = useTimeoutCallback()
+  const isTrackingIdle = isShown && !isPaused && player !== null
 
-  React.useEffect(() => {
-    const player = video?.closest<HTMLElement>('media-controller')
-
-    if (!video || !player) {
-      return () => {}
-    }
-
-    const listeners = new AbortController()
-    const { signal } = listeners
-    const stopListeningToTaps = listenToVideoTaps(video, () => {
+  useTouchTap({
+    surface: player,
+    target: video,
+    onTap: () => {
       setIsShown((wasShown) => {
         return !wasShown
       })
-    })
-
-    for (const eventType of ['pointerdown', 'pointermove'] as const) {
-      player.addEventListener(
-        eventType,
-        (event) => {
-          isHoverPointerRef.current = matchIsHoverPointer(event.pointerType)
-
-          if (eventType === 'pointermove' && isHoverPointerRef.current) {
-            setIsShown(true)
-          }
-        },
-        { signal }
-      )
     }
+  })
 
-    player.addEventListener(
-      'pointerleave',
-      (event) => {
-        const controls = controlsRef.current
+  useEventListener({
+    target: player,
+    types: 'pointerdown',
+    onEvent: (event) => {
+      isHoverPointerRef.current = matchIsHoverPointer(event.pointerType)
+    }
+  })
 
-        if (
-          matchIsHoverPointer(event.pointerType) &&
-          !(controls && matchIsFocusingControls(controls))
-        ) {
-          setIsShown(false)
-        }
-      },
-      { signal }
-    )
-    player.addEventListener(
-      'focusin',
-      (event) => {
-        if (
-          event.target instanceof Element &&
-          event.target.matches(':focus-visible')
-        ) {
-          setIsShown(true)
-        }
-      },
-      { signal }
-    )
-    player.addEventListener(
-      'keyup',
-      () => {
+  useEventListener({
+    target: player,
+    types: 'pointermove',
+    onEvent: (event) => {
+      isHoverPointerRef.current = matchIsHoverPointer(event.pointerType)
+
+      if (isHoverPointerRef.current) {
         setIsShown(true)
-      },
-      { signal }
-    )
-
-    return () => {
-      listeners.abort()
-      stopListeningToTaps()
+      }
     }
-  }, [video])
+  })
 
-  React.useEffect(() => {
-    const player = video?.closest<HTMLElement>('media-controller')
-    const controls = controlsRef.current
+  useEventListener({
+    target: player,
+    types: 'pointerleave',
+    onEvent: (event) => {
+      const controls = controlsRef.current
 
-    if (!isShown || isPaused || !player || !controls) {
-      return () => {}
+      if (
+        matchIsHoverPointer(event.pointerType) &&
+        !(controls && matchIsFocusingControls(controls))
+      ) {
+        setIsShown(false)
+      }
     }
+  })
 
-    let hideTimeoutId = 0
+  useEventListener({
+    target: player,
+    types: 'focusin',
+    onEvent: (event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.matches(':focus-visible')
+      ) {
+        setIsShown(true)
+      }
+    }
+  })
 
-    const hideWhenIdle = () => {
-      if (matchIsHoldingControls(controls, isHoverPointerRef.current)) {
-        restartIdleDelay()
+  useEventListener({
+    target: player,
+    types: 'keyup',
+    onEvent: () => {
+      setIsShown(true)
+    }
+  })
+
+  const scheduleIdleHide = () => {
+    idleTimer.schedule(() => {
+      const controls = controlsRef.current
+
+      if (
+        controls &&
+        matchIsHoldingControls(controls, isHoverPointerRef.current)
+      ) {
+        scheduleIdleHide()
 
         return
       }
 
       setIsShown(false)
+    }, CONTROLS_IDLE_DELAY_MS)
+  }
+
+  const startIdleHide = React.useEffectEvent(scheduleIdleHide)
+  const stopIdleHide = React.useEffectEvent(idleTimer.cancel)
+
+  React.useEffect(() => {
+    if (!isTrackingIdle) {
+      return () => {}
     }
 
-    const restartIdleDelay = () => {
-      window.clearTimeout(hideTimeoutId)
-      hideTimeoutId = window.setTimeout(hideWhenIdle, CONTROLS_IDLE_DELAY_MS)
-    }
-
-    restartIdleDelay()
-
-    const listeners = new AbortController()
-    const { signal } = listeners
-
-    for (const eventType of ['pointermove', 'pointerdown', 'keyup']) {
-      player.addEventListener(eventType, restartIdleDelay, { signal })
-    }
+    startIdleHide()
 
     return () => {
-      listeners.abort()
-      window.clearTimeout(hideTimeoutId)
+      stopIdleHide()
     }
-  }, [isShown, isPaused, video])
+  }, [isTrackingIdle])
+
+  useEventListener({
+    target: player,
+    types: ['pointermove', 'pointerdown', 'keyup'],
+    isEnabled: isTrackingIdle,
+    onEvent: scheduleIdleHide
+  })
 
   return { controlsRef, isShown }
 }

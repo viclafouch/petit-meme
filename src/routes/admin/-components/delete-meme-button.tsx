@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import { Button } from '~/components/ui/button'
 import type { Meme } from '~/db/generated/prisma/client'
-import { getErrorMessage } from '~/helpers/error'
+import { toastPromise } from '~/lib/toast'
 import {
   getAdminMemeQueryOpts,
   invalidateAdminMemesOverview
@@ -36,16 +36,10 @@ export const DeleteMemeButton = ({
   const deleteMutation = useMutation({
     mutationKey: ['delete-meme'],
     mutationFn: async (body: { id: string }) => {
-      const promise = deleteMeme({ data: body.id })
-      toast.promise(promise, {
+      return toastPromise(deleteMeme({ data: body.id }), {
         loading: 'Suppression...',
-        success: () => {
-          return 'Mème supprimé avec succès !'
-        },
-        error: getErrorMessage
+        success: 'Mème supprimé avec succès !'
       })
-
-      return promise
     },
     onSuccess: async ({ undeletedFiles }) => {
       setIsDialogOpen(false)

@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { buildAdminPageHead } from '~/lib/seo/meta'
 import { DownloaderPage } from '~/routes/admin/-components/downloader-page'
 
 export const Route = createFileRoute('/admin/downloader')({
@@ -9,6 +10,6 @@ export const Route = createFileRoute('/admin/downloader')({
     }
   },
   head: () => {
-    return { meta: [{ title: 'Admin Petit Meme - Téléchargeur' }] }
+    return buildAdminPageHead('Téléchargeur')
   }
 })

@@ -9,7 +9,7 @@ const CN_PACKAGE_IMPORT = /from\s+["']cn(?:\/[^"']*)?["']/u
 
 const CONFLICTING_CLASSES = [
   ['text-caption', 'text-sm'],
-  ['text-banner', 'text-xs'],
+  ['text-label', 'text-xs'],
   ['leading-display', 'leading-none'],
   ['leading-heading', 'leading-tight'],
   ['max-h-dialog', 'max-h-40'],
@@ -18,7 +18,6 @@ const CONFLICTING_CLASSES = [
   ['max-h-dvh-80', 'max-h-40'],
   ['w-banner', 'w-full'],
   ['grid-cols-submit', 'grid-cols-2'],
-  ['grid-cols-meme-page', 'grid-cols-1'],
   ['rounded-swatch', 'rounded-md'],
   ['rounded-bl-banner', 'rounded-bl-lg'],
   ['rounded-br-banner', 'rounded-br-lg'],
@@ -44,7 +43,7 @@ describe('cn', () => {
     }
   )
 
-  it.each(['text-caption', 'text-banner'])(
+  it.each(['text-caption', 'text-label'])(
     'keeps %s when a text color follows it',
     (fontSizeClass) => {
       const merged = cn(fontSizeClass, 'text-white')

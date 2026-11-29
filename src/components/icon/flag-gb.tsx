@@ -1,17 +1,11 @@
-import React from 'react'
+import type React from 'react'
+import { FlagSvg } from '~/components/icon/svg-icon'
 
 type FlagGbProps = React.ComponentProps<'svg'>
 
-export const FlagGb = ({ 'aria-label': ariaLabel, ...props }: FlagGbProps) => {
+export const FlagGb = (props: FlagGbProps) => {
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 640 480"
-      role={ariaLabel ? 'img' : undefined}
-      aria-label={ariaLabel}
-      aria-hidden={ariaLabel ? undefined : true}
-      {...props}
-    >
+    <FlagSvg {...props}>
       <path fill="#012169" d="M0 0h640v480H0z" />
       <path
         fill="#FFF"
@@ -23,6 +17,6 @@ export const FlagGb = ({ 'aria-label': ariaLabel, ...props }: FlagGbProps) => {
       />
       <path fill="#FFF" d="M241 0v480h160V0zM0 160v160h640V160z" />
       <path fill="#C8102E" d="M0 193v96h640v-96zM273 0v480h96V0z" />
-    </svg>
+    </FlagSvg>
   )
 }

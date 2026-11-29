@@ -3,8 +3,7 @@ import { SITE_NAME } from '~/constants/branding'
 import {
   CDN_CACHE_CONTROL_HEADER,
   DAILY_CDN_CACHE_CONTROL,
-  HTTP_STATUS,
-  UNCACHED_CDN_HEADERS
+  HTTP_STATUS
 } from '~/constants/http'
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '~/constants/og'
 import { ONE_DAY_IN_SECONDS } from '~/constants/time'
@@ -22,6 +21,7 @@ import {
   extractLocaleFromUrl,
   type Locale
 } from '~/paraglide/runtime'
+import { buildUncachedResponse } from '~/server/http/response.server'
 import { findPublishedMeme } from '~/server/meme/published-meme.server'
 
 const PLAYER_WIDTH = 640
@@ -93,21 +93,17 @@ const buildPlayerHtml = ({
   return `<iframe src="${escapeMarkup(embedUrl)}" width="${width}" height="${height}" title="${escapeMarkup(title)}" allow="fullscreen; picture-in-picture" loading="lazy" style="border:0"></iframe>`
 }
 
-const respondWithError = (status: number, message: string) => {
-  return new Response(message, { status, headers: UNCACHED_CDN_HEADERS })
-}
-
 export const respondToOembedRequest = async (requestUrl: URL) => {
   const query = OEMBED_QUERY_SCHEMA.safeParse(
     Object.fromEntries(requestUrl.searchParams)
   )
 
   if (!query.success) {
-    return respondWithError(HTTP_STATUS.BAD_REQUEST, 'Invalid parameters')
+    return buildUncachedResponse(HTTP_STATUS.BAD_REQUEST, 'Invalid parameters')
   }
 
   if (query.data.format !== 'json') {
-    return respondWithError(
+    return buildUncachedResponse(
       HTTP_STATUS.NOT_IMPLEMENTED,
       'Only the json format is supported'
     )
@@ -119,7 +115,7 @@ export const respondToOembedRequest = async (requestUrl: URL) => {
     : null
 
   if (page === null || title === null) {
-    return respondWithError(HTTP_STATUS.NOT_FOUND, 'Meme not found')
+    return buildUncachedResponse(HTTP_STATUS.NOT_FOUND, 'Meme not found')
   }
 
   const { width, height } = buildPlayerSize(query.data)

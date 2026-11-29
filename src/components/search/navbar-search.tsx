@@ -4,6 +4,7 @@ import { Autocomplete } from '@base-ui/react/autocomplete'
 import { useMatch } from '@tanstack/react-router'
 import { Kbd } from '~/components/ui/kbd'
 import { useIsLargeScreen } from '~/hooks/use-is-large-screen'
+import { useResettableState } from '~/hooks/use-resettable-state'
 import { lazyComponent } from '~/lib/lazy-component'
 import { m } from '~/paraglide/messages'
 import { SearchSuggestionContent } from './search-suggestion'
@@ -39,17 +40,11 @@ export const NavbarSearch = () => {
   const currentQuery = useCurrentQuery()
   const inputRef = React.useRef<HTMLInputElement>(null)
   const highlightedRef = React.useRef<SearchSuggestion | undefined>(undefined)
-  const [inputValue, setInputValue] = React.useState(currentQuery)
-  const [previousQuery, setPreviousQuery] = React.useState(currentQuery)
+  const [inputValue, setInputValue] = useResettableState(currentQuery)
   const [isOpen, setIsOpen] = React.useState(false)
   const { groups } = useSearchSuggestions(inputValue, isOpen)
   const { showResults, selectSuggestion } = useSearchNavigation()
   const isLargeScreen = useIsLargeScreen()
-
-  if (previousQuery !== currentQuery) {
-    setPreviousQuery(currentQuery)
-    setInputValue(currentQuery)
-  }
 
   const focusSearch = () => {
     inputRef.current?.focus()

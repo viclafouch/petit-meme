@@ -1,10 +1,19 @@
-import { createClientOnlyFn } from '@tanstack/react-start'
+import { createClientOnlyFn, createIsomorphicFn } from '@tanstack/react-start'
+import { getCookie } from '@tanstack/react-start/server'
 
 export const readClientCookie = createClientOnlyFn((name: string) => {
   const match = new RegExp(`(?:^|; )${name}=([^;]*)`, 'u').exec(document.cookie)
 
   return match?.[1]
 })
+
+export const readCookie = createIsomorphicFn()
+  .server((name: string) => {
+    return getCookie(name)
+  })
+  .client((name: string) => {
+    return readClientCookie(name)
+  })
 
 type WriteClientCookieOptions = {
   maxAge: number

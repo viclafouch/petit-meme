@@ -2,8 +2,11 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { createRootRouteWithContext } from '@tanstack/react-router'
 import appCss from '~/styles.css?url'
+import { SITE_NAME } from '~/constants/branding'
 import {
+  APP_ICONS,
   APPLE_SPLASH_SCREEN_VIEWPORTS,
+  VIEWPORT_CONTENT,
   WEB_APP_THEME_COLOR
 } from '~/constants/pwa'
 import { matchIsAnalyticsConsented } from '~/helpers/cookie-consent'
@@ -84,13 +87,10 @@ export const Route = createRootRouteWithContext<{
           content: 'yes'
         },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
-        { name: 'apple-mobile-web-app-title', content: 'Petit Meme' },
-        { name: 'application-name', content: 'Petit Meme' },
+        { name: 'apple-mobile-web-app-title', content: SITE_NAME },
+        { name: 'application-name', content: SITE_NAME },
         { name: 'format-detection', content: 'telephone=no' },
-        {
-          name: 'viewport',
-          content: 'width=device-width, initial-scale=1, viewport-fit=cover'
-        },
+        { name: 'viewport', content: VIEWPORT_CONTENT },
         { name: 'text-scale', content: 'scale' }
       ],
       links: [
@@ -109,18 +109,9 @@ export const Route = createRootRouteWithContext<{
           type: 'image/png'
         },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
-        {
-          rel: 'icon',
-          href: '/android-chrome-192x192.png',
-          sizes: '192x192',
-          type: 'image/png'
-        },
-        {
-          rel: 'icon',
-          href: '/android-chrome-512x512.png',
-          sizes: '512x512',
-          type: 'image/png'
-        },
+        ...APP_ICONS.map(({ pathname, sizes }) => {
+          return { rel: 'icon', href: pathname, sizes, type: 'image/png' }
+        }),
         {
           rel: 'manifest',
           href: localizeHref('/manifest.json'),

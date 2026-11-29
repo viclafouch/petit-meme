@@ -9,7 +9,7 @@ import {
   CardDescription,
   CardHeader
 } from '~/components/ui/card'
-import { Field, FieldError, FieldLabel } from '~/components/ui/field'
+import { Field, FieldLabel } from '~/components/ui/field'
 import {
   Select,
   SelectContent,
@@ -23,8 +23,9 @@ import {
   CONTENT_LOCALE_TO_LOCALE,
   getContentLocaleOptions
 } from '~/helpers/i18n-content'
-import { matchIsFieldInvalid } from '~/lib/form'
 import type { Locale } from '~/paraglide/runtime'
+import { InvalidFieldError } from '~/routes/admin/-components/invalid-field-error'
+import { getFieldA11y } from '~/routes/admin/-lib/field-a11y'
 import type { MemeDraftTranslation } from '~/server/admin/ai-assist/meme-draft.server'
 import {
   type AiAssistFieldSelection,
@@ -123,7 +124,7 @@ export const MemeContentCard = ({
         <form.Field
           name="contentLocale"
           children={(field) => {
-            const isInvalid = matchIsFieldInvalid(field)
+            const { isInvalid, controlProps } = getFieldA11y(field)
 
             return (
               <Field data-invalid={isInvalid}>
@@ -141,10 +142,7 @@ export const MemeContentCard = ({
                 >
                   <SelectTrigger
                     id={CONTENT_LOCALE_FIELD_ID}
-                    aria-invalid={isInvalid}
-                    aria-describedby={
-                      isInvalid ? `${field.name}-error` : undefined
-                    }
+                    {...controlProps}
                     className="w-full"
                   >
                     <SelectValue />
@@ -161,12 +159,7 @@ export const MemeContentCard = ({
                     </SelectGroup>
                   </SelectContent>
                 </Select>
-                {isInvalid ? (
-                  <FieldError
-                    id={`${field.name}-error`}
-                    errors={field.state.meta.errors}
-                  />
-                ) : null}
+                <InvalidFieldError field={field} />
               </Field>
             )
           }}

@@ -10,21 +10,16 @@ import {
   DialogHeader,
   DialogTitle
 } from '~/components/animate-ui/base/dialog'
+import { HiddenUsernameInput } from '~/components/form/credential-fields'
+import { FormErrorAlert, FormSuccessAlert } from '~/components/form/form-alerts'
 import { useAppForm } from '~/components/form/use-app-form'
-import { useErrorFocus } from '~/components/form/use-error-focus'
-import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert'
-import { Input } from '~/components/ui/input'
 import { LoadingButton } from '~/components/ui/loading-button'
-import {
-  getPasswordSchema,
-  PASSWORD_MAX_LENGTH,
-  PASSWORD_MIN_LENGTH
-} from '~/constants/auth'
+import { getPasswordSchema } from '~/constants/auth'
 import { authClient } from '~/lib/auth-client'
 import {
   captureUnexpectedAuthError,
-  extractAuthErrorCode,
-  getChangePasswordErrorMessage
+  toChangePasswordErrorMessage,
+  unwrapAuthResult
 } from '~/lib/auth-errors'
 import { focusFirstInvalidField } from '~/lib/form'
 import { m } from '~/paraglide/messages'
@@ -75,15 +70,13 @@ const UpdatePasswordForm = ({ email }: UpdatePasswordFormProps) => {
       currentPassword: string
       newPassword: string
     }) => {
-      const { error } = await authClient.changePassword({
-        currentPassword,
-        newPassword,
-        revokeOtherSessions: true
-      })
-
-      if (error) {
-        throw new Error(extractAuthErrorCode(error))
-      }
+      await unwrapAuthResult(
+        authClient.changePassword({
+          currentPassword,
+          newPassword,
+          revokeOtherSessions: true
+        })
+      )
     },
     onError: (error) => {
       captureUnexpectedAuthError(error, 'update-password')
@@ -92,8 +85,6 @@ const UpdatePasswordForm = ({ email }: UpdatePasswordFormProps) => {
       form.reset()
     }
   })
-
-  const errorRef = useErrorFocus(updatePasswordMutation.error)
 
   const form = useAppForm({
     ...getUpdatePasswordFormOpts(),
@@ -107,104 +98,67 @@ const UpdatePasswordForm = ({ email }: UpdatePasswordFormProps) => {
   })
 
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault()
-        void form.handleSubmit()
-      }}
-      noValidate
-      className="flex flex-col items-center gap-y-6 w-full"
-    >
-      <Input
-        type="email"
-        autoComplete="username"
-        aria-label={m.common_email()}
-        value={email}
-        readOnly
-        className="hidden"
-      />
-      <div className="flex flex-col items-center gap-y-4 w-full">
-        <form.AppField
-          name="currentPassword"
-          children={(field) => {
-            return (
-              <field.TextField
-                label={m.auth_current_password()}
-                required
-                type="password"
-                autoComplete="current-password"
-                placeholder="******"
-                name="current-password"
-              />
-            )
-          }}
-        />
-        <form.AppField
-          name="newPassword"
-          children={(field) => {
-            return (
-              <field.TextField
-                label={m.auth_new_password()}
-                required
-                type="password"
-                autoComplete="new-password"
-                minLength={PASSWORD_MIN_LENGTH}
-                maxLength={PASSWORD_MAX_LENGTH}
-                placeholder="*******"
-                name="password"
-              />
-            )
-          }}
-        />
-        <form.AppField
-          name="confirmPassword"
-          children={(field) => {
-            return (
-              <field.TextField
-                label={m.auth_confirm_password()}
-                required
-                type="password"
-                autoComplete="new-password"
-                minLength={PASSWORD_MIN_LENGTH}
-                maxLength={PASSWORD_MAX_LENGTH}
-                placeholder="******"
-              />
-            )
-          }}
-        />
-        <LoadingButton
-          isLoading={updatePasswordMutation.isPending}
-          type="submit"
-          className="w-full"
-        >
-          {m.auth_update()}
-        </LoadingButton>
-        {updatePasswordMutation.error ? (
-          <Alert
-            ref={errorRef}
-            variant="destructive"
-            role="alert"
-            tabIndex={-1}
+    <form.AppForm>
+      <form.Form className="flex flex-col items-center gap-y-6 w-full">
+        <HiddenUsernameInput email={email} />
+        <div className="flex flex-col items-center gap-y-4 w-full">
+          <form.AppField
+            name="currentPassword"
+            children={(field) => {
+              return (
+                <field.PasswordField
+                  label={m.auth_current_password()}
+                  kind="current"
+                  name="current-password"
+                />
+              )
+            }}
+          />
+          <form.AppField
+            name="newPassword"
+            children={(field) => {
+              return (
+                <field.PasswordField
+                  label={m.auth_new_password()}
+                  kind="new"
+                  placeholder="*******"
+                  name="password"
+                />
+              )
+            }}
+          />
+          <form.AppField
+            name="confirmPassword"
+            children={(field) => {
+              return (
+                <field.PasswordField
+                  label={m.auth_confirm_password()}
+                  kind="new"
+                />
+              )
+            }}
+          />
+          <LoadingButton
+            isLoading={updatePasswordMutation.isPending}
+            type="submit"
+            className="w-full"
           >
-            <CircleAlert aria-hidden="true" />
-            <AlertDescription className="text-destructive-foreground">
-              {getChangePasswordErrorMessage(
-                updatePasswordMutation.error.message
-              )}
-            </AlertDescription>
-          </Alert>
-        ) : null}
-        {updatePasswordMutation.isSuccess ? (
-          <Alert variant="success" className="mt-4">
-            <CircleAlert aria-hidden="true" />
-            <AlertTitle>{m.auth_password_updated_title()}</AlertTitle>
-            <AlertDescription>
-              {m.auth_password_updated_description()}
-            </AlertDescription>
-          </Alert>
-        ) : null}
-      </div>
-    </form>
+            {m.auth_update()}
+          </LoadingButton>
+          <FormErrorAlert
+            error={updatePasswordMutation.error}
+            getMessage={toChangePasswordErrorMessage}
+          />
+          {updatePasswordMutation.isSuccess ? (
+            <FormSuccessAlert
+              icon={CircleAlert}
+              title={m.auth_password_updated_title()}
+              description={m.auth_password_updated_description()}
+            />
+          ) : null}
+        </div>
+      </form.Form>
+    </form.AppForm>
   )
 }
 

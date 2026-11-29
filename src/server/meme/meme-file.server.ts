@@ -15,6 +15,10 @@ import { FIVE_MINUTES_MS } from '~/constants/time'
 import { serverEnv } from '~/env/server.server'
 import { bunnyLogger } from '~/lib/logger'
 import { captureWithFeature } from '~/lib/sentry'
+import {
+  buildProxyResponse,
+  fetchWithHeadersTimeout
+} from '~/server/http/fetch.server'
 import { throwWithStatus } from '~/server/http/http.server'
 import {
   deleteVideo,
@@ -49,21 +53,6 @@ const buildMemeFileStorage = createServerOnlyFn(
   }
 )
 
-const fetchWithHeadersTimeout = async (
-  sendRequest: (signal: AbortSignal) => Promise<Response>
-) => {
-  const headersController = new AbortController()
-  const headersTimeoutId = setTimeout(() => {
-    headersController.abort()
-  }, STORAGE_TIMEOUT_MS)
-
-  try {
-    return await sendRequest(headersController.signal)
-  } finally {
-    clearTimeout(headersTimeoutId)
-  }
-}
-
 const fetchMemeFile = async (bunnyId: string, format: MemeDerivedFormat) => {
   const { url, headers } = buildMemeFileStorage(bunnyId, format)
   const response = await fetchWithHeadersTimeout((signal) => {
@@ -84,18 +73,10 @@ const buildMemeFileProxyResponse = (
   upstream: Response,
   format: MemeDerivedFormat
 ) => {
-  const headers: HeadersInit = {
+  return buildProxyResponse(upstream, {
     'Content-Type': MEME_STORED_FILE_CONTENT_TYPES[format],
     'Cache-Control': 'no-cache'
-  }
-
-  const contentLength = upstream.headers.get('Content-Length')
-
-  if (contentLength) {
-    headers['Content-Length'] = contentLength
-  }
-
-  return new Response(upstream.body, { headers })
+  })
 }
 
 const fetchOriginalForExport = async (bunnyId: string) => {

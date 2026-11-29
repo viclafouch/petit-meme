@@ -1,7 +1,8 @@
 import type { BreadcrumbList, Graph, ListItem } from 'schema-dts'
-import { LOGO_PATH, SITE_NAME } from '~/constants/branding'
+import { LOGO_PATH, SITE_ALTERNATE_NAME, SITE_NAME } from '~/constants/branding'
 import { ALL_CATEGORY_SLUG } from '~/constants/meme'
 import { serializeJsonLd } from '~/helpers/json-ld'
+import { buildCategoryPathname } from '~/helpers/pathname'
 import { buildUrl, websiteOrigin } from '~/lib/seo/url'
 import { m } from '~/paraglide/messages'
 import { getLocale } from '~/paraglide/runtime'
@@ -10,7 +11,7 @@ export const ORGANIZATION_ID = `${websiteOrigin}/#organization`
 
 export const SITE_IDENTITY = {
   name: SITE_NAME,
-  alternateName: 'Petit Mème',
+  alternateName: SITE_ALTERNATE_NAME,
   url: `${websiteOrigin}/`
 } as const
 
@@ -33,7 +34,7 @@ export const serializeJsonLdGraph = (nodes: Graph['@graph']) => {
 export const buildCategoryCrumb = (category?: CrumbCategory): Crumb => {
   return {
     name: category?.title ?? m.meme_all_memes(),
-    pathname: `/memes/category/${category?.slug ?? ALL_CATEGORY_SLUG}`
+    pathname: buildCategoryPathname(category?.slug ?? ALL_CATEGORY_SLUG)
   }
 }
 

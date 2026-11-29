@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
 import { PREMIUM_SOURCES } from '~/helpers/premium'
+import { buildAdminPageHead } from '~/lib/seo/meta'
 import { listAdminUsersQueryOpts } from '~/queries/admin/user'
 import { UsersPage } from '~/routes/admin/users/-components/users-page'
 
@@ -23,6 +24,6 @@ export const Route = createFileRoute('/admin/users/')({
     return { crumb: 'Utilisateurs' }
   },
   head: () => {
-    return { meta: [{ title: 'Admin Petit Meme - Utilisateurs' }] }
+    return buildAdminPageHead('Utilisateurs')
   }
 })

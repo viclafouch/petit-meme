@@ -1,15 +1,21 @@
 import React from 'react'
-import { SITE_NAME } from '~/constants/branding'
-import type { MemeWithVideo } from '~/constants/meme'
-import { buildVideoImageUrl } from '~/lib/bunny-public-urls'
 
 type UseMediaSessionParams = {
-  video: HTMLVideoElement | null
+  media: HTMLMediaElement | null
   isActive: boolean
-  meme: Pick<MemeWithVideo, 'title' | 'video'>
+  title: string
+  artist: string
+  artworkUrl: string
   onNextTrack?: () => void
   onPreviousTrack?: () => void
 }
+
+const MEDIA_SESSION_ACTIONS = [
+  'play',
+  'pause',
+  'nexttrack',
+  'previoustrack'
+] as const satisfies readonly MediaSessionAction[]
 
 const setActionHandler = (
   action: MediaSessionAction,
@@ -25,9 +31,11 @@ const setActionHandler = (
 }
 
 export const useMediaSession = ({
-  video,
+  media,
   isActive,
-  meme,
+  title,
+  artist,
+  artworkUrl,
   onNextTrack,
   onPreviousTrack
 }: UseMediaSessionParams) => {
@@ -38,24 +46,22 @@ export const useMediaSession = ({
     onPreviousTrack?.()
   })
   const hasTrackNavigation = Boolean(onNextTrack ?? onPreviousTrack)
-  const { title } = meme
-  const artworkUrl = buildVideoImageUrl(meme.video.bunnyId)
 
   React.useEffect(() => {
-    if (!video || !isActive || !('mediaSession' in navigator)) {
+    if (!media || !isActive || !('mediaSession' in navigator)) {
       return () => {}
     }
 
     navigator.mediaSession.metadata = new MediaMetadata({
       title,
-      artist: SITE_NAME,
+      artist,
       artwork: [{ src: artworkUrl, type: 'image/jpeg' }]
     })
     setActionHandler('play', () => {
-      void video.play()
+      void media.play()
     })
     setActionHandler('pause', () => {
-      video.pause()
+      media.pause()
     })
 
     if (hasTrackNavigation) {
@@ -66,14 +72,9 @@ export const useMediaSession = ({
     return () => {
       navigator.mediaSession.metadata = null
 
-      for (const action of [
-        'play',
-        'pause',
-        'nexttrack',
-        'previoustrack'
-      ] as const) {
+      for (const action of MEDIA_SESSION_ACTIONS) {
         setActionHandler(action, null)
       }
     }
-  }, [video, isActive, title, artworkUrl, hasTrackNavigation])
+  }, [media, isActive, title, artist, artworkUrl, hasTrackNavigation])
 }

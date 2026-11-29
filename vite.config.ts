@@ -23,6 +23,12 @@ import {
   SERVICE_WORKER_PATHNAME
 } from './src/constants/pwa.ts'
 import { SENTRY_ORG, SENTRY_PROJECT } from './src/constants/sentry.ts'
+import {
+  OEMBED_ENDPOINT_PATHNAME,
+  OG_ENDPOINT_PATHNAME,
+  SITEMAP_INDEX_PATHNAME,
+  SUB_SITEMAP_PATHNAMES
+} from './src/constants/seo.ts'
 import { applyDeploymentSiteUrl } from './src/env/deployment-url.ts'
 import { nativeUrlPattern } from './vite-plugins/native-url-pattern.ts'
 import { scrollDrivenCssGuard } from './vite-plugins/scroll-driven-css-guard.ts'
@@ -51,12 +57,10 @@ const CDN_CACHED_HEADERS = {
 }
 
 const CDN_CACHED_ROUTES = [
-  '/api/og',
-  '/api/oembed',
-  '/sitemap.xml',
-  '/sitemap-static.xml',
-  '/sitemap-categories.xml',
-  '/sitemap-memes.xml'
+  OG_ENDPOINT_PATHNAME,
+  OEMBED_ENDPOINT_PATHNAME,
+  SITEMAP_INDEX_PATHNAME,
+  ...SUB_SITEMAP_PATHNAMES
 ]
 
 const cdnCachedRouteRules = Object.fromEntries(
@@ -169,6 +173,8 @@ const DEV_TOOLBAR_ALIASES = [
 
 const ADMIN_ROUTE_ID_PREFIX = '/admin'
 
+const GENERIC_HOOKS_PATH = /[\\/]src[\\/]hooks[\\/]/u
+
 const BUILD_ANALYSIS_DEVTOOLS = {
   apply: 'build',
   environments: ['client']
@@ -208,6 +214,24 @@ export default defineConfig(async ({ command, mode }) => {
     },
     build: {
       target: BROWSER_FLOOR_TARGETS
+    },
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              codeSplitting: {
+                groups: [
+                  {
+                    name: 'app-hooks',
+                    test: GENERIC_HOOKS_PATH
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     },
     devtools: processEnvironment.DEVTOOLS ? BUILD_ANALYSIS_DEVTOOLS : false,
     server: {
@@ -252,7 +276,7 @@ export default defineConfig(async ({ command, mode }) => {
           }
         }
       }),
-      react({ compiler: true }),
+      react({ compiler: { logDiagnostics: true } }),
       paraglideVitePlugin({
         project: './project.inlang'
       }),

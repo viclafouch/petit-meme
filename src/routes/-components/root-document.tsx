@@ -15,6 +15,7 @@ import { CookieConsentProvider } from '~/components/cookie-consent/cookie-provid
 import { CookieSettings } from '~/components/cookie-consent/cookie-settings'
 import { Toaster } from '~/components/ui/sonner'
 import { clientEnv } from '~/env/client'
+import { BUNNY_ORIGIN } from '~/lib/bunny-public-urls'
 import { m } from '~/paraglide/messages'
 import { getLocale, getTextDirection } from '~/paraglide/runtime'
 import { WebAnalytics } from './web-analytics'
@@ -50,10 +51,7 @@ export const RootDocument = ({ children }: RootDocumentProps) => {
     <html lang={getLocale()} suppressHydrationWarning dir={getTextDirection()}>
       <head>
         <meta name="algolia-site-verification" content="57C07DF31C29F6D0" />
-        <link
-          rel="preconnect"
-          href={`https://${clientEnv.VITE_BUNNY_HOSTNAME}`}
-        />
+        <link rel="preconnect" href={BUNNY_ORIGIN} />
         <HeadContent />
       </head>
       <body>

@@ -11,6 +11,7 @@ import {
 } from '@tanstack/ai-gemini'
 import { googleSearchTool } from '@tanstack/ai-gemini/tools'
 import { HTTP_STATUS } from '~/constants/http'
+import { MEME_FILL_TRANSLATION_SCHEMA } from '~/constants/meme-fill-suggestion'
 import { MemeContentLocale } from '~/db/generated/prisma/enums'
 import { serverEnv } from '~/env/server.server'
 import { LOCALE_META } from '~/helpers/i18n-content'
@@ -210,18 +211,12 @@ export const writeMemeDraft = async ({
   )
 }
 
-const memeTranslationSchema = z.object({
-  title: z.string(),
-  description: z.string(),
-  keywords: z.array(z.string())
-})
-
-export type MemeDraftTranslation = z.infer<typeof memeTranslationSchema>
+export type MemeDraftTranslation = z.infer<typeof MEME_FILL_TRANSLATION_SCHEMA>
 
 const LOCALIZED_TRANSLATION_SCHEMA = z.object({
-  fr: memeTranslationSchema,
-  en: memeTranslationSchema
-} satisfies Record<Locale, typeof memeTranslationSchema>)
+  fr: MEME_FILL_TRANSLATION_SCHEMA,
+  en: MEME_FILL_TRANSLATION_SCHEMA
+} satisfies Record<Locale, typeof MEME_FILL_TRANSLATION_SCHEMA>)
 
 const buildTranslationResponseSchema = (targetLocales: readonly Locale[]) => {
   const targetLocalesMask: Partial<Record<Locale, true>> = Object.fromEntries(

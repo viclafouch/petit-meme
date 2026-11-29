@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ACTIVITY_PAGE_SCHEMA } from '~/constants/activity'
+import { buildAdminPageHead } from '~/lib/seo/meta'
 import { getAdminUserQueryOpts } from '~/queries/admin/user'
 import { UserPage } from '~/routes/admin/users/-components/user-page'
 
@@ -15,10 +16,6 @@ export const Route = createFileRoute('/admin/users/$userId')({
     return { crumb: detail.user.name }
   },
   head: ({ loaderData }) => {
-    return {
-      meta: [
-        { title: `Admin Petit Meme - ${loaderData?.crumb ?? 'Utilisateur'}` }
-      ]
-    }
+    return buildAdminPageHead(loaderData?.crumb ?? 'Utilisateur')
   }
 })

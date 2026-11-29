@@ -1,18 +1,34 @@
 import type React from 'react'
 import { Button, Column, Link, Row, Section, Text } from 'react-email'
 import type { Locale } from '~/paraglide/runtime'
-import { TABULAR_STYLE } from './constants'
+import { CONTACT_EMAIL, TABULAR_STYLE } from './constants'
 
 const blockTranslations = {
   fr: {
     fallbackLink:
-      'Si le bouton ne fonctionne pas, copie ce lien dans ton navigateur :'
+      'Si le bouton ne fonctionne pas, copie ce lien dans ton navigateur :',
+    contact: {
+      mistake: (email: string) => {
+        return `Une erreur ? Écris-nous à **${email}**.`
+      },
+      question: (email: string) => {
+        return `Une question ? Écris-nous à **${email}**.`
+      }
+    }
   },
   en: {
     fallbackLink:
-      'If the button doesn’t work, copy this link into your browser:'
+      'If the button doesn’t work, copy this link into your browser:',
+    contact: {
+      mistake: (email: string) => {
+        return `A mistake? Write to us at **${email}**.`
+      },
+      question: (email: string) => {
+        return `A question? Write to us at **${email}**.`
+      }
+    }
   }
-} as const satisfies Record<Locale, Record<string, string>>
+} as const satisfies Record<Locale, Record<string, unknown>>
 
 type BoldTextProps = {
   text: string
@@ -49,6 +65,19 @@ export const EmailNote = ({ children }: EmailNoteProps) => {
     <Text className="m-0 mt-6 text-xs leading-5 text-brand-muted-dark">
       {children}
     </Text>
+  )
+}
+
+type EmailContactNoteProps = {
+  locale: Locale
+  kind: keyof (typeof blockTranslations)[Locale]['contact']
+}
+
+export const EmailContactNote = ({ locale, kind }: EmailContactNoteProps) => {
+  return (
+    <EmailNote>
+      <BoldText text={blockTranslations[locale].contact[kind](CONTACT_EMAIL)} />
+    </EmailNote>
   )
 }
 
@@ -105,7 +134,7 @@ type EmailFallbackLinkProps = {
   locale: Locale
 }
 
-export const EmailFallbackLink = ({ href, locale }: EmailFallbackLinkProps) => {
+const EmailFallbackLink = ({ href, locale }: EmailFallbackLinkProps) => {
   return (
     <>
       <Text className="m-0 text-xs leading-5 text-brand-muted-dark">
@@ -128,6 +157,23 @@ export const EmailFallbackLink = ({ href, locale }: EmailFallbackLinkProps) => {
           </Text>
         </Column>
       </Row>
+    </>
+  )
+}
+
+type EmailLinkButtonProps = EmailButtonProps & {
+  locale: Locale
+}
+
+export const EmailLinkButton = ({
+  href,
+  locale,
+  children
+}: EmailLinkButtonProps) => {
+  return (
+    <>
+      <EmailButton href={href}>{children}</EmailButton>
+      <EmailFallbackLink href={href} locale={locale} />
     </>
   )
 }

@@ -4,6 +4,7 @@ import {
   TooltipContent,
   TooltipTrigger
 } from '~/components/ui/tooltip'
+import { useResizeObserver } from '~/hooks/use-resize-observer'
 import { cn } from '~/lib/utils'
 
 type TruncatedTextProps = {
@@ -14,21 +15,9 @@ type TruncatedTextProps = {
 const useIsTruncated = () => {
   const [isTruncated, setIsTruncated] = React.useState(false)
 
-  const measureRef = React.useCallback((element: HTMLElement | null) => {
-    if (element === null) {
-      return
-    }
-
-    const observer = new ResizeObserver(() => {
-      setIsTruncated(element.scrollWidth > element.clientWidth)
-    })
-
-    observer.observe(element)
-
-    return () => {
-      observer.disconnect()
-    }
-  }, [])
+  const measureRef = useResizeObserver<HTMLElement>((_entry, element) => {
+    setIsTruncated(element.scrollWidth > element.clientWidth)
+  })
 
   return { isTruncated, measureRef }
 }

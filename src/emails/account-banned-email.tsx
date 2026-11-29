@@ -1,6 +1,5 @@
 import type { Locale } from '~/paraglide/runtime'
-import { CONTACT_EMAIL } from './constants'
-import { BoldText, EmailNote, EmailParagraph } from './email-blocks'
+import { BoldText, EmailContactNote, EmailParagraph } from './email-blocks'
 import { EmailLayout } from './email-layout'
 
 const translations = {
@@ -12,10 +11,7 @@ const translations = {
     },
     noLogin: 'Tu ne peux plus te connecter tant que la suspension dure.',
     subscription:
-      'Ton abonnement Premium prendra fin avec la période déjà payée. Tu ne seras plus débité.',
-    contact: (email: string) => {
-      return `Une erreur ? Écris-nous à **${email}**.`
-    }
+      'Ton abonnement Premium prendra fin avec la période déjà payée. Tu ne seras plus débité.'
   },
   en: {
     preview: 'You can’t sign in while the suspension lasts.',
@@ -25,10 +21,7 @@ const translations = {
     },
     noLogin: 'You can’t sign in while the suspension lasts.',
     subscription:
-      'Your Premium subscription will end with the period already paid. You won’t be charged again.',
-    contact: (email: string) => {
-      return `A mistake? Write to us at **${email}**.`
-    }
+      'Your Premium subscription will end with the period already paid. You won’t be charged again.'
   }
 } as const satisfies Record<Locale, Record<string, unknown>>
 
@@ -56,9 +49,7 @@ export const AccountBannedEmail = ({
       {hasActiveSubscription ? (
         <EmailParagraph>{tr.subscription}</EmailParagraph>
       ) : null}
-      <EmailNote>
-        <BoldText text={tr.contact(CONTACT_EMAIL)} />
-      </EmailNote>
+      <EmailContactNote locale={locale} kind="mistake" />
     </EmailLayout>
   )
 }

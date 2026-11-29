@@ -1,5 +1,10 @@
 import { Menu as MenuPrimitive } from '@base-ui/react/menu'
 import { cn } from '~/lib/utils'
+import {
+  POPUP_FADE_CLASS,
+  POPUP_SIDE_SLIDE_CLASS,
+  POPUP_SURFACE_CLASS
+} from './popup-classes'
 
 export type DropdownMenuPopupProps = MenuPrimitive.Popup.Props &
   Pick<
@@ -26,7 +31,10 @@ export const DropdownMenuPopup = ({
       <MenuPrimitive.Popup
         data-slot="dropdown-menu-content"
         className={cn(
-          'z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0',
+          POPUP_SURFACE_CLASS,
+          POPUP_SIDE_SLIDE_CLASS,
+          POPUP_FADE_CLASS,
+          'z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 overflow-x-hidden overflow-y-auto p-1 outline-none data-closed:overflow-hidden',
           className
         )}
         {...props}

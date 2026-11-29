@@ -1,6 +1,6 @@
 import React from 'react'
 import { useDebouncedValue } from '@tanstack/react-pacer'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getAppErrorCode } from '~/constants/error'
 import {
   STUDIO_RENDER_DEBOUNCE_MS,
@@ -40,6 +40,21 @@ export type RenderedFile = {
 
 type CaptionRenderFailure = 'unsupported' | 'error'
 
+const getStudioVideoSupportQueryOpts = () => {
+  return queryOptions({
+    queryKey: ['studio-video-support'],
+    queryFn: async () => {
+      try {
+        return await matchCanCreateStudioVideo()
+      } catch {
+        return false
+      }
+    },
+    staleTime: Infinity,
+    retry: false
+  })
+}
+
 type Job = {
   key: string
   promise: Promise<RenderedFile>
@@ -72,37 +87,13 @@ export const useCaptionRender = ({
   const [failure, setFailure] = React.useState<CaptionRenderFailure | null>(
     null
   )
-  const [canCreateVideo, setCanCreateVideo] = React.useState(true)
+  const canCreateVideo = useQuery(getStudioVideoSupportQueryOpts()).data ?? true
   const jobRef = React.useRef<Job | null>(null)
   const backgroundPausedUntilRef = React.useRef(0)
   const sourceQuery = useQuery({
     ...getStudioSourceQueryOpts(memeId, plan),
     enabled: isEnabled && canCreateVideo && hasText
   })
-
-  React.useEffect(() => {
-    let isMounted = true
-
-    const checkVideoSupport = async () => {
-      try {
-        const isSupported = await matchCanCreateStudioVideo()
-
-        if (isMounted) {
-          setCanCreateVideo(isSupported)
-        }
-      } catch {
-        if (isMounted) {
-          setCanCreateVideo(false)
-        }
-      }
-    }
-
-    void checkVideoSupport()
-
-    return () => {
-      isMounted = false
-    }
-  }, [])
 
   React.useEffect(() => {
     return listenToStudioSourceProgress({

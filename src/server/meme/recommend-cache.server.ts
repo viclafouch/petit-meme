@@ -12,7 +12,7 @@ type WriteRecommendCacheParams = {
 
 const CACHED_MEME_IDS_SCHEMA = z.array(z.string())
 
-export const readRecommendCache = createServerOnlyFn(async (key: string) => {
+const readRecommendCache = async (key: string) => {
   const cached = await prismaClient.recommendCache.findUnique({
     where: { key },
     select: { data: true, expiresAt: true }
@@ -23,7 +23,7 @@ export const readRecommendCache = createServerOnlyFn(async (key: string) => {
   }
 
   return cached.data
-})
+}
 
 const deleteExpiredRecommendCache = async () => {
   try {
@@ -35,31 +35,61 @@ const deleteExpiredRecommendCache = async () => {
   }
 }
 
-export const writeRecommendCache = createServerOnlyFn(
-  async ({ key, data, ttl }: WriteRecommendCacheParams) => {
-    try {
-      const expiresAt = new Date(Date.now() + ttl)
+const writeRecommendCache = async ({
+  key,
+  data,
+  ttl
+}: WriteRecommendCacheParams) => {
+  try {
+    const expiresAt = new Date(Date.now() + ttl)
 
-      await prismaClient.recommendCache.upsert({
-        where: { key },
-        update: { data, expiresAt },
-        create: { key, data, expiresAt }
-      })
+    await prismaClient.recommendCache.upsert({
+      where: { key },
+      update: { data, expiresAt },
+      create: { key, data, expiresAt }
+    })
 
-      void deleteExpiredRecommendCache()
-    } catch (error) {
-      algoliaLogger.warn({ error, key }, 'Failed to write recommend cache')
-    }
+    void deleteExpiredRecommendCache()
+  } catch (error) {
+    algoliaLogger.warn({ error, key }, 'Failed to write recommend cache')
   }
-)
+}
 
-export const readCachedMemeIds = createServerOnlyFn(async (key: string) => {
-  const parsedIds = CACHED_MEME_IDS_SCHEMA.safeParse(
-    await readRecommendCache(key)
-  )
+export const parseCachedMemeIds = (data: unknown) => {
+  const parsedIds = CACHED_MEME_IDS_SCHEMA.safeParse(data)
 
   return parsedIds.success ? parsedIds.data : null
-})
+}
+
+type FindThroughRecommendCacheParams<TItem extends Prisma.InputJsonValue> = {
+  key: string
+  ttl: number
+  parse: (data: unknown) => TItem[] | null
+  compute: () => Promise<TItem[]>
+}
+
+export const findThroughRecommendCache = createServerOnlyFn(
+  async <TItem extends Prisma.InputJsonValue>({
+    key,
+    ttl,
+    parse,
+    compute
+  }: FindThroughRecommendCacheParams<TItem>) => {
+    const cached = parse(await readRecommendCache(key))
+
+    if (cached) {
+      return cached
+    }
+
+    const fresh = await compute()
+
+    if (fresh.length > 0) {
+      void writeRecommendCache({ key, data: fresh, ttl })
+    }
+
+    return fresh
+  }
+)
 
 export const clearRecommendCache = createServerOnlyFn(async () => {
   try {

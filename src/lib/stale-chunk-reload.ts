@@ -1,9 +1,14 @@
 import { MINUTE } from '~/constants/time'
+import {
+  readStorageTimestamp,
+  writeStorageTimestamp
+} from '~/lib/storage-timestamp'
 
 const LAST_RELOAD_STORAGE_KEY = 'stale-chunk-reloaded-at'
 
 const matchHasReloadedRecently = () => {
-  const lastReloadAt = Number(sessionStorage.getItem(LAST_RELOAD_STORAGE_KEY))
+  const lastReloadAt =
+    readStorageTimestamp(sessionStorage, LAST_RELOAD_STORAGE_KEY) ?? 0
 
   return Date.now() - lastReloadAt < MINUTE
 }
@@ -30,7 +35,7 @@ export const reloadOnStaleChunk = () => {
       return
     }
 
-    sessionStorage.setItem(LAST_RELOAD_STORAGE_KEY, String(Date.now()))
+    writeStorageTimestamp(sessionStorage, LAST_RELOAD_STORAGE_KEY)
     window.location.reload()
   })
 }

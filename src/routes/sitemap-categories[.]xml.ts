@@ -1,5 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { ALL_CATEGORY_SLUG } from '~/constants/meme'
+import { ONE_HOUR_IN_SECONDS } from '~/constants/time'
 import { prismaClient } from '~/db/client.server'
+import { buildCategoryPathname } from '~/helpers/pathname'
 import { locales } from '~/paraglide/runtime'
 import { readCachedCategoryMemeCounts } from '~/server/category/category.server'
 import {
@@ -29,7 +32,7 @@ export const Route = createFileRoute('/sitemap-categories.xml')({
         ])
 
         const pages: SitemapPage[] = [
-          { pathname: '/memes/category/all' },
+          { pathname: buildCategoryPathname(ALL_CATEGORY_SLUG) },
           ...categories.flatMap((category): SitemapPage[] => {
             const visibleLocales = countsByLocale
               .filter(({ counts }) => {
@@ -45,7 +48,7 @@ export const Route = createFileRoute('/sitemap-categories.xml')({
 
             return [
               {
-                pathname: `/memes/category/${category.slug}`,
+                pathname: buildCategoryPathname(category.slug),
                 locales: visibleLocales,
                 lastmod: formatIsoDate(category.updatedAt)
               }
@@ -55,7 +58,7 @@ export const Route = createFileRoute('/sitemap-categories.xml')({
 
         return buildSitemapResponse({
           body: wrapUrlset(buildLocalizedEntries(pages)),
-          maxAge: 3600
+          maxAge: ONE_HOUR_IN_SECONDS
         })
       }
     }

@@ -1,12 +1,11 @@
 import { z } from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { buildSeo } from '~/lib/seo/meta'
+import { buildPageSeo } from '~/lib/seo/meta'
 import {
   getBreadcrumbJsonLd,
   renderJsonLdScripts
 } from '~/lib/seo/page-json-ld'
-import { buildOgImage } from '~/lib/seo/url'
 import { m } from '~/paraglide/messages'
 import { getLocale, locales } from '~/paraglide/runtime'
 import { FaqPage } from './-components/faq-page'
@@ -35,18 +34,11 @@ export const Route = createFileRoute('/_public__root/_default/faq/')({
   },
   scripts: renderJsonLdScripts,
   head: () => {
-    return buildSeo({
+    return buildPageSeo({
+      ogType: 'faq',
       title: m.seo_faq_title(),
-      pathname: '/faq',
       description: m.seo_faq_description(),
-      image: buildOgImage(
-        {
-          type: 'faq',
-          subtitle: m.seo_faq_description(),
-          locale: getLocale()
-        },
-        m.seo_faq_title()
-      )
+      pathname: '/faq'
     })
   }
 })

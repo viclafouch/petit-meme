@@ -13,7 +13,15 @@ export const WEB_APP_BACKGROUND_COLOR = '#000000'
 
 export const WEB_APP_THEME_COLOR = '#000000'
 
-export const APP_ICON_PATHNAME = '/android-chrome-192x192.png'
+export const APP_ICONS = [
+  { pathname: '/android-chrome-192x192.png', sizes: '192x192' },
+  { pathname: '/android-chrome-512x512.png', sizes: '512x512' }
+] as const
+
+export const APP_ICON_PATHNAME = APP_ICONS[0].pathname
+
+export const VIEWPORT_CONTENT =
+  'width=device-width, initial-scale=1, viewport-fit=cover'
 
 export const APPLE_SPLASH_SCREEN_VIEWPORTS = [
   { width: 440, height: 956, pixelRatio: 3 },

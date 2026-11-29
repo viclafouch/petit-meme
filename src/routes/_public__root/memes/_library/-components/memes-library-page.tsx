@@ -4,9 +4,8 @@ import { getRouteApi, Link } from '@tanstack/react-router'
 import { LoadMore, MemeCardGrid } from '~/components/meme/meme-card-grid'
 import { useMemesViewEvent } from '~/components/meme/meme-grid'
 import { ALL_CATEGORY_SLUG } from '~/constants/meme'
-import { resolveLibraryFilters } from '~/helpers/memes-sort'
 import { m } from '~/paraglide/messages'
-import { listMemesPagesQueryOpts } from '~/queries/meme'
+import { listLibraryPagesQueryOpts } from '~/queries/meme'
 import { flattenUniqueCards } from '~/routes/_public__root/memes/-lib/library'
 import { LibraryHeader, LibraryStrip } from './library-layout'
 import { MemesSortControl } from './memes-sort-control'
@@ -20,14 +19,12 @@ const useLibraryPages = () => {
   const search = categoryRouteApi.useSearch()
 
   return useSuspenseInfiniteQuery(
-    listMemesPagesQueryOpts(
-      resolveLibraryFilters({
-        slug,
-        query: search.query,
-        sort: search.sort
-      }),
-      search.page ?? 1
-    )
+    listLibraryPagesQueryOpts({
+      slug,
+      query: search.query,
+      sort: search.sort,
+      page: search.page
+    })
   )
 }
 

@@ -1,36 +1,27 @@
 import React from 'react'
-import {
-  Check,
-  EllipsisVertical,
-  ExternalLink,
-  Eye,
-  Trash,
-  X
-} from 'lucide-react'
-import { toast } from 'sonner'
+import { Check, ExternalLink, Eye, Trash, X } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useRouter } from '@tanstack/react-router'
-import { Button } from '~/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLinkItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger
+  DropdownMenuSeparator
 } from '~/components/ui/dropdown-menu'
 import { Textarea } from '~/components/ui/textarea'
 import {
   MemeProposalStatus,
   MemeProposalUrlType
 } from '~/db/generated/prisma/enums'
-import { getErrorMessage } from '~/helpers/error'
 import { captureWithFeature } from '~/lib/sentry'
+import { toastPromise } from '~/lib/toast'
 import {
   countAdminPendingProposalsQueryOpts,
   listAdminProposalsQueryOpts
 } from '~/queries/admin/proposal'
 import { ConfirmAlertDialog } from '~/routes/admin/-components/confirm-alert-dialog'
+import { RowActionsTrigger } from '~/routes/admin/-components/row-actions-trigger'
 import { createMemeFromTweet } from '~/server/admin/import/import.functions'
 import {
   type AdminProposal,
@@ -77,20 +68,16 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
   const rejectMutation = useMutation({
     mutationFn: async () => {
       const trimmedAdminNote = adminNote.trim()
-      const promise = updateProposalStatus({
-        data: {
-          proposalId: proposal.id,
-          status: MemeProposalStatus.REJECTED,
-          adminNote: trimmedAdminNote === '' ? undefined : trimmedAdminNote
-        }
-      })
-      toast.promise(promise, {
-        loading: 'Rejet en cours...',
-        success: 'Proposition rejetée',
-        error: getErrorMessage
-      })
-
-      return promise
+      return toastPromise(
+        updateProposalStatus({
+          data: {
+            proposalId: proposal.id,
+            status: MemeProposalStatus.REJECTED,
+            adminNote: trimmedAdminNote === '' ? undefined : trimmedAdminNote
+          }
+        }),
+        { loading: 'Rejet en cours...', success: 'Proposition rejetée' }
+      )
     },
     onSuccess: handleMutationSuccess,
     onError: handleMutationError
@@ -98,14 +85,13 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
 
   const approveTweetMutation = useMutation({
     mutationFn: async () => {
-      const createPromise = createMemeFromTweet({ data: proposal.url })
-      toast.promise(createPromise, {
-        loading: 'Création du mème depuis Twitter...',
-        success: 'Mème créé avec succès',
-        error: getErrorMessage
-      })
-
-      const result = await createPromise
+      const result = await toastPromise(
+        createMemeFromTweet({ data: proposal.url }),
+        {
+          loading: 'Création du mème depuis Twitter...',
+          success: 'Mème créé avec succès'
+        }
+      )
 
       await updateProposalStatus({
         data: {
@@ -130,14 +116,10 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
 
   const deleteMutation = useMutation({
     mutationFn: async () => {
-      const promise = deleteProposal({ data: proposal.id })
-      toast.promise(promise, {
+      return toastPromise(deleteProposal({ data: proposal.id }), {
         loading: 'Suppression en cours...',
-        success: 'Proposition supprimée',
-        error: getErrorMessage
+        success: 'Proposition supprimée'
       })
-
-      return promise
     },
     onSuccess: handleMutationSuccess,
     onError: handleMutationError
@@ -150,18 +132,7 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              variant="ghost"
-              className="data-popup-open:bg-muted text-muted-foreground flex ml-auto"
-              size="icon"
-            />
-          }
-        >
-          <EllipsisVertical />
-          <span className="sr-only">Actions</span>
-        </DropdownMenuTrigger>
+        <RowActionsTrigger />
         <DropdownMenuContent align="end" className="w-48">
           <DropdownMenuLinkItem
             href={proposal.url}

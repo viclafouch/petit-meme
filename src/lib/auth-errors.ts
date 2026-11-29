@@ -102,7 +102,7 @@ type AuthErrorResponse = {
   message?: string
 }
 
-export function extractAuthErrorCode(error: AuthErrorResponse): string {
+function extractAuthErrorCode(error: AuthErrorResponse): string {
   if (error.code) {
     return error.code
   }
@@ -112,6 +112,16 @@ export function extractAuthErrorCode(error: AuthErrorResponse): string {
   }
 
   return error.message ?? 'UNKNOWN'
+}
+
+export const unwrapAuthResult = async (
+  request: Promise<{ error: AuthErrorResponse | null }>
+) => {
+  const { error } = await request
+
+  if (error) {
+    throw new Error(extractAuthErrorCode(error))
+  }
 }
 
 const EXPECTED_AUTH_ERROR_CODES: ReadonlySet<string> = new Set<
@@ -155,6 +165,10 @@ export function getAuthErrorMessage(code: string): string {
   return m.auth_error_unknown()
 }
 
+export const toAuthErrorMessage = (error: Error) => {
+  return getAuthErrorMessage(error.message)
+}
+
 const CHANGE_PASSWORD_ERROR_MESSAGES = {
   PASSWORD_TOO_SHORT: () => {
     return m.auth_error_change_password_too_short({
@@ -166,10 +180,14 @@ const CHANGE_PASSWORD_ERROR_MESSAGES = {
   }
 } as const satisfies Partial<Record<AuthErrorCode, () => string>>
 
-export function getChangePasswordErrorMessage(code: string): string {
+function getChangePasswordErrorMessage(code: string): string {
   if (matchIsOwnKey(CHANGE_PASSWORD_ERROR_MESSAGES, code)) {
     return CHANGE_PASSWORD_ERROR_MESSAGES[code]()
   }
 
   return getAuthErrorMessage(code)
+}
+
+export const toChangePasswordErrorMessage = (error: Error) => {
+  return getChangePasswordErrorMessage(error.message)
 }

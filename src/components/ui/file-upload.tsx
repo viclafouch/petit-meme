@@ -38,6 +38,17 @@ function useLazyRef<T>(fn: () => T) {
 
 type Direction = 'ltr' | 'rtl'
 
+function setInputFiles(input: HTMLInputElement, files: File[]) {
+  const dataTransfer = new DataTransfer()
+
+  for (const file of files) {
+    dataTransfer.items.add(file)
+  }
+
+  input.files = dataTransfer.files
+  input.dispatchEvent(new Event('change', { bubbles: true }))
+}
+
 const DirectionContext = React.createContext<Direction | undefined>(undefined)
 
 function useDirection(dirProp?: Direction): Direction {
@@ -440,6 +451,48 @@ const FileUploadRoot = (props: FileUploadRootProps) => {
     }
   }, [files, urlCache])
 
+  const onFilesUpload = React.useCallback(
+    async (files: File[]) => {
+      try {
+        for (const file of files) {
+          store.dispatch({ type: 'SET_PROGRESS', file, progress: 0 })
+        }
+
+        if (onUpload) {
+          await onUpload(files, {
+            onProgress,
+            onSuccess: (file) => {
+              store.dispatch({ type: 'SET_SUCCESS', file })
+            },
+            onError: (file, error) => {
+              store.dispatch({
+                type: 'SET_ERROR',
+                file,
+                error: error.message ?? 'Upload failed'
+              })
+            }
+          })
+        } else {
+          for (const file of files) {
+            store.dispatch({ type: 'SET_SUCCESS', file })
+          }
+        }
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : 'Upload failed'
+
+        for (const file of files) {
+          store.dispatch({
+            type: 'SET_ERROR',
+            file,
+            error: errorMessage
+          })
+        }
+      }
+    },
+    [store, onUpload, onProgress]
+  )
+
   const onFilesChange = React.useCallback(
     (originalFiles: File[]) => {
       if (disabled) {
@@ -570,6 +623,7 @@ const FileUploadRoot = (props: FileUploadRootProps) => {
       onAccept,
       onFileAccept,
       onUpload,
+      onFilesUpload,
       maxFiles,
       onFileValidate,
       onFileReject,
@@ -577,48 +631,6 @@ const FileUploadRoot = (props: FileUploadRootProps) => {
       maxSize,
       disabled
     ]
-  )
-
-  const onFilesUpload = React.useCallback(
-    async (files: File[]) => {
-      try {
-        for (const file of files) {
-          store.dispatch({ type: 'SET_PROGRESS', file, progress: 0 })
-        }
-
-        if (onUpload) {
-          await onUpload(files, {
-            onProgress,
-            onSuccess: (file) => {
-              store.dispatch({ type: 'SET_SUCCESS', file })
-            },
-            onError: (file, error) => {
-              store.dispatch({
-                type: 'SET_ERROR',
-                file,
-                error: error.message ?? 'Upload failed'
-              })
-            }
-          })
-        } else {
-          for (const file of files) {
-            store.dispatch({ type: 'SET_SUCCESS', file })
-          }
-        }
-      } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : 'Upload failed'
-
-        for (const file of files) {
-          store.dispatch({
-            type: 'SET_ERROR',
-            file,
-            error: errorMessage
-          })
-        }
-      }
-    },
-    [store, onUpload, onProgress]
   )
 
   const onInputChange = React.useCallback(
@@ -793,14 +805,7 @@ const FileUploadDropzone = (props: FileUploadDropzoneProps) => {
         return
       }
 
-      const dataTransfer = new DataTransfer()
-
-      for (const file of files) {
-        dataTransfer.items.add(file)
-      }
-
-      inputElement.files = dataTransfer.files
-      inputElement.dispatchEvent(new Event('change', { bubbles: true }))
+      setInputFiles(inputElement, files)
     },
     [store, context.inputRef, onDropProp]
   )
@@ -846,14 +851,7 @@ const FileUploadDropzone = (props: FileUploadDropzoneProps) => {
         return
       }
 
-      const dataTransfer = new DataTransfer()
-
-      for (const file of files) {
-        dataTransfer.items.add(file)
-      }
-
-      inputElement.files = dataTransfer.files
-      inputElement.dispatchEvent(new Event('change', { bubbles: true }))
+      setInputFiles(inputElement, files)
     },
     [store, context.inputRef, onPasteProp]
   )
@@ -1227,7 +1225,7 @@ const FileUploadItemMetadata = (props: FileUploadItemMetadataProps) => {
             id={itemContext.nameId}
             className={cn(
               'truncate font-medium text-sm',
-              size === 'sm' && 'font-normal text-[0.8125rem] leading-snug'
+              size === 'sm' && 'font-normal text-label leading-snug'
             )}
           >
             {itemContext.fileState.file.name}
@@ -1236,7 +1234,7 @@ const FileUploadItemMetadata = (props: FileUploadItemMetadataProps) => {
             id={itemContext.sizeId}
             className={cn(
               'truncate text-muted-foreground text-xs',
-              size === 'sm' && 'text-[0.6875rem] leading-snug'
+              size === 'sm' && 'text-caption leading-snug'
             )}
           >
             {formatBytes(itemContext.fileState.file.size)}

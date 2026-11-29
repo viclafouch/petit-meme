@@ -43,6 +43,15 @@ export const MEME_TRANSLATION_SELECT = {
   description: true
 } as const satisfies Prisma.MemeTranslationSelect
 
+export const MEME_BUNNY_ID_SELECT = {
+  video: { select: { bunnyId: true } }
+} as const satisfies Prisma.MemeSelect
+
+export const MEME_LOCALIZABLE_INCLUDE = {
+  ...MEME_VIDEO_INCLUDE,
+  translations: { select: MEME_TRANSLATION_SELECT }
+} as const satisfies Prisma.MemeInclude
+
 export const DEFAULT_MEME_TITLE = 'Sans titre'
 
 export const ALL_CATEGORY_SLUG = 'all'

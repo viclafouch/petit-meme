@@ -3,7 +3,14 @@ import { SITE_NAME } from '~/constants/branding'
 import type { MemeWithCategories, MemeWithVideo } from '~/constants/meme'
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '~/constants/og'
 import { MemeStatus } from '~/db/generated/prisma/enums'
-import { buildMemeOgImageUrl, buildOembedUrl, buildUrl } from '~/lib/seo/url'
+import { buildMemePathname } from '~/helpers/pathname'
+import {
+  buildMemeOgImageUrl,
+  buildOembedUrl,
+  buildOgImage,
+  buildUrl,
+  type OgDefaultedType
+} from '~/lib/seo/url'
 import { m } from '~/paraglide/messages'
 import {
   baseLocale,
@@ -21,6 +28,19 @@ const ADMIN_SITE_NAME = `Admin ${SITE_NAME}`
 
 export const buildPageTitle = (title: string, siteName = SITE_NAME) => {
   return `${siteName} - ${title}`
+}
+
+export const NOINDEX_NOFOLLOW_META = {
+  name: 'robots',
+  content: 'noindex,nofollow'
+} as const
+
+export const buildAdminPageHead = (title: string) => {
+  return { meta: [{ title: buildPageTitle(title, ADMIN_SITE_NAME) }] }
+}
+
+export const buildPrivatePageHead = (title: string) => {
+  return { meta: [{ title: buildPageTitle(title) }, NOINDEX_NOFOLLOW_META] }
 }
 
 type SeoImage = {
@@ -132,6 +152,43 @@ export const buildSeo = ({
   return { meta, links }
 }
 
+type HeadLink = SeoResult['links'][number]
+
+export const withLinks = (seo: SeoResult, ...links: HeadLink[]): SeoResult => {
+  return { ...seo, links: [...seo.links, ...links] }
+}
+
+type PageSeoParams = {
+  ogType: OgDefaultedType | 'legal'
+  title: string
+  description: string
+  pathname: string
+  keywords?: string
+}
+
+export const buildPageSeo = ({
+  ogType,
+  title,
+  description,
+  pathname,
+  keywords
+}: PageSeoParams) => {
+  const locale = getLocale()
+
+  return buildSeo({
+    title,
+    pathname,
+    description,
+    keywords,
+    image: buildOgImage(
+      ogType === 'legal'
+        ? { type: ogType, title, subtitle: description, locale }
+        : { type: ogType, subtitle: description, locale },
+      title
+    )
+  })
+}
+
 const buildDescription = (meme: MemeWithVideo & MemeWithCategories) => {
   if (meme.description !== '') {
     return meme.description
@@ -175,7 +232,7 @@ export const buildMemeSeo = (
       {
         rel: 'alternate',
         type: 'application/json+oembed',
-        href: buildOembedUrl(buildUrl(`/memes/${meme.id}`, getLocale())),
+        href: buildOembedUrl(buildUrl(buildMemePathname(meme.id), getLocale())),
         title: meme.title
       }
     ]

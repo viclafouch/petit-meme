@@ -8,6 +8,7 @@ import {
   THIRTY_MINUTES_MS
 } from '~/constants/time'
 import type { Meme } from '~/db/generated/prisma/client'
+import { resolveLibraryFilters } from '~/helpers/memes-sort'
 import { lowPriorityServerFnFetch } from '~/lib/server-fn-fetch'
 import {
   countRecentMemes,
@@ -39,7 +40,7 @@ export const listMemesQueryOpts = (filters: MemesFilters) => {
 
 listMemesQueryOpts.all = ['memes-list'] as const
 
-export const listMemesPagesQueryOpts = (
+const listMemesPagesQueryOpts = (
   filters: Omit<MemesFilters, 'page'>,
   firstPage: number
 ) => {
@@ -58,6 +59,17 @@ export const listMemesPagesQueryOpts = (
 }
 
 listMemesPagesQueryOpts.all = ['memes-pages'] as const
+
+type LibraryPagesParams = Parameters<typeof resolveLibraryFilters>[0] & {
+  page?: number | undefined
+}
+
+export const listLibraryPagesQueryOpts = ({
+  page,
+  ...filters
+}: LibraryPagesParams) => {
+  return listMemesPagesQueryOpts(resolveLibraryFilters(filters), page ?? 1)
+}
 
 export const getMemePlaybackUrlQueryOpts = (memeId: Meme['id']) => {
   return queryOptions({

@@ -1,6 +1,5 @@
 import React from 'react'
 import { Crown } from 'lucide-react'
-import { Link } from '@tanstack/react-router'
 import type { WithDialog } from '~/@types/dialog'
 import {
   Dialog,
@@ -9,10 +8,9 @@ import {
   DialogHeader,
   DialogTitle
 } from '~/components/animate-ui/base/dialog'
-import { Button, buttonVariants } from '~/components/ui/button'
-import { PREMIUM_PLAN_PRICING } from '~/constants/plan'
-import { formatCentsToEuros } from '~/helpers/number'
-import { cn } from '~/lib/utils'
+import { PremiumUpgradeLink } from '~/components/premium/premium-upgrade-link'
+import { Button } from '~/components/ui/button'
+import { formatMonthlyPremiumPrice } from '~/helpers/premium'
 import { m } from '~/paraglide/messages'
 import { getLocale } from '~/paraglide/runtime'
 
@@ -23,10 +21,7 @@ export const PremiumReminderDialog = ({
   onOpenChange
 }: PremiumReminderDialogProps) => {
   const ctaRef = React.useRef<HTMLAnchorElement>(null)
-  const monthlyPrice = formatCentsToEuros(
-    PREMIUM_PLAN_PRICING.monthly.priceInCents,
-    { locale: getLocale() }
-  )
+  const monthlyPrice = formatMonthlyPremiumPrice(getLocale())
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -61,19 +56,13 @@ export const PremiumReminderDialog = ({
             </DialogHeader>
           </div>
           <div className="relative flex flex-col gap-2 w-full pt-1">
-            <Link
+            <PremiumUpgradeLink
               ref={ctaRef}
-              to="/pricing"
-              className={cn(
-                buttonVariants({ size: 'lg', className: 'w-full' })
-              )}
-              onClick={() => {
+              icon={Crown}
+              onNavigate={() => {
                 onOpenChange(false)
               }}
-            >
-              <Crown className="size-4" aria-hidden="true" />
-              {m.nav_upgrade_premium()}
-            </Link>
+            />
             <Button
               variant="ghost"
               size="lg"

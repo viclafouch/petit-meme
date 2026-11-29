@@ -1,10 +1,5 @@
 export function parseKeywordsInput(input: string) {
-  return input
-    .split(',')
-    .map((keyword) => {
-      return keyword.trim().toLowerCase()
-    })
-    .filter(Boolean)
+  return normalizeKeywords(input.split(',')).filter(Boolean)
 }
 
 export function normalizeKeywords(keywords: string[]) {

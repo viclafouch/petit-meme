@@ -1,6 +1,10 @@
 import { waitUntil } from '@vercel/functions'
 import { PLAYABLE_BUNNY_STATUSES } from '~/constants/bunny'
-import { DEFAULT_MEME_TITLE, MEME_ALGOLIA_INCLUDE } from '~/constants/meme'
+import {
+  DEFAULT_MEME_TITLE,
+  MEME_ALGOLIA_INCLUDE,
+  MEME_BUNNY_ID_SELECT
+} from '~/constants/meme'
 import {
   MEME_FILL_MAX_ATTEMPTS,
   MEME_FILL_MAX_DURATION_MS
@@ -8,6 +12,7 @@ import {
 import { prismaClient } from '~/db/client.server'
 import { Prisma } from '~/db/generated/prisma/client'
 import { MemeFillStatus, MemeStatus } from '~/db/generated/prisma/enums'
+import { toErrorText } from '~/helpers/error'
 import {
   CONTENT_LOCALE_TO_LOCALE,
   REQUIRED_TRANSLATION_LOCALES,
@@ -307,7 +312,7 @@ const runClaimedFill = async ({
 }: ClaimedFill) => {
   const meme = await prismaClient.meme.findUnique({
     where: { id: memeId },
-    select: { video: { select: { bunnyId: true } } }
+    select: MEME_BUNNY_ID_SELECT
   })
 
   if (!meme) {
@@ -400,7 +405,7 @@ const settleFill = async (memeId: string, run: () => Promise<void>) => {
     captureWithFeature(error, 'meme-draft-fill')
     await releaseAfterFailure(memeId)
 
-    return error instanceof Error ? error.message : String(error)
+    return toErrorText(error)
   }
 }
 

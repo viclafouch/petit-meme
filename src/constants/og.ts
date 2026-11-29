@@ -21,3 +21,7 @@ export const THUMBNAIL_RATIOS = [
   '4x3',
   '16x9'
 ] as const satisfies readonly ThumbnailRatio[]
+
+export const OG_BACKGROUND_COLOR = '#0a0a0a'
+
+export const OG_FONT_FAMILY = 'Bricolage Grotesque'

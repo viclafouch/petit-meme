@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
 import { MemeProposalStatus } from '~/db/generated/prisma/enums'
+import { buildAdminPageHead } from '~/lib/seo/meta'
 import { listAdminProposalsQueryOpts } from '~/queries/admin/proposal'
 import { ProposalsPage } from '~/routes/admin/proposals/-components/proposals-page'
 
@@ -28,6 +29,6 @@ export const Route = createFileRoute('/admin/proposals/')({
     }
   },
   head: () => {
-    return { meta: [{ title: 'Admin Petit Meme - Propositions' }] }
+    return buildAdminPageHead('Propositions')
   }
 })

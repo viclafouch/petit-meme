@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
+import { buildPrivatePageHead } from '~/lib/seo/meta'
 import { m } from '~/paraglide/messages'
 import { VerifyEmailPage } from './-components/verify-email-page'
 
@@ -14,11 +15,6 @@ export const Route = createFileRoute('/_public__root/_default/verify-email')({
   },
   component: VerifyEmailPage,
   head: () => {
-    return {
-      meta: [
-        { title: m.auth_verify_email_page_title() },
-        { name: 'robots', content: 'noindex,nofollow' }
-      ]
-    }
+    return buildPrivatePageHead(m.auth_verify_email_page_title())
   }
 })

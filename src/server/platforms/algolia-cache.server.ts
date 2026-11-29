@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
 import type { z } from 'zod'
-import { getCache, getEnv, waitUntil } from '@vercel/functions'
+import { getCache, getEnv } from '@vercel/functions'
 import { FIVE_MINUTES_IN_SECONDS } from '~/constants/time'
+import { fetchThroughRuntimeCache } from '~/server/platforms/vercel-runtime-cache.server'
 
 const ALGOLIA_CACHE_TAG = 'algolia'
 
@@ -38,27 +39,16 @@ export const createAlgoliaCache = <TParams, TSchema extends z.ZodType>({
 }: CreateAlgoliaCacheParams<TParams, TSchema>) => {
   const pendingRequests = new Map<string, Promise<z.output<TSchema>>>()
 
-  const readThrough = async ({
-    key,
-    params
-  }: ReadAlgoliaCacheParams<TParams>) => {
-    const runtimeCache = getAlgoliaRuntimeCache()
-    const cached = schema.safeParse(await runtimeCache.get(key))
-
-    if (cached.success) {
-      return cached.data
-    }
-
-    const fresh = await fetchFresh(params)
-
-    waitUntil(
-      runtimeCache.set(key, fresh, {
-        ttl: FIVE_MINUTES_IN_SECONDS,
-        tags: [ALGOLIA_CACHE_TAG]
-      })
-    )
-
-    return fresh
+  const readThrough = ({ key, params }: ReadAlgoliaCacheParams<TParams>) => {
+    return fetchThroughRuntimeCache({
+      cache: getAlgoliaRuntimeCache(),
+      key,
+      schema,
+      fetchFresh: () => {
+        return fetchFresh(params)
+      },
+      options: { ttl: FIVE_MINUTES_IN_SECONDS, tags: [ALGOLIA_CACHE_TAG] }
+    })
   }
 
   const readAndRelease = async (

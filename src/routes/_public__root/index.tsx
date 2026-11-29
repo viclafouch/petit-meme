@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { buildSeo } from '~/lib/seo/meta'
+import { buildSeo, withLinks } from '~/lib/seo/meta'
 import { renderJsonLdScripts } from '~/lib/seo/page-json-ld'
 import { buildOgImage } from '~/lib/seo/url'
 import { m } from '~/paraglide/messages'
@@ -49,17 +49,15 @@ export const Route = createFileRoute('/_public__root/')({
   },
   head: () => {
     const locale = getLocale()
-    const seo = buildSeo({
-      title: m.seo_home_title(),
-      keywords: m.seo_home_keywords(),
-      description: m.seo_home_description(),
-      image: buildOgImage({ type: 'home', locale }, m.seo_home_title())
-    })
-
-    return {
-      ...seo,
-      links: [...seo.links, { rel: 'stylesheet', href: homeCss }]
-    }
+    return withLinks(
+      buildSeo({
+        title: m.seo_home_title(),
+        keywords: m.seo_home_keywords(),
+        description: m.seo_home_description(),
+        image: buildOgImage({ type: 'home', locale }, m.seo_home_title())
+      }),
+      { rel: 'stylesheet', href: homeCss }
+    )
   },
   scripts: renderJsonLdScripts
 })

@@ -1,7 +1,7 @@
 import { queryOptions, type QueryClient } from '@tanstack/react-query'
 import type { AdminMemesFilters } from '~/constants/meme'
 import { PRIVATE_QUERY_META } from '~/constants/query'
-import { MINUTE } from '~/constants/time'
+import { FIVE_MINUTES_MS, MINUTE, TWO_MINUTES_MS } from '~/constants/time'
 import type { Meme, Video } from '~/db/generated/prisma/client'
 import { getAdminDashboardTotalsQueryOpts } from '~/queries/admin/dashboard'
 import { getMemeQueryOpts } from '~/queries/meme'
@@ -15,8 +15,6 @@ import {
   listAdminMemes
 } from '~/server/admin/meme/meme.functions'
 
-const BACKGROUND_STALE_MINUTES = 5
-
 export const getAdminMemeQueryOpts = (memeId: Meme['id']) => {
   return queryOptions({
     queryKey: [...getAdminMemeQueryOpts.all, memeId],
@@ -24,7 +22,7 @@ export const getAdminMemeQueryOpts = (memeId: Meme['id']) => {
     queryFn: () => {
       return getAdminMeme({ data: memeId })
     },
-    staleTime: 2 * MINUTE
+    staleTime: TWO_MINUTES_MS
   })
 }
 
@@ -50,7 +48,7 @@ export const listAdminMemesQueryOpts = (filters: AdminMemesFilters) => {
     queryFn: () => {
       return listAdminMemes({ data: filters })
     },
-    staleTime: 2 * MINUTE
+    staleTime: TWO_MINUTES_MS
   })
 }
 
@@ -63,7 +61,7 @@ export const getMissingMemeFilesQueryOpts = (memeId: Meme['id']) => {
     queryFn: () => {
       return getMissingMemeFiles({ data: memeId })
     },
-    staleTime: BACKGROUND_STALE_MINUTES * MINUTE
+    staleTime: FIVE_MINUTES_MS
   })
 }
 
@@ -93,26 +91,20 @@ export const invalidateSavedMeme = (
   return queryClient.invalidateQueries(getAdminMemeQueryOpts(memeId))
 }
 
-export const markAdminMemesOverviewStale = (queryClient: QueryClient) => {
+type RefetchType = 'active' | 'none'
+
+export const invalidateAdminMemesOverview = (
+  queryClient: QueryClient,
+  { refetchType = 'active' }: { refetchType?: RefetchType } = {}
+) => {
   return Promise.all([
     queryClient.invalidateQueries({
       queryKey: listAdminMemesQueryOpts.all,
-      refetchType: 'none'
+      refetchType
     }),
     queryClient.invalidateQueries({
       queryKey: getAdminDashboardTotalsQueryOpts.all,
-      refetchType: 'none'
-    })
-  ])
-}
-
-export const invalidateAdminMemesOverview = (queryClient: QueryClient) => {
-  return Promise.all([
-    queryClient.invalidateQueries({
-      queryKey: listAdminMemesQueryOpts.all
-    }),
-    queryClient.invalidateQueries({
-      queryKey: getAdminDashboardTotalsQueryOpts.all
+      refetchType
     })
   ])
 }

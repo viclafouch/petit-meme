@@ -15,6 +15,12 @@ export const BUNNY_STATUS = {
   VIDEO_DELETED: 32
 } as const satisfies Record<string, number>
 
+export const BUNNY_API_VIDEO_STATUS = {
+  FINISHED: 4,
+  ERROR: 5,
+  UPLOAD_FAILED: 6
+} as const
+
 export const PLAYABLE_BUNNY_STATUSES: readonly number[] = [
   BUNNY_STATUS.FINISHED,
   BUNNY_STATUS.RESOLUTION_FINISHED

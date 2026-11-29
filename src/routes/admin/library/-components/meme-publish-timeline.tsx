@@ -1,10 +1,4 @@
-import {
-  CircleCheck,
-  CircleX,
-  ExternalLink,
-  LoaderCircle,
-  X
-} from 'lucide-react'
+import { CircleCheck, CircleX, ExternalLink, X } from 'lucide-react'
 import {
   MotionConfig,
   type TargetAndTransition,
@@ -15,6 +9,7 @@ import { Link } from '@tanstack/react-router'
 import { Progress } from '~/components/animate-ui/base/progress'
 import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert'
 import { Button, buttonVariants } from '~/components/ui/button'
+import { LoadingSpinner } from '~/components/ui/spinner'
 import type { MemeFullData } from '~/constants/meme'
 import { MemeStatus } from '~/db/generated/prisma/enums'
 import { cn } from '~/lib/utils'
@@ -138,7 +133,7 @@ const StepNode = ({ status }: StepNodeProps) => {
             animate={HALO_ANIMATION}
             transition={HALO_TRANSITION}
           />
-          <LoaderCircle className="size-3.5 animate-spin" />
+          <LoadingSpinner className="size-3.5" />
         </>
       ) : null}
       {status === 'done' ? (

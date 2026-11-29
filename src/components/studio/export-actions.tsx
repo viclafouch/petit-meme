@@ -5,6 +5,7 @@ import type { Studio } from '~/components/studio/use-studio'
 import type { ExportCompletion } from '~/components/studio/use-studio-export'
 import type { MemeExportMode } from '~/constants/meme'
 import { STUDIO_CELEBRATION_MS } from '~/constants/studio'
+import { useAnimationFrameLoop } from '~/hooks/use-animation-frame-loop'
 import { m } from '~/paraglide/messages'
 
 const CATCH_UP_RATE = 0.08
@@ -21,42 +22,30 @@ type CatchUpProgressProps = {
 const CatchUpProgress = ({ target, hasLabel }: CatchUpProgressProps) => {
   const ringRef = React.useRef<HTMLSpanElement>(null)
   const labelRef = React.useRef<HTMLSpanElement>(null)
-  const targetRef = React.useRef(target)
+  const shownRef = React.useRef(0)
 
-  React.useEffect(() => {
-    targetRef.current = target
-  }, [target])
-
-  React.useEffect(() => {
-    let shown = 0
-    let frame = 0
-
-    const paint = () => {
-      const goal = targetRef.current
-      const isDone = goal >= 1
-      const ceiling = isDone ? 1 : Math.min(goal, HOLD_BELOW_DONE)
+  useAnimationFrameLoop({
+    onFrame: () => {
+      const isDone = target >= 1
+      const ceiling = isDone ? 1 : Math.min(target, HOLD_BELOW_DONE)
       const step = isDone
         ? FINISH_STEP_PER_FRAME
-        : Math.max(MIN_STEP_PER_FRAME, (ceiling - shown) * CATCH_UP_RATE)
+        : Math.max(
+            MIN_STEP_PER_FRAME,
+            (ceiling - shownRef.current) * CATCH_UP_RATE
+          )
+      const shown = Math.min(ceiling, shownRef.current + step)
 
-      shown = Math.min(ceiling, shown + step)
+      shownRef.current = shown
       ringRef.current?.style.setProperty('--progress', String(shown))
 
       if (labelRef.current !== null) {
         labelRef.current.textContent = `${Math.floor(shown * PERCENT)} %`
       }
 
-      if (shown < 1) {
-        frame = requestAnimationFrame(paint)
-      }
+      return shown < 1 ? 'continue' : 'stop'
     }
-
-    frame = requestAnimationFrame(paint)
-
-    return () => {
-      cancelAnimationFrame(frame)
-    }
-  }, [])
+  })
 
   return (
     <>

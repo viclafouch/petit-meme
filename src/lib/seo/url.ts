@@ -1,4 +1,5 @@
 import type { ThumbnailRatio } from '~/constants/og'
+import { OEMBED_ENDPOINT_PATHNAME, OG_ENDPOINT_PATHNAME } from '~/constants/seo'
 import { clientEnv } from '~/env/client'
 import {
   baseLocale,
@@ -38,7 +39,7 @@ type BuildOgImageUrlParams = {
 )
 
 const buildOgEndpointUrl = (params: Record<string, string | undefined>) => {
-  const url = new URL('/api/og', websiteOrigin)
+  const url = new URL(OG_ENDPOINT_PATHNAME, websiteOrigin)
 
   for (const [key, value] of Object.entries(params)) {
     if (value) {
@@ -75,7 +76,7 @@ export const buildThumbnailUrl = (memeId: string, ratio: ThumbnailRatio) => {
 }
 
 export const buildOembedUrl = (pageUrl: string) => {
-  const url = new URL('/api/oembed', websiteOrigin)
+  const url = new URL(OEMBED_ENDPOINT_PATHNAME, websiteOrigin)
   url.searchParams.set('url', pageUrl)
   url.searchParams.set('format', 'json')
 

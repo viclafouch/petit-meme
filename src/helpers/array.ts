@@ -21,3 +21,22 @@ export const groupToMap = <TItem, TKey>(
 
   return groups
 }
+
+export const orderByIds = <TItem extends { id: string }>(
+  items: TItem[],
+  ids: string[]
+) => {
+  const itemById = new Map(
+    items.map((item) => {
+      return [item.id, item] as const
+    })
+  )
+
+  return ids
+    .map((id) => {
+      return itemById.get(id)
+    })
+    .filter((item) => {
+      return item !== undefined
+    })
+}

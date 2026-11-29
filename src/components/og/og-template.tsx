@@ -1,3 +1,4 @@
+import { OG_BACKGROUND_COLOR, OG_FONT_FAMILY } from '~/constants/og'
 import ogLogo from './assets/og-logo.png?inline'
 import willSmithFlipped from './assets/will-smith-flipped.png?inline'
 import { OgBackdrop } from './og-backdrop'
@@ -12,7 +13,10 @@ export const OgTemplate = ({ title, subtitle, hostname }: OgTemplateProps) => {
   return (
     <div
       tw="flex flex-col w-full h-full p-[60px] relative"
-      style={{ backgroundColor: '#0a0a0a', fontFamily: 'Bricolage Grotesque' }}
+      style={{
+        backgroundColor: OG_BACKGROUND_COLOR,
+        fontFamily: OG_FONT_FAMILY
+      }}
     >
       <OgBackdrop />
       <div tw="flex items-center">

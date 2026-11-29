@@ -11,11 +11,10 @@ import { BookmarkStar } from '~/components/bookmark/bookmark-star'
 import { useBookmark } from '~/components/bookmark/use-bookmark'
 import { MemeActionsSheet } from '~/components/meme/meme-actions-sheet'
 import { MemeExportSubmenu } from '~/components/meme/meme-export-menu'
-import type { ThumbnailPriority } from '~/components/meme/meme-grid'
 import { MemeHighlightedTitle } from '~/components/meme/meme-highlighted-title'
 import { MemeLanguageBadge } from '~/components/meme/meme-language-badge'
 import { useCloseWhenDialogOpens } from '~/components/meme/use-close-when-dialog-opens'
-import { useMemeExport } from '~/components/meme/use-meme-export'
+import { useMemeExports } from '~/components/meme/use-meme-export'
 import { useOpenStudioSheet } from '~/components/studio/use-studio-history'
 import {
   DropdownMenu,
@@ -34,6 +33,10 @@ import type { HighlightedText } from '~/helpers/highlight'
 import { matchIsContentLocaleForeign } from '~/helpers/i18n-content'
 import { formatCount } from '~/helpers/number'
 import { toStudioMeme } from '~/helpers/studio-meme'
+import {
+  toThumbnailLoadingProps,
+  type ThumbnailPriority
+} from '~/helpers/thumbnail'
 import { useIsCoarsePointer } from '~/hooks/use-is-coarse-pointer'
 import {
   sendClickEvent,
@@ -94,8 +97,7 @@ const MemeCardMenu = ({
 }: MemeCardMenuProps) => {
   const isCoarsePointer = useIsCoarsePointer()
   const [isMenuOpen, setIsMenuOpen] = React.useState(false)
-  const shareMutation = useMemeExport({ mode: 'share', queryID })
-  const downloadMutation = useMemeExport({ mode: 'download', queryID })
+  const memeExports = useMemeExports({ queryID })
   const openStudioSheet = useOpenStudioSheet()
   const bookmark = useBookmark({
     memeId: meme.id,
@@ -118,9 +120,7 @@ const MemeCardMenu = ({
   }
 
   const handleExport = (mode: MemeExportMode, format: MemeDerivedFormat) => {
-    const exportMutation = mode === 'share' ? shareMutation : downloadMutation
-
-    exportMutation.trigger(meme, format)
+    memeExports.trigger(mode, meme, format)
   }
 
   const optionsLabel = m.meme_open_options_named({ title: meme.title })
@@ -233,7 +233,7 @@ export const MemeCard = React.memo(
               src={thumbnailUrl}
               alt=""
               aria-hidden="true"
-              loading={priority === 'lazy' ? 'lazy' : undefined}
+              loading={toThumbnailLoadingProps(priority).loading}
               decoding="async"
               className="scale-120 object-cover [filter:var(--filter-backdrop-thumb)]"
             />
@@ -241,8 +241,7 @@ export const MemeCard = React.memo(
           <img
             src={thumbnailUrl}
             alt=""
-            loading={priority === 'lazy' ? 'lazy' : undefined}
-            fetchPriority={priority === 'lcp' ? 'high' : undefined}
+            {...toThumbnailLoadingProps(priority)}
             decoding="async"
             className={isWidescreen ? 'object-cover' : 'object-contain'}
           />

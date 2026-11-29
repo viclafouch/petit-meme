@@ -1,5 +1,3 @@
-import { createIsomorphicFn } from '@tanstack/react-start'
-import { getCookie } from '@tanstack/react-start/server'
 import { CONSENT_COOKIE_KEY } from '~/constants/cookie'
 import { ONE_YEAR_IN_SECONDS } from '~/constants/time'
 import {
@@ -8,7 +6,7 @@ import {
   matchIsAnalyticsConsented,
   parseConsentCookie
 } from '~/helpers/cookie-consent'
-import { createClientCookie, readClientCookie } from '~/lib/cookie'
+import { createClientCookie, readCookie } from '~/lib/cookie'
 import { m } from '~/paraglide/messages'
 
 export const getCookieConsentCategories = (): readonly CategoryConfig[] => {
@@ -27,13 +25,9 @@ export const getCookieConsentCategories = (): readonly CategoryConfig[] => {
   ]
 }
 
-export const getConsentState = createIsomorphicFn()
-  .server(() => {
-    return parseConsentCookie(getCookie(CONSENT_COOKIE_KEY))
-  })
-  .client(() => {
-    return parseConsentCookie(readClientCookie(CONSENT_COOKIE_KEY))
-  })
+export const getConsentState = () => {
+  return parseConsentCookie(readCookie(CONSENT_COOKIE_KEY))
+}
 
 export const matchIsAnalyticsConsentGiven = () => {
   return matchIsAnalyticsConsented(getConsentState())

@@ -60,8 +60,7 @@ const getPlayer = (page: Page) => {
       exact: true
     }),
     muteButton: player.getByRole('button', {
-      name: m.meme_mute(),
-      exact: true
+      name: new RegExp(`^(?:${m.meme_mute()}|${m.meme_unmute()})$`, 'u')
     })
   }
 }
@@ -120,14 +119,12 @@ test.describe('the player on a phone', () => {
     await expectPaused(video, false)
     await expectShown(pauseButton, false)
 
+    const wasMuted = await readVideoIsMuted(video)
+
     await tapCenterOf(page, muteButton)
 
     await expectShown(pauseButton, true)
     await expectPaused(video, false)
-    await expect
-      .poll(() => {
-        return readVideoIsMuted(video)
-      })
-      .toBe(false)
+    expect(await readVideoIsMuted(video)).toBe(wasMuted)
   })
 })

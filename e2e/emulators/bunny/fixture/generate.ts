@@ -6,6 +6,7 @@ import {
   WATERMARK_ASSET_PATH,
   WATERMARK_FFMPEG_FILTER
 } from '~/constants/watermark'
+import { buildMp3InputArgs } from '~/lib/mp3'
 import {
   FIXTURE_RENDITION,
   FIXTURE_STORED_FILES,
@@ -21,8 +22,6 @@ const WATERMARK_PATH = path.resolve(`public${WATERMARK_ASSET_PATH}`)
 const FRAME_RATE = 24
 const HLS_SEGMENT_SECONDS = 2
 const PREVIEW_FRAME_COUNT = 6
-const SOUND_FREQUENCY_HZ = 440
-const SOUND_VOLUME = 0.1
 
 const { directory } = FIXTURE_VIDEO
 
@@ -46,16 +45,9 @@ const buildOriginal = () => {
     String(FIXTURE_VIDEO.duration),
     '-i',
     SOURCE_VIDEO,
-    '-f',
-    'lavfi',
-    '-t',
-    String(FIXTURE_VIDEO.duration),
-    '-i',
-    `sine=frequency=${SOUND_FREQUENCY_HZ}:sample_rate=44100`,
+    '-an',
     '-filter:v',
     `scale=${FIXTURE_VIDEO.width}:${FIXTURE_VIDEO.height},fps=${FRAME_RATE}`,
-    '-filter:a',
-    `volume=${SOUND_VOLUME}`,
     '-c:v',
     'libx264',
     '-profile:v',
@@ -64,10 +56,6 @@ const buildOriginal = () => {
     'yuv420p',
     '-crf',
     '30',
-    '-c:a',
-    'aac',
-    '-b:a',
-    '64k',
     '-movflags',
     '+faststart',
     '-map_metadata',
@@ -193,9 +181,7 @@ const buildWatermarkedVideo = () => {
 
 const buildSound = () => {
   return ffmpeg([
-    '-i',
-    fromDirectory(FIXTURE_STREAM_FILES.original),
-    '-vn',
+    ...buildMp3InputArgs({ hasAudio: false, duration: FIXTURE_VIDEO.duration }),
     '-c:a',
     'libmp3lame',
     '-q:a',

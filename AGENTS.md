@@ -72,7 +72,7 @@ The most common defect here is a change that works on the tested path and is mis
 
 ## Docs
 
-- `knowledge/` changes only with a product decision, and its README says what belongs there.
+- `knowledge/` changes only with a product decision, written the way `knowledge/AGENTS.md` says.
 - Agent docs (`AGENTS.md` files, project skills) change only when Victor asks. A skill reads the live setup instead of holding IDs or values, and its description triggers it on its own.
 
 ## Taste

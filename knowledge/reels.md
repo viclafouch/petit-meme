@@ -1,6 +1,6 @@
 # Reels
 
-The phone feed that chains Memes one after the other. Reels is built on the model of Instagram Reels and X's video feed, not on the rest of the site: where the two disagree, the feed people already know wins.
+Reels is built on the model of Instagram Reels and X's video feed, not on the rest of the site: where the two disagree, the feed people already know wins.
 
 ## Where it lives
 

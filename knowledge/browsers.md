@@ -14,7 +14,7 @@ Newer browsers get extras on top: smoother transitions, a steadier page while it
 
 ## What people notice
 
-- **Their settings win.** Someone who turns off animations on their phone gets a calm site. Dark mode reaches every corner of the screen.
+- **Their settings win.** Someone who turns off animations on their phone gets a calm site. The colour scheme is the one exception, set by [the sky](vision.md#the-sky). Each theme reaches every corner of the screen.
 - **The page holds still.** Videos, images and titles keep their place while the page loads.
 
 ## Light on a modest phone

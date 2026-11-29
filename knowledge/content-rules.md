@@ -19,7 +19,7 @@ The video files are the product. Two things pull against each other:
 - **Google has to see the Memes.** Google video search brings people in, so every Meme page stays indexable, with its thumbnail and its video declared to Google.
 - **Nobody should drain the library.** People run automated browsers to fetch every video and every sound. Each one costs bandwidth, and copies the library wholesale.
 
-The rule that settles it: protect the export and the stream, never the page. A Visitor never meets a challenge before the video, because the shortest path to the video comes first. Instead:
+The rule that settles it: protect the export and the stream, never the page. A Visitor never meets a challenge before the video, because the shortest path to the video comes first. Browsing fast is not draining: a person who hops from Meme to Meme never runs into the protection. Instead:
 
 - Playback links are signed and expire.
 - Only Petit Meme's own server reaches the original files.

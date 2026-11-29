@@ -12,7 +12,7 @@ Petit Meme runs on a handful of outside services. Each one has one job.
 
 ### Vercel: hosting
 
-Runs the site, the scheduled jobs, and the preview of each change. It holds a production release until the checks pass. It also keeps admin uploads for a moment, before they move to Bunny.
+Runs the site, the scheduled jobs, and the preview of each change. It also keeps admin uploads for a moment, before they move to Bunny.
 
 The Creator started on Vercel, left for Railway when Vercel's plan had no usage credit, then came back once it did. Vercel stays pleasant to work with. What bothers the Creator is the lock: moving away would mean changing code. The site's framework runs on other hosts too, which keeps that door open, and it is why a Vercel-only feature has to earn its place.
 
@@ -22,11 +22,11 @@ Holds the accounts, the Memes, the subscriptions and the activity. Each environm
 
 ### Bunny: the videos
 
-Receives each video, encodes it, stores it and serves it to every screen, and keeps the files people export. It reports back when a video is ready. Picked for its price, and because encoding, storage, delivery and signed links sit in one place.
+Receives each video, encodes it, stores it and serves it to every screen, and keeps the files people export. Picked for its price, and because encoding, storage, delivery and signed links sit in one place.
 
 ### Stripe: payments
 
-Runs the checkout, the subscriptions, the invoices and the customer portal where people cancel. Stripe is the truth about money: Petit Meme keeps only what it needs to open Premium. The Stripe app on the Creator's phone sends a notification for each new account and each payment.
+Runs the checkout, the subscriptions, the invoices and the customer portal where people cancel. Stripe is the truth about money: Petit Meme keeps only what it needs to open Premium, and reads the rest from Stripe.
 
 ### Algolia: search
 
@@ -38,7 +38,7 @@ Sends every email: account confirmation, password reset, subscription and gift e
 
 ### Google Gemini: AI Assist
 
-Watches and listens to a video, searches Google to confirm where it comes from, then writes its record and its translations. It is the one model that takes video and sound together. When Google's service is saturated, AI Assist gives up after a set time instead of hanging.
+Runs AI Assist. It is the one model that takes video and sound together, and it searches Google to confirm where a clip comes from. When Google's service is saturated, AI Assist gives up after a set time instead of hanging.
 
 In November 2026, a blind comparison on Memes with hand-written records picked Gemini 3.8 Flash over Gemini 4 Argon: records as good, faster answers, where Argon sometimes never answered. Pushing the video settings to their maximum made the records slower and dearer, not better. A sharper prompt did make them better. Models change from month to month, so the comparison runs again every few months, on the newest Gemini model and on the prompt, to keep the best record at the lowest cost.
 
@@ -56,11 +56,11 @@ Counts the visitors and the pages they open. It sets no cookie, so it needs no c
 
 ### GitHub: code and decisions
 
-Holds the code, the issues and the pull requests. Plans and decisions live in the issues. GitHub runs the checks that guard production.
+Holds the code, the issues and the pull requests, and runs the checks.
 
 ### X and Discord: sign-in
 
-People sign up with X, Discord or an email address. X is also where almost every Meme comes from.
+The two social accounts people sign up with.
 
 ### Google Search Console: visibility
 

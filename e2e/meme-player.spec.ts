@@ -77,10 +77,10 @@ test.describe('the player', () => {
   test('a click on the Video pauses and plays it', async ({ page }) => {
     await page.goto(PLAYABLE_MEME_PATHNAME)
 
-    const video = page
-      .getByTestId('meme-video-player')
-      .getByTestId('meme-video')
+    const player = page.getByTestId('meme-video-player')
+    const video = player.getByTestId('meme-video')
 
+    await expect(player.getByTestId('meme-poster')).toHaveCSS('opacity', '0')
     await expect
       .poll(() => {
         return readVideoIsPaused(video)
@@ -94,6 +94,36 @@ test.describe('the player', () => {
         return readVideoIsPaused(video)
       })
       .toBe(true)
+
+    await video.click()
+
+    await expect
+      .poll(() => {
+        return readVideoIsPaused(video)
+      })
+      .toBe(false)
+  })
+
+  test('a Video paused the instant it starts shows its frame and plays again on a click', async ({
+    page
+  }) => {
+    await page.addInitScript(() => {
+      document.addEventListener(
+        'playing',
+        (event) => {
+          if (event.target instanceof HTMLVideoElement) {
+            event.target.pause()
+          }
+        },
+        { capture: true, once: true }
+      )
+    })
+    await page.goto(PLAYABLE_MEME_PATHNAME)
+
+    const player = page.getByTestId('meme-video-player')
+    const video = player.getByTestId('meme-video')
+
+    await expect(player.getByTestId('meme-poster')).toHaveCSS('opacity', '0')
 
     await video.click()
 

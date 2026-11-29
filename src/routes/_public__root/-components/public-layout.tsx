@@ -3,6 +3,7 @@ import {
   getRouteApi,
   Outlet,
   useMatch,
+  useMatches,
   useMatchRoute
 } from '@tanstack/react-router'
 import { StarsBackground } from '~/components/animate-ui/backgrounds/stars'
@@ -33,9 +34,18 @@ export const PublicLayout = () => {
     shouldThrow: false
   })
   const isStudioOpen = useIsStudioOpen()
+  const auroraScene = useMatches({
+    select: (matches) => {
+      return (
+        matches.findLast((match) => {
+          return match.staticData.auroraScene !== undefined
+        })?.staticData.auroraScene ?? 'page'
+      )
+    }
+  })
 
   return (
-    <StarsBackground>
+    <StarsBackground auroraScene={auroraScene}>
       <div
         data-public-shell
         className="z-10 relative min-h-dvh flex flex-col pt-[env(safe-area-inset-top,0px)] pb-(--tab-bar-space)"

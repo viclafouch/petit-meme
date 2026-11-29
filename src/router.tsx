@@ -1,6 +1,7 @@
 import { QueryClient } from '@tanstack/react-query'
 import { createRouter } from '@tanstack/react-router'
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
+import type { AuroraScene } from '~/components/animate-ui/backgrounds/stars'
 import { DefaultLoading } from '~/components/app/default-loading'
 import { ErrorComponent } from '~/components/app/error-component'
 import { NotFound } from '~/components/app/not-found'
@@ -80,5 +81,10 @@ declare module '@tanstack/react-router' {
   // oxlint-disable-next-line consistent-type-definitions -- TS module augmentation requires interface
   interface Register {
     router: ReturnType<typeof getRouter>
+  }
+
+  // oxlint-disable-next-line consistent-type-definitions -- TS module augmentation requires interface
+  interface StaticDataRouteOption {
+    auroraScene?: AuroraScene
   }
 }

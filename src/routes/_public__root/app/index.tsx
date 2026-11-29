@@ -9,6 +9,7 @@ import { AppPage } from './-components/app-page'
 import appPageCss from './-components/app-page.css?url'
 
 export const Route = createFileRoute('/_public__root/app/')({
+  staticData: { auroraScene: 'app' },
   component: AppPage,
   loader: () => {
     return {

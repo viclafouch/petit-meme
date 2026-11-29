@@ -10,7 +10,7 @@ import {
 
 export const websiteOrigin = clientEnv.VITE_SITE_URL
 
-const OG_VERSION = 6
+const OG_VERSION = 7
 
 export const OG_DEFAULTED_TYPE_VALUES = [
   'ai-search',

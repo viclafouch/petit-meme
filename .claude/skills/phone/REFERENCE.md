@@ -49,6 +49,8 @@ For a loop that needs no phone. Google's Android CLI manages it: `brew tap andro
 - A Vite dev server keeps a websocket open, so "network idle" never comes; wait for `load`.
 - `screenrecord` stops at 3 minutes; chain recordings for longer takes.
 - A long-running server or bridge started in the background stops at the agent's background time limit: start it with the longest timeout, and restart it when it stops.
+- A page that never shows its video may be the offline page: the service worker serves it while the network drops. Take a `shot` before suspecting the code.
+- Each `iphone.mjs open` opens a new Safari tab: drive one tab with `goto` once it is open.
 - A Mac that reaches the router but not the Android phone points to Wi-Fi client isolation or a VPN on the phone: go through Tailscale.
 
 ## Sources

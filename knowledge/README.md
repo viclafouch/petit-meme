@@ -19,5 +19,5 @@ Read in this order.
 2. [Platforms](platforms.md): the services Petit Meme runs on, and why each one
 3. [Browsers](browsers.md): which browsers Petit Meme supports, and how it stays modern
 4. [Shipping](shipping.md): how a change reaches production, and what the Creator hears about
-5. [Vision](vision.md): what Petit Meme protects, how it feels, how decisions get made, and where it goes
+5. [Vision](vision.md): what Petit Meme protects, how it feels, its aurora, how decisions get made, and where it goes
 6. [Glossary](glossary.md): the words, one meaning each

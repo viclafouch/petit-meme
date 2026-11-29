@@ -81,6 +81,7 @@ const buildMemePageLinks = () => {
 }
 
 export const Route = createFileRoute('/_public__root/memes/$memeId')({
+  staticData: { auroraScene: 'meme' },
   component: MemePage,
   pendingMs: 1000,
   loader: async ({ params, context, preload, location }) => {

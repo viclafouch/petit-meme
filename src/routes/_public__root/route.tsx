@@ -23,7 +23,9 @@ export const Route = createFileRoute('/_public__root')({
       _suggestedLocale: isBannerDismissed(LOCALE_BANNER_DISMISSAL)
         ? null
         : getLocaleSuggestion(),
-      _announcementDismissed: isBannerDismissed(ANNOUNCEMENT_BANNER_DISMISSAL)
+      _announcementDismissed:
+        ANNOUNCEMENT_BANNER_DISMISSAL === null ||
+        isBannerDismissed(ANNOUNCEMENT_BANNER_DISMISSAL)
     }
   },
   component: PublicLayout

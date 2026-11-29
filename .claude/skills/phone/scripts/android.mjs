@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { assignExpression, cleanStateExpression, LOADED, printChangedFrames, viewportFramesExpression, withReloadMark } from './page-state.mjs'
 
 const ADB_CANDIDATES = [join(homedir(), 'Library/Android/sdk/platform-tools/adb'), 'adb']
 const ADB = ADB_CANDIDATES.find((candidate) => candidate === 'adb' || existsSync(candidate))
@@ -85,9 +86,25 @@ const commands = {
   open: async (url) => {
     adb('shell', `am start -a android.intent.action.VIEW -d '${url}' com.android.chrome`)
     const page = await connect(url)
-    await page.evaluate("new Promise((resolve) => document.readyState === 'complete' ? resolve() : addEventListener('load', resolve, { once: true }))")
+    await page.evaluate(LOADED)
     page.close()
     console.log(`opened ${url}`)
+  },
+  goto: async (urlPart, url) => {
+    const page = await connect(urlPart)
+    await page.evaluate(assignExpression(url))
+    page.close()
+    const next = await connect(url)
+    await next.evaluate(LOADED)
+    next.close()
+    console.log(`went to ${url}`)
+  },
+  'clean-state': async (urlPart, stateFile) => {
+    const page = await connect(urlPart)
+    const href = await page.evaluate(cleanStateExpression(stateFile))
+    page.close()
+    await commands.goto(urlPart, withReloadMark(href))
+    console.log(`clean visitor state applied on ${new URL(href).origin}`)
   },
   tap: async (urlPart, selector) => {
     const page = await connect(urlPart)
@@ -112,29 +129,11 @@ const commands = {
   },
   frames: async (urlPart, durationMs = '3000') => {
     const page = await connect(urlPart)
-    const samples = await page.evaluate(`new Promise((resolve) => {
-      const samples = []
-      const startedAt = performance.now()
-      const sample = () => {
-        const focused = document.activeElement
-        const rect = focused && focused !== document.body ? focused.getBoundingClientRect() : null
-        samples.push({ t: Math.round(performance.now() - startedAt), vvHeight: Math.round(visualViewport.height), vvTop: Math.round(visualViewport.offsetTop), innerHeight, scrollY: Math.round(scrollY), focused: focused?.tagName ?? null, focusedTop: rect ? Math.round(rect.top) : null })
-        if (performance.now() - startedAt < ${Number(durationMs)}) requestAnimationFrame(sample)
-        else resolve(samples)
-      }
-      requestAnimationFrame(sample)
-    })`)
+    const samples = await page.evaluate(viewportFramesExpression(durationMs))
     page.close()
-    let previous = ''
-    for (const sample of samples) {
-      const { t, ...state } = sample
-      const key = JSON.stringify(state)
-      if (key !== previous) {
-        console.log(t, key)
-      }
-      previous = key
-    }
+    printChangedFrames(samples)
   },
+
   shot: async (file) => {
     writeFileSync(file, adb('exec-out', 'screencap', '-p'))
     console.log(`saved ${file}`)
@@ -181,7 +180,7 @@ const commands = {
 
 const [command, ...args] = process.argv.slice(2)
 if (!commands[command]) {
-  console.log('Usage: node android.mjs <connect|devices|awake|pages|open|tap|eval|frames|shot|record|sheet|adb|clean> [args]')
+  console.log('Usage: node android.mjs <connect|devices|awake|pages|open|goto|clean-state|tap|eval|frames|shot|record|sheet|adb|clean> [args]')
   process.exit(1)
 }
 await commands[command](...args)

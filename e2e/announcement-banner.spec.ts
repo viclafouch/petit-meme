@@ -13,10 +13,10 @@ import { repeatUntilHidden } from './hydration'
 import { E2E_ENGLISH_LOCALE } from './locales'
 import { localizePathname } from './urls'
 
-const getAnnouncement = (page: Page, locale: Locale) => {
+const getAnnouncement = (page: Page, locale: Locale, day: string) => {
   return page.getByText(
     m.announcement_banner_message(
-      { date: formatDate(new Date(ANNOUNCEMENT_DAY), locale) },
+      { date: formatDate(new Date(day), locale) },
       { locale }
     )
   )
@@ -38,50 +38,58 @@ const closeBanner = ({ page, content, locale }: CloseBannerParams) => {
   }, content)
 }
 
-test.describe('the announcement banner', () => {
-  test('closes for good', async ({ page, context }) => {
-    await context.clearCookies({ name: COOKIE_ANNOUNCEMENT_DISMISSED_KEY })
-    await page.goto('/')
+const announcementDay = ANNOUNCEMENT_DAY
 
-    const announcement = getAnnouncement(page, baseLocale)
+if (announcementDay !== null) {
+  test.describe('the announcement banner', () => {
+    test('closes for good', async ({ page, context }) => {
+      await context.clearCookies({ name: COOKIE_ANNOUNCEMENT_DISMISSED_KEY })
+      await page.goto('/')
 
-    await expect(announcement).toBeVisible()
+      const announcement = getAnnouncement(page, baseLocale, announcementDay)
 
-    await closeBanner({ page, content: announcement, locale: baseLocale })
+      await expect(announcement).toBeVisible()
 
-    await page.reload()
+      await closeBanner({ page, content: announcement, locale: baseLocale })
 
-    await expect(page.getByRole('banner')).toBeVisible()
-    await expect(announcement).toBeHidden()
-  })
+      await page.reload()
 
-  test('gives way to the language suggestion, then comes back', async ({
-    page,
-    context
-  }) => {
-    await context.clearCookies({ name: COOKIE_ANNOUNCEMENT_DISMISSED_KEY })
-    await context.clearCookies({ name: COOKIE_LOCALE_BANNER_DISMISSED_KEY })
-    await page.goto(localizePathname('/', E2E_ENGLISH_LOCALE))
-
-    const announcement = getAnnouncement(page, E2E_ENGLISH_LOCALE)
-    const suggestion = page.getByText(
-      m.locale_banner_available(
-        {
-          language: getLocaleDisplayName(baseLocale, E2E_ENGLISH_LOCALE)
-        },
-        { locale: E2E_ENGLISH_LOCALE }
-      )
-    )
-
-    await expect(suggestion).toBeVisible()
-    await expect(announcement).toBeHidden()
-
-    await closeBanner({
-      page,
-      content: suggestion,
-      locale: E2E_ENGLISH_LOCALE
+      await expect(page.getByRole('banner')).toBeVisible()
+      await expect(announcement).toBeHidden()
     })
 
-    await expect(announcement).toBeVisible()
+    test('gives way to the language suggestion, then comes back', async ({
+      page,
+      context
+    }) => {
+      await context.clearCookies({ name: COOKIE_ANNOUNCEMENT_DISMISSED_KEY })
+      await context.clearCookies({ name: COOKIE_LOCALE_BANNER_DISMISSED_KEY })
+      await page.goto(localizePathname('/', E2E_ENGLISH_LOCALE))
+
+      const announcement = getAnnouncement(
+        page,
+        E2E_ENGLISH_LOCALE,
+        announcementDay
+      )
+      const suggestion = page.getByText(
+        m.locale_banner_available(
+          {
+            language: getLocaleDisplayName(baseLocale, E2E_ENGLISH_LOCALE)
+          },
+          { locale: E2E_ENGLISH_LOCALE }
+        )
+      )
+
+      await expect(suggestion).toBeVisible()
+      await expect(announcement).toBeHidden()
+
+      await closeBanner({
+        page,
+        content: suggestion,
+        locale: E2E_ENGLISH_LOCALE
+      })
+
+      await expect(announcement).toBeVisible()
+    })
   })
-})
+}

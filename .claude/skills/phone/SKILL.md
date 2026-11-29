@@ -1,6 +1,6 @@
 ---
 name: phone
-description: Debug or record the site on the user's Android phone, iPhone or an emulator, driven over the Chrome DevTools Protocol.
+description: Debug, measure or record the site on the user's Android phone, iPhone or an emulator, driven over the Chrome DevTools Protocol.
 disable-model-invocation: true
 ---
 
@@ -10,8 +10,10 @@ The screen is the truth. A phone's browser can move pixels without the DOM notic
 
 Two drivers, one per platform, with no npm dependency (Node 22+, `ffmpeg`):
 
-- `scripts/android.mjs` drives Chrome over `adb`: `connect`, `devices`, `awake`, `pages`, `open`, `tap`, `eval`, `frames`, `shot`, `record`, `sheet`, `adb <args>`, `clean`. Set `ANDROID_SERIAL` when more than one device is attached.
-- `scripts/iphone.mjs` drives Safari through `pymobiledevice3` and WebDriverAgent: `connect`, `pages`, `open`, `tap`, `swipe`, `eval`, `size`, `shot`, `record`, `sheet`, `clean`.
+- `scripts/android.mjs` drives Chrome over `adb`: `connect`, `devices`, `awake`, `pages`, `open`, `goto`, `clean-state`, `tap`, `eval`, `frames`, `shot`, `record`, `sheet`, `adb <args>`, `clean`. Set `ANDROID_SERIAL` when more than one device is attached.
+- `scripts/iphone.mjs` drives Safari through `pymobiledevice3` and WebDriverAgent: `connect`, `pages`, `open`, `goto`, `clean-state`, `tap`, `swipe`, `eval`, `frames`, `size`, `shot`, `record`, `sheet`, `clean`.
+
+Both `eval` commands settle a promise and print its value. `goto <url-part> <url>` moves the open tab to a new address. `clean-state <url-part> <file>` gives the tab the clean visitor of `pnpm -s clean-visitor`: consent given, banners dismissed, reminders quiet. Apply it first, or the consent banner and its video cover the page.
 
 Setup, pitfalls and sources: [REFERENCE.md](REFERENCE.md).
 
@@ -61,6 +63,10 @@ Done when one command shows the user's exact symptom on a screenshot, then shows
 Script the take with `open`, `tap`, `swipe` and `eval`, then `record <seconds> <mp4>`. Wrap the action between a pause before and after, so the clip can be trimmed. Encode for the web with `ffmpeg` (H.264 `yuv420p` with `+faststart` for `<video>`, or WebM), trim with `-ss`/`-t`, and crop the status bar with `crop` when it should not show.
 
 Done when the user has seen the clip and its contact sheet.
+
+## 3c. Measure
+
+Performance between two versions, frame rate, first paint or video start, follows the `benchmark` skill, which drives these scripts.
 
 ## 4. Clean up
 

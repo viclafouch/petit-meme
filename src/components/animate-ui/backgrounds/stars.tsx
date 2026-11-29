@@ -4,6 +4,7 @@ import * as motion from 'motion/react-m'
 import { SCROLL_TIMELINE_SUPPORT } from '~/constants/media-query'
 import { useNeedsCssFallback } from '~/hooks/use-needs-css-fallback'
 import { cn } from '~/lib/utils'
+import { AuroraGlow } from './aurora-glow'
 import starsCss from './stars.css?url'
 
 const RANDOM_SUPPORT = '(top: random(0px, 1px))'
@@ -81,11 +82,16 @@ const Drift = ({ children }: DriftProps) => {
   return <div className="stars-drift">{children}</div>
 }
 
-type StarsBackgroundProps = React.ComponentProps<'div'>
+export type AuroraScene = 'home' | 'app' | 'library' | 'meme' | 'page'
+
+type StarsBackgroundProps = React.ComponentProps<'div'> & {
+  auroraScene: AuroraScene
+}
 
 export const StarsBackground = ({
   children,
   className,
+  auroraScene,
   ...props
 }: StarsBackgroundProps) => {
   const needsRandomFallback = useNeedsCssFallback(RANDOM_SUPPORT)
@@ -100,6 +106,7 @@ export const StarsBackground = ({
   return (
     <div
       data-slot="stars-background"
+      data-aurora-scene={auroraScene}
       className={cn('relative size-full overflow-clip', className)}
       {...props}
     >
@@ -123,10 +130,16 @@ export const StarsBackground = ({
           <div className="stars-meteor stars-meteor-late" />
         </Drift>
       </div>
-      <div
-        className="stars-aurora aurora-glow hidden dark:block"
-        aria-hidden="true"
-      />
+      <div className="stars-sky" aria-hidden="true">
+        <div className="stars-aurora hidden dark:max-md:block" />
+        <AuroraGlow
+          preset="sky"
+          className="inset-x-(--inset-aurora-bleed) top-0 z-0 hidden h-(--height-aurora-sky) md:dark:block"
+        />
+      </div>
+      <div className="stars-sky-app" aria-hidden="true">
+        <AuroraGlow preset="app" className="inset-0" />
+      </div>
       {children}
     </div>
   )

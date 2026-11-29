@@ -10,6 +10,7 @@ import {
   Share,
   SquarePlus
 } from 'lucide-react'
+import { AuroraGlow } from '~/components/animate-ui/backgrounds/aurora-glow'
 import { AndroidIcon } from '~/components/icon/android'
 import { AppleIcon } from '~/components/icon/apple'
 import { MessagingAppIcon } from '~/components/icon/messaging-app-icon'
@@ -35,10 +36,6 @@ const SPLIT_GRID_CLASS_NAME =
 const Hero = () => {
   return (
     <section className="relative isolate">
-      <span
-        aria-hidden="true"
-        className="aurora-glow pointer-events-none absolute -inset-x-4 -inset-y-10 -z-10 bg-(image:--gradient-aurora-app)"
-      />
       <div
         className={cn(
           SPLIT_GRID_CLASS_NAME,
@@ -217,9 +214,9 @@ const Platforms = () => {
           className="order-2 lg:order-1"
         />
         <div className="relative isolate order-1 flex flex-col items-center gap-6 sm:col-span-2 lg:order-2 lg:col-span-1">
-          <span
-            aria-hidden="true"
-            className="aurora-glow pointer-events-none absolute -inset-x-4 -inset-y-20 -z-10 bg-(image:--gradient-aurora-platforms) lg:-inset-x-56"
+          <AuroraGlow
+            preset="platforms"
+            className="-inset-x-4 -inset-y-20 lg:-inset-x-56"
           />
           <div className="flex items-start justify-center">
             <LaunchDemo

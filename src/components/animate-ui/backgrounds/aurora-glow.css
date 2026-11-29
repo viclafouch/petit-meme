@@ -1,0 +1,142 @@
+@reference '../../../styles.css';
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .aurora-glow {
+    view-timeline: --aurora-glow;
+    opacity: var(--opacity-aurora-glow);
+    overflow-anchor: none;
+
+    @variant motion-safe {
+      animation: aurora-glow-arrive var(--duration-aurora-transition) linear
+        both;
+    }
+
+    @variant motion-reduce {
+      animation: aurora-glow-fade-in var(--duration-aurora-transition) linear
+        both;
+    }
+  }
+
+  .aurora-glow-sky {
+    mask-image: linear-gradient(to bottom, #000 35%, transparent);
+  }
+
+  .aurora-glow-depth {
+    position: absolute;
+    inset: 0;
+    translate: 0 0;
+
+    &:nth-child(1) {
+      --depth: var(--aurora-parallax-depth);
+      --surge-duration: var(--duration-aurora-surge);
+      --surge-delay: 0s;
+      --swirl-duration: var(--duration-aurora-swirl);
+    }
+
+    &:nth-child(2) {
+      --depth: calc(var(--aurora-parallax-depth) * 2.5);
+      --surge-duration: calc(var(--duration-aurora-surge) * 1.41);
+      --surge-delay: calc(var(--surge-duration) * -0.41);
+      --swirl-duration: calc(var(--duration-aurora-swirl) * 1.4);
+    }
+
+    &:nth-child(3) {
+      --depth: calc(var(--aurora-parallax-depth) * 4);
+      --surge-duration: calc(var(--duration-aurora-surge) * 1.82);
+      --surge-delay: calc(var(--surge-duration) * -0.82);
+      --swirl-duration: calc(var(--duration-aurora-swirl) * 1.8);
+    }
+  }
+
+  .aurora-glow-orb {
+    position: absolute;
+    left: calc(var(--orb-center-x) - var(--orb-radius-x));
+    top: calc(var(--orb-center-y) - var(--orb-radius-y));
+    width: calc(var(--orb-radius-x) * 2);
+    height: calc(var(--orb-radius-y) * 2);
+    translate: 0 0;
+    scale: 1;
+  }
+
+  .aurora-glow-swirl {
+    position: absolute;
+    inset: 0;
+    rotate: 0deg;
+    mix-blend-mode: plus-lighter;
+    background:
+      radial-gradient(48% 52% at 38% 42%, var(--orb-main), transparent 70%),
+      radial-gradient(42% 46% at 64% 50%, var(--orb-second), transparent 70%),
+      radial-gradient(40% 38% at 48% 68%, var(--orb-third), transparent 70%);
+  }
+
+  @variant motion-safe {
+    .aurora-glow-orb {
+      animation: aurora-glow-surge var(--surge-duration) ease-in-out
+        var(--surge-delay) infinite;
+    }
+
+    .aurora-glow-swirl {
+      animation: aurora-glow-swirl var(--swirl-duration) linear infinite;
+    }
+
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      .aurora-glow-depth {
+        animation: aurora-glow-parallax linear both;
+        animation-timeline: --aurora-glow;
+      }
+    }
+  }
+
+  @keyframes aurora-glow-arrive {
+    from {
+      opacity: 0;
+      translate: 0 var(--translate-aurora-arrive);
+    }
+  }
+
+  @keyframes aurora-glow-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes aurora-glow-surge {
+    0% {
+      translate: 0 0;
+      scale: 1 1;
+    }
+    16% {
+      translate: 14% -7%;
+      scale: 1.32 0.82;
+    }
+    52% {
+      translate: 6% 6%;
+      scale: 0.94 1.16;
+    }
+    68% {
+      translate: -13% 3%;
+      scale: 1.24 0.88;
+    }
+    100% {
+      translate: 0 0;
+      scale: 1 1;
+    }
+  }
+
+  @keyframes aurora-glow-swirl {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @keyframes aurora-glow-parallax {
+    from {
+      translate: 0 var(--depth);
+    }
+    to {
+      translate: 0 calc(var(--depth) * -1);
+    }
+  }
+}

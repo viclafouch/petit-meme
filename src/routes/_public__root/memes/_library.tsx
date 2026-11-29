@@ -9,6 +9,7 @@ import { LibraryLayout } from './_library/-components/library-layout'
 import memesLibraryCss from './_library/-components/memes-library.css?url'
 
 export const Route = createFileRoute('/_public__root/memes/_library')({
+  staticData: { auroraScene: 'library' },
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.query({

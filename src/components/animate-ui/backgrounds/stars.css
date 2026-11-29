@@ -137,17 +137,127 @@
     }
   }
 
-  .stars-aurora {
+  .stars-sky {
     position: absolute;
     inset-inline: 0;
     top: 0;
-    height: min(100vh, 62.5vw);
+    height: var(--height-aurora-sky);
+    pointer-events: none;
+    overflow-anchor: none;
+    transform-origin: 50% 0;
+    translate: 0 0;
+    scale: 1;
+    opacity: 1;
+    transition: opacity var(--duration-aurora-transition) linear;
+
+    @variant motion-safe {
+      transition:
+        opacity var(--duration-aurora-transition) linear,
+        translate var(--duration-aurora-transition) linear,
+        scale var(--duration-aurora-transition) linear;
+    }
+
+    @variant max-md {
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    [data-aurora-scene='meme'] & {
+      translate: 5% 0;
+    }
+
+    [data-aurora-scene='library'] & {
+      translate: -4% -10%;
+      scale: 1.06 0.75;
+      opacity: var(--opacity-aurora-library);
+    }
+
+    [data-aurora-scene='page'] & {
+      translate: -4% -5%;
+      scale: 1.06 0.9;
+    }
+
+    [data-aurora-scene='app'] & {
+      scale: 1.04 1.12;
+    }
+  }
+
+  .stars-sky-app {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    display: none;
+    height: var(--height-aurora-app);
+    max-width: --spacing(440);
+    margin-inline: auto;
+    pointer-events: none;
+    overflow-anchor: none;
+    opacity: 0;
+    translate: 0 var(--translate-aurora-descend);
+    transition:
+      display var(--duration-aurora-transition),
+      opacity var(--duration-aurora-transition) linear,
+      translate var(--duration-aurora-transition) linear;
+    transition-behavior: allow-discrete;
+
+    [data-aurora-scene='app'] & {
+      display: block;
+      opacity: 1;
+      translate: 0 0;
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 var(--translate-aurora-descend);
+      }
+    }
+
+    @variant motion-reduce {
+      translate: none;
+
+      [data-aurora-scene='app'] & {
+        @starting-style {
+          translate: none;
+        }
+      }
+    }
+  }
+
+  .stars-aurora {
+    position: absolute;
+    inset-inline: var(--inset-aurora-bleed);
+    top: 0;
+    height: var(--height-aurora-veil);
     pointer-events: none;
     background:
-      radial-gradient(38% 55% at 8% 0%, var(--aurora-green), transparent 70%),
-      radial-gradient(30% 45% at 36% 0%, var(--aurora-teal), transparent 70%),
-      radial-gradient(26% 40% at 64% 0%, var(--aurora-yellow), transparent 70%),
-      radial-gradient(34% 60% at 92% 0%, var(--aurora-violet), transparent 70%);
+      radial-gradient(75% 45% at 5% 22%, var(--aurora-green), transparent 70%),
+      radial-gradient(65% 40% at 42% 34%, var(--aurora-teal), transparent 70%),
+      radial-gradient(
+        60% 38% at 72% 20%,
+        var(--aurora-yellow),
+        transparent 70%
+      ),
+      radial-gradient(
+        70% 46% at 100% 32%,
+        var(--aurora-violet),
+        transparent 70%
+      );
+    mask-image: linear-gradient(to bottom, #000 45%, transparent);
+    opacity: var(--opacity-aurora-dim);
+
+    @variant motion-safe {
+      animation: stars-aurora-breathe var(--duration-aurora-breathe) ease-in-out
+        infinite alternate;
+    }
+  }
+
+  @keyframes stars-aurora-breathe {
+    from {
+      opacity: var(--opacity-aurora-dim);
+    }
+    to {
+      opacity: var(--opacity-aurora);
+    }
   }
 
   @keyframes stars-drift {

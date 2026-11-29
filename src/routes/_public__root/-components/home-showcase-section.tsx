@@ -1,13 +1,15 @@
 import type React from 'react'
+import { AuroraGlow } from '~/components/animate-ui/backgrounds/aurora-glow'
 import { cn } from '~/lib/utils'
 
 type HomeShowcaseSectionProps = {
   headingId: string
   title: string
   lead: string
-  glowClassName: string
+  glowPreset: React.ComponentProps<typeof AuroraGlow>['preset']
   visual: React.ReactNode
   children: React.ReactNode
+  isGlowMirrored?: boolean
   isVisualFirst?: boolean
 }
 
@@ -15,7 +17,8 @@ export const HomeShowcaseSection = ({
   headingId,
   title,
   lead,
-  glowClassName,
+  glowPreset,
+  isGlowMirrored = false,
   visual,
   isVisualFirst = false,
   children
@@ -25,12 +28,9 @@ export const HomeShowcaseSection = ({
       aria-labelledby={headingId}
       className="relative isolate grid min-h-content-screen items-center gap-14 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-20 lg:py-12"
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          'aurora-glow pointer-events-none absolute -inset-x-4 inset-y-0 -z-10',
-          glowClassName
-        )}
+      <AuroraGlow
+        preset={glowPreset}
+        className={cn('-inset-x-4 inset-y-0', isGlowMirrored && '-scale-x-100')}
       />
       <div
         className={cn(

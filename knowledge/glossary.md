@@ -44,8 +44,9 @@ One word, one meaning, across the product, the administration and these document
 
 ## The look
 
-- **Glow**: a soft spot of colour behind a page.
-- **Aurora**: the coloured banner that carries an announcement across the site.
+- **Aurora**: the sky of blended, moving light behind the public pages. See [the vision](vision.md#the-aurora).
+- **Glow**: a soft halo of colour behind one element of a page, such as a demo.
+- **Announcement banner**: the coloured strip across the top of the site that carries an announcement.
 
 ## The offer
 

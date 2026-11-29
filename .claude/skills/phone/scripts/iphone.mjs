@@ -2,6 +2,7 @@ import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { assignExpression, cleanStateExpression, LOADED, printChangedFrames, viewportFramesExpression, withReloadMark } from './page-state.mjs'
 
 const STATE_DIR = join(homedir(), '.cache/phone-skill')
 const WDA_SOURCE = join(STATE_DIR, 'appium-ios')
@@ -144,22 +145,64 @@ const connectPage = async (urlPart) => {
   throw new Error(`No Safari tab matches "${urlPart}". Open it first with: iphone.mjs open <url>`)
 }
 
-const evaluate = async (urlPart, expression) => {
-  const socket = await connectPage(urlPart)
-  const message = await new Promise((resolve) => {
-    socket.addEventListener('message', (event) => {
+const EVAL_TIMEOUT_MS = 60000
+
+const runtimeEvaluate = (socket, id, expression) => {
+  return new Promise((resolve) => {
+    const onMessage = (event) => {
       const data = JSON.parse(event.data)
-      if (data.id === 1) {
+      if (data.id === id) {
+        socket.removeEventListener('message', onMessage)
         resolve(data)
       }
-    })
-    socket.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression, returnByValue: true, awaitPromise: true } }))
+    }
+    socket.addEventListener('message', onMessage)
+    socket.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, returnByValue: true } }))
   })
-  socket.close()
+}
+
+const unwrap = (message) => {
   if (message.result?.exceptionDetails) {
     throw new Error(message.result.exceptionDetails.exception?.description ?? 'Evaluation failed')
   }
   return message.result?.result?.value
+}
+
+const evaluate = async (urlPart, expression) => {
+  const socket = await connectPage(urlPart)
+  const slot = `__phoneEval${Date.now()}${Math.round(Math.random() * 1e6)}`
+  try {
+    unwrap(await runtimeEvaluate(socket, 1, `(() => {
+      window[${JSON.stringify(slot)}] = undefined
+      const settle = (outcome) => { window[${JSON.stringify(slot)}] = JSON.stringify(outcome) }
+      try {
+        Promise.resolve(${expression}).then(
+          (value) => settle({ value: value === undefined ? null : value }),
+          (error) => settle({ error: error instanceof Error ? error.name + ': ' + error.message : String(error) })
+        )
+      } catch (error) {
+        settle({ error: error instanceof Error ? error.name + ': ' + error.message : String(error) })
+      }
+      return true
+    })()`))
+    for (let id = 2, startedAt = Date.now(); Date.now() - startedAt < EVAL_TIMEOUT_MS; id += 1) {
+      const settled = unwrap(await runtimeEvaluate(socket, id, `(() => { if (!(${JSON.stringify(slot)} in window)) return 'navigated'; const outcome = window[${JSON.stringify(slot)}]; if (outcome !== undefined) delete window[${JSON.stringify(slot)}]; return outcome ?? null })()`))
+      if (settled === 'navigated') {
+        throw new Error('The page navigated before the evaluation settled: wait with goto, or evaluate on the new page')
+      }
+      if (settled !== null) {
+        const outcome = JSON.parse(settled)
+        if (outcome.error) {
+          throw new Error(outcome.error)
+        }
+        return outcome.value
+      }
+      await sleep(50)
+    }
+    throw new Error(`Evaluation did not settle within ${EVAL_TIMEOUT_MS / 1000} s`)
+  } finally {
+    socket.close()
+  }
 }
 
 const commands = {
@@ -186,11 +229,26 @@ const commands = {
   },
   open: async (url) => {
     run('xcrun', ['devicectl', 'device', 'process', 'launch', '--device', findDevice().identifier, '--payload-url', url, 'com.apple.mobilesafari'])
-    await evaluate(url, "new Promise((resolve) => document.readyState === 'complete' ? resolve() : addEventListener('load', resolve, { once: true }))")
+    await evaluate(url, LOADED)
     console.log(`opened ${url}`)
+  },
+  goto: async (urlPart, url) => {
+    const socket = await connectPage(urlPart)
+    unwrap(await runtimeEvaluate(socket, 1, assignExpression(url)))
+    socket.close()
+    await evaluate(url, LOADED)
+    console.log(`went to ${url}`)
+  },
+  'clean-state': async (urlPart, stateFile) => {
+    const href = await evaluate(urlPart, cleanStateExpression(stateFile))
+    await commands.goto(urlPart, withReloadMark(href))
+    console.log(`clean visitor state applied on ${new URL(href).origin}`)
   },
   eval: async (urlPart, expression) => {
     console.log(JSON.stringify(await evaluate(urlPart, expression), null, 1))
+  },
+  frames: async (urlPart, durationMs = '3000') => {
+    printChangedFrames(await evaluate(urlPart, viewportFramesExpression(durationMs)))
   },
   tap: async (urlPart, selector) => {
     const point = await evaluate(urlPart, `(() => {
@@ -257,7 +315,7 @@ const commands = {
 
 const [command, ...args] = process.argv.slice(2)
 if (!commands[command]) {
-  console.log('Usage: node iphone.mjs <connect|pages|open|eval|tap|swipe|size|shot|record|sheet|clean> [args]')
+  console.log('Usage: node iphone.mjs <connect|pages|open|goto|clean-state|eval|frames|tap|swipe|size|shot|record|sheet|clean> [args]')
   process.exit(1)
 }
 await commands[command](...args)

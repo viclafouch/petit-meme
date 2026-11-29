@@ -1,23 +1,7 @@
 import { expect, test as base } from '@playwright/test'
-import { ANNOUNCEMENT_DAY } from '~/constants/banner'
-import {
-  CONSENT_COOKIE_KEY,
-  CONSENT_VERSION,
-  COOKIE_ANNOUNCEMENT_DISMISSED_KEY,
-  COOKIE_LOCALE_BANNER_DISMISSED_KEY
-} from '~/constants/cookie'
-import { PREMIUM_REMINDER_STORAGE_KEY } from '~/constants/plan'
-import { INSTALL_OFFER_STORAGE_KEY } from '~/constants/pwa'
 import { prismaClient } from '~/db/client.server'
-import type { ConsentState } from '~/helpers/cookie-consent'
+import { applyCleanVisitor } from '../scripts/lib/clean-visitor'
 import { SERVER_FUNCTION_URL_PATTERN } from './server-functions'
-
-const ACCEPTED_CONSENT = {
-  hasConsented: true,
-  categories: { necessary: true, analytics: true },
-  consentVersion: CONSENT_VERSION,
-  lastUpdated: null
-} as const satisfies ConsentState
 
 type E2eWorkerFixtures = {
   prismaClosedOncePerWorker: typeof prismaClient
@@ -34,32 +18,11 @@ export const test = base.extend<object, E2eWorkerFixtures>({
       })
     })
 
-    await context.addCookies([
-      {
-        name: CONSENT_COOKIE_KEY,
-        value: JSON.stringify(ACCEPTED_CONSENT),
-        url: baseURL
-      },
-      {
-        name: COOKIE_LOCALE_BANNER_DISMISSED_KEY,
-        value: '1',
-        url: baseURL
-      },
-      {
-        name: COOKIE_ANNOUNCEMENT_DISMISSED_KEY,
-        value: ANNOUNCEMENT_DAY,
-        url: baseURL
-      }
-    ])
-
-    await context.addInitScript(
-      (storageKeys) => {
-        for (const storageKey of storageKeys) {
-          localStorage.setItem(storageKey, String(Date.now()))
-        }
-      },
-      [PREMIUM_REMINDER_STORAGE_KEY, INSTALL_OFFER_STORAGE_KEY]
-    )
+    await applyCleanVisitor({
+      context,
+      origin: baseURL ?? '',
+      isAnalyticsAccepted: true
+    })
 
     const pageErrors: string[] = []
 

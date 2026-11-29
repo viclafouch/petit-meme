@@ -23,6 +23,7 @@
     "avatars:generate": "pnpm dlx tsx scripts/generate-avatars.ts",
     "app:qr": "pnpm dlx tsx scripts/generate-app-qr.ts",
     "screens": "pnpm dlx tsx scripts/capture-screens.ts",
+    "clean-visitor": "pnpm dlx tsx scripts/clean-visitor.ts",
     "pwa:assets": "pwa-assets-generator --manifest=false",
     "postinstall": "paraglide-js compile --project ./project.inlang && node scripts/copy-ffmpeg.ts",
     "test": "vitest run",

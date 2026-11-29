@@ -2,16 +2,8 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
 import { type Browser, devices, type Locator, webkit } from '@playwright/test'
-import {
-  ANNOUNCEMENT_BANNER_DISMISSAL,
-  LOCALE_BANNER_DISMISSAL
-} from '~/constants/banner'
 import { PRODUCTION_SITE_URL } from '~/constants/branding'
-import {
-  CONSENT_COOKIE_KEY,
-  CONSENT_VERSION,
-  COOKIE_THEME_KEY
-} from '~/constants/cookie'
+import { COOKIE_THEME_KEY } from '~/constants/cookie'
 import { ALL_CATEGORY_SLUG } from '~/constants/meme'
 import {
   type DeviceViewport,
@@ -28,6 +20,7 @@ import {
 } from '~/helpers/web-app-assets'
 import { m } from '~/paraglide/messages'
 import { type Locale, locales, localizeUrl } from '~/paraglide/runtime'
+import { applyCleanVisitor } from './lib/clean-visitor'
 
 const SHARED_MEME_ID = 'cmko6p5pe00p30pn0lv7v37oq'
 const APP_SCREEN_VIEWPORT = { ...APP_SCREEN_SIZE, pixelRatio: 2 }
@@ -125,29 +118,14 @@ const openPage = async ({
 
   await context.addCookies(
     [
-      [COOKIE_THEME_KEY, 'dark'],
-      [
-        LOCALE_BANNER_DISMISSAL.cookieKey,
-        LOCALE_BANNER_DISMISSAL.dismissedValue
-      ],
-      [
-        ANNOUNCEMENT_BANNER_DISMISSAL.cookieKey,
-        ANNOUNCEMENT_BANNER_DISMISSAL.dismissedValue
-      ],
-      [
-        CONSENT_COOKIE_KEY,
-        JSON.stringify({
-          hasConsented: true,
-          categories: { necessary: true, analytics: false },
-          consentVersion: CONSENT_VERSION,
-          lastUpdated: null
-        })
-      ],
-      [SESSION_COOKIE_NAME, premiumSessionToken]
-    ].map(([name = '', value = '']) => {
-      return { name, value, url: origin }
+      { name: COOKIE_THEME_KEY, value: 'dark' },
+      { name: SESSION_COOKIE_NAME, value: premiumSessionToken ?? '' }
+    ].map((cookie) => {
+      return { ...cookie, url: origin }
     })
   )
+
+  await applyCleanVisitor({ context, origin, isAnalyticsAccepted: false })
 
   const page = await context.newPage()
 

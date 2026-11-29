@@ -17,6 +17,7 @@ import { NEW_MEMES_FILTERS } from './-lib/home'
 import { getHomeJsonLd } from './-lib/home-json-ld'
 
 export const Route = createFileRoute('/_public__root/')({
+  staticData: { auroraScene: 'home' },
   component: HomePage,
   pendingMs: 3000,
   loader: async ({ context }) => {

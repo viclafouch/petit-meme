@@ -44,7 +44,7 @@ export const HomeStudio = () => {
       headingId="home-studio"
       title={m.home_studio_title()}
       lead={m.home_studio_lead()}
-      glowClassName="bg-(image:--gradient-aurora-studio)"
+      glowPreset="studio"
       visual={demoMeme ? <StudioDemo meme={toStudioMeme(demoMeme)} /> : null}
     >
       <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-2">

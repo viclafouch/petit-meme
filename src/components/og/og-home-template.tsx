@@ -20,12 +20,6 @@ const PREMIUM_GRADIENT =
   'linear-gradient(135deg, #fce396, #f5b33b 45%, #e78b30)'
 const BADGE_GRADIENT =
   'linear-gradient(90deg, #34d399, #22d3ee, #a78bfa, #f472b6)'
-const SKY_AURORA = [
-  'radial-gradient(ellipse 456px 346px at 8% 0%, rgba(16, 185, 129, 0.19), transparent 70%)',
-  'radial-gradient(ellipse 360px 284px at 36% 0%, rgba(8, 145, 178, 0.19), transparent 70%)',
-  'radial-gradient(ellipse 312px 252px at 64% 0%, rgba(245, 158, 11, 0.14), transparent 70%)',
-  'radial-gradient(ellipse 408px 378px at 92% 0%, rgba(124, 58, 237, 0.19), transparent 70%)'
-].join(', ')
 const CROWN_PATH =
   'M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z'
 
@@ -95,10 +89,6 @@ export const OgHomeTemplate = ({ locale, hostname }: OgHomeTemplateProps) => {
         fontFamily: OG_FONT_FAMILY
       }}
     >
-      <div
-        tw="absolute top-0 left-0 right-0 bottom-0 flex"
-        style={{ backgroundImage: SKY_AURORA }}
-      />
       <OgBackdrop />
       {FLOATING_MEMES.map((meme) => {
         return (

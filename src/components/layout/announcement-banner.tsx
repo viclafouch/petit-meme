@@ -1,16 +1,19 @@
 import { AuroraBanner } from '~/components/layout/aurora-banner'
 import { BannerCloseButton } from '~/components/layout/banner-close-button'
-import { ANNOUNCEMENT_DAY } from '~/constants/banner'
 import { formatDate } from '~/helpers/date'
 import { m } from '~/paraglide/messages'
 import { getLocale } from '~/paraglide/runtime'
 
 type AnnouncementBannerProps = {
+  day: string
   onDismiss: () => void
 }
 
-export const AnnouncementBanner = ({ onDismiss }: AnnouncementBannerProps) => {
-  const date = formatDate(new Date(ANNOUNCEMENT_DAY), getLocale())
+export const AnnouncementBanner = ({
+  day,
+  onDismiss
+}: AnnouncementBannerProps) => {
+  const date = formatDate(new Date(day), getLocale())
 
   return (
     <AuroraBanner>

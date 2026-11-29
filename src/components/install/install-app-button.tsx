@@ -16,7 +16,7 @@ export const InstallAppButton = ({
   variant,
   className
 }: InstallAppButtonProps) => {
-  const { install } = useInstallApp()
+  const { install, installIntent } = useInstallApp()
 
   return (
     <Button
@@ -26,6 +26,7 @@ export const InstallAppButton = ({
       onClick={() => {
         void install(surface)
       }}
+      {...installIntent}
     >
       <MonitorDown aria-hidden="true" />
       {m.install_cta()}

@@ -2,7 +2,7 @@ import React from 'react'
 import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { Button } from '~/components/ui/button'
-import { preloadOnIntent } from '~/components/ui/preload-on-intent'
+import { preloadOnIntent } from '~/helpers/preload-on-intent'
 import { lazyComponent } from '~/lib/lazy-component'
 import { cn } from '~/lib/utils'
 import type { AlertDialogPopupProps } from './alert-dialog-popup'
@@ -49,6 +49,9 @@ const AlertDialogContent = (props: AlertDialogContentProps) => {
     </AlertDialogPortal>
   )
 }
+
+AlertDialogContent.preload = LazyAlertDialogPopup.preload
+AlertDialogContent.intent = preloadOnIntent(LazyAlertDialogPopup.preload)
 
 type AlertDialogHeaderProps = React.ComponentProps<'div'>
 

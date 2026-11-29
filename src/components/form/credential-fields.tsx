@@ -20,21 +20,15 @@ type PasswordFieldProps = {
   label: string
   kind: 'current' | 'new'
   name?: string
-  placeholder?: string
 }
 
-export const PasswordField = ({
-  label,
-  kind,
-  name,
-  placeholder = '******'
-}: PasswordFieldProps) => {
+export const PasswordField = ({ label, kind, name }: PasswordFieldProps) => {
   return (
     <TextField
       label={label}
       required
       type="password"
-      placeholder={placeholder}
+      placeholder="******"
       {...(kind === 'current'
         ? { autoComplete: 'current-password' }
         : {

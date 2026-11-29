@@ -4,6 +4,7 @@ import { useIsPremium } from '~/components/premium/use-is-premium'
 import { getAppErrorCode } from '~/constants/error'
 import type { Meme } from '~/db/generated/prisma/client'
 import { buildCapState } from '~/helpers/cap'
+import { preloadOnIntent } from '~/helpers/preload-on-intent'
 import { useSyncedMutation } from '~/hooks/use-synced-mutation'
 import { sendConversionEvent } from '~/lib/algolia-insights'
 import { snoozePremiumReminder } from '~/lib/premium-reminder'
@@ -15,7 +16,11 @@ import {
 } from '~/queries/bookmark'
 import { getMemeQueryOpts } from '~/queries/meme'
 import { updateBookmark } from '~/server/bookmark/bookmark.functions'
-import { useDialogStore } from '~/stores/dialog.store'
+import {
+  preloadDialog,
+  resolveGateDialog,
+  useDialogStore
+} from '~/stores/dialog.store'
 
 const UPDATE_BOOKMARK_MUTATION_KEY = ['update-bookmark'] as const
 
@@ -98,19 +103,7 @@ export const useBookmark = ({
     }
   })
 
-  const toggle = () => {
-    if (!isSignedIn) {
-      dialogStore.actions.showDialog('auth')
-
-      return
-    }
-
-    if (isBookmarked) {
-      updateMutation.mutate(false)
-
-      return
-    }
-
+  const resolveBlockingDialog = () => {
     const { isReached } = buildCapState({
       kind: 'bookmark',
       usedCount:
@@ -119,8 +112,30 @@ export const useBookmark = ({
       isPremium
     })
 
-    if (isReached) {
+    return resolveGateDialog({
+      isSignedIn,
+      isCapReached: !isBookmarked && isReached,
+      upsellDialog: 'bookmark-upsell'
+    })
+  }
+
+  const toggle = () => {
+    const blockingDialog = resolveBlockingDialog()
+
+    if (blockingDialog === 'auth') {
+      dialogStore.actions.showDialog('auth')
+
+      return
+    }
+
+    if (blockingDialog === 'bookmark-upsell') {
       openUpsell()
+
+      return
+    }
+
+    if (isBookmarked) {
+      updateMutation.mutate(false)
 
       return
     }
@@ -138,6 +153,13 @@ export const useBookmark = ({
     isSignedIn,
     isBookmarked,
     label: isBookmarked ? m.meme_remove_bookmark() : m.meme_add_bookmark(),
-    toggle
+    toggle,
+    toggleIntent: preloadOnIntent(async () => {
+      const blockingDialog = resolveBlockingDialog()
+
+      if (blockingDialog !== null) {
+        await preloadDialog(blockingDialog)
+      }
+    })
   }
 }

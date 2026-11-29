@@ -163,11 +163,6 @@ export const ProfileContent = ({
   user,
   premiumSubscription
 }: ProfileContentProps) => {
-  const [isUpdatePasswordOpened, setIsUpdatePasswordOpened] =
-    React.useState(false)
-  const [isDeleteAccountOpened, setIsDeleteAccountOpened] =
-    React.useState(false)
-
   const exportMutation = useMutation({
     mutationFn: async () => {
       const data = await exportUserData()
@@ -187,100 +182,81 @@ export const ProfileContent = ({
   })
 
   return (
-    <>
-      <UpdatePasswordDialog
-        open={isUpdatePasswordOpened}
-        onOpenChange={setIsUpdatePasswordOpened}
-        user={user}
-      />
-      <DeleteAccountDialog
-        open={isDeleteAccountOpened}
-        onOpenChange={setIsDeleteAccountOpened}
-        user={user}
-      />
-      <div className="space-y-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>{m.settings_account_title()}</CardTitle>
-            <CardDescription>
-              {m.settings_account_description()}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <SubscriptionRow
-              user={user}
-              premiumSubscription={premiumSubscription}
-            />
-            <Separator />
-            <SettingsRow
-              label={m.common_password()}
-              description={m.settings_password_description()}
-              action={
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setIsUpdatePasswordOpened(true)
-                  }}
-                >
-                  <Key />
-                  {m.settings_change_password()}
-                </Button>
-              }
-            />
-            <Separator />
-            <SettingsRow
-              label={m.settings_data_label()}
-              description={m.settings_data_description()}
-              action={
-                <LoadingButton
-                  variant="outline"
-                  isLoading={exportMutation.isPending}
-                  onClick={() => {
-                    exportMutation.mutate()
-                  }}
-                >
-                  <Download />
-                  {m.settings_download_data()}
-                </LoadingButton>
-              }
-            />
-          </CardContent>
-        </Card>
-        <Card className="border-destructive/50">
-          <CardHeader>
-            <CardTitle className="text-destructive">
-              {m.settings_danger_zone()}
-            </CardTitle>
-            <CardDescription>{m.settings_danger_description()}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <SettingsRow
-              label={m.settings_delete_account()}
-              description={m.settings_delete_account_description()}
-              action={
-                <Button
-                  variant="destructive"
-                  onClick={() => {
-                    if (
-                      premiumSubscription &&
-                      !matchIsCancellationPending(premiumSubscription)
-                    ) {
-                      toast.error(m.settings_cancel_subscription_first())
-
-                      return
-                    }
-
-                    setIsDeleteAccountOpened(true)
-                  }}
-                >
-                  <Trash />
-                  {m.settings_delete_account()}
-                </Button>
-              }
-            />
-          </CardContent>
-        </Card>
-      </div>
-    </>
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>{m.settings_account_title()}</CardTitle>
+          <CardDescription>{m.settings_account_description()}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <SubscriptionRow
+            user={user}
+            premiumSubscription={premiumSubscription}
+          />
+          <Separator />
+          <SettingsRow
+            label={m.common_password()}
+            description={m.settings_password_description()}
+            action={
+              <UpdatePasswordDialog
+                user={user}
+                trigger={
+                  <Button variant="outline">
+                    <Key />
+                    {m.settings_change_password()}
+                  </Button>
+                }
+              />
+            }
+          />
+          <Separator />
+          <SettingsRow
+            label={m.settings_data_label()}
+            description={m.settings_data_description()}
+            action={
+              <LoadingButton
+                variant="outline"
+                isLoading={exportMutation.isPending}
+                onClick={() => {
+                  exportMutation.mutate()
+                }}
+              >
+                <Download />
+                {m.settings_download_data()}
+              </LoadingButton>
+            }
+          />
+        </CardContent>
+      </Card>
+      <Card className="border-destructive/50">
+        <CardHeader>
+          <CardTitle className="text-destructive">
+            {m.settings_danger_zone()}
+          </CardTitle>
+          <CardDescription>{m.settings_danger_description()}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SettingsRow
+            label={m.settings_delete_account()}
+            description={m.settings_delete_account_description()}
+            action={
+              <DeleteAccountDialog
+                user={user}
+                mustCancelSubscriptionFirst={
+                  premiumSubscription !== null &&
+                  !matchIsCancellationPending(premiumSubscription)
+                }
+                trigger={
+                  <Button variant="destructive">
+                    <Trash />
+                    {m.settings_delete_account()}
+                  </Button>
+                }
+              />
+            }
+          />
+        </CardContent>
+      </Card>
+    </div>
   )
 }

@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { encode, QrCodeDataType } from 'uqr'
-import { SITE_URL } from '~/emails/constants'
+import { PRODUCTION_SITE_URL } from '~/constants/branding'
 import { buildAppQrCodePath } from '~/helpers/web-app-assets'
 import { type Locale, locales, localizeUrl } from '~/paraglide/runtime'
 
@@ -87,7 +87,7 @@ const buildQrCodeSvg = (url: string) => {
 }
 
 const writeAppQrCode = async (locale: Locale) => {
-  const url = localizeUrl(new URL('/app', SITE_URL), { locale }).href
+  const url = localizeUrl(new URL('/app', PRODUCTION_SITE_URL), { locale }).href
   const filePath = path.resolve(`public${buildAppQrCodePath(locale)}`)
 
   await fs.mkdir(path.dirname(filePath), { recursive: true })

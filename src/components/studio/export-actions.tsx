@@ -178,6 +178,7 @@ const ExportButton = ({
       aria-busy={isPending || undefined}
       data-export-mode={mode}
       onClick={mode === 'share' ? exporter.share : exporter.download}
+      {...exporter.exportIntent}
     >
       {isPending ? (
         <CatchUpProgress

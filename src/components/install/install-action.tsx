@@ -41,7 +41,7 @@ export const PhoneInstallAction = () => {
 }
 
 export const ComputerInstallAction = () => {
-  const { method, install } = useInstallApp()
+  const { method, install, installIntent } = useInstallApp()
 
   if (method !== 'native') {
     return null
@@ -55,6 +55,7 @@ export const ComputerInstallAction = () => {
       onClick={() => {
         void install('app-page')
       }}
+      {...installIntent}
     >
       <MonitorDown aria-hidden="true" />
       {m.app_page_install_computer()}

@@ -1,15 +1,10 @@
 import type React from 'react'
 import { pixelBasedPreset } from 'react-email'
 import { LOGO_PATH } from '~/constants/branding'
-import type { Locale } from '~/paraglide/runtime'
+import { buildUrl, websiteOrigin } from '~/lib/seo/url'
 
-export const SITE_URL = 'https://www.petit-meme.io'
-
-export const buildEmailUrl = (path: string, locale: Locale) => {
-  return `${SITE_URL}${locale === 'fr' ? '' : `/${locale}`}${path}`
-}
-
-export const LOGO_URL = `${SITE_URL}${LOGO_PATH}`
+export const LOGO_URL = buildUrl(LOGO_PATH)
+export const SITE_HOST = new URL(websiteOrigin).host
 export const CONTACT_EMAIL = 'hello@petit-meme.io'
 
 export const TABULAR_STYLE = {

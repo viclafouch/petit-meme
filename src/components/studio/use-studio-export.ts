@@ -15,7 +15,11 @@ import { deliverMemeBlob } from '~/lib/meme-export'
 import { m } from '~/paraglide/messages'
 import { getGenerationQuotaQueryOpts } from '~/queries/studio'
 import { createGeneration } from '~/server/studio/studio.functions'
-import { useDialogStore } from '~/stores/dialog.store'
+import {
+  dialogIntent,
+  resolveGateDialog,
+  useDialogStore
+} from '~/stores/dialog.store'
 
 const COMPLETE_HOLD_MS = 320
 
@@ -91,7 +95,7 @@ export const useStudioExport = ({
 }: UseStudioExportParams) => {
   const dialogStore = useDialogStore()
   const queryClient = useQueryClient()
-  const followUpExport = useExportFollowUp()
+  const { followUp, prepareFollowUp } = useExportFollowUp()
   const [pendingMode, setPendingMode] = React.useState<MemeExportMode | null>(
     null
   )
@@ -112,7 +116,7 @@ export const useStudioExport = ({
     }
 
     isFollowUpOwedRef.current = false
-    followUpExport()
+    followUp()
   })
 
   useChangeEffect(celebratedId, (nextCelebratedId) => {
@@ -166,6 +170,7 @@ export const useStudioExport = ({
       }
     })
     isFollowUpOwedRef.current = true
+    prepareFollowUp()
     void recordGeneration()
   }
 
@@ -216,21 +221,21 @@ export const useStudioExport = ({
     await deliverAfterRender(mode)
   }
 
+  const blockingDialog = resolveGateDialog({
+    isSignedIn,
+    isCapReached: isQuotaReached === true,
+    upsellDialog: 'studio-upsell'
+  })
+
   const exportVideo = (mode: MemeExportMode) => {
-    if (!isSignedIn) {
-      dialogStore.actions.showDialog('auth')
+    if (blockingDialog !== null) {
+      dialogStore.actions.showDialog(blockingDialog)
 
       return
     }
 
     if (isQuotaReached === null) {
       void deliverOnceQuotaKnown(mode)
-
-      return
-    }
-
-    if (isQuotaReached) {
-      dialogStore.actions.showDialog('studio-upsell')
 
       return
     }
@@ -251,6 +256,7 @@ export const useStudioExport = ({
           : previous
       })
     },
+    exportIntent: dialogIntent(blockingDialog),
     pendingMode,
     isCompleting,
     isShareAwaitingTap: file !== null && shareKeyAwaitingTap === file.key,

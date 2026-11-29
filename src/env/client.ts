@@ -3,6 +3,9 @@ import { createEnv } from '@t3-oss/env-core'
 import { IS_TEST } from '~/constants/env'
 import { clientEnvSchema } from './client-schema'
 
+// oxlint-disable-next-line node/no-process-env -- outside Vite, such as the email preview, the same VITE_ variables come from the process environment
+const runtimeEnv: Partial<ImportMetaEnv> = import.meta.env ?? process.env
+
 export const clientEnv = createEnv({
   clientPrefix: 'VITE_',
   client: {
@@ -13,16 +16,16 @@ export const clientEnv = createEnv({
     VITE_VERCEL_OBSERVABILITY_CLIENT_CONFIG: z.string().optional()
   },
   runtimeEnvStrict: {
-    VITE_SITE_URL: import.meta.env.VITE_SITE_URL,
-    VITE_BUNNY_HOSTNAME: import.meta.env.VITE_BUNNY_HOSTNAME,
-    VITE_BUNNY_IMAGES_HOSTNAME: import.meta.env.VITE_BUNNY_IMAGES_HOSTNAME,
-    VITE_ALGOLIA_APP_ID: import.meta.env.VITE_ALGOLIA_APP_ID,
-    VITE_ALGOLIA_INSIGHTS_KEY: import.meta.env.VITE_ALGOLIA_INSIGHTS_KEY,
-    VITE_ALGOLIA_INDEX: import.meta.env.VITE_ALGOLIA_INDEX,
-    VITE_SENTRY_DSN: import.meta.env.VITE_SENTRY_DSN,
-    VITE_VERCEL_ENV: import.meta.env.VITE_VERCEL_ENV,
-    VITE_VERCEL_OBSERVABILITY_CLIENT_CONFIG: import.meta.env
-      .VITE_VERCEL_OBSERVABILITY_CLIENT_CONFIG
+    VITE_SITE_URL: runtimeEnv.VITE_SITE_URL,
+    VITE_BUNNY_HOSTNAME: runtimeEnv.VITE_BUNNY_HOSTNAME,
+    VITE_BUNNY_IMAGES_HOSTNAME: runtimeEnv.VITE_BUNNY_IMAGES_HOSTNAME,
+    VITE_ALGOLIA_APP_ID: runtimeEnv.VITE_ALGOLIA_APP_ID,
+    VITE_ALGOLIA_INSIGHTS_KEY: runtimeEnv.VITE_ALGOLIA_INSIGHTS_KEY,
+    VITE_ALGOLIA_INDEX: runtimeEnv.VITE_ALGOLIA_INDEX,
+    VITE_SENTRY_DSN: runtimeEnv.VITE_SENTRY_DSN,
+    VITE_VERCEL_ENV: runtimeEnv.VITE_VERCEL_ENV,
+    VITE_VERCEL_OBSERVABILITY_CLIENT_CONFIG:
+      runtimeEnv.VITE_VERCEL_OBSERVABILITY_CLIENT_CONFIG
   },
   emptyStringAsUndefined: true,
   skipValidation: IS_TEST

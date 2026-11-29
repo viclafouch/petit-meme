@@ -2,7 +2,7 @@ import React from 'react'
 import { AnimatePresence } from 'motion/react'
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { mergeProps } from '@base-ui/react/merge-props'
-import { preloadOnIntent } from '~/components/ui/preload-on-intent'
+import { preloadOnIntent } from '~/helpers/preload-on-intent'
 import { lazyComponent } from '~/lib/lazy-component'
 import { cn } from '~/lib/utils'
 import type { DialogPopupProps } from './dialog-popup'
@@ -100,6 +100,8 @@ const DialogContent = (props: DialogContentProps) => {
     </AnimatePresence>
   )
 }
+
+DialogContent.preload = LazyDialogPopup.preload
 
 type DialogHeaderProps = React.ComponentProps<'div'>
 

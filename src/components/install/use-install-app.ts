@@ -1,5 +1,6 @@
 import React from 'react'
 import { toInstallGuideMethod } from '~/components/install/install-guide'
+import { preloadOnIntent } from '~/helpers/preload-on-intent'
 import {
   getInstallMethod,
   getServerInstallMethod,
@@ -9,7 +10,7 @@ import {
   trackInstallClicked,
   trackInstallPromptAnswered
 } from '~/lib/install-app'
-import { useDialogStore } from '~/stores/dialog.store'
+import { preloadDialog, useDialogStore } from '~/stores/dialog.store'
 
 export const useInstallMethod = () => {
   return React.useSyncExternalStore(
@@ -22,9 +23,10 @@ export const useInstallMethod = () => {
 export const useInstallApp = () => {
   const dialogStore = useDialogStore()
   const method = useInstallMethod()
+  const isInstallable = method !== null && method !== 'installed'
 
   const install = async (surface: InstallSurface) => {
-    if (method === null || method === 'installed') {
+    if (!isInstallable) {
       return
     }
 
@@ -45,5 +47,16 @@ export const useInstallApp = () => {
     })
   }
 
-  return { method, install }
+  const preloadGuide = async () => {
+    if (isInstallable) {
+      await preloadDialog('install-app')
+    }
+  }
+
+  return {
+    method,
+    install,
+    preloadGuide,
+    installIntent: preloadOnIntent(preloadGuide)
+  }
 }

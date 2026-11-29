@@ -1,4 +1,3 @@
-import { CircleCheckBig } from 'lucide-react'
 import { z } from 'zod'
 import { formOptions } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
@@ -160,7 +159,6 @@ export const SignupForm = () => {
         />
         {signupMutation.isSuccess ? (
           <FormSuccessAlert
-            icon={CircleCheckBig}
             title={m.auth_signup_success_title()}
             description={m.auth_signup_success_description()}
           />

@@ -1,4 +1,3 @@
-import { CircleAlert } from 'lucide-react'
 import { z } from 'zod'
 import { formOptions } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
@@ -85,7 +84,6 @@ export const ResetPasswordForm = () => {
           />
           {resetPasswordMutation.isSuccess ? (
             <FormSuccessAlert
-              icon={CircleAlert}
               title={m.auth_reset_email_sent_title()}
               description={m.auth_reset_email_sent_description()}
             />

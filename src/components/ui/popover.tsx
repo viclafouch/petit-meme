@@ -1,7 +1,7 @@
 import React from 'react'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
-import { preloadOnIntent } from '~/components/ui/preload-on-intent'
+import { preloadOnIntent } from '~/helpers/preload-on-intent'
 import { lazyComponent } from '~/lib/lazy-component'
 import { cn } from '~/lib/utils'
 import type { PopoverPopupProps } from './popover-popup'

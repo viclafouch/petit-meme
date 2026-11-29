@@ -1,14 +1,14 @@
 import type { User } from 'better-auth'
-import { CircleAlert } from 'lucide-react'
 import { z } from 'zod'
 import { formOptions } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
-import type { WithDialog } from '~/@types/dialog'
+import type { DialogTriggerRender } from '~/@types/dialog'
 import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle
+  DialogTitle,
+  DialogTrigger
 } from '~/components/animate-ui/base/dialog'
 import { HiddenUsernameInput } from '~/components/form/credential-fields'
 import { FormErrorAlert, FormSuccessAlert } from '~/components/form/form-alerts'
@@ -121,7 +121,6 @@ const UpdatePasswordForm = ({ email }: UpdatePasswordFormProps) => {
                 <field.PasswordField
                   label={m.auth_new_password()}
                   kind="new"
-                  placeholder="*******"
                   name="password"
                 />
               )
@@ -151,7 +150,6 @@ const UpdatePasswordForm = ({ email }: UpdatePasswordFormProps) => {
           />
           {updatePasswordMutation.isSuccess ? (
             <FormSuccessAlert
-              icon={CircleAlert}
               title={m.auth_password_updated_title()}
               description={m.auth_password_updated_description()}
             />
@@ -162,15 +160,18 @@ const UpdatePasswordForm = ({ email }: UpdatePasswordFormProps) => {
   )
 }
 
-type UpdatePasswordDialogProps = WithDialog<{ user: User }>
+type UpdatePasswordDialogProps = {
+  user: User
+  trigger: DialogTriggerRender
+}
 
 export const UpdatePasswordDialog = ({
-  open,
-  onOpenChange,
-  user
+  user,
+  trigger
 }: UpdatePasswordDialogProps) => {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog>
+      <DialogTrigger render={trigger} />
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>{m.settings_change_password()}</DialogTitle>

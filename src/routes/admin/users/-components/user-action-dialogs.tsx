@@ -21,8 +21,7 @@ export const UserActionDialogs = ({
   return (
     <>
       <ConfirmAlertDialog
-        isOpen={userActions.activeDialog === 'ban'}
-        onClose={userActions.handleClose}
+        {...userActions.getDialogProps('ban')}
         title={`Bannir ${userName}`}
         description="Choisissez une raison pour le bannissement."
         actionLabel="Bannir"
@@ -51,32 +50,28 @@ export const UserActionDialogs = ({
         </Select>
       </ConfirmAlertDialog>
       <ConfirmAlertDialog
-        isOpen={userActions.activeDialog === 'unban'}
-        onClose={userActions.handleClose}
+        {...userActions.getDialogProps('unban')}
         title={`Débannir ${userName}`}
         description="L'utilisateur pourra de nouveau accéder à la plateforme."
         actionLabel="Débannir"
         onConfirm={userActions.handleConfirm}
       />
       <ConfirmAlertDialog
-        isOpen={userActions.activeDialog === 'delete'}
-        onClose={userActions.handleClose}
+        {...userActions.getDialogProps('delete')}
         title={`Supprimer ${userName}`}
         description="Cette action est irréversible. Toutes les données de l'utilisateur, y compris son activité, seront supprimées."
         actionLabel="Supprimer"
         onConfirm={userActions.handleConfirm}
       />
       <ConfirmAlertDialog
-        isOpen={userActions.activeDialog === 'grantPremium'}
-        onClose={userActions.handleClose}
+        {...userActions.getDialogProps('grantPremium')}
         title={`Offrir Premium à ${userName}`}
         description="Premium reste actif à vie, sans paiement, jusqu'à ce que vous le retiriez. Un email prévient l'utilisateur."
         actionLabel="Offrir Premium"
         onConfirm={userActions.handleConfirm}
       />
       <ConfirmAlertDialog
-        isOpen={userActions.activeDialog === 'revokePremium'}
-        onClose={userActions.handleClose}
+        {...userActions.getDialogProps('revokePremium')}
         title={`Retirer Premium à ${userName}`}
         description="L'utilisateur repasse sur le plan gratuit. Aucun email n'est envoyé."
         actionLabel="Retirer Premium"

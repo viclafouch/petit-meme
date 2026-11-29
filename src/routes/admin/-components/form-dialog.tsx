@@ -1,4 +1,5 @@
 import type React from 'react'
+import type { DialogTriggerRender } from '~/@types/dialog'
 import {
   Dialog,
   DialogContent,
@@ -15,7 +16,7 @@ type FormDialogProps = {
   description: string
   children: React.ReactNode
   isDescriptionHidden?: boolean
-  trigger?: React.ComponentProps<typeof DialogTrigger>['render']
+  trigger?: DialogTriggerRender
 }
 
 export const FormDialog = ({

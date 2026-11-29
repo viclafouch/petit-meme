@@ -14,11 +14,12 @@ import {
   Text
 } from 'react-email'
 import { getCurrentYear } from '~/helpers/date'
+import { buildUrl } from '~/lib/seo/url'
 import type { Locale } from '~/paraglide/runtime'
 import {
-  buildEmailUrl,
   CONTACT_EMAIL,
   LOGO_URL,
+  SITE_HOST,
   TAILWIND_CONFIG
 } from './constants'
 
@@ -59,7 +60,7 @@ export const EmailLayout = ({
           <Preview>{preview}</Preview>
           <Container className="mx-auto my-10 max-w-140 rounded-lg border border-solid border-brand-border px-6 py-8">
             <Section className="text-center">
-              <Link href={buildEmailUrl('/', locale)}>
+              <Link href={buildUrl('/', locale)}>
                 <Img
                   src={LOGO_URL}
                   width={LOGO_SIZE}
@@ -79,10 +80,10 @@ export const EmailLayout = ({
             </Text>
             <Text className="m-0 text-xs leading-5 text-brand-muted-dark">
               <Link
-                href={buildEmailUrl('/', locale)}
+                href={buildUrl('/', locale)}
                 className="text-brand-muted-dark underline"
               >
-                petit-meme.io
+                {SITE_HOST}
               </Link>
               {'  ·  '}
               <Link

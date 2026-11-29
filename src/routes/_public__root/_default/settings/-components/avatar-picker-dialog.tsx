@@ -1,11 +1,12 @@
 import React from 'react'
-import type { WithDialog } from '~/@types/dialog'
+import type { DialogTriggerRender } from '~/@types/dialog'
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
-  DialogTitle
+  DialogTitle,
+  DialogTrigger
 } from '~/components/animate-ui/base/dialog'
 import {
   RadioToggleGroup,
@@ -76,11 +77,13 @@ const AvatarTile = ({
   )
 }
 
-type AvatarPickerDialogProps = WithDialog<{ user: SessionUser }>
+type AvatarPickerDialogProps = {
+  user: SessionUser
+  trigger: DialogTriggerRender
+}
 
 export const AvatarPickerDialog = ({
-  open,
-  onOpenChange,
+  trigger,
   user
 }: AvatarPickerDialogProps) => {
   const updateAvatarMutation = useUpdateAvatar()
@@ -99,7 +102,8 @@ export const AvatarPickerDialog = ({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog>
+      <DialogTrigger render={trigger} />
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>{m.settings_avatar_change()}</DialogTitle>

@@ -17,6 +17,7 @@ import {
 } from '~/components/meme/meme-sheet'
 import { useCloseWhenDialogOpens } from '~/components/meme/use-close-when-dialog-opens'
 import { useIsPremium } from '~/components/premium/use-is-premium'
+import { studioSheetIntent } from '~/components/studio/lazy-studio-sheet'
 import {
   Drawer,
   DrawerClose,
@@ -131,6 +132,7 @@ export const MemeActionsSheet = ({
                 runAfterClose(bookmark.toggle)
                 setIsOpen(false)
               }}
+              {...bookmark.toggleIntent}
             >
               <BookmarkStar
                 isActive={bookmark.isBookmarked}
@@ -143,6 +145,7 @@ export const MemeActionsSheet = ({
               onClick={() => {
                 runAfterClose(onStudioOpen)
               }}
+              {...studioSheetIntent}
             >
               <Clapperboard />
               {m.meme_open_studio()}

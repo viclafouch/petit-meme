@@ -5,6 +5,7 @@ import * as motion from 'motion/react-m'
 import { Link } from '@tanstack/react-router'
 import { useSelector } from '@tanstack/react-store'
 import { Button } from '~/components/ui/button'
+import { DialogContent } from '~/components/ui/dialog'
 import { CONSENT_BANNER_DELAY_MS } from '~/constants/cookie'
 import { useIsMobile } from '~/hooks/use-is-mobile'
 import { useTimeout } from '~/hooks/use-timeout'
@@ -155,6 +156,7 @@ export const CookieBanner = () => {
                 <Button
                   variant="outline"
                   onClick={openSettings}
+                  {...DialogContent.intent}
                   className="flex-1 rounded-none sm:rounded-bl-banner border-x-0 border-b-0 text-muted-foreground shadow-none hover:text-foreground"
                 >
                   {m.cookie_customize()}

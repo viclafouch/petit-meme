@@ -1,78 +1,78 @@
 import React from 'react'
 import { createStoreContext, type Store } from '@tanstack/react-store'
 import type { WithDialog } from '~/@types/dialog'
+import { preloadOnIntent } from '~/helpers/preload-on-intent'
+import { lazyComponent } from '~/lib/lazy-component'
 
-type DialogEntry = {
-  component: React.ExoticComponent<never>
+const preloadDialogPopup = async () => {
+  const { DialogContent } = await import('~/components/animate-ui/base/dialog')
+
+  return DialogContent.preload()
+}
+
+const lazyDialog = <TProps extends object>(
+  loadDialog: () => Promise<React.ComponentType<TProps>>
+) => {
+  return lazyComponent(async () => {
+    const [Dialog] = await Promise.all([loadDialog(), preloadDialogPopup()])
+
+    return Dialog
+  })
 }
 
 const DIALOGS = {
-  auth: {
-    component: React.lazy(async () => {
-      const { AuthDialog } = await import('~/components/auth/auth-dialog')
+  auth: lazyDialog(async () => {
+    const { AuthDialog } = await import('~/components/auth/auth-dialog')
 
-      return { default: AuthDialog }
-    })
-  },
-  'install-app': {
-    component: React.lazy(async () => {
-      const { InstallAppDialog } =
-        await import('~/components/install/install-app-dialog')
+    return AuthDialog
+  }),
+  'install-app': lazyDialog(async () => {
+    const { InstallAppDialog } =
+      await import('~/components/install/install-app-dialog')
 
-      return { default: InstallAppDialog }
-    })
-  },
-  'audio-upsell': {
-    component: React.lazy(async () => {
-      const { AudioUpsellDialog } =
-        await import('~/components/premium/audio-upsell-dialog')
+    return InstallAppDialog
+  }),
+  'audio-upsell': lazyDialog(async () => {
+    const { AudioUpsellDialog } =
+      await import('~/components/premium/audio-upsell-dialog')
 
-      return { default: AudioUpsellDialog }
-    })
-  },
-  'ai-search-upsell': {
-    component: React.lazy(async () => {
-      const { AiSearchUpsellDialog } =
-        await import('~/components/premium/ai-search-upsell-dialog')
+    return AudioUpsellDialog
+  }),
+  'ai-search-upsell': lazyDialog(async () => {
+    const { AiSearchUpsellDialog } =
+      await import('~/components/premium/ai-search-upsell-dialog')
 
-      return { default: AiSearchUpsellDialog }
-    })
-  },
-  'studio-upsell': {
-    component: React.lazy(async () => {
-      const { StudioUpsellDialog } =
-        await import('~/components/premium/studio-upsell-dialog')
+    return AiSearchUpsellDialog
+  }),
+  'studio-upsell': lazyDialog(async () => {
+    const { StudioUpsellDialog } =
+      await import('~/components/premium/studio-upsell-dialog')
 
-      return { default: StudioUpsellDialog }
-    })
-  },
-  'bookmark-upsell': {
-    component: React.lazy(async () => {
-      const { BookmarkUpsellDialog } =
-        await import('~/components/premium/bookmark-upsell-dialog')
+    return StudioUpsellDialog
+  }),
+  'bookmark-upsell': lazyDialog(async () => {
+    const { BookmarkUpsellDialog } =
+      await import('~/components/premium/bookmark-upsell-dialog')
 
-      return { default: BookmarkUpsellDialog }
-    })
-  },
-  'premium-reminder': {
-    component: React.lazy(async () => {
-      const { PremiumReminderDialog } =
-        await import('~/components/premium/premium-reminder-dialog')
+    return BookmarkUpsellDialog
+  }),
+  'premium-reminder': lazyDialog(async () => {
+    const { PremiumReminderDialog } =
+      await import('~/components/premium/premium-reminder-dialog')
 
-      return { default: PremiumReminderDialog }
-    })
-  }
-} as const satisfies Record<string, DialogEntry>
+    return PremiumReminderDialog
+  })
+}
 
 type Dialogs = typeof DIALOGS
 
-type DialogKey = keyof Dialogs
+export type DialogKey = keyof Dialogs
 
 type DefaultDialogProps = keyof WithDialog
 
 type DialogPropsMap = {
   [TKey in DialogKey]: Omit<
-    React.ComponentProps<Dialogs[TKey]['component']>,
+    React.ComponentProps<Dialogs[TKey]>,
     DefaultDialogProps
   >
 }
@@ -86,14 +86,36 @@ type DialogComponentMap = {
   [TKey in DialogKey]: React.ComponentType<WithDialog<DialogPropsMap[TKey]>>
 }
 
-const DIALOG_COMPONENTS: DialogComponentMap = {
-  auth: DIALOGS.auth.component,
-  'install-app': DIALOGS['install-app'].component,
-  'audio-upsell': DIALOGS['audio-upsell'].component,
-  'ai-search-upsell': DIALOGS['ai-search-upsell'].component,
-  'studio-upsell': DIALOGS['studio-upsell'].component,
-  'bookmark-upsell': DIALOGS['bookmark-upsell'].component,
-  'premium-reminder': DIALOGS['premium-reminder'].component
+const DIALOG_COMPONENTS: DialogComponentMap = DIALOGS
+
+type GateDialogParams<TUpsellDialog extends DialogKey> = {
+  isSignedIn: boolean
+  isCapReached: boolean
+  upsellDialog: TUpsellDialog
+}
+
+export const resolveGateDialog = <TUpsellDialog extends DialogKey>({
+  isSignedIn,
+  isCapReached,
+  upsellDialog
+}: GateDialogParams<TUpsellDialog>) => {
+  if (!isSignedIn) {
+    return 'auth'
+  }
+
+  return isCapReached ? upsellDialog : null
+}
+
+export const preloadDialog = async (name: DialogKey) => {
+  await DIALOGS[name].preload()
+}
+
+export const dialogIntent = (name: DialogKey | null) => {
+  return preloadOnIntent(async () => {
+    if (name !== null) {
+      await preloadDialog(name)
+    }
+  })
 }
 
 type RenderDialog = (dialogState: WithDialog) => React.ReactNode

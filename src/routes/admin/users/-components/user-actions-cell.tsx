@@ -1,4 +1,5 @@
 import { getRouteApi } from '@tanstack/react-router'
+import { AlertDialogContent } from '~/components/ui/alert-dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -43,6 +44,7 @@ export const UserActionsCell = ({ user }: UserActionsCellProps) => {
               onClick={() => {
                 userActions.openDialog('unban')
               }}
+              {...AlertDialogContent.intent}
             >
               Débannir
             </DropdownMenuItem>
@@ -53,6 +55,7 @@ export const UserActionsCell = ({ user }: UserActionsCellProps) => {
               onClick={() => {
                 userActions.openDialog('ban')
               }}
+              {...AlertDialogContent.intent}
             >
               Bannir
             </DropdownMenuItem>
@@ -63,6 +66,7 @@ export const UserActionsCell = ({ user }: UserActionsCellProps) => {
               onClick={() => {
                 userActions.openDialog('delete')
               }}
+              {...AlertDialogContent.intent}
             >
               Supprimer
             </DropdownMenuItem>

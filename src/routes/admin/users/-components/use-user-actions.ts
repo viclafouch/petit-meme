@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { BAN_REASONS, type BanReason } from '~/constants/ban'
 import { getPremiumStatus, type SubscriptionInfo } from '~/helpers/premium'
 import { matchIsPremiumGranted } from '~/helpers/role'
+import { useActiveDialog } from '~/hooks/use-active-dialog'
 import { captureWithFeature, type SentryFeature } from '~/lib/sentry'
 import { toastPromise } from '~/lib/toast'
 import {
@@ -124,14 +125,10 @@ type UseUserActionsParams = {
 }
 
 export const useUserActions = ({ userId, onDeleted }: UseUserActionsParams) => {
-  const [activeDialog, setActiveDialog] =
-    React.useState<UserActionDialog | null>(null)
+  const { activeDialog, openDialog, closeDialog, getDialogProps } =
+    useActiveDialog<UserActionDialog>()
   const [banReason, setBanReason] = React.useState<BanReason>(BAN_REASONS[0])
   const queryClient = useQueryClient()
-
-  const handleClose = () => {
-    setActiveDialog(null)
-  }
 
   const userActionMutation = useMutation({
     mutationFn: (dialog: UserActionDialog) => {
@@ -142,7 +139,7 @@ export const useUserActions = ({ userId, onDeleted }: UseUserActionsParams) => {
       })
     },
     onSuccess: (_result, dialog) => {
-      handleClose()
+      closeDialog()
       const usersListInvalidation = queryClient.invalidateQueries({
         queryKey: listAdminUsersQueryOpts.all
       })
@@ -166,10 +163,6 @@ export const useUserActions = ({ userId, onDeleted }: UseUserActionsParams) => {
     }
   })
 
-  const openDialog = (dialog: UserActionDialog) => {
-    setActiveDialog(dialog)
-  }
-
   const handleConfirm = () => {
     if (activeDialog !== null) {
       userActionMutation.mutate(activeDialog)
@@ -181,7 +174,7 @@ export const useUserActions = ({ userId, onDeleted }: UseUserActionsParams) => {
     banReason,
     setBanReason,
     openDialog,
-    handleClose,
+    getDialogProps,
     handleConfirm,
     isPending: userActionMutation.isPending
   }

@@ -1,14 +1,13 @@
 import type { Stripe } from 'stripe'
 import { USER_EMAIL_RECIPIENT_SELECT } from '~/constants/user'
 import { prismaClient } from '~/db/client.server'
-import { ActivityEventType } from '~/db/generated/prisma/enums'
+import { ActivityEventType, type UserLocale } from '~/db/generated/prisma/enums'
 import { CONTACT_EMAIL } from '~/emails/constants'
 import { PaymentFailedEmail } from '~/emails/payment-failed-email'
 import { PaymentReceivedEmail } from '~/emails/payment-received-email'
 import { emailSubjects } from '~/emails/subjects'
 import { SubscriptionConfirmedEmail } from '~/emails/subscription-confirmed-email'
 import { SubscriptionEndedEmail } from '~/emails/subscription-ended-email'
-import { serverEnv } from '~/env/server.server'
 import { formatCentsToEuros } from '~/helpers/number'
 import {
   formatPaymentAmount,
@@ -23,6 +22,7 @@ import {
 import { buildSubscriptionHistory } from '~/helpers/subscription-history'
 import { stripeLogger } from '~/lib/logger'
 import { captureWithFeature } from '~/lib/sentry'
+import { buildUrl } from '~/lib/seo/url'
 import { recordActivityEvent } from '~/server/activity/activity.server'
 import { sendEmailInBackground } from '~/server/platforms/resend.server'
 import {
@@ -66,10 +66,13 @@ const findEmailRecipient = (userId: string) => {
   })
 }
 
-const createBillingPortalUrl = async (customerId: string) => {
+const createBillingPortalUrl = async (
+  customerId: string,
+  locale: UserLocale
+) => {
   const portalSession = await getStripeClient().billingPortal.sessions.create({
     customer: customerId,
-    return_url: `${serverEnv.VITE_SITE_URL}/settings`
+    return_url: buildUrl('/settings', locale)
   })
 
   return portalSession.url
@@ -109,17 +112,18 @@ export const notifyPaymentFailed = async (event: PaymentFailedEvent) => {
     return
   }
 
-  const billingPortalUrl = await createBillingPortalUrl(customerId).catch(
-    (error: unknown) => {
-      captureWithFeature(error, 'stripe-billing-portal')
-      stripeLogger.error(
-        { error, customerId, eventId: event.id },
-        'Failed to create billing portal session'
-      )
+  const billingPortalUrl = await createBillingPortalUrl(
+    customerId,
+    user.locale
+  ).catch((error: unknown) => {
+    captureWithFeature(error, 'stripe-billing-portal')
+    stripeLogger.error(
+      { error, customerId, eventId: event.id },
+      'Failed to create billing portal session'
+    )
 
-      return null
-    }
-  )
+    return null
+  })
 
   if (billingPortalUrl === null) {
     return

@@ -22,7 +22,8 @@ import { StatsSection } from './stats-section'
 
 export const PricingPage = () => {
   const { user } = useRouteContext({ from: '__root__' })
-  const { goToBillingPortal, checkoutPremium } = useStripeCheckout()
+  const { goToBillingPortal, checkoutPremium, signInIntent } =
+    useStripeCheckout()
 
   const [billingPeriod, setBillingPeriod] =
     React.useState<BillingPeriod>('monthly')
@@ -58,6 +59,7 @@ export const PricingPage = () => {
           onChangePlan={() => {
             void goToBillingPortal()
           }}
+          changePlanIntent={signInIntent}
           isActive={isOnFreePlan}
           activeLabel={m.pricing_active()}
           className="order-last sm:order-0"
@@ -68,6 +70,7 @@ export const PricingPage = () => {
           onChangePlan={() => {
             void checkoutPremium(billingPeriod)
           }}
+          changePlanIntent={signInIntent}
           isActive={hasPremiumSubscription || isPremiumGranted}
           activeLabel={
             hasPremiumSubscription

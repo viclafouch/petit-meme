@@ -23,6 +23,7 @@ export const ToggleBookmarkButton = ({
         event.preventDefault()
         bookmark.toggle()
       }}
+      {...bookmark.toggleIntent}
       aria-label={m.meme_add_bookmark()}
       aria-pressed={bookmark.isBookmarked}
     >

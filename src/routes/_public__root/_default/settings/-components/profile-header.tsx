@@ -17,46 +17,42 @@ type ProfileHeaderProps = {
 }
 
 export const ProfileHeader = ({ user }: ProfileHeaderProps) => {
-  const [isAvatarPickerOpened, setIsAvatarPickerOpened] = React.useState(false)
   const isPremium = useIsPremium()
 
   return (
     <Card>
-      <AvatarPickerDialog
-        open={isAvatarPickerOpened}
-        onOpenChange={setIsAvatarPickerOpened}
-        user={user}
-      />
       <CardContent className="p-6">
         <div className="flex flex-col items-start gap-6 md:flex-row md:items-center">
-          <button
-            type="button"
-            aria-label={m.settings_avatar_change()}
-            className={cn(
-              'group relative cursor-pointer rounded-full',
-              FOCUS_VISIBLE_RING_CLASS_NAME
-            )}
-            onClick={() => {
-              setIsAvatarPickerOpened(true)
-            }}
-          >
-            <UserAvatar
-              name={user.name}
-              image={user.image}
-              email={user.email}
-              size="xl"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 rounded-full bg-black/50 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-            />
-            <span
-              aria-hidden="true"
-              className="border-card bg-primary text-primary-foreground absolute right-0 bottom-0 flex size-8 items-center justify-center rounded-full border-2"
-            >
-              <Pencil className="size-4" />
-            </span>
-          </button>
+          <AvatarPickerDialog
+            user={user}
+            trigger={
+              <button
+                type="button"
+                aria-label={m.settings_avatar_change()}
+                className={cn(
+                  'group relative cursor-pointer rounded-full',
+                  FOCUS_VISIBLE_RING_CLASS_NAME
+                )}
+              >
+                <UserAvatar
+                  name={user.name}
+                  image={user.image}
+                  email={user.email}
+                  size="xl"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full bg-black/50 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                />
+                <span
+                  aria-hidden="true"
+                  className="border-card bg-primary text-primary-foreground absolute right-0 bottom-0 flex size-8 items-center justify-center rounded-full border-2"
+                >
+                  <Pencil className="size-4" />
+                </span>
+              </button>
+            }
+          />
           <div className="flex-1 space-y-2">
             <div className="flex flex-col gap-2 md:flex-row md:items-center">
               <h1 className="text-2xl font-bold">{user.name}</h1>

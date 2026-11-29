@@ -1,7 +1,7 @@
 import React from 'react'
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog'
 import { mergeProps } from '@base-ui/react/merge-props'
-import { preloadOnIntent } from '~/components/ui/preload-on-intent'
+import { preloadOnIntent } from '~/helpers/preload-on-intent'
 import { lazyComponent } from '~/lib/lazy-component'
 import { cn } from '~/lib/utils'
 import type { SheetPopupProps } from './sheet-popup'

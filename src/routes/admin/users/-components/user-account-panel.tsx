@@ -8,6 +8,7 @@ import {
   Trash
 } from 'lucide-react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
+import { AlertDialogContent } from '~/components/ui/alert-dialog'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { buttonVariants } from '~/components/ui/button-variants'
@@ -231,6 +232,7 @@ export const UserAccountPanel = ({
               onClick={() => {
                 userActions.openDialog('grantPremium')
               }}
+              {...AlertDialogContent.intent}
             >
               <Gift />
               Offrir Premium
@@ -244,6 +246,7 @@ export const UserAccountPanel = ({
               onClick={() => {
                 userActions.openDialog('revokePremium')
               }}
+              {...AlertDialogContent.intent}
             >
               <CircleSlash />
               Retirer Premium
@@ -265,6 +268,7 @@ export const UserAccountPanel = ({
                   onClick={() => {
                     userActions.openDialog('unban')
                   }}
+                  {...AlertDialogContent.intent}
                 >
                   <ShieldCheck />
                   Débannir
@@ -277,6 +281,7 @@ export const UserAccountPanel = ({
                   onClick={() => {
                     userActions.openDialog('ban')
                   }}
+                  {...AlertDialogContent.intent}
                 >
                   <Ban />
                   Bannir
@@ -289,6 +294,7 @@ export const UserAccountPanel = ({
                   onClick={() => {
                     userActions.openDialog('delete')
                   }}
+                  {...AlertDialogContent.intent}
                 >
                   <Trash />
                   Supprimer

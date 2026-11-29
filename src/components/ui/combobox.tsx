@@ -3,10 +3,11 @@ import { CheckIcon, XIcon } from 'lucide-react'
 import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { Button } from '~/components/ui/button'
-import { preloadOnIntent } from '~/components/ui/preload-on-intent'
+import { preloadOnIntent } from '~/helpers/preload-on-intent'
 import { lazyComponent } from '~/lib/lazy-component'
 import { cn } from '~/lib/utils'
 import type { ComboboxPopupProps } from './combobox-popup'
+import { FIELD_GROUP_INVALID_CLASS } from './control-classes'
 
 const LazyComboboxPopup = lazyComponent(async () => {
   const { ComboboxPopup } = await import('./combobox-popup')
@@ -98,7 +99,8 @@ const ComboboxChips = ({ className, ...props }: ComboboxChipsProps) => {
     <ComboboxPrimitive.Chips
       data-slot="combobox-chips"
       className={cn(
-        'flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input bg-transparent bg-clip-padding px-2.5 py-1.5 text-sm shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1.5 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40',
+        'flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-input bg-transparent bg-clip-padding px-2.5 py-1.5 text-sm shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-data-[slot=combobox-chip]:px-1.5 dark:bg-input/30',
+        FIELD_GROUP_INVALID_CLASS,
         className
       )}
       {...props}

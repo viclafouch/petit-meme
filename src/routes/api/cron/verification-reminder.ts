@@ -7,6 +7,7 @@ import { emailSubjects } from '~/emails/subjects'
 import { VerificationReminderEmail } from '~/emails/verification-reminder-email'
 import { serverEnv } from '~/env/server.server'
 import { cronLogger } from '~/lib/logger'
+import { buildUrl } from '~/lib/seo/url'
 import { createEmailVerificationPath } from '~/server/auth/email-verification.server'
 import { buildCronHandler } from '~/server/http/cron-handler.server'
 import { sendEmail } from '~/server/platforms/resend.server'
@@ -28,7 +29,7 @@ const sendReminderToUser = async (user: {
     expiresInSeconds: TOKEN_EXPIRY_IN_SECONDS,
     locale: user.locale
   })
-  const verificationUrl = `${serverEnv.VITE_SITE_URL}${verificationPath}`
+  const verificationUrl = buildUrl(verificationPath)
   const isSent = await sendEmail({
     to: user.email,
     subject: emailSubjects[user.locale].verificationReminder,

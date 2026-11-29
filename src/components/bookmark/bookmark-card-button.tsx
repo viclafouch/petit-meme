@@ -34,6 +34,7 @@ export const BookmarkCardButton = ({
       onClick={() => {
         bookmark.toggle()
       }}
+      {...bookmark.toggleIntent}
     >
       <BookmarkStar isActive={bookmark.isBookmarked} />
     </button>

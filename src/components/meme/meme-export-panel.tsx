@@ -41,6 +41,7 @@ import { buildUrl } from '~/lib/seo/url'
 import { m } from '~/paraglide/messages'
 import { getLocale } from '~/paraglide/runtime'
 import { recordMemeExport } from '~/server/meme/meme.functions'
+import { dialogIntent } from '~/stores/dialog.store'
 
 const FORMAT_ROW_HOVER_ICONS = {
   mp4: Clapperboard,
@@ -112,6 +113,7 @@ const FormatRows = ({ mode, isPending, onSelect }: FormatRowsProps) => {
             onClick={() => {
               onSelect(format)
             }}
+            {...dialogIntent(isLocked ? 'audio-upsell' : null)}
           >
             <span className={FORMAT_ROW_ICON_CLASS_NAME}>
               <FormatIcon

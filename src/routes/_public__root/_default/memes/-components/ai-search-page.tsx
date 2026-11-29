@@ -37,7 +37,11 @@ import {
 import { AiSearchStages } from '~/routes/_public__root/_default/memes/-components/ai-search-stages'
 import { useAiSearchStages } from '~/routes/_public__root/_default/memes/-components/use-ai-search-stages'
 import { searchMemesWithAi } from '~/server/ai-search/ai-search.functions'
-import { useDialogStore } from '~/stores/dialog.store'
+import {
+  dialogIntent,
+  resolveGateDialog,
+  useDialogStore
+} from '~/stores/dialog.store'
 
 type AiSearchResult = Awaited<ReturnType<typeof searchMemesWithAi>>
 
@@ -116,6 +120,12 @@ export const AiSearchPage = () => {
     searchStagesResetRef.current = searchStages.reset
   }, [searchStages.reset])
 
+  const blockingDialog = resolveGateDialog({
+    isSignedIn: Boolean(user),
+    isCapReached: quotaQuery.data?.isReached === true,
+    upsellDialog: 'ai-search-upsell'
+  })
+
   const form = useAppForm({
     defaultValues: { prompt: latestSearch?.variables?.prompt ?? '' },
     onSubmit: ({ value }) => {
@@ -125,14 +135,14 @@ export const AiSearchPage = () => {
         return
       }
 
-      if (!user) {
+      if (blockingDialog === 'auth') {
         sessionStorage.setItem(AI_SEARCH_PROMPT_STORAGE_KEY, trimmed)
         dialogStore.actions.showDialog('auth')
 
         return
       }
 
-      if (quotaQuery.data?.isReached) {
+      if (blockingDialog === 'ai-search-upsell') {
         snoozePremiumReminder()
         dialogStore.actions.showDialog('ai-search-upsell')
 
@@ -166,6 +176,7 @@ export const AiSearchPage = () => {
             event.preventDefault()
             void form.handleSubmit()
           }}
+          {...dialogIntent(blockingDialog)}
           className="mx-auto flex w-full max-w-2xl flex-col gap-y-2"
         >
           <form.Field

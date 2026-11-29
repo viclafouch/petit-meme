@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import { createServerFn } from '@tanstack/react-start'
+import type { LegalPageSlug } from '~/constants/legal'
+import { buildLegalPagePathname } from '~/helpers/pathname'
 import { buildPageSeo } from '~/lib/seo/meta'
 import { getBreadcrumbJsonLd } from '~/lib/seo/page-json-ld'
 import { m } from '~/paraglide/messages'
@@ -60,9 +62,7 @@ const LEGAL_PAGES = {
       }
     }
   }
-} as const satisfies Record<string, LegalPageEntry>
-
-type LegalPageSlug = keyof typeof LEGAL_PAGES
+} as const satisfies Record<LegalPageSlug, LegalPageEntry>
 
 const matchIsLegalPageSlug = (value: unknown): value is LegalPageSlug => {
   return typeof value === 'string' && Object.hasOwn(LEGAL_PAGES, value)
@@ -86,7 +86,10 @@ export const loadLegalPage = async (page: LegalPageSlug) => {
   return {
     markdown: await getLegalMarkdown({ data: { page } }),
     jsonLd: getBreadcrumbJsonLd([
-      { name: LEGAL_PAGES[page].title(), pathname: `/${page}` }
+      {
+        name: LEGAL_PAGES[page].title(),
+        pathname: buildLegalPagePathname(page)
+      }
     ])
   }
 }
@@ -96,6 +99,6 @@ export const buildLegalPageHead = (page: LegalPageSlug) => {
     ogType: 'legal',
     title: LEGAL_PAGES[page].title(),
     description: LEGAL_PAGES[page].description(),
-    pathname: `/${page}`
+    pathname: buildLegalPagePathname(page)
   })
 }

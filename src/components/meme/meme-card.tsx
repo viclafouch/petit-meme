@@ -15,6 +15,7 @@ import { MemeHighlightedTitle } from '~/components/meme/meme-highlighted-title'
 import { MemeLanguageBadge } from '~/components/meme/meme-language-badge'
 import { useCloseWhenDialogOpens } from '~/components/meme/use-close-when-dialog-opens'
 import { useMemeExports } from '~/components/meme/use-meme-export'
+import { studioSheetIntent } from '~/components/studio/lazy-studio-sheet'
 import { useOpenStudioSheet } from '~/components/studio/use-studio-history'
 import {
   DropdownMenu,
@@ -166,7 +167,7 @@ const MemeCardMenu = ({
           }}
         />
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={handleOpenStudio}>
+        <DropdownMenuItem onClick={handleOpenStudio} {...studioSheetIntent}>
           <Clapperboard />
           {m.meme_open_studio()}
         </DropdownMenuItem>
@@ -175,6 +176,7 @@ const MemeCardMenu = ({
           onClick={() => {
             bookmark.toggle()
           }}
+          {...bookmark.toggleIntent}
         >
           <BookmarkStar isActive={bookmark.isBookmarked} />
           {bookmark.label}

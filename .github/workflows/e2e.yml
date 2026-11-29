@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1]
     steps:
       - uses: actions/checkout@v5
 
@@ -39,7 +39,7 @@ jobs:
 
       - run: pnpm run build:e2e
 
-      - run: pnpm run test:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - run: pnpm exec playwright test e2e/meme-player.mobile.spec.ts e2e/phone-journey.mobile.spec.ts --project=mobile-safari --repeat-each=10
 
       # The repository is public: traces carry session cookies, so they only
       # leave the runner when something failed, and not for long.

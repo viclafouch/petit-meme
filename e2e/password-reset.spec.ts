@@ -37,10 +37,16 @@ test.describe('the password reset', () => {
       await page.getByRole('button', { name: m.common_confirm() }).click()
     }, page.getByText(m.auth_reset_email_sent_title()))
 
-    await page.goto(`/password/create-new?token=${await readResetToken()}`)
+    const createNewPasswordPathname = `/password/create-new?token=${await readResetToken()}`
+
+    await page.goto(createNewPasswordPathname)
 
     await repeatUntilRequested(
       async () => {
+        if (!page.url().endsWith(createNewPasswordPathname)) {
+          await page.goto(createNewPasswordPathname)
+        }
+
         await page
           .getByLabel(m.common_password(), { exact: true })
           .fill(NEW_PASSWORD)

@@ -1,6 +1,11 @@
 {
   "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules", ".tanstack", "src/service-worker"],
+  "exclude": [
+    "node_modules",
+    ".tanstack",
+    "src/service-worker",
+    "e2e/emulators/bunny/fixture/files"
+  ],
   "compilerOptions": {
     "strict": true,
     "esModuleInterop": true,

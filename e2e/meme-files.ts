@@ -6,7 +6,7 @@ import { ORIGINAL_ACCESS_HEADER } from '~/constants/bunny'
 import { FIVE_MINUTES_IN_SECONDS, SECOND } from '~/constants/time'
 import { signVideoFileUrl } from '~/server/platforms/bunny-token.server'
 import {
-  E2E_BUNNY_HOSTNAME,
+  E2E_BUNNY_ORIGIN,
   E2E_BUNNY_ORIGINAL_ACCESS_KEY,
   E2E_BUNNY_TOKEN_AUTH_KEY,
   E2E_VIDEO_BUNNY_ID
@@ -20,7 +20,7 @@ const hashBytes = (bytes: Uint8Array) => {
 
 const fetchOriginalVideoDigest = async () => {
   const url = await signVideoFileUrl({
-    hostname: E2E_BUNNY_HOSTNAME,
+    origin: E2E_BUNNY_ORIGIN,
     videoId: E2E_VIDEO_BUNNY_ID,
     file: 'original',
     securityKey: E2E_BUNNY_TOKEN_AUTH_KEY,

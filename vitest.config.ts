@@ -12,8 +12,10 @@ export default defineConfig({
     ],
     env: {
       VITE_SITE_URL: 'https://www.petit-meme.io',
-      VITE_BUNNY_HOSTNAME: 'cdn-test.petit-meme.io',
-      VITE_BUNNY_IMAGES_HOSTNAME: 'images-test.petit-meme.io'
+      BUNNY_STREAM_API_ORIGIN: 'https://video.bunnycdn.com',
+      BUNNY_STORAGE_API_ORIGIN: 'https://storage.bunnycdn.com',
+      VITE_BUNNY_ORIGIN: 'https://cdn-test.petit-meme.io',
+      VITE_BUNNY_IMAGES_ORIGIN: 'https://images-test.petit-meme.io'
     },
     pool: 'threads',
     isolate: false,

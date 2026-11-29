@@ -11,8 +11,8 @@ import {
 } from '~/server/platforms/bunny-token.server'
 
 export type BunnyZone = {
-  hostname: string
-  imagesHostname: string
+  origin: string
+  imagesOrigin: string
   videoId: string
   tokenAuthKey: string
   originalAccessKey: string
@@ -43,11 +43,11 @@ const EXPECTED_STATUSES = {
 } as const satisfies Record<ZoneExpectation, readonly number[]>
 
 const buildZoneUrl = (zone: BunnyZone, file: string) => {
-  return `https://${zone.hostname}/${zone.videoId}/${file}`
+  return `${zone.origin}/${zone.videoId}/${file}`
 }
 
 const buildImagesZoneUrl = (zone: BunnyZone, file: string) => {
-  return `https://${zone.imagesHostname}/${zone.videoId}/${file}`
+  return `${zone.imagesOrigin}/${zone.videoId}/${file}`
 }
 
 const getExpiresAt = () => {
@@ -56,7 +56,7 @@ const getExpiresAt = () => {
 
 const signPlaybackUrl = (zone: BunnyZone, file: string) => {
   return signVideoPlaybackUrl({
-    hostname: zone.hostname,
+    origin: zone.origin,
     videoId: zone.videoId,
     file,
     securityKey: zone.tokenAuthKey,
@@ -66,7 +66,7 @@ const signPlaybackUrl = (zone: BunnyZone, file: string) => {
 
 const signFileUrl = (zone: BunnyZone, file: string) => {
   return signVideoFileUrl({
-    hostname: zone.hostname,
+    origin: zone.origin,
     videoId: zone.videoId,
     file,
     securityKey: zone.tokenAuthKey,

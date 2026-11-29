@@ -1,6 +1,12 @@
 import type { z } from 'zod'
 
-const TOOLING_KEYS = new Set(['TZ', 'DIRECT_URL', 'PORT', 'E2E_VIDEO_BUNNY_ID'])
+const TOOLING_KEYS = new Set([
+  'TZ',
+  'DIRECT_URL',
+  'PORT',
+  'CHECKPOINT_DISABLE',
+  'E2E_VIDEO_BUNNY_ID'
+])
 
 const VERCEL_SYSTEM_KEY = /^VERCEL(?:_|$)/u
 

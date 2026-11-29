@@ -1,8 +1,11 @@
 import { defineConfig, devices } from '@playwright/test'
+// oxlint-disable-next-line import/no-unassigned-import -- the network guard installs itself on import, in the runner and in every worker that loads this config
+import './e2e/network-guard'
+import { OUTSIDE_SERVICES_READY } from './e2e/emulators/emulator'
 import { E2E_BASE_URL, IS_CI } from './e2e/env'
 
-const FAKE_ANTHROPIC_PORT = '3101'
-const FAKE_ANTHROPIC_URL = `http://127.0.0.1:${FAKE_ANTHROPIC_PORT}`
+const START_OUTSIDE_SERVICES =
+  'pnpm exec vite-node --config e2e/emulators/vite.config.ts e2e/emulators/index.ts'
 
 const APP_READINESS_URL = new URL('/health', E2E_BASE_URL).href
 
@@ -27,17 +30,15 @@ export default defineConfig({
   },
   webServer: [
     {
-      name: 'Fake Anthropic',
-      command: `node e2e/fake-anthropic.ts --port ${FAKE_ANTHROPIC_PORT}`,
-      url: FAKE_ANTHROPIC_URL
+      name: 'Outside services',
+      command: START_OUTSIDE_SERVICES,
+      wait: { stdout: new RegExp(OUTSIDE_SERVICES_READY, 'u') },
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 }
     },
     {
       name: 'App',
-      command: IS_CI
-        ? START_SERVER
-        : `pnpm run prisma:migrate:e2e && pnpm run build:e2e && ${START_SERVER}`,
+      command: IS_CI ? START_SERVER : `pnpm run build:e2e && ${START_SERVER}`,
       url: APP_READINESS_URL,
-      env: { ANTHROPIC_BASE_URL: FAKE_ANTHROPIC_URL },
       timeout: 300_000,
       gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 }
     }

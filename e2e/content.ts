@@ -13,11 +13,15 @@ import {
   VISIBLE_CONTENT_LOCALES
 } from '~/helpers/i18n-content'
 import type { Locale } from '~/paraglide/runtime'
+import { FIXTURE_VIDEO } from './emulators/bunny/fixture/video'
 import { E2E_VIDEO_BUNNY_ID } from './env'
 import { E2E_ENGLISH_LOCALE } from './locales'
 
-export const E2E_VIDEO_DURATION = 6
-export const E2E_VIDEO_DIMENSIONS = { width: 600, height: 710 } as const
+export const E2E_VIDEO_DURATION = FIXTURE_VIDEO.duration
+export const E2E_VIDEO_DIMENSIONS = {
+  width: FIXTURE_VIDEO.width,
+  height: FIXTURE_VIDEO.height
+} as const
 
 export type E2eCategory = {
   id: Category['id']

@@ -11,6 +11,7 @@ import { COOKIE_ALGOLIA_USER_TOKEN_KEY } from '~/constants/cookie'
 import { type MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
 import { serverEnv } from '~/env/server.server'
 import { contentLocalesWithUniversal } from '~/helpers/i18n-content'
+import { withAlgoliaOrigin } from '~/helpers/service-origin'
 import { matchIsAnalyticsConsentGiven } from '~/lib/cookie-consent'
 import { algoliaLogger } from '~/lib/logger'
 import type { Locale } from '~/paraglide/runtime'
@@ -41,7 +42,10 @@ export const getAlgoliaSearchClient = () => {
   algoliaSearchClient ??= searchClient(
     serverEnv.VITE_ALGOLIA_APP_ID,
     serverEnv.ALGOLIA_SEARCH_KEY,
-    ALGOLIA_FAIL_FAST_ON_RATE_LIMIT
+    withAlgoliaOrigin(
+      ALGOLIA_FAIL_FAST_ON_RATE_LIMIT,
+      serverEnv.VITE_ALGOLIA_ORIGIN
+    )
   )
 
   return algoliaSearchClient
@@ -53,7 +57,7 @@ export const getAlgoliaAdminClient = () => {
   algoliaAdminClient ??= searchClient(
     serverEnv.VITE_ALGOLIA_APP_ID,
     serverEnv.ALGOLIA_ADMIN_KEY,
-    ALGOLIA_WAIT_ON_RATE_LIMIT
+    withAlgoliaOrigin(ALGOLIA_WAIT_ON_RATE_LIMIT, serverEnv.VITE_ALGOLIA_ORIGIN)
   )
 
   return algoliaAdminClient
@@ -65,7 +69,10 @@ export const getAlgoliaRecommendClient = () => {
   algoliaRecommendClient ??= recommendClient(
     serverEnv.VITE_ALGOLIA_APP_ID,
     serverEnv.ALGOLIA_SEARCH_KEY,
-    ALGOLIA_FAIL_FAST_ON_RATE_LIMIT
+    withAlgoliaOrigin(
+      ALGOLIA_FAIL_FAST_ON_RATE_LIMIT,
+      serverEnv.VITE_ALGOLIA_ORIGIN
+    )
   )
 
   return algoliaRecommendClient
@@ -78,7 +85,10 @@ export const getAlgoliaInsightsClient = () => {
     serverEnv.VITE_ALGOLIA_APP_ID,
     serverEnv.ALGOLIA_ADMIN_KEY,
     undefined,
-    ALGOLIA_FAIL_FAST_ON_RATE_LIMIT
+    withAlgoliaOrigin(
+      ALGOLIA_FAIL_FAST_ON_RATE_LIMIT,
+      serverEnv.VITE_ALGOLIA_ORIGIN
+    )
   )
 
   return algoliaInsightsClient

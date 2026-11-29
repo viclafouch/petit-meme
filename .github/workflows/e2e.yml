@@ -6,18 +6,16 @@ on:
   pull_request:
     branches: [main]
 
-# The test database is shared, so the group stays global: two runs never
-# overlap, whatever branch they come from. Runs wait their turn instead of
-# cancelling each other: a push on main gates its production deployment, so a
-# pull request must never cancel it.
+# Each run owns its outside world: Postgres and every emulator start with it
+# and die with it, so runs of different branches overlap freely. A new push on
+# a pull request cancels its previous run. Pushes on main never cancel each
+# other: each one gates its own production deployment.
 concurrency:
-  group: e2e
-  queue: max
+  group: e2e-${{ github.event_name == 'pull_request' && github.head_ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   e2e:
-    # A pull request from a fork gets no secrets, so it would fail on boot.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 25
     container:
@@ -30,17 +28,6 @@ jobs:
         with:
           runtime: node@24
           cache: true
-
-      # The whole e2e environment lives in one secret, same shape as any other
-      # env file of the project. Vite reads it through `--mode e2e`.
-      # `printf` through the environment, never `echo` of the interpolation:
-      # the shell would expand a `$` or a backtick sitting in a secret.
-      - name: Write the e2e environment file
-        env:
-          E2E_ENV_FILE: ${{ secrets.E2E_ENV_FILE }}
-        run: printf '%s\n' "$E2E_ENV_FILE" > .env.e2e
-
-      - run: pnpm run prisma:migrate:e2e
 
       - run: pnpm run build:e2e
 

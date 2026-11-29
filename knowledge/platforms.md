@@ -18,7 +18,7 @@ The Creator started on Vercel, left for Railway when Vercel's plan had no usage 
 
 ### Neon: the database
 
-Holds the accounts, the Memes, the subscriptions and the activity. Each environment has its own copy: production, local work, and the automated tests. The database sleeps when nobody uses it, and that is what keeps it cheap: nothing should wake it for no reason.
+Holds the accounts, the Memes, the subscriptions and the activity. Production and local work each have their own copy. The automated tests use none: see [shipping](shipping.md#how-a-change-reaches-production). The database sleeps when nobody uses it, and that is what keeps it cheap: nothing should wake it for no reason.
 
 ### Bunny: the videos
 

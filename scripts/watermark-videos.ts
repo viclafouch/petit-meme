@@ -3,7 +3,6 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
-import { BUNNY_STORAGE_ENDPOINT } from '~/constants/bunny'
 import { BYTES_PER_KILOBYTE } from '~/constants/number'
 import {
   WATERMARK_ASSET_PATH,
@@ -268,7 +267,7 @@ const runUpload = async (options: ParsedOptions) => {
   await fs.access(WATERMARK_PATH)
 
   console.log(
-    `Storage:   ${BUNNY_STORAGE_ENDPOINT}/${serverEnv.BUNNY_STORAGE_ZONE_NAME}`
+    `Storage:   ${serverEnv.BUNNY_STORAGE_API_ORIGIN}/${serverEnv.BUNNY_STORAGE_ZONE_NAME}`
   )
   console.log(`Watermark: ${WATERMARK_PATH}`)
 

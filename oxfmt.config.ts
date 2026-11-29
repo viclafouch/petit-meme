@@ -9,6 +9,7 @@ export default defineConfig({
     '**/paraglide/**',
     'messages/**',
     '.claude/**',
-    '**/*.md'
+    '**/*.md',
+    'e2e/emulators/bunny/fixture/files/**'
   ]
 })

@@ -28,13 +28,20 @@ const FILES_LOADED_BY_VITE_CONFIG = [
   'src/env/base.server.ts'
 ]
 
-const FILES_RUN_IN_TERMINAL = ['scripts/**', 'prisma/seed.ts', 'prisma/seed/**']
+const FILES_RUN_IN_TERMINAL = [
+  'scripts/**',
+  'prisma/seed.ts',
+  'prisma/seed/**',
+  'e2e/emulators/**',
+  'e2e/network-guard.ts'
+]
 
 const FILES_RUN_BY_NODE = [
   'scripts/check-env.ts',
   'scripts/bundle-size.ts',
   'scripts/lib/bundle-size-comment.ts',
-  'e2e/fake-anthropic.ts',
+  'e2e/network-guard.ts',
+  'e2e/loopback.ts',
   'vite.config.ts',
   'vite-plugins/*.ts',
   'pwa-assets.config.ts',
@@ -71,6 +78,7 @@ export default defineConfig({
     '**/.tanstack/**',
     '**/db/generated/**',
     'public/ffmpeg/**',
+    'e2e/emulators/bunny/fixture/files/**',
     '**/paraglide/**',
     'src/routeTree.gen.ts',
     '.claude/**'
@@ -117,6 +125,13 @@ export default defineConfig({
       files: FILES_RUN_IN_TERMINAL,
       rules: {
         'no-console': 'off'
+      }
+    },
+    {
+      files: ['e2e/emulators/**', 'e2e/network-guard.ts'],
+      rules: {
+        'playwright/require-hook': 'off',
+        'playwright/missing-playwright-await': 'off'
       }
     },
     {

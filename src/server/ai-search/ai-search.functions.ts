@@ -46,7 +46,8 @@ const extractSearchKeywordsOrPrompt = async (
   try {
     const adapter = createAnthropicChat(
       AI_SEARCH_MODEL,
-      serverEnv.ANTHROPIC_API_KEY
+      serverEnv.ANTHROPIC_API_KEY,
+      { baseURL: serverEnv.ANTHROPIC_API_ORIGIN }
     )
 
     return await withTimeout(

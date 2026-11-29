@@ -9,7 +9,7 @@ import {
   submitPrompt
 } from './ai-search'
 import { E2E_NAMED_MEMES, E2E_UNIQUE_SEARCH_WORD } from './content'
-import { resolveStorageStatePath } from './env'
+import { E2E_ALGOLIA_ORIGIN, resolveStorageStatePath } from './env'
 import { test } from './fixtures'
 import { repeatUntilVisible } from './hydration'
 import { getFirstMemeCardLink, getMemeLink, getMemeCardLinks } from './library'
@@ -21,8 +21,8 @@ const LIBRARY_PATHNAME = '/memes/category/all'
 
 const FAR_DOWN_CARD_INDEX = 19
 
-const ALGOLIA_INSIGHTS_EVENTS_URL =
-  /insights\.(?:[a-z]+\.)?algolia\.io\/1\/events/u
+const ALGOLIA_INSIGHTS_EVENTS_URL = new URL('/1/events', E2E_ALGOLIA_ORIGIN)
+  .href
 
 const ALGOLIA_INSIGHTS_BODY_SCHEMA = z.object({
   events: z.array(
@@ -199,9 +199,6 @@ test.describe('the phone journey', () => {
         url: baseURL
       }
     ])
-    await page.route(ALGOLIA_INSIGHTS_EVENTS_URL, (route) => {
-      return route.fulfill({ json: { status: 200, message: 'OK' } })
-    })
     await page.goto(LIBRARY_PATHNAME)
 
     const firstPlayLink = getFirstMemeCardLink(page)
@@ -209,7 +206,7 @@ test.describe('the phone journey', () => {
     const memeId = memePathname?.split('/').at(-1)
 
     const clickEventRequest = page.waitForRequest((request) => {
-      if (!ALGOLIA_INSIGHTS_EVENTS_URL.test(request.url())) {
+      if (!request.url().startsWith(ALGOLIA_INSIGHTS_EVENTS_URL)) {
         return false
       }
 

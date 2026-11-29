@@ -1,4 +1,8 @@
-import type { SupportedLanguage } from '@algolia/client-search'
+import {
+  ALGOLIA_ATTRIBUTES_FOR_FACETING,
+  ALGOLIA_PRIMARY_INDEX_SETTINGS,
+  ALGOLIA_REPLICA_CUSTOM_RANKINGS
+} from '~/constants/algolia'
 import { locales, type Locale } from '~/paraglide/runtime'
 import {
   getAlgoliaAdminClient,
@@ -10,33 +14,6 @@ import {
 } from '~/server/platforms/algolia.server'
 import { logEnvironmentInfo } from './lib/env-guard'
 
-const INDEX_LANGUAGES = {
-  fr: ['fr', 'en'],
-  en: ['en']
-} as const satisfies Record<Locale, readonly SupportedLanguage[]>
-
-const BASE_INDEX_SETTINGS = {
-  searchableAttributes: [
-    'title',
-    'description',
-    'keywords',
-    'categoryTitles',
-    'categoryKeywords'
-  ],
-  attributesForFaceting: [
-    'filterOnly(status)',
-    'searchable(categorySlugs)',
-    'filterOnly(publishedAtTime)',
-    'filterOnly(contentLocale)'
-  ],
-  customRanking: [
-    'desc(viewCount)',
-    'desc(shareCount)',
-    'desc(downloadCount)',
-    'desc(publishedAtTime)'
-  ]
-}
-
 type ReplicaConfig = {
   name: string
   customRanking: string[]
@@ -46,19 +23,15 @@ const buildReplicaConfigs = (locale: Locale): ReplicaConfig[] => {
   return [
     {
       name: resolveAlgoliaReplicaPopular(locale),
-      customRanking: [
-        'desc(viewCount)',
-        'desc(shareCount)',
-        'desc(downloadCount)'
-      ]
+      customRanking: ALGOLIA_REPLICA_CUSTOM_RANKINGS.popular
     },
     {
       name: resolveAlgoliaReplicaRecent(locale),
-      customRanking: ['desc(publishedAtTime)']
+      customRanking: ALGOLIA_REPLICA_CUSTOM_RANKINGS.recent
     },
     {
       name: resolveAlgoliaReplicaCreated(locale),
-      customRanking: ['desc(createdAtTime)']
+      customRanking: ALGOLIA_REPLICA_CUSTOM_RANKINGS.created
     }
   ]
 }
@@ -69,7 +42,7 @@ const configureReplica = async (replica: ReplicaConfig) => {
   const replicaResponse = await getAlgoliaAdminClient().setSettings({
     indexName: replica.name,
     indexSettings: {
-      attributesForFaceting: BASE_INDEX_SETTINGS.attributesForFaceting,
+      attributesForFaceting: ALGOLIA_ATTRIBUTES_FOR_FACETING,
       customRanking: replica.customRanking
     }
   })
@@ -84,7 +57,7 @@ const configureReplica = async (replica: ReplicaConfig) => {
 
 const configureLocaleIndices = async (locale: Locale) => {
   const indexName = resolveAlgoliaIndexName(locale)
-  const languages = [...INDEX_LANGUAGES[locale]]
+  const indexSettings = ALGOLIA_PRIMARY_INDEX_SETTINGS[locale]
   const replicaConfigs = buildReplicaConfigs(locale)
 
   const replicas = replicaConfigs.map(({ name }) => {
@@ -92,19 +65,12 @@ const configureLocaleIndices = async (locale: Locale) => {
   })
 
   console.log(`\nConfiguring primary index: ${indexName}`)
-  console.log(`  Languages: ${languages.join(', ')}`)
+  console.log(`  Languages: ${indexSettings.queryLanguages.join(', ')}`)
   console.log(`  Replicas: ${replicas.join(', ')}`)
 
   const { taskID } = await getAlgoliaAdminClient().setSettings({
     indexName,
-    indexSettings: {
-      ...BASE_INDEX_SETTINGS,
-      queryLanguages: languages,
-      indexLanguages: languages,
-      ignorePlurals: languages,
-      removeStopWords: languages,
-      replicas
-    }
+    indexSettings: { ...indexSettings, replicas }
   })
 
   await getAlgoliaAdminClient().waitForTask({ indexName, taskID })

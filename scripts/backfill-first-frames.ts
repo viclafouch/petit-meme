@@ -3,10 +3,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
-import {
-  BUNNY_STORAGE_ENDPOINT,
-  MEME_FIRST_FRAME_FILE_NAME
-} from '~/constants/bunny'
+import { MEME_FIRST_FRAME_FILE_NAME } from '~/constants/bunny'
 import { MemeStatus } from '~/db/generated/prisma/enums'
 import { serverEnv } from '~/env/server.server'
 import { FFMPEG_INPUT_FILE } from '~/lib/ffmpeg'
@@ -89,7 +86,7 @@ const extractFirstFrame = async (bunnyId: string) => {
 
 void runMemeFileBackfill({
   file: 'first-frame',
-  storage: `${BUNNY_STORAGE_ENDPOINT}/${serverEnv.BUNNY_IMAGES_STORAGE_ZONE_NAME}`,
+  storage: `${serverEnv.BUNNY_STORAGE_API_ORIGIN}/${serverEnv.BUNNY_IMAGES_STORAGE_ZONE_NAME}`,
   statuses: [MemeStatus.PUBLISHED],
   extract: extractFirstFrame,
   prepare: assertCwebpIsInstalled

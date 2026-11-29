@@ -3,7 +3,6 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
-import { BUNNY_STORAGE_ENDPOINT } from '~/constants/bunny'
 import { MemeStatus } from '~/db/generated/prisma/enums'
 import { serverEnv } from '~/env/server.server'
 import {
@@ -50,7 +49,7 @@ const extractMp3 = async (bunnyId: string) => {
 
 void runMemeFileBackfill({
   file: 'mp3',
-  storage: `${BUNNY_STORAGE_ENDPOINT}/${serverEnv.BUNNY_STORAGE_ZONE_NAME}`,
+  storage: `${serverEnv.BUNNY_STORAGE_API_ORIGIN}/${serverEnv.BUNNY_STORAGE_ZONE_NAME}`,
   statuses: [MemeStatus.PUBLISHED, MemeStatus.ARCHIVED],
   extract: extractMp3
 })

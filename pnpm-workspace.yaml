@@ -13,6 +13,8 @@ strictPeerDependencies: true
 optimisticRepeatInstall: false
 
 allowBuilds:
+  '@embedded-postgres/darwin-arm64': true
+  '@embedded-postgres/linux-x64': true
   '@google/genai': true
   '@prisma/engines': true
   esbuild: true

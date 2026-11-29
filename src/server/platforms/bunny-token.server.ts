@@ -38,19 +38,15 @@ export const toSharedExpiresAt = (nowInSeconds: number, ttlSeconds: number) => {
 }
 
 type SignVideoFileParams = {
-  hostname: string
+  origin: string
   videoId: string
   file: string
   securityKey: string
   expiresAt: number
 }
 
-const buildVideoFileUrl = ({
-  hostname,
-  videoId,
-  file
-}: SignVideoFileParams) => {
-  return `https://${hostname}/${videoId}/${file}`
+const buildVideoFileUrl = ({ origin, videoId, file }: SignVideoFileParams) => {
+  return `${origin}/${videoId}/${file}`
 }
 
 export const signVideoFileUrl = (params: SignVideoFileParams) => {

@@ -26,8 +26,6 @@ export const PLAYABLE_BUNNY_STATUSES: readonly number[] = [
   BUNNY_STATUS.RESOLUTION_FINISHED
 ]
 
-export const BUNNY_STORAGE_ENDPOINT = 'https://storage.bunnycdn.com'
-
 export const HLS_MIME_TYPE = 'application/vnd.apple.mpegurl'
 
 export const ORIGINAL_ACCESS_HEADER = 'X-Original-Access-Key'

@@ -1,11 +1,11 @@
 import { http, HttpResponse } from 'msw/http'
 import { setupServer } from 'msw/node'
 import { passthrough } from 'msw/utils/passthrough'
-import { matchIsLoopbackUrl } from './loopback.ts'
+import { matchIsLeavingTheMachine } from './loopback.ts'
 
 setupServer(
   http.all('*', ({ request }) => {
-    if (matchIsLoopbackUrl(new URL(request.url))) {
+    if (!matchIsLeavingTheMachine(new URL(request.url))) {
       return passthrough()
     }
 

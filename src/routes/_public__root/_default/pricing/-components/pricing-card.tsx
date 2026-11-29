@@ -19,6 +19,7 @@ import {
 } from '~/constants/plan'
 import { MONTHS_IN_YEAR } from '~/constants/time'
 import { convertCentsToEuros, formatCentsToEuros } from '~/helpers/number'
+import type { IntentHandlers } from '~/helpers/preload-on-intent'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 import { getLocale } from '~/paraglide/runtime'
@@ -92,6 +93,7 @@ type PricingCardProps = Plan & {
   isActive: boolean
   activeLabel: string
   onChangePlan: () => void
+  changePlanIntent: IntentHandlers
   className?: string
 }
 
@@ -105,6 +107,7 @@ export const PricingCard = ({
   activeLabel,
   billingPeriod,
   onChangePlan,
+  changePlanIntent,
   className
 }: PricingCardProps) => {
   const currentPricing = pricing[billingPeriod]
@@ -221,6 +224,7 @@ export const PricingCard = ({
               event.preventDefault()
               onChangePlan()
             }}
+            {...changePlanIntent}
             size="xl"
             className="w-full"
             variant={isExclusive ? 'default' : 'secondary'}

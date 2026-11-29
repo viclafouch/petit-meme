@@ -9,7 +9,8 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle
+  DialogTitle,
+  DialogTrigger
 } from '~/components/ui/dialog'
 import { LoadingButton } from '~/components/ui/loading-button'
 import { MEME_STORED_FILES } from '~/constants/bunny'
@@ -74,63 +75,56 @@ export const ViewMemeOnSiteButton = ({
   }
 
   return (
-    <>
+    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
       {hasAllFiles ? (
         <SiteLinkButton memeId={meme.id} />
       ) : (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setIsDialogOpen(true)
-          }}
+        <DialogTrigger
+          render={<Button type="button" variant="outline" size="sm" />}
         >
           <ViewOnSiteLabel />
-        </Button>
+        </DialogTrigger>
       )}
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Génère les fichiers du Meme</DialogTitle>
-            <DialogDescription>
-              L’aperçu sur le site sert à télécharger et partager le Meme avant
-              sa publication. Il lui faut le MP4 watermarké, le MP3 et la
-              première frame.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-wrap gap-2">
-            {MEME_STORED_FILES.map((file) => {
-              return (
-                <FileBadge key={file} file={file} missingFiles={missingFiles} />
-              )
-            })}
-          </div>
-          {run?.kind === 'regenerate' ? (
-            <MemePublishTimeline
-              key={run.id}
-              run={run}
-              meme={meme}
-              onRetry={handleGenerate}
-            />
-          ) : null}
-          <DialogFooter>
-            {hasAllFiles ? (
-              <SiteLinkButton memeId={meme.id} />
-            ) : (
-              <LoadingButton
-                type="button"
-                isLoading={isRunning}
-                loadingText="Génération..."
-                disabled={!missingFiles}
-                onClick={handleGenerate}
-              >
-                Générer les fichiers
-              </LoadingButton>
-            )}
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Génère les fichiers du Meme</DialogTitle>
+          <DialogDescription>
+            L’aperçu sur le site sert à télécharger et partager le Meme avant sa
+            publication. Il lui faut le MP4 watermarké, le MP3 et la première
+            frame.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="flex flex-wrap gap-2">
+          {MEME_STORED_FILES.map((file) => {
+            return (
+              <FileBadge key={file} file={file} missingFiles={missingFiles} />
+            )
+          })}
+        </div>
+        {run?.kind === 'regenerate' ? (
+          <MemePublishTimeline
+            key={run.id}
+            run={run}
+            meme={meme}
+            onRetry={handleGenerate}
+          />
+        ) : null}
+        <DialogFooter>
+          {hasAllFiles ? (
+            <SiteLinkButton memeId={meme.id} />
+          ) : (
+            <LoadingButton
+              type="button"
+              isLoading={isRunning}
+              loadingText="Génération..."
+              disabled={!missingFiles}
+              onClick={handleGenerate}
+            >
+              Générer les fichiers
+            </LoadingButton>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

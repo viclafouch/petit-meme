@@ -89,6 +89,7 @@ const BookmarkButton = ({ meme }: BookmarkButtonProps) => {
       onClick={() => {
         bookmark.toggle()
       }}
+      {...bookmark.toggleIntent}
     >
       <span className="relative grid place-items-center">
         <Star aria-hidden="true" />

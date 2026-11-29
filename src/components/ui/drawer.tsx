@@ -1,7 +1,7 @@
 import React from 'react'
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
 import { mergeProps } from '@base-ui/react/merge-props'
-import { preloadOnIntent } from '~/components/ui/preload-on-intent'
+import { preloadOnIntent } from '~/helpers/preload-on-intent'
 import { lazyComponent } from '~/lib/lazy-component'
 import { cn } from '~/lib/utils'
 import type { DrawerContextProps, DrawerPopupProps } from './drawer-popup'

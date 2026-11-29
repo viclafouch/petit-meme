@@ -5,8 +5,9 @@ import {
   formatMemeFillDigestSummary,
   formatReadyDraftsLabel
 } from '~/helpers/meme-fill-digest'
+import { buildUrl } from '~/lib/seo/url'
 import type { MemeFillDigest } from '~/server/admin/ai-assist/meme-fill-night.server'
-import { SITE_URL, TABULAR_STYLE } from './constants'
+import { TABULAR_STYLE } from './constants'
 import { EmailButton, EmailSection, EmailSectionItem } from './email-blocks'
 import { EmailLayout } from './email-layout'
 
@@ -14,10 +15,10 @@ type MemeFillDigestEmailProps = {
   digest: MemeFillDigest
 }
 
-const READY_DRAFTS_URL = `${SITE_URL}/admin/library?ready=true`
+const READY_DRAFTS_URL = buildUrl('/admin/library?ready=true')
 
 const buildMemeEditUrl = (memeId: string) => {
-  return `${SITE_URL}/admin/library/${memeId}`
+  return buildUrl(`/admin/library/${memeId}`)
 }
 
 export const MemeFillDigestEmail = ({ digest }: MemeFillDigestEmailProps) => {

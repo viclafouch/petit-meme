@@ -1,5 +1,7 @@
 import React from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { AlertDialogContent } from '~/components/ui/alert-dialog'
+import { DialogContent } from '~/components/ui/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -50,6 +52,7 @@ export const CategoryDropdown = ({ category }: CategoryDropdownProps) => {
             onClick={() => {
               setIsEditDialogOpen(true)
             }}
+            {...DialogContent.intent}
           >
             Modifier
           </DropdownMenuItem>
@@ -58,6 +61,7 @@ export const CategoryDropdown = ({ category }: CategoryDropdownProps) => {
             onClick={() => {
               setIsDeleteDialogOpen(true)
             }}
+            {...AlertDialogContent.intent}
           >
             Supprimer
           </DropdownMenuItem>
@@ -65,9 +69,7 @@ export const CategoryDropdown = ({ category }: CategoryDropdownProps) => {
       </DropdownMenu>
       <ConfirmAlertDialog
         isOpen={isDeleteDialogOpen}
-        onClose={() => {
-          setIsDeleteDialogOpen(false)
-        }}
+        onOpenChange={setIsDeleteDialogOpen}
         title="Supprimer cette catégorie ?"
         description="Cette action est irréversible."
         actionLabel="Supprimer"

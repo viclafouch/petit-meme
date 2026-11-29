@@ -1,6 +1,6 @@
 import { buildMemePathname } from '~/helpers/pathname'
+import { buildUrl } from '~/lib/seo/url'
 import type { Locale } from '~/paraglide/runtime'
-import { buildEmailUrl } from './constants'
 import { BoldText, EmailButton, EmailParagraph } from './email-blocks'
 import { EmailLayout } from './email-layout'
 
@@ -43,7 +43,7 @@ export const ProposalApprovedEmail = ({
       <EmailParagraph>
         <BoldText text={tr.body(username, memeTitle)} />
       </EmailParagraph>
-      <EmailButton href={buildEmailUrl(buildMemePathname(memeId), locale)}>
+      <EmailButton href={buildUrl(buildMemePathname(memeId), locale)}>
         {tr.cta}
       </EmailButton>
     </EmailLayout>

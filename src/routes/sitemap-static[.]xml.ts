@@ -1,4 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { LEGAL_PAGE_SLUGS } from '~/constants/legal'
+import { buildLegalPagePathname } from '~/helpers/pathname'
 import {
   buildLocalizedEntries,
   buildSitemapResponse,
@@ -13,10 +15,10 @@ const STATIC_PAGES = [
   { pathname: '/app' },
   { pathname: '/faq' },
   { pathname: '/submit' },
-  { pathname: '/terms-of-use' },
-  { pathname: '/privacy' },
-  { pathname: '/mentions-legales' },
-  { pathname: '/memes/ai-search' }
+  { pathname: '/memes/ai-search' },
+  ...LEGAL_PAGE_SLUGS.map((slug) => {
+    return { pathname: buildLegalPagePathname(slug) }
+  })
 ] as const satisfies readonly SitemapPage[]
 
 export const Route = createFileRoute('/sitemap-static.xml')({

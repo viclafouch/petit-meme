@@ -16,6 +16,7 @@ import { CookieSettings } from '~/components/cookie-consent/cookie-settings'
 import { Toaster } from '~/components/ui/sonner'
 import { clientEnv } from '~/env/client'
 import { BUNNY_ORIGIN } from '~/lib/bunny-public-urls'
+import { lazyComponent } from '~/lib/lazy-component'
 import { m } from '~/paraglide/messages'
 import { getLocale, getTextDirection } from '~/paraglide/runtime'
 import { WebAnalytics } from './web-analytics'
@@ -29,11 +30,11 @@ const loadMotionFeatures = async () => {
 }
 
 const DevToolbar = import.meta.env.DEV
-  ? React.lazy(async () => {
+  ? lazyComponent(async () => {
       const devToolbarModule =
         await import('~/components/dev-toolbar/dev-toolbar')
 
-      return { default: devToolbarModule.DevToolbar }
+      return devToolbarModule.DevToolbar
     })
   : null
 

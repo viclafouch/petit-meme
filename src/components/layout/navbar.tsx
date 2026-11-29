@@ -14,7 +14,7 @@ import { SCROLL_TIMELINE_SUPPORT } from '~/constants/media-query'
 import { ALL_CATEGORY_SLUG } from '~/constants/meme'
 import { useNeedsCssFallback } from '~/hooks/use-needs-css-fallback'
 import { m } from '~/paraglide/messages'
-import { useDialogStore } from '~/stores/dialog.store'
+import { dialogIntent, useDialogStore } from '~/stores/dialog.store'
 
 const NAVBAR_SCROLL_FADE_RANGE = 180
 
@@ -79,6 +79,7 @@ const AccountAction = () => {
         event.preventDefault()
         dialogStore.actions.showDialog('auth')
       }}
+      {...dialogIntent('auth')}
       variant="default"
       size="lg"
     >

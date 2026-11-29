@@ -34,6 +34,7 @@ import { getAvatarSlotIdForEmail, resolveAvatarPath } from '~/helpers/avatar'
 import { formatDate } from '~/helpers/date'
 import { boundProviderName } from '~/helpers/user-name'
 import { authLogger, stripeLogger } from '~/lib/logger'
+import { buildUrl } from '~/lib/seo/url'
 import { getLocale } from '~/paraglide/runtime'
 import { recordActivityEvent } from '~/server/activity/activity.server'
 import {
@@ -92,13 +93,15 @@ const sendVerificationEmail: SendVerificationEmail = async ({
   }
 
   const locale = getLocale()
-  const verificationPath = buildEmailVerificationPath({ token, locale })
+  const verificationUrl = buildUrl(
+    buildEmailVerificationPath({ token, locale })
+  )
   authLogger.info({ email: user.email }, 'Sending verification email')
   await sendEmail({
     to: user.email,
     subject: emailSubjects[locale].verifyEmail,
     react: EmailVerification({
-      verificationUrl: `${serverEnv.VITE_SITE_URL}${verificationPath}`,
+      verificationUrl,
       locale
     })
   })

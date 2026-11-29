@@ -19,6 +19,7 @@ export default defineConfig({
   vite: { config: [] },
   playwright: { config: [] },
   prisma: { config: [] },
+  'react-email': { entry: ['src/emails/*.tsx'] },
   ignore: ['src/db/generated/**'],
   ignoreIssues: {
     'src/components/ui/**': ['exports', 'types'],
@@ -29,7 +30,8 @@ export default defineConfig({
     '@ffmpeg/core',
     '@dicebear/styles',
     'pino-pretty',
-    '@tanstack/intent'
+    '@tanstack/intent',
+    '@react-email/ui'
   ],
   rules: {
     cycles: 'error'

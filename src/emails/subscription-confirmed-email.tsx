@@ -1,5 +1,5 @@
+import { buildUrl } from '~/lib/seo/url'
 import type { Locale } from '~/paraglide/runtime'
-import { buildEmailUrl } from './constants'
 import { EmailButton, EmailDetails, EmailParagraph } from './email-blocks'
 import { EmailLayout } from './email-layout'
 
@@ -71,7 +71,7 @@ export const SubscriptionConfirmedEmail = ({
           }
         ]}
       />
-      <EmailButton href={buildEmailUrl('/', locale)}>{tr.cta}</EmailButton>
+      <EmailButton href={buildUrl('/', locale)}>{tr.cta}</EmailButton>
     </EmailLayout>
   )
 }

@@ -16,7 +16,7 @@ import { toastPromise } from '~/lib/toast'
 import { m } from '~/paraglide/messages'
 import { getLocale } from '~/paraglide/runtime'
 import { getPremiumSubscriptionQueryOpts } from '~/queries/subscription'
-import { useDialogStore } from '~/stores/dialog.store'
+import { dialogIntent, useDialogStore } from '~/stores/dialog.store'
 
 const openBillingPortal = async () => {
   const authClient = await loadAuthClient()
@@ -123,6 +123,7 @@ export const useStripeCheckout = () => {
 
   return {
     goToBillingPortal,
-    checkoutPremium
+    checkoutPremium,
+    signInIntent: dialogIntent(user ? null : 'auth')
   }
 }

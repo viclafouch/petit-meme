@@ -98,18 +98,25 @@ export const MemeContentCard = ({
           La langue de la vidéo décide des traductions à remplir.
         </CardDescription>
         <CardAction>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={isRunning}
-            onClick={() => {
-              setIsStartOpen(true)
+          <AiAssistStartDialog
+            trigger={
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={isRunning}
+              >
+                <Sparkles data-icon="inline-start" aria-hidden />
+                AI Assist
+              </Button>
+            }
+            isOpen={isStartOpen}
+            isStarting={start.isPending}
+            onOpenChange={setIsStartOpen}
+            onStart={(customPrompt, onStarted) => {
+              start.mutate(customPrompt, { onSuccess: onStarted })
             }}
-          >
-            <Sparkles data-icon="inline-start" aria-hidden />
-            AI Assist
-          </Button>
+          />
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
@@ -165,14 +172,6 @@ export const MemeContentCard = ({
           }}
         />
       </CardContent>
-      <AiAssistStartDialog
-        isOpen={isStartOpen}
-        isStarting={start.isPending}
-        onOpenChange={setIsStartOpen}
-        onStart={(customPrompt, onStarted) => {
-          start.mutate(customPrompt, { onSuccess: onStarted })
-        }}
-      />
       {suggestion ? (
         <form.Subscribe
           selector={(state) => {

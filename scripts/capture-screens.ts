@@ -6,6 +6,7 @@ import {
   ANNOUNCEMENT_BANNER_DISMISSAL,
   LOCALE_BANNER_DISMISSAL
 } from '~/constants/banner'
+import { PRODUCTION_SITE_URL } from '~/constants/branding'
 import {
   CONSENT_COOKIE_KEY,
   CONSENT_VERSION,
@@ -19,7 +20,6 @@ import {
   type ScreenshotFormFactor,
   type ScreenshotName
 } from '~/constants/pwa'
-import { SITE_URL } from '~/emails/constants'
 import {
   APP_SCREEN_SIZE,
   type AppScreenName,
@@ -57,7 +57,8 @@ type Rect = {
   height: number
 }
 
-const [premiumSessionToken, origin = SITE_URL] = process.argv.slice(2)
+const [premiumSessionToken, origin = PRODUCTION_SITE_URL] =
+  process.argv.slice(2)
 
 const SESSION_COOKIE_NAME = origin.startsWith('https:')
   ? '__Secure-better-auth.session_token'

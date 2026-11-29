@@ -11,7 +11,7 @@ import {
   PageDescription,
   PageHeading
 } from '~/routes/_public__root/-components/page-headers'
-import { useDialogStore } from '~/stores/dialog.store'
+import { dialogIntent, useDialogStore } from '~/stores/dialog.store'
 import { ProposalForm } from './proposal-form'
 import { ProposalHistory } from './proposal-history'
 import { ProposalRules } from './proposal-rules'
@@ -29,6 +29,7 @@ const NotLoggedIn = () => {
             event.preventDefault()
             dialogStore.actions.showDialog('auth')
           }}
+          {...dialogIntent('auth')}
         >
           <LogIn aria-hidden="true" />
           {m.submit_login_cta()}

@@ -1,4 +1,5 @@
 import React from 'react'
+import type { AlertDialogTriggerRender } from '~/@types/dialog'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -7,37 +8,34 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogTitle
+  AlertDialogTitle,
+  AlertDialogTrigger
 } from '~/components/ui/alert-dialog'
 
 type ConfirmAlertDialogProps = {
   isOpen: boolean
-  onClose: () => void
+  onOpenChange: (isOpen: boolean) => void
   title: string
   description: string
   actionLabel: string
   onConfirm: () => void
   children?: React.ReactNode
+  trigger?: AlertDialogTriggerRender
 }
 
 export const ConfirmAlertDialog = ({
   isOpen,
-  onClose,
+  onOpenChange,
   title,
   description,
   actionLabel,
   onConfirm,
-  children
+  children,
+  trigger
 }: ConfirmAlertDialogProps) => {
   return (
-    <AlertDialog
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) {
-          onClose()
-        }
-      }}
-    >
+    <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
+      {trigger ? <AlertDialogTrigger render={trigger} /> : null}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
@@ -49,7 +47,7 @@ export const ConfirmAlertDialog = ({
           <AlertDialogAction
             onClick={() => {
               onConfirm()
-              onClose()
+              onOpenChange(false)
             }}
           >
             {actionLabel}

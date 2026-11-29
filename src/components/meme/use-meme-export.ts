@@ -27,7 +27,7 @@ const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
   const dialogStore = useDialogStore()
   const { user } = useRouteContext({ from: '__root__' })
   const isPremium = useIsPremium()
-  const followUpExport = useExportFollowUp()
+  const { followUp, prepareFollowUp } = useExportFollowUp()
   const tracking = {
     queryID,
     authenticatedUserToken: user?.id
@@ -45,9 +45,12 @@ const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
         }
       })
     },
+    onMutate: () => {
+      prepareFollowUp()
+    },
     onSuccess: (wasExported) => {
       if (wasExported) {
-        followUpExport()
+        followUp()
       }
     },
     onError: (error) => {

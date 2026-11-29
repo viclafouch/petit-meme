@@ -30,7 +30,7 @@ export const AudioUpsellDialog = ({
   mode,
   tracking
 }: AudioUpsellDialogProps) => {
-  const followUpExport = useExportFollowUp()
+  const { followUp } = useExportFollowUp()
 
   return (
     <PremiumUpsellDialog
@@ -47,7 +47,7 @@ export const AudioUpsellDialog = ({
           label={VIDEO_LABELS[mode]()}
           onExported={() => {
             onOpenChange(false)
-            followUpExport()
+            followUp()
           }}
         />
       }

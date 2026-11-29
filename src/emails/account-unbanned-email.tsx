@@ -1,5 +1,5 @@
+import { buildUrl } from '~/lib/seo/url'
 import type { Locale } from '~/paraglide/runtime'
-import { buildEmailUrl } from './constants'
 import {
   BoldText,
   EmailButton,
@@ -43,7 +43,7 @@ export const AccountUnbannedEmail = ({
       <EmailParagraph>
         <BoldText text={tr.body(username)} />
       </EmailParagraph>
-      <EmailButton href={buildEmailUrl('/', locale)}>{tr.cta}</EmailButton>
+      <EmailButton href={buildUrl('/', locale)}>{tr.cta}</EmailButton>
       <EmailContactNote locale={locale} kind="question" />
     </EmailLayout>
   )

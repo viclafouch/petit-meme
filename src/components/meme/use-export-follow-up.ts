@@ -9,7 +9,7 @@ import {
   snoozePremiumReminder
 } from '~/lib/premium-reminder'
 import { m } from '~/paraglide/messages'
-import { useDialogStore } from '~/stores/dialog.store'
+import { preloadDialog, useDialogStore } from '~/stores/dialog.store'
 
 const INSTALL_OFFER_DURATION_MS = 12_000
 
@@ -17,12 +17,13 @@ export const useExportFollowUp = () => {
   const dialogStore = useDialogStore()
   const isPremium = useIsPremium()
   const matchRoute = useMatchRoute()
-  const { method: installMethod, install } = useInstallApp()
+  const { method: installMethod, install, preloadGuide } = useInstallApp()
   const isOverFullScreenPlayer = Boolean(matchRoute({ to: '/reels' }))
   const isInstallable = installMethod !== null && installMethod !== 'installed'
 
   const offerInstall = () => {
     recordInstallOffer()
+    void preloadGuide()
     toast(m.install_offer_title(), {
       description: m.install_offer_description(),
       duration: INSTALL_OFFER_DURATION_MS,
@@ -40,12 +41,8 @@ export const useExportFollowUp = () => {
     dialogStore.actions.showDialog('premium-reminder')
   }
 
-  return () => {
-    if (dialogStore.state.isOpen) {
-      return
-    }
-
-    const followUp = resolveExportFollowUp({
+  const resolveFollowUp = () => {
+    return resolveExportFollowUp({
       isPremium,
       isInstallable,
       canShowInstallOfferHere: !isOverFullScreenPlayer,
@@ -53,13 +50,29 @@ export const useExportFollowUp = () => {
       premiumSnoozedAt: readPremiumReminderSnoozedAt(),
       now: Date.now()
     })
+  }
 
-    if (followUp === 'install') {
+  const prepareFollowUp = () => {
+    if (resolveFollowUp() === 'premium') {
+      void preloadDialog('premium-reminder')
+    }
+  }
+
+  const followUp = () => {
+    if (dialogStore.state.isOpen) {
+      return
+    }
+
+    const nextFollowUp = resolveFollowUp()
+
+    if (nextFollowUp === 'install') {
       offerInstall()
     }
 
-    if (followUp === 'premium') {
+    if (nextFollowUp === 'premium') {
       offerPremium()
     }
   }
+
+  return { followUp, prepareFollowUp }
 }

@@ -24,6 +24,7 @@ import { useInstallApp } from '~/components/install/use-install-app'
 import { TAB_ITEM_CLASS } from '~/components/layout/tab-bar/tab-item-class'
 import { useAccountMenu } from '~/components/layout/use-account-menu'
 import { buttonVariants } from '~/components/ui/button-variants'
+import { DialogContent } from '~/components/ui/dialog'
 import {
   Drawer,
   DrawerClose,
@@ -45,7 +46,7 @@ import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 import { getLocale, locales, type Locale } from '~/paraglide/runtime'
 import { useCookieConsentStore } from '~/stores/cookie-consent.store'
-import { useDialogStore } from '~/stores/dialog.store'
+import { dialogIntent, useDialogStore } from '~/stores/dialog.store'
 
 const ROW_CLASS =
   'flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-base font-medium touch-tap active:bg-muted [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground'
@@ -102,7 +103,11 @@ const LegalSection = ({ onManageCookies }: LegalSectionProps) => {
         )
       })}
       {hasConsented ? (
-        <DrawerClose onClick={onManageCookies} className={LEGAL_LINK_CLASS}>
+        <DrawerClose
+          onClick={onManageCookies}
+          {...DialogContent.intent}
+          className={LEGAL_LINK_CLASS}
+        >
           {m.cookie_manage()}
         </DrawerClose>
       ) : null}
@@ -155,11 +160,12 @@ type InstallAfterCloseProps = {
 type InstallAppRowProps = InstallAfterCloseProps
 
 const InstallAppRow = ({ onInstall }: InstallAppRowProps) => {
-  const { install } = useInstallApp()
+  const { install, installIntent } = useInstallApp()
 
   return (
     <DrawerClose
       className={cn(ROW_CLASS, 'standalone:hidden')}
+      {...installIntent}
       onClick={() => {
         onInstall(() => {
           return install('account-drawer')
@@ -283,6 +289,7 @@ const VisitorSections = ({ onSignIn, onInstall }: VisitorSectionsProps) => {
       <div className="px-2 pb-3">
         <DrawerClose
           onClick={onSignIn}
+          {...dialogIntent('auth')}
           className={cn(
             buttonVariants({ size: 'lg' }),
             'h-11 w-full text-base'

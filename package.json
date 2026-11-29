@@ -38,7 +38,7 @@
     "env:check": "node scripts/check-env.ts",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "email:dev": "email dev --dir src/emails --port 3001",
+    "email:dev": "dotenv run -f .env.development -- email dev --dir src/emails --port 3001",
     "prepare": "husky"
   },
   "dependencies": {

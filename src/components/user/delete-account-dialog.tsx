@@ -1,3 +1,4 @@
+import React from 'react'
 import type { User } from 'better-auth'
 import { MessageCircleWarning } from 'lucide-react'
 import { toast } from 'sonner'
@@ -5,12 +6,13 @@ import { z } from 'zod'
 import { formOptions } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
-import type { WithDialog } from '~/@types/dialog'
+import type { DialogTriggerRender } from '~/@types/dialog'
 import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle
+  DialogTitle,
+  DialogTrigger
 } from '~/components/animate-ui/base/dialog'
 import { useResetAccountData } from '~/components/auth/use-reset-account-data'
 import { HiddenUsernameInput } from '~/components/form/credential-fields'
@@ -153,15 +155,33 @@ const DeleteAccountForm = ({ email, onCancel }: DeleteAccountFormProps) => {
   )
 }
 
-type DeleteAccountDialogProps = WithDialog<{ user: User }>
+type DeleteAccountDialogProps = {
+  user: User
+  mustCancelSubscriptionFirst: boolean
+  trigger: DialogTriggerRender
+}
 
 export const DeleteAccountDialog = ({
-  open,
-  onOpenChange,
-  user
+  user,
+  mustCancelSubscriptionFirst,
+  trigger
 }: DeleteAccountDialogProps) => {
+  const [isOpen, setIsOpen] = React.useState(false)
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(nextOpen) => {
+        if (nextOpen && mustCancelSubscriptionFirst) {
+          toast.error(m.settings_cancel_subscription_first())
+
+          return
+        }
+
+        setIsOpen(nextOpen)
+      }}
+    >
+      <DialogTrigger render={trigger} />
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>{m.settings_delete_account()}</DialogTitle>
@@ -170,7 +190,7 @@ export const DeleteAccountDialog = ({
           <DeleteAccountForm
             email={user.email}
             onCancel={() => {
-              onOpenChange(false)
+              setIsOpen(false)
             }}
           />
         </div>

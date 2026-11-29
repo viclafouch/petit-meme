@@ -30,7 +30,11 @@ export const lazyComponent = <TProps extends object>(
   }
 
   const preload = () => {
-    load()
+    if (loading?.status === 'rejected') {
+      loading = null
+    }
+
+    return load()
   }
 
   type LazyComponentProps = TProps

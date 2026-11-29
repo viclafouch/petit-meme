@@ -17,7 +17,7 @@ import {
 } from '~/queries/bookmark'
 import { listTrendingMemesQueryOpts } from '~/queries/meme'
 import { flattenUniqueCards } from '~/routes/_public__root/memes/-lib/library'
-import { useDialogStore } from '~/stores/dialog.store'
+import { dialogIntent, useDialogStore } from '~/stores/dialog.store'
 import { LibraryHeader, LibraryStrip } from './library-layout'
 
 const BENEFITS = [
@@ -164,6 +164,7 @@ const BookmarksIntro = ({ isFree }: BookmarksIntroProps) => {
               onClick={() => {
                 dialogStore.actions.showDialog('auth')
               }}
+              {...dialogIntent('auth')}
             >
               {m.bookmark_intro_sign_in()}
             </button>

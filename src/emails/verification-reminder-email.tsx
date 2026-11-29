@@ -1,3 +1,4 @@
+import { buildUrl } from '~/lib/seo/url'
 import type { Locale } from '~/paraglide/runtime'
 import {
   BoldText,
@@ -55,7 +56,7 @@ export const VerificationReminderEmail = ({
 }
 
 VerificationReminderEmail.PreviewProps = {
-  verificationUrl: 'https://petit-meme.io/verify-email?token=abc123',
+  verificationUrl: buildUrl('/verify-email?token=abc123'),
   locale: 'fr'
 } satisfies VerificationReminderEmailProps
 
@@ -71,7 +72,7 @@ export const VerificationReminderEmailEN = (
 }
 
 VerificationReminderEmailEN.PreviewProps = {
-  verificationUrl: 'https://petit-meme.io/verify-email?token=abc123'
+  verificationUrl: buildUrl('/verify-email?token=abc123')
 } satisfies VerificationReminderEmailENProps
 
 export default VerificationReminderEmail

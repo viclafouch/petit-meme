@@ -5,7 +5,7 @@ import {
   formatPaymentReceivedTitle
 } from '~/helpers/payment-received'
 import { matchIsYearlyInterval, type PaymentKind } from '~/helpers/subscription'
-import { SITE_URL } from './constants'
+import { buildUrl } from '~/lib/seo/url'
 import {
   type EmailDetail,
   BoldText,
@@ -87,7 +87,7 @@ export const PaymentReceivedEmail = ({
       </EmailParagraph>
       <EmailDetails details={details} />
       {customer.userId === null ? null : (
-        <EmailButton href={`${SITE_URL}/admin/users/${customer.userId}`}>
+        <EmailButton href={buildUrl(`/admin/users/${customer.userId}`)}>
           Voir sa fiche
         </EmailButton>
       )}

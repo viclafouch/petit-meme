@@ -119,7 +119,6 @@ export const LoginForm = ({
         <FormErrorAlert
           error={isEmailNotVerified ? null : signInMutation.error}
           getMessage={toAuthErrorMessage}
-          descriptionClassName=""
         />
         {isEmailNotVerified ? (
           <Alert variant="destructive" role="alert">

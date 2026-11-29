@@ -1,5 +1,5 @@
 import { Section, Text } from 'react-email'
-import { SITE_URL } from './constants'
+import { buildUrl } from '~/lib/seo/url'
 import { EmailButton, EmailParagraph, EmailSectionItem } from './email-blocks'
 import { EmailLayout } from './email-layout'
 
@@ -14,7 +14,7 @@ type PendingProposalsReminderEmailProps = {
   proposals: readonly PendingProposal[]
 }
 
-const ADMIN_PROPOSALS_URL = `${SITE_URL}/admin/proposals?status=PENDING`
+const ADMIN_PROPOSALS_URL = buildUrl('/admin/proposals?status=PENDING')
 
 const formatPendingCount = (count: number) => {
   return count > 1

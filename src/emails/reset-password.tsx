@@ -1,3 +1,4 @@
+import { buildUrl } from '~/lib/seo/url'
 import type { Locale } from '~/paraglide/runtime'
 import {
   BoldText,
@@ -50,7 +51,7 @@ export const ResetPassword = ({ resetUrl, locale }: ResetPasswordProps) => {
 }
 
 ResetPassword.PreviewProps = {
-  resetUrl: 'https://petit-meme.io/reset-password?token=abc123',
+  resetUrl: buildUrl('/reset-password?token=abc123'),
   locale: 'fr'
 } satisfies ResetPasswordProps
 
@@ -61,7 +62,7 @@ export const ResetPasswordEN = (props: ResetPasswordENProps) => {
 }
 
 ResetPasswordEN.PreviewProps = {
-  resetUrl: 'https://petit-meme.io/reset-password?token=abc123'
+  resetUrl: buildUrl('/reset-password?token=abc123')
 } satisfies ResetPasswordENProps
 
 export default ResetPassword

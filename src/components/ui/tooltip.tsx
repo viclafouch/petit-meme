@@ -1,7 +1,7 @@
 import React from 'react'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
-import { preloadOnIntent } from '~/components/ui/preload-on-intent'
+import { preloadOnIntent } from '~/helpers/preload-on-intent'
 import { lazyComponent } from '~/lib/lazy-component'
 import type { TooltipPopupProps } from './tooltip-popup'
 

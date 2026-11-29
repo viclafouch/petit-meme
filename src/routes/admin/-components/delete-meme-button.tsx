@@ -69,27 +69,18 @@ export const DeleteMemeButton = ({
   }
 
   return (
-    <>
-      <Button
-        type="button"
-        variant="destructive"
-        onClick={() => {
-          setIsDialogOpen(true)
-        }}
-        {...restButtonProps}
-      >
-        {children}
-      </Button>
-      <ConfirmAlertDialog
-        isOpen={isDialogOpen}
-        onClose={() => {
-          setIsDialogOpen(false)
-        }}
-        title="Supprimer le mème"
-        description="Êtes-vous sûr de vouloir supprimer ce mème ?"
-        actionLabel="Supprimer"
-        onConfirm={handleConfirm}
-      />
-    </>
+    <ConfirmAlertDialog
+      trigger={
+        <Button type="button" variant="destructive" {...restButtonProps}>
+          {children}
+        </Button>
+      }
+      isOpen={isDialogOpen}
+      onOpenChange={setIsDialogOpen}
+      title="Supprimer le mème"
+      description="Êtes-vous sûr de vouloir supprimer ce mème ?"
+      actionLabel="Supprimer"
+      onConfirm={handleConfirm}
+    />
   )
 }

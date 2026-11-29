@@ -2,6 +2,7 @@ import React from 'react'
 import { Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { useMutation } from '@tanstack/react-query'
+import type { DialogTriggerRender } from '~/@types/dialog'
 import { Button } from '~/components/ui/button'
 import {
   Dialog,
@@ -9,7 +10,8 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle
+  DialogTitle,
+  DialogTrigger
 } from '~/components/ui/dialog'
 import { Label } from '~/components/ui/label'
 import { LoadingButton } from '~/components/ui/loading-button'
@@ -44,13 +46,15 @@ type AiAssistStartDialogProps = {
   isStarting: boolean
   onOpenChange: (open: boolean) => void
   onStart: (customPrompt: string, onStarted: () => void) => void
+  trigger: DialogTriggerRender
 }
 
 export const AiAssistStartDialog = ({
   isOpen,
   isStarting,
   onOpenChange,
-  onStart
+  onStart,
+  trigger
 }: AiAssistStartDialogProps) => {
   const [customPrompt, setCustomPrompt] = React.useState('')
 
@@ -63,6 +67,7 @@ export const AiAssistStartDialog = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogTrigger render={trigger} />
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">

@@ -2,6 +2,7 @@ import React from 'react'
 import { Check, ExternalLink, Eye, Trash, X } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useRouter } from '@tanstack/react-router'
+import { AlertDialogContent } from '~/components/ui/alert-dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,6 +15,7 @@ import {
   MemeProposalStatus,
   MemeProposalUrlType
 } from '~/db/generated/prisma/enums'
+import { useActiveDialog } from '~/hooks/use-active-dialog'
 import { captureWithFeature } from '~/lib/sentry'
 import { toastPromise } from '~/lib/toast'
 import {
@@ -40,20 +42,18 @@ const handleMutationError = (error: Error) => {
 }
 
 export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
-  const [activeDialog, setActiveDialog] = React.useState<DialogType | null>(
-    null
-  )
   const [adminNote, setAdminNote] = React.useState('')
+  const { openDialog, closeDialog, getDialogProps } =
+    useActiveDialog<DialogType>({
+      onClose: () => {
+        setAdminNote('')
+      }
+    })
   const router = useRouter()
   const queryClient = useQueryClient()
 
-  const handleCloseDialog = () => {
-    setActiveDialog(null)
-    setAdminNote('')
-  }
-
   const handleMutationSuccess = () => {
-    handleCloseDialog()
+    closeDialog()
 
     return Promise.all([
       queryClient.invalidateQueries({
@@ -161,8 +161,9 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
               {isTweet ? (
                 <DropdownMenuItem
                   onClick={() => {
-                    setActiveDialog('approve-tweet')
+                    openDialog('approve-tweet')
                   }}
+                  {...AlertDialogContent.intent}
                 >
                   <Check className="size-4" aria-hidden="true" />
                   Approuver (Twitter)
@@ -170,8 +171,9 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
               ) : null}
               <DropdownMenuItem
                 onClick={() => {
-                  setActiveDialog('reject')
+                  openDialog('reject')
                 }}
+                {...AlertDialogContent.intent}
               >
                 <X className="size-4" aria-hidden="true" />
                 Rejeter
@@ -182,8 +184,9 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
           <DropdownMenuItem
             variant="destructive"
             onClick={() => {
-              setActiveDialog('delete')
+              openDialog('delete')
             }}
+            {...AlertDialogContent.intent}
           >
             <Trash className="size-4" aria-hidden="true" />
             Supprimer
@@ -191,8 +194,7 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
         </DropdownMenuContent>
       </DropdownMenu>
       <ConfirmAlertDialog
-        isOpen={activeDialog === 'reject'}
-        onClose={handleCloseDialog}
+        {...getDialogProps('reject')}
         title={`Rejeter « ${proposal.title} »`}
         description="Note optionnelle (non visible par l'utilisateur pour l'instant)."
         actionLabel="Rejeter"
@@ -211,8 +213,7 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
         />
       </ConfirmAlertDialog>
       <ConfirmAlertDialog
-        isOpen={activeDialog === 'approve-tweet'}
-        onClose={handleCloseDialog}
+        {...getDialogProps('approve-tweet')}
         title={`Approuver « ${proposal.title} »`}
         description="Le mème sera créé automatiquement depuis le tweet. Vous serez redirigé vers la page d'édition du mème."
         actionLabel="Créer le mème"
@@ -221,8 +222,7 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
         }}
       />
       <ConfirmAlertDialog
-        isOpen={activeDialog === 'delete'}
-        onClose={handleCloseDialog}
+        {...getDialogProps('delete')}
         title={`Supprimer « ${proposal.title} »`}
         description="Cette action est irréversible. La proposition sera définitivement supprimée."
         actionLabel="Supprimer"

@@ -28,7 +28,7 @@ import {
 export const COMMENT_MARKER = '<!-- bundle-size-report -->'
 
 const MARKER_GAP = '\u00A0'
-const GROWTH_WARNING_BYTES = 1000
+const NOTABLE_DELTA_BYTES = 10_000
 const VISIBLE_CHUNK_CHANGES = 10
 const VISIBLE_LIST_ITEMS = 3
 const AGENT_CHUNK_CHANGES = 40
@@ -71,6 +71,10 @@ const formatDelta = (afterBytes: number, beforeBytes: number | undefined) => {
 
   if (Math.abs(deltaBytes) < UNCHANGED_DELTA_BYTES) {
     return '·'
+  }
+
+  if (Math.abs(deltaBytes) < NOTABLE_DELTA_BYTES) {
+    return `⚪${MARKER_GAP}${formatSignedKb(deltaBytes)}`
   }
 
   return `${deltaBytes > 0 ? '🔴' : '🟢'}${MARKER_GAP}${formatSignedKb(deltaBytes)}`
@@ -536,7 +540,7 @@ export const formatComment = ({
   const growingChanges = routeChanges.filter((change) => {
     return (
       change.beforeBytes !== undefined &&
-      change.afterBytes - change.beforeBytes >= GROWTH_WARNING_BYTES
+      change.afterBytes - change.beforeBytes >= NOTABLE_DELTA_BYTES
     )
   })
   const chunkChanges = base === undefined ? [] : listChunkChanges(report, base)

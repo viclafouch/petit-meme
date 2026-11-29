@@ -321,7 +321,7 @@ describe('formatComment against main', () => {
 
     expect(comment).toContain('### 📦 Startup JS · ✅ Within budget')
     expect(comment).toContain(
-      '| ✅ | `/` | 20.5\u00A0kB | 22\u00A0kB · 1.5\u00A0kB left | 170.5\u00A0kB | 🔴\u00A0+0.5\u00A0kB |'
+      '| ✅ | `/` | 20.5\u00A0kB | 22\u00A0kB · 1.5\u00A0kB left | 170.5\u00A0kB | ⚪\u00A0+0.5\u00A0kB |'
     )
   })
 })

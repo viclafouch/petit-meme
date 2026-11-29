@@ -6,7 +6,7 @@ import { z } from 'zod'
 
 const ROOT_ROUTE_ID = '__root__'
 const BYTES_PER_KB = 1000
-const BUDGET_HEADROOM_KB = 2
+const BUDGET_HEADROOM_KB = 5
 const BUILD_DIRECTORY = '.output'
 const PUBLIC_DIRECTORY = join(BUILD_DIRECTORY, 'public')
 const SERVER_DIRECTORY = join(BUILD_DIRECTORY, 'server')

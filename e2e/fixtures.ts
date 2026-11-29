@@ -1,7 +1,7 @@
 import { expect, test as base } from '@playwright/test'
 import { prismaClient } from '~/db/client.server'
 import { applyCleanVisitor } from '../scripts/lib/clean-visitor'
-import { matchIsLoopbackUrl } from './loopback'
+import { matchIsLeavingTheMachine } from './loopback'
 import { SERVER_FUNCTION_URL_PATTERN } from './server-functions'
 
 type E2eWorkerFixtures = {
@@ -12,17 +12,12 @@ export const test = base.extend<object, E2eWorkerFixtures>({
   context: async ({ context, baseURL }, provide, testInfo) => {
     const requestsLeavingTheMachine: string[] = []
 
-    await context.route(
-      (url) => {
-        return !matchIsLoopbackUrl(url)
-      },
-      (route) => {
-        const request = route.request()
-        requestsLeavingTheMachine.push(`${request.method()} ${request.url()}`)
+    await context.route(matchIsLeavingTheMachine, (route) => {
+      const request = route.request()
+      requestsLeavingTheMachine.push(`${request.method()} ${request.url()}`)
 
-        return route.abort('blockedbyclient')
-      }
-    )
+      return route.abort('blockedbyclient')
+    })
 
     await context.route(SERVER_FUNCTION_URL_PATTERN, (route) => {
       return route.fallback({

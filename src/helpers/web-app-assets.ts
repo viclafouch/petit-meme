@@ -1,9 +1,20 @@
-export type ScreenshotFormFactor = 'narrow' | 'wide'
+import {
+  type DeviceViewport,
+  SCREENSHOT_VIEWPORTS,
+  type ScreenshotFormFactor,
+  type ScreenshotName
+} from '~/constants/pwa'
+
+export const buildScreenshotSizes = (formFactor: ScreenshotFormFactor) => {
+  const { width, height, pixelRatio } = SCREENSHOT_VIEWPORTS[formFactor]
+
+  return `${width * pixelRatio}x${height * pixelRatio}`
+}
 
 type BuildScreenshotPathParams = {
   locale: string
   formFactor: ScreenshotFormFactor
-  name: string
+  name: ScreenshotName
 }
 
 export const buildScreenshotPath = ({
@@ -14,14 +25,8 @@ export const buildScreenshotPath = ({
   return `/images/screenshots/${locale}/${formFactor}-${name}.webp`
 }
 
-type SplashScreenViewport = {
-  width: number
-  height: number
-  pixelRatio: number
-}
-
 export const buildSplashScreenSize = (
-  { width, height, pixelRatio }: SplashScreenViewport,
+  { width, height, pixelRatio }: DeviceViewport,
   orientation: 'portrait' | 'landscape'
 ) => {
   const shortSide = width * pixelRatio
@@ -38,7 +43,7 @@ export const buildAppQrCodePath = (locale: string) => {
 
 export const APP_SCREEN_SIZE = { width: 393, height: 759 } as const
 
-export type AppScreenName = 'meme' | 'home'
+export type AppScreenName = 'meme' | 'home' | 'memes'
 
 export const buildAppScreenPath = (locale: string, name: AppScreenName) => {
   return `/images/app/screens/${locale}/${name}.webp`

@@ -613,12 +613,14 @@
   "app_page_feature_share_title": "Suggest from X",
   "app_page_feature_share_description": "On Android, share a tweet to Petit Meme to suggest its meme.",
   "app_page_feature_free_title": "No account, no store",
-  "app_page_install_heading": "Installed in ten seconds",
+  "app_page_install_heading": "Installed in 10 seconds",
   "app_page_install_iphone": "On iPhone",
   "app_page_install_android": "On Android",
-  "app_page_install_step_scan": "Scan the code: the page opens on your phone.",
-  "app_page_install_step_android_install": "Tap “{label}”.",
-  "app_page_install_step_android_confirm": "Confirm with “Install”.",
+  "app_page_install_step_scan": "Scan the code with your phone.",
+  "app_page_install_step_iphone_share": "Tap Share, sometimes in the ⋯ menu.",
+  "app_page_install_step_iphone_add": "Choose “Add to Home Screen” and confirm.",
+  "app_page_install_step_android_install": "Tap “{label}” on the page.",
+  "app_page_install_step_android_confirm": "Confirm with “Install” in the dialog.",
   "app_page_install_note": "Free, no account needed. Remove it like any other app.",
   "meme_library_count": [
     {

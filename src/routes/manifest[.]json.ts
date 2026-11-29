@@ -2,42 +2,47 @@ import { createFileRoute } from '@tanstack/react-router'
 import { SITE_NAME } from '~/constants/branding'
 import {
   APP_ICONS,
+  MANIFEST_SCREENSHOTS,
+  type ScreenshotFormFactor,
+  type ScreenshotName,
   WEB_APP_BACKGROUND_COLOR,
   WEB_APP_ID,
   WEB_APP_THEME_COLOR
 } from '~/constants/pwa'
 import {
   buildScreenshotPath,
-  type ScreenshotFormFactor
+  buildScreenshotSizes
 } from '~/helpers/web-app-assets'
 import { m } from '~/paraglide/messages'
 import { getLocale, localizeHref } from '~/paraglide/runtime'
-
-const NARROW_SCREENSHOT_SIZE = '780x1328'
-const WIDE_SCREENSHOT_SIZE = '1440x900'
 
 const withLauncherTracking = (pathname: string) => {
   return `${localizeHref(pathname, { locale: getLocale() })}?utm_medium=PWA&utm_source=launcher`
 }
 
-type BuildScreenshotParams = {
-  name: string
-  formFactor: ScreenshotFormFactor
-  label: string
+const getScreenshotLabel = (name: ScreenshotName) => {
+  switch (name) {
+    case 'home':
+      return m.manifest_screenshot_home()
+    case 'reels':
+      return m.manifest_screenshot_reels()
+    case 'meme':
+      return m.manifest_screenshot_meme()
+  }
 }
 
-const buildScreenshot = ({
-  name,
-  formFactor,
-  label
-}: BuildScreenshotParams) => {
+type BuildScreenshotParams = {
+  name: ScreenshotName
+  formFactor: ScreenshotFormFactor
+}
+
+const buildScreenshot = ({ name, formFactor }: BuildScreenshotParams) => {
   return {
     src: buildScreenshotPath({ locale: getLocale(), formFactor, name }),
     type: 'image/webp',
-    sizes:
-      formFactor === 'narrow' ? NARROW_SCREENSHOT_SIZE : WIDE_SCREENSHOT_SIZE,
+    sizes: buildScreenshotSizes(formFactor),
     form_factor: formFactor,
-    label
+    label: getScreenshotLabel(name)
   }
 }
 
@@ -101,33 +106,7 @@ const buildManifest = () => {
         ]
       }
     ],
-    screenshots: [
-      buildScreenshot({
-        name: 'home',
-        formFactor: 'narrow',
-        label: m.manifest_screenshot_home()
-      }),
-      buildScreenshot({
-        name: 'reels',
-        formFactor: 'narrow',
-        label: m.manifest_screenshot_reels()
-      }),
-      buildScreenshot({
-        name: 'meme',
-        formFactor: 'narrow',
-        label: m.manifest_screenshot_meme()
-      }),
-      buildScreenshot({
-        name: 'home',
-        formFactor: 'wide',
-        label: m.manifest_screenshot_home()
-      }),
-      buildScreenshot({
-        name: 'meme',
-        formFactor: 'wide',
-        label: m.manifest_screenshot_meme()
-      })
-    ],
+    screenshots: MANIFEST_SCREENSHOTS.map(buildScreenshot),
     launch_handler: {
       client_mode: ['navigate-existing', 'auto']
     },

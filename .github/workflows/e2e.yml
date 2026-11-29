@@ -15,12 +15,20 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  e2e:
+  # Each shard is a whole e2e world of its own: its build, its Postgres, its
+  # emulators, its seed. Playwright runs the setup and the global cap teardown
+  # in every shard, and splits the scenarios between them.
+  e2e-shard:
+    name: e2e shard ${{ matrix.shard }}/${{ strategy.job-total }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     container:
       image: mcr.microsoft.com/playwright:v1.64.1-noble
       options: --user 1001
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
 
@@ -31,16 +39,26 @@ jobs:
 
       - run: pnpm run build:e2e
 
-      - run: pnpm run test:e2e
+      - run: pnpm run test:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
       # The repository is public: traces carry session cookies, so they only
       # leave the runner when something failed, and not for long.
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report/
             e2e/.logs/
           include-hidden-files: true
           retention-days: 3
+
+  # The one check branch protection and Vercel wait for, whatever the number
+  # of shards.
+  e2e:
+    if: always()
+    needs: e2e-shard
+    runs-on: ubuntu-latest
+    steps:
+      - if: needs.e2e-shard.result != 'success'
+        run: exit 1

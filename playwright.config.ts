@@ -26,7 +26,8 @@ export default defineConfig({
     baseURL: E2E_BASE_URL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    reducedMotion: 'reduce'
+    reducedMotion: 'reduce',
+    serviceWorkers: 'block'
   },
   webServer: [
     {

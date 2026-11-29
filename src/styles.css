@@ -161,9 +161,9 @@
   --opacity-glow-dim: 45%;
   --opacity-glow: 85%;
   --opacity-star-far: 60%;
-  --opacity-aurora-dim: 35%;
-  --opacity-aurora: 55%;
-  --opacity-aurora-glow: 55%;
+  --opacity-aurora-dim: 21%;
+  --opacity-aurora: 34%;
+  --opacity-aurora-glow: 30%;
   --opacity-aurora-library: 35%;
   --height-aurora-sky: min(100vh, 62.5vw);
   --height-aurora-veil: 50svh;

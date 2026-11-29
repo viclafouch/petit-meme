@@ -1,9 +1,6 @@
 import React from 'react'
 import { runAnimationFrames } from '~/lib/animation-frame'
-
-const IS_VIDEO_FRAME_CALLBACK_SUPPORTED =
-  typeof HTMLVideoElement !== 'undefined' &&
-  'requestVideoFrameCallback' in HTMLVideoElement.prototype
+import { IS_VIDEO_FRAME_CALLBACK_SUPPORTED } from '~/lib/video-frame'
 
 type FollowFramesParams = {
   video: HTMLVideoElement

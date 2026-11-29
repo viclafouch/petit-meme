@@ -32,6 +32,7 @@ import { useIsMediaPlaying } from '~/hooks/use-is-media-playing'
 import { useTouchTap } from '~/hooks/use-touch-tap'
 import { buildVideoFirstFrameUrl } from '~/lib/bunny-public-urls'
 import { cn } from '~/lib/utils'
+import { afterPresentedFrame } from '~/lib/video-frame'
 import { m } from '~/paraglide/messages'
 import { getLocale } from '~/paraglide/runtime'
 import memePlayerCss from './meme-player.css?url'
@@ -113,6 +114,10 @@ const MemeVideoElement = ({
     [dispatch, onVideoChange]
   )
 
+  const handlePlaying = (event: React.SyntheticEvent<HTMLVideoElement>) => {
+    afterPresentedFrame(event.currentTarget, onStart)
+  }
+
   const handleLoadedMetadata = (
     event: React.SyntheticEvent<HTMLVideoElement>
   ) => {
@@ -138,7 +143,7 @@ const MemeVideoElement = ({
       muted={muted}
       loop
       onLoadStart={onLoadStart}
-      onPlaying={onStart}
+      onPlaying={handlePlaying}
       onLoadedMetadata={handleLoadedMetadata}
     />
   )

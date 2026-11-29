@@ -50,14 +50,11 @@
     height: 100%;
     object-fit: contain;
     pointer-events: none;
+    opacity: 1;
+    transition: none;
 
     .meme-player[data-started] & {
       opacity: 0;
-      transition: opacity var(--duration-fast) var(--ease-out-strong);
-
-      @variant motion-reduce {
-        transition: none;
-      }
     }
   }
 

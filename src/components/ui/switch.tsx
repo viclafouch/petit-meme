@@ -2,13 +2,11 @@ import { Switch as SwitchPrimitive } from '@base-ui/react/switch'
 import { cn } from '~/lib/utils'
 import { FIELD_FOCUS_INVALID_CLASS } from './control-classes'
 
-function Switch({
-  className,
-  size = 'default',
-  ...props
-}: SwitchPrimitive.Root.Props & {
+type SwitchProps = SwitchPrimitive.Root.Props & {
   size?: 'sm' | 'default'
-}) {
+}
+
+const Switch = ({ className, size = 'default', ...props }: SwitchProps) => {
   return (
     <SwitchPrimitive.Root
       data-slot="switch"

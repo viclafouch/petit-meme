@@ -1,4 +1,4 @@
-export const preloadOnIntent = (load: () => Promise<unknown>) => {
+export const preloadOnIntent = <TModule>(load: () => Promise<TModule>) => {
   const preload = () => {
     void load()
   }

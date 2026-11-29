@@ -4,10 +4,9 @@ import { Button } from '~/components/ui/button'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 
-const SheetOverlay = ({
-  className,
-  ...props
-}: SheetPrimitive.Backdrop.Props) => {
+type SheetOverlayProps = SheetPrimitive.Backdrop.Props
+
+const SheetOverlay = ({ className, ...props }: SheetOverlayProps) => {
   return (
     <SheetPrimitive.Backdrop
       data-slot="sheet-overlay"

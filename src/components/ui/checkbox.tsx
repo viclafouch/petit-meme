@@ -3,7 +3,9 @@ import { Checkbox as CheckboxPrimitive } from '@base-ui/react/checkbox'
 import { cn } from '~/lib/utils'
 import { FIELD_FOCUS_INVALID_CLASS } from './control-classes'
 
-function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
+type CheckboxProps = CheckboxPrimitive.Root.Props
+
+const Checkbox = ({ className, ...props }: CheckboxProps) => {
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"

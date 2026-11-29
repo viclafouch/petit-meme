@@ -1,12 +1,9 @@
-import * as React from 'react'
-import { XIcon } from 'lucide-react'
+import React from 'react'
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { mergeProps } from '@base-ui/react/merge-props'
-import { Button } from '~/components/ui/button'
 import { preloadOnIntent } from '~/components/ui/preload-on-intent'
 import { lazyComponent } from '~/lib/lazy-component'
 import { cn } from '~/lib/utils'
-import { m } from '~/paraglide/messages'
 import type { DialogPopupProps } from './dialog-popup'
 
 const loadDialogPopup = async () => {
@@ -19,11 +16,15 @@ const LazyDialogPopup = lazyComponent(async () => {
   return DialogPopup
 })
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
+type DialogProps = DialogPrimitive.Root.Props
+
+const Dialog = ({ ...props }: DialogProps) => {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
 }
 
-function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
+type DialogTriggerProps = DialogPrimitive.Trigger.Props
+
+const DialogTrigger = ({ ...props }: DialogTriggerProps) => {
   return (
     <DialogPrimitive.Trigger
       data-slot="dialog-trigger"
@@ -32,15 +33,21 @@ function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
   )
 }
 
-function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
+type DialogPortalProps = DialogPrimitive.Portal.Props
+
+const DialogPortal = ({ ...props }: DialogPortalProps) => {
   return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
 }
 
-function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
+type DialogCloseProps = DialogPrimitive.Close.Props
+
+const DialogClose = ({ ...props }: DialogCloseProps) => {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 }
 
-function DialogContent(props: DialogPopupProps) {
+type DialogContentProps = DialogPopupProps
+
+const DialogContent = (props: DialogContentProps) => {
   return (
     <DialogPortal>
       <React.Suspense fallback={null}>
@@ -50,7 +57,9 @@ function DialogContent(props: DialogPopupProps) {
   )
 }
 
-function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
+type DialogHeaderProps = React.ComponentProps<'div'>
+
+const DialogHeader = ({ className, ...props }: DialogHeaderProps) => {
   return (
     <div
       data-slot="dialog-header"
@@ -60,7 +69,9 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
   )
 }
 
-function DialogFooter({ className, ...props }: React.ComponentProps<'div'>) {
+type DialogFooterProps = React.ComponentProps<'div'>
+
+const DialogFooter = ({ className, ...props }: DialogFooterProps) => {
   return (
     <div
       data-slot="dialog-footer"
@@ -73,7 +84,9 @@ function DialogFooter({ className, ...props }: React.ComponentProps<'div'>) {
   )
 }
 
-function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
+type DialogTitleProps = DialogPrimitive.Title.Props
+
+const DialogTitle = ({ className, ...props }: DialogTitleProps) => {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
@@ -83,10 +96,9 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   )
 }
 
-function DialogDescription({
-  className,
-  ...props
-}: DialogPrimitive.Description.Props) {
+type DialogDescriptionProps = DialogPrimitive.Description.Props
+
+const DialogDescription = ({ className, ...props }: DialogDescriptionProps) => {
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"

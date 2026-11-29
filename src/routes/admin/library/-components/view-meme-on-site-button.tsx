@@ -1,7 +1,8 @@
 import React from 'react'
 import { ExternalLink } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
-import { Button, buttonVariants } from '~/components/ui/button'
+import { Button } from '~/components/ui/button'
+import { buttonVariants } from '~/components/ui/button-variants'
 import {
   Dialog,
   DialogContent,

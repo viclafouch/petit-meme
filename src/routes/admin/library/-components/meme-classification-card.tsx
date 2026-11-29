@@ -1,3 +1,4 @@
+import React from 'react'
 import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox'
 import {
   Card,
@@ -14,8 +15,7 @@ import {
   ComboboxEmpty,
   ComboboxItem,
   ComboboxList,
-  ComboboxValue,
-  useComboboxAnchor
+  ComboboxValue
 } from '~/components/ui/combobox'
 import {
   Field,
@@ -47,7 +47,7 @@ export const MemeClassificationCard = ({
   form,
   categoriesQuery
 }: MemeClassificationCardProps) => {
-  const categoriesAnchor = useComboboxAnchor()
+  const categoriesAnchor = React.useRef<HTMLDivElement | null>(null)
   const categoriesOptions =
     categoriesQuery.data?.map((category) => {
       return { label: category.title, value: category.id }

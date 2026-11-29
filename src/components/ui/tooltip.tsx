@@ -1,9 +1,8 @@
-import * as React from 'react'
+import React from 'react'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
 import { preloadOnIntent } from '~/components/ui/preload-on-intent'
 import { lazyComponent } from '~/lib/lazy-component'
-import { cn } from '~/lib/utils'
 import type { TooltipPopupProps } from './tooltip-popup'
 
 const loadTooltipPopup = async () => {
@@ -16,10 +15,9 @@ const LazyTooltipPopup = lazyComponent(async () => {
   return TooltipPopup
 })
 
-function TooltipProvider({
-  delay = 0,
-  ...props
-}: TooltipPrimitive.Provider.Props) {
+type TooltipProviderProps = TooltipPrimitive.Provider.Props
+
+const TooltipProvider = ({ delay = 0, ...props }: TooltipProviderProps) => {
   return (
     <TooltipPrimitive.Provider
       data-slot="tooltip-provider"
@@ -29,7 +27,9 @@ function TooltipProvider({
   )
 }
 
-function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
+type TooltipProps = TooltipPrimitive.Root.Props
+
+const Tooltip = ({ ...props }: TooltipProps) => {
   return (
     <TooltipProvider>
       <TooltipPrimitive.Root data-slot="tooltip" {...props} />
@@ -37,7 +37,9 @@ function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
   )
 }
 
-function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
+type TooltipTriggerProps = TooltipPrimitive.Trigger.Props
+
+const TooltipTrigger = ({ ...props }: TooltipTriggerProps) => {
   return (
     <TooltipPrimitive.Trigger
       data-slot="tooltip-trigger"
@@ -46,7 +48,9 @@ function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
   )
 }
 
-function TooltipContent(props: TooltipPopupProps) {
+type TooltipContentProps = TooltipPopupProps
+
+const TooltipContent = (props: TooltipContentProps) => {
   return (
     <TooltipPrimitive.Portal>
       <React.Suspense fallback={null}>

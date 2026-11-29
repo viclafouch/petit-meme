@@ -1,11 +1,13 @@
-import * as React from 'react'
+import React from 'react'
 import { ChevronRightIcon, EllipsisIcon } from 'lucide-react'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 
-function Breadcrumb({ className, ...props }: React.ComponentProps<'nav'>) {
+type BreadcrumbProps = React.ComponentProps<'nav'>
+
+const Breadcrumb = ({ className, ...props }: BreadcrumbProps) => {
   return (
     <nav
       aria-label={m.common_breadcrumb()}
@@ -16,7 +18,9 @@ function Breadcrumb({ className, ...props }: React.ComponentProps<'nav'>) {
   )
 }
 
-function BreadcrumbList({ className, ...props }: React.ComponentProps<'ol'>) {
+type BreadcrumbListProps = React.ComponentProps<'ol'>
+
+const BreadcrumbList = ({ className, ...props }: BreadcrumbListProps) => {
   return (
     <ol
       data-slot="breadcrumb-list"
@@ -29,7 +33,9 @@ function BreadcrumbList({ className, ...props }: React.ComponentProps<'ol'>) {
   )
 }
 
-function BreadcrumbItem({ className, ...props }: React.ComponentProps<'li'>) {
+type BreadcrumbItemProps = React.ComponentProps<'li'>
+
+const BreadcrumbItem = ({ className, ...props }: BreadcrumbItemProps) => {
   return (
     <li
       data-slot="breadcrumb-item"
@@ -39,11 +45,9 @@ function BreadcrumbItem({ className, ...props }: React.ComponentProps<'li'>) {
   )
 }
 
-function BreadcrumbLink({
-  className,
-  render,
-  ...props
-}: useRender.ComponentProps<'a'>) {
+type BreadcrumbLinkProps = useRender.ComponentProps<'a'>
+
+function BreadcrumbLink({ className, render, ...props }: BreadcrumbLinkProps) {
   return useRender({
     defaultTagName: 'a',
     props: mergeProps<'a'>(
@@ -59,11 +63,9 @@ function BreadcrumbLink({
   })
 }
 
-function BreadcrumbPage({
-  className,
-  render,
-  ...props
-}: useRender.ComponentProps<'a'>) {
+type BreadcrumbPageProps = useRender.ComponentProps<'a'>
+
+function BreadcrumbPage({ className, render, ...props }: BreadcrumbPageProps) {
   return useRender({
     defaultTagName: 'a',
     props: mergeProps<'a'>(
@@ -80,11 +82,13 @@ function BreadcrumbPage({
   })
 }
 
-function BreadcrumbSeparator({
+type BreadcrumbSeparatorProps = React.ComponentProps<'span'>
+
+const BreadcrumbSeparator = ({
   children,
   className,
   ...props
-}: React.ComponentProps<'span'>) {
+}: BreadcrumbSeparatorProps) => {
   return (
     <span
       data-slot="breadcrumb-separator"
@@ -97,10 +101,12 @@ function BreadcrumbSeparator({
   )
 }
 
-function BreadcrumbEllipsis({
+type BreadcrumbEllipsisProps = React.ComponentProps<'span'>
+
+const BreadcrumbEllipsis = ({
   className,
   ...props
-}: React.ComponentProps<'span'>) {
+}: BreadcrumbEllipsisProps) => {
   return (
     <span
       data-slot="breadcrumb-ellipsis"

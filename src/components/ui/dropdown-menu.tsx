@@ -1,4 +1,4 @@
-import * as React from 'react'
+import React from 'react'
 import { CheckIcon, ChevronRightIcon } from 'lucide-react'
 import { Menu as MenuPrimitive } from '@base-ui/react/menu'
 import { mergeProps } from '@base-ui/react/merge-props'
@@ -17,15 +17,21 @@ const LazyDropdownMenuPopup = lazyComponent(async () => {
   return DropdownMenuPopup
 })
 
-function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
+type DropdownMenuProps = MenuPrimitive.Root.Props
+
+const DropdownMenu = ({ ...props }: DropdownMenuProps) => {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />
 }
 
-function DropdownMenuPortal({ ...props }: MenuPrimitive.Portal.Props) {
+type DropdownMenuPortalProps = MenuPrimitive.Portal.Props
+
+const DropdownMenuPortal = ({ ...props }: DropdownMenuPortalProps) => {
   return <MenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />
 }
 
-function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
+type DropdownMenuTriggerProps = MenuPrimitive.Trigger.Props
+
+const DropdownMenuTrigger = ({ ...props }: DropdownMenuTriggerProps) => {
   return (
     <MenuPrimitive.Trigger
       data-slot="dropdown-menu-trigger"
@@ -34,7 +40,9 @@ function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
   )
 }
 
-function DropdownMenuContent(props: DropdownMenuPopupProps) {
+type DropdownMenuContentProps = DropdownMenuPopupProps
+
+const DropdownMenuContent = (props: DropdownMenuContentProps) => {
   return (
     <MenuPrimitive.Portal>
       <React.Suspense fallback={null}>
@@ -44,17 +52,21 @@ function DropdownMenuContent(props: DropdownMenuPopupProps) {
   )
 }
 
-function DropdownMenuGroup({ ...props }: MenuPrimitive.Group.Props) {
+type DropdownMenuGroupProps = MenuPrimitive.Group.Props
+
+const DropdownMenuGroup = ({ ...props }: DropdownMenuGroupProps) => {
   return <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />
 }
 
-function DropdownMenuLabel({
+type DropdownMenuLabelProps = MenuPrimitive.GroupLabel.Props & {
+  inset?: boolean
+}
+
+const DropdownMenuLabel = ({
   className,
   inset,
   ...props
-}: MenuPrimitive.GroupLabel.Props & {
-  inset?: boolean
-}) {
+}: DropdownMenuLabelProps) => {
   return (
     <MenuPrimitive.GroupLabel
       data-slot="dropdown-menu-label"
@@ -71,15 +83,17 @@ function DropdownMenuLabel({
 const DROPDOWN_MENU_ITEM_CLASS_NAME =
   "group/dropdown-menu-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive"
 
-function DropdownMenuItem({
+type DropdownMenuItemProps = MenuPrimitive.Item.Props & {
+  inset?: boolean
+  variant?: 'default' | 'destructive'
+}
+
+const DropdownMenuItem = ({
   className,
   inset,
   variant = 'default',
   ...props
-}: MenuPrimitive.Item.Props & {
-  inset?: boolean
-  variant?: 'default' | 'destructive'
-}) {
+}: DropdownMenuItemProps) => {
   return (
     <MenuPrimitive.Item
       data-slot="dropdown-menu-item"
@@ -91,14 +105,16 @@ function DropdownMenuItem({
   )
 }
 
-function DropdownMenuLinkItem({
+type DropdownMenuLinkItemProps = MenuPrimitive.LinkItem.Props & {
+  inset?: boolean
+}
+
+const DropdownMenuLinkItem = ({
   className,
   inset,
   closeOnClick = true,
   ...props
-}: MenuPrimitive.LinkItem.Props & {
-  inset?: boolean
-}) {
+}: DropdownMenuLinkItemProps) => {
   return (
     <MenuPrimitive.LinkItem
       data-slot="dropdown-menu-link-item"
@@ -110,18 +126,22 @@ function DropdownMenuLinkItem({
   )
 }
 
-function DropdownMenuSub({ ...props }: MenuPrimitive.SubmenuRoot.Props) {
+type DropdownMenuSubProps = MenuPrimitive.SubmenuRoot.Props
+
+const DropdownMenuSub = ({ ...props }: DropdownMenuSubProps) => {
   return <MenuPrimitive.SubmenuRoot data-slot="dropdown-menu-sub" {...props} />
 }
 
-function DropdownMenuSubTrigger({
+type DropdownMenuSubTriggerProps = MenuPrimitive.SubmenuTrigger.Props & {
+  inset?: boolean
+}
+
+const DropdownMenuSubTrigger = ({
   className,
   inset,
   children,
   ...props
-}: MenuPrimitive.SubmenuTrigger.Props & {
-  inset?: boolean
-}) {
+}: DropdownMenuSubTriggerProps) => {
   return (
     <MenuPrimitive.SubmenuTrigger
       data-slot="dropdown-menu-sub-trigger"
@@ -138,14 +158,18 @@ function DropdownMenuSubTrigger({
   )
 }
 
-function DropdownMenuSubContent({
+type DropdownMenuSubContentProps = React.ComponentProps<
+  typeof DropdownMenuContent
+>
+
+const DropdownMenuSubContent = ({
   align = 'start',
   alignOffset = -3,
   side = 'right',
   sideOffset = 0,
   className,
   ...props
-}: React.ComponentProps<typeof DropdownMenuContent>) {
+}: DropdownMenuSubContentProps) => {
   return (
     <DropdownMenuContent
       data-slot="dropdown-menu-sub-content"
@@ -159,15 +183,17 @@ function DropdownMenuSubContent({
   )
 }
 
-function DropdownMenuCheckboxItem({
+type DropdownMenuCheckboxItemProps = MenuPrimitive.CheckboxItem.Props & {
+  inset?: boolean
+}
+
+const DropdownMenuCheckboxItem = ({
   className,
   children,
   checked,
   inset,
   ...props
-}: MenuPrimitive.CheckboxItem.Props & {
-  inset?: boolean
-}) {
+}: DropdownMenuCheckboxItemProps) => {
   return (
     <MenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
@@ -192,7 +218,9 @@ function DropdownMenuCheckboxItem({
   )
 }
 
-function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
+type DropdownMenuRadioGroupProps = MenuPrimitive.RadioGroup.Props
+
+const DropdownMenuRadioGroup = ({ ...props }: DropdownMenuRadioGroupProps) => {
   return (
     <MenuPrimitive.RadioGroup
       data-slot="dropdown-menu-radio-group"
@@ -201,14 +229,16 @@ function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
   )
 }
 
-function DropdownMenuRadioItem({
+type DropdownMenuRadioItemProps = MenuPrimitive.RadioItem.Props & {
+  inset?: boolean
+}
+
+const DropdownMenuRadioItem = ({
   className,
   children,
   inset,
   ...props
-}: MenuPrimitive.RadioItem.Props & {
-  inset?: boolean
-}) {
+}: DropdownMenuRadioItemProps) => {
   return (
     <MenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
@@ -232,10 +262,12 @@ function DropdownMenuRadioItem({
   )
 }
 
-function DropdownMenuSeparator({
+type DropdownMenuSeparatorProps = MenuPrimitive.Separator.Props
+
+const DropdownMenuSeparator = ({
   className,
   ...props
-}: MenuPrimitive.Separator.Props) {
+}: DropdownMenuSeparatorProps) => {
   return (
     <MenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
@@ -245,10 +277,12 @@ function DropdownMenuSeparator({
   )
 }
 
-function DropdownMenuShortcut({
+type DropdownMenuShortcutProps = React.ComponentProps<'span'>
+
+const DropdownMenuShortcut = ({
   className,
   ...props
-}: React.ComponentProps<'span'>) {
+}: DropdownMenuShortcutProps) => {
   return (
     <span
       data-slot="dropdown-menu-shortcut"

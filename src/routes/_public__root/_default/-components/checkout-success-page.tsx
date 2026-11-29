@@ -2,7 +2,7 @@ import React from 'react'
 import { useReducedMotion } from 'motion/react'
 import * as motion from 'motion/react-m'
 import { Link } from '@tanstack/react-router'
-import { buttonVariants } from '~/components/ui/button'
+import { buttonVariants } from '~/components/ui/button-variants'
 import { useTimeout } from '~/hooks/use-timeout'
 import { m } from '~/paraglide/messages'
 import {

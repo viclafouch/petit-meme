@@ -1,4 +1,4 @@
-import * as React from 'react'
+import React from 'react'
 import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { Button } from '~/components/ui/button'
@@ -17,11 +17,15 @@ const LazyAlertDialogPopup = lazyComponent(async () => {
   return AlertDialogPopup
 })
 
-function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
+type AlertDialogProps = AlertDialogPrimitive.Root.Props
+
+const AlertDialog = ({ ...props }: AlertDialogProps) => {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />
 }
 
-function AlertDialogTrigger({ ...props }: AlertDialogPrimitive.Trigger.Props) {
+type AlertDialogTriggerProps = AlertDialogPrimitive.Trigger.Props
+
+const AlertDialogTrigger = ({ ...props }: AlertDialogTriggerProps) => {
   return (
     <AlertDialogPrimitive.Trigger
       data-slot="alert-dialog-trigger"
@@ -30,13 +34,17 @@ function AlertDialogTrigger({ ...props }: AlertDialogPrimitive.Trigger.Props) {
   )
 }
 
-function AlertDialogPortal({ ...props }: AlertDialogPrimitive.Portal.Props) {
+type AlertDialogPortalProps = AlertDialogPrimitive.Portal.Props
+
+const AlertDialogPortal = ({ ...props }: AlertDialogPortalProps) => {
   return (
     <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" {...props} />
   )
 }
 
-function AlertDialogContent(props: AlertDialogPopupProps) {
+type AlertDialogContentProps = AlertDialogPopupProps
+
+const AlertDialogContent = (props: AlertDialogContentProps) => {
   return (
     <AlertDialogPortal>
       <React.Suspense fallback={null}>
@@ -46,10 +54,9 @@ function AlertDialogContent(props: AlertDialogPopupProps) {
   )
 }
 
-function AlertDialogHeader({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
+type AlertDialogHeaderProps = React.ComponentProps<'div'>
+
+const AlertDialogHeader = ({ className, ...props }: AlertDialogHeaderProps) => {
   return (
     <div
       data-slot="alert-dialog-header"
@@ -62,10 +69,9 @@ function AlertDialogHeader({
   )
 }
 
-function AlertDialogFooter({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) {
+type AlertDialogFooterProps = React.ComponentProps<'div'>
+
+const AlertDialogFooter = ({ className, ...props }: AlertDialogFooterProps) => {
   return (
     <div
       data-slot="alert-dialog-footer"
@@ -78,10 +84,9 @@ function AlertDialogFooter({
   )
 }
 
-function AlertDialogTitle({
-  className,
-  ...props
-}: AlertDialogPrimitive.Title.Props) {
+type AlertDialogTitleProps = AlertDialogPrimitive.Title.Props
+
+const AlertDialogTitle = ({ className, ...props }: AlertDialogTitleProps) => {
   return (
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
@@ -91,10 +96,12 @@ function AlertDialogTitle({
   )
 }
 
-function AlertDialogDescription({
+type AlertDialogDescriptionProps = AlertDialogPrimitive.Description.Props
+
+const AlertDialogDescription = ({
   className,
   ...props
-}: AlertDialogPrimitive.Description.Props) {
+}: AlertDialogDescriptionProps) => {
   return (
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
@@ -107,10 +114,9 @@ function AlertDialogDescription({
   )
 }
 
-function AlertDialogAction({
-  className,
-  ...props
-}: React.ComponentProps<typeof Button>) {
+type AlertDialogActionProps = React.ComponentProps<typeof Button>
+
+const AlertDialogAction = ({ className, ...props }: AlertDialogActionProps) => {
   return (
     <Button
       data-slot="alert-dialog-action"
@@ -120,13 +126,15 @@ function AlertDialogAction({
   )
 }
 
-function AlertDialogCancel({
+type AlertDialogCancelProps = AlertDialogPrimitive.Close.Props &
+  Pick<React.ComponentProps<typeof Button>, 'variant' | 'size'>
+
+const AlertDialogCancel = ({
   className,
   variant = 'outline',
   size = 'default',
   ...props
-}: AlertDialogPrimitive.Close.Props &
-  Pick<React.ComponentProps<typeof Button>, 'variant' | 'size'>) {
+}: AlertDialogCancelProps) => {
   return (
     <AlertDialogPrimitive.Close
       data-slot="alert-dialog-cancel"

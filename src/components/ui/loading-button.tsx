@@ -4,16 +4,18 @@ import { Button } from '~/components/ui/button'
 import { LoadingSpinner } from '~/components/ui/spinner'
 import { m } from '~/paraglide/messages'
 
+type LoadingButtonProps = React.ComponentProps<typeof Button> & {
+  isLoading: boolean
+  loadingText?: string
+}
+
 export const LoadingButton = ({
   children,
   disabled,
   loadingText = m.common_loading(),
   isLoading,
   ...props
-}: React.ComponentProps<typeof Button> & {
-  isLoading: boolean
-  loadingText?: string
-}) => {
+}: LoadingButtonProps) => {
   const showSpinner = useSpinDelay(isLoading, { delay: 500, minDuration: 200 })
 
   return (

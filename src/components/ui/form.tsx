@@ -1,4 +1,4 @@
-import * as React from 'react'
+import React from 'react'
 import { CircleAlert } from 'lucide-react'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
@@ -7,6 +7,10 @@ import { cn } from '~/lib/utils'
 
 const useFormField = () => {
   const itemContext = React.useContext(FormItemContext)
+
+  if (!itemContext) {
+    throw new Error('useFormField must be used within a FormItem')
+  }
 
   const { id, error, hasDescription, setHasDescription } = itemContext
 
@@ -28,15 +32,11 @@ type FormItemContextValue = {
   setHasDescription: (hasDescription: boolean) => void
 }
 
-const FormItemContext = React.createContext<FormItemContextValue>(
-  {} as FormItemContextValue
-)
+const FormItemContext = React.createContext<FormItemContextValue | null>(null)
 
-const FormItem = ({
-  className,
-  error,
-  ...props
-}: React.ComponentProps<'div'> & { error?: string }) => {
+type FormItemProps = React.ComponentProps<'div'> & { error?: string }
+
+const FormItem = ({ className, error, ...props }: FormItemProps) => {
   const id = React.useId()
   const [hasDescription, setHasDescription] = React.useState(false)
 
@@ -60,10 +60,9 @@ const FormItem = ({
   )
 }
 
-const FormLabel = ({
-  className,
-  ...props
-}: React.ComponentProps<typeof Label>) => {
+type FormLabelProps = React.ComponentProps<typeof Label>
+
+const FormLabel = ({ className, ...props }: FormLabelProps) => {
   const { error, formItemId } = useFormField()
 
   return (
@@ -77,7 +76,9 @@ const FormLabel = ({
   )
 }
 
-const FormControl = ({ render, ...props }: useRender.ComponentProps<'div'>) => {
+type FormControlProps = useRender.ComponentProps<'div'>
+
+const FormControl = ({ render, ...props }: FormControlProps) => {
   const {
     error,
     hasDescription,
@@ -107,10 +108,9 @@ const FormControl = ({ render, ...props }: useRender.ComponentProps<'div'>) => {
   })
 }
 
-const FormDescription = ({
-  className,
-  ...props
-}: React.ComponentProps<'p'>) => {
+type FormDescriptionProps = React.ComponentProps<'p'>
+
+const FormDescription = ({ className, ...props }: FormDescriptionProps) => {
   const { formDescriptionId, setHasDescription } = useFormField()
 
   React.useEffect(() => {
@@ -131,9 +131,11 @@ const FormDescription = ({
   )
 }
 
-const FormMessage = ({ className, ...props }: React.ComponentProps<'p'>) => {
+type FormMessageProps = React.ComponentProps<'p'>
+
+const FormMessage = ({ className, ...props }: FormMessageProps) => {
   const { error, formMessageId } = useFormField()
-  const body = error ? String(error ?? '') : props.children
+  const body = error ? (error ?? '') : props.children
 
   if (!body) {
     return null
@@ -155,11 +157,4 @@ const FormMessage = ({ className, ...props }: React.ComponentProps<'p'>) => {
   )
 }
 
-export {
-  FormControl,
-  FormDescription,
-  FormItem,
-  FormLabel,
-  FormMessage,
-  useFormField
-}
+export { FormControl, FormDescription, FormItem, FormLabel, FormMessage }

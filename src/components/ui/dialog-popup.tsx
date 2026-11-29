@@ -5,10 +5,9 @@ import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 import { MODAL_OVERLAY_CLASS, MODAL_SURFACE_CLASS } from './popup-classes'
 
-const DialogOverlay = ({
-  className,
-  ...props
-}: DialogPrimitive.Backdrop.Props) => {
+type DialogOverlayProps = DialogPrimitive.Backdrop.Props
+
+const DialogOverlay = ({ className, ...props }: DialogOverlayProps) => {
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"

@@ -1,4 +1,4 @@
-import type * as React from 'react'
+import type React from 'react'
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
 import { Select as SelectPrimitive } from '@base-ui/react/select'
 import { cn } from '~/lib/utils'
@@ -8,10 +8,14 @@ import {
   POPUP_ZOOM_CLASS
 } from './popup-classes'
 
+type SelectScrollUpButtonProps = React.ComponentProps<
+  typeof SelectPrimitive.ScrollUpArrow
+>
+
 const SelectScrollUpButton = ({
   className,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.ScrollUpArrow>) => {
+}: SelectScrollUpButtonProps) => {
   return (
     <SelectPrimitive.ScrollUpArrow
       data-slot="select-scroll-up-button"
@@ -26,10 +30,14 @@ const SelectScrollUpButton = ({
   )
 }
 
+type SelectScrollDownButtonProps = React.ComponentProps<
+  typeof SelectPrimitive.ScrollDownArrow
+>
+
 const SelectScrollDownButton = ({
   className,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.ScrollDownArrow>) => {
+}: SelectScrollDownButtonProps) => {
   return (
     <SelectPrimitive.ScrollDownArrow
       data-slot="select-scroll-down-button"

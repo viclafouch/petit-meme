@@ -70,8 +70,6 @@ export default defineConfig({
     '**/.nitro/**',
     '**/.tanstack/**',
     '**/db/generated/**',
-    '**/components/ui/**',
-    '**/components/animate-ui/**',
     'public/ffmpeg/**',
     '**/paraglide/**',
     'src/routeTree.gen.ts',
@@ -88,6 +86,9 @@ export default defineConfig({
     'viclafouch/env-file': 'off',
     'viclafouch/server-function-file': 'off',
     'petit-meme/no-link-as-button': 'error',
+    'react/todo': 'error',
+    'react/preserve-manual-memoization': 'error',
+    'react/incompatible-library': 'error',
     'react/forbid-elements': [
       'error',
       {

@@ -1,13 +1,11 @@
 import { Avatar as AvatarPrimitive } from '@base-ui/react/avatar'
 import { cn } from '~/lib/utils'
 
-function Avatar({
-  className,
-  size = 'default',
-  ...props
-}: AvatarPrimitive.Root.Props & {
+type AvatarProps = AvatarPrimitive.Root.Props & {
   size?: 'default' | 'sm' | 'lg'
-}) {
+}
+
+const Avatar = ({ className, size = 'default', ...props }: AvatarProps) => {
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
@@ -21,7 +19,9 @@ function Avatar({
   )
 }
 
-function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
+type AvatarImageProps = AvatarPrimitive.Image.Props
+
+const AvatarImage = ({ className, ...props }: AvatarImageProps) => {
   return (
     <AvatarPrimitive.Image
       data-slot="avatar-image"
@@ -34,10 +34,9 @@ function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
   )
 }
 
-function AvatarFallback({
-  className,
-  ...props
-}: AvatarPrimitive.Fallback.Props) {
+type AvatarFallbackProps = AvatarPrimitive.Fallback.Props
+
+const AvatarFallback = ({ className, ...props }: AvatarFallbackProps) => {
   return (
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"

@@ -7,12 +7,8 @@ import { lazyComponent } from '~/lib/lazy-component'
 import { cn } from '~/lib/utils'
 import type { AlertDialogPopupProps } from './alert-dialog-popup'
 
-const loadAlertDialogPopup = async () => {
-  return import('./alert-dialog-popup')
-}
-
 const LazyAlertDialogPopup = lazyComponent(async () => {
-  const { AlertDialogPopup } = await loadAlertDialogPopup()
+  const { AlertDialogPopup } = await import('./alert-dialog-popup')
 
   return AlertDialogPopup
 })
@@ -29,7 +25,7 @@ const AlertDialogTrigger = ({ ...props }: AlertDialogTriggerProps) => {
   return (
     <AlertDialogPrimitive.Trigger
       data-slot="alert-dialog-trigger"
-      {...mergeProps(preloadOnIntent(loadAlertDialogPopup), props)}
+      {...mergeProps(preloadOnIntent(LazyAlertDialogPopup.preload), props)}
     />
   )
 }

@@ -1,7 +1,3 @@
-export const preloadOnIntent = <TModule>(load: () => Promise<TModule>) => {
-  const preload = () => {
-    void load()
-  }
-
+export const preloadOnIntent = (preload: () => void) => {
   return { onPointerEnter: preload, onPointerDown: preload, onFocus: preload }
 }

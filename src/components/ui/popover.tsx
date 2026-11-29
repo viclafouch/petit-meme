@@ -6,12 +6,8 @@ import { lazyComponent } from '~/lib/lazy-component'
 import { cn } from '~/lib/utils'
 import type { PopoverPopupProps } from './popover-popup'
 
-const loadPopoverPopup = async () => {
-  return import('./popover-popup')
-}
-
 const LazyPopoverPopup = lazyComponent(async () => {
-  const { PopoverPopup } = await loadPopoverPopup()
+  const { PopoverPopup } = await import('./popover-popup')
 
   return PopoverPopup
 })
@@ -28,7 +24,7 @@ const PopoverTrigger = ({ ...props }: PopoverTriggerProps) => {
   return (
     <PopoverPrimitive.Trigger
       data-slot="popover-trigger"
-      {...mergeProps(preloadOnIntent(loadPopoverPopup), props)}
+      {...mergeProps(preloadOnIntent(LazyPopoverPopup.preload), props)}
     />
   )
 }

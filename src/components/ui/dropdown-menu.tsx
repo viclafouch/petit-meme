@@ -7,12 +7,8 @@ import { lazyComponent } from '~/lib/lazy-component'
 import { cn } from '~/lib/utils'
 import type { DropdownMenuPopupProps } from './dropdown-menu-popup'
 
-const loadDropdownMenuPopup = async () => {
-  return import('./dropdown-menu-popup')
-}
-
 const LazyDropdownMenuPopup = lazyComponent(async () => {
-  const { DropdownMenuPopup } = await loadDropdownMenuPopup()
+  const { DropdownMenuPopup } = await import('./dropdown-menu-popup')
 
   return DropdownMenuPopup
 })
@@ -35,7 +31,7 @@ const DropdownMenuTrigger = ({ ...props }: DropdownMenuTriggerProps) => {
   return (
     <MenuPrimitive.Trigger
       data-slot="dropdown-menu-trigger"
-      {...mergeProps(preloadOnIntent(loadDropdownMenuPopup), props)}
+      {...mergeProps(preloadOnIntent(LazyDropdownMenuPopup.preload), props)}
     />
   )
 }
@@ -150,7 +146,7 @@ const DropdownMenuSubTrigger = ({
         "flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-8 data-popup-open:bg-accent data-popup-open:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
-      {...mergeProps(preloadOnIntent(loadDropdownMenuPopup), props)}
+      {...mergeProps(preloadOnIntent(LazyDropdownMenuPopup.preload), props)}
     >
       {children}
       <ChevronRightIcon className="ml-auto" />

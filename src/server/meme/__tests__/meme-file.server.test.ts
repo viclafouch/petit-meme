@@ -47,7 +47,6 @@ const readDeletedUrls = (fetchMock: ReturnType<typeof stubBunny>) => {
 
 const stubBunnyEnv = () => {
   vi.stubEnv('BUNNY_LIBRARY_ID', '4242')
-  vi.stubEnv('VITE_BUNNY_HOSTNAME', 'cdn-test.petit-meme.io')
   vi.stubEnv('BUNNY_TOKEN_AUTH_KEY', 'token-auth-key-of-at-least-32-chars')
   vi.stubEnv('BUNNY_ORIGINAL_ACCESS_KEY', ORIGINAL_ACCESS_KEY)
   vi.stubEnv('BUNNY_ACCESS_KEY', 'stream-access-key')

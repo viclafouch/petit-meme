@@ -10,7 +10,9 @@ const DEFAULT_EMAIL_FROM = 'Petit Meme <noreply@petit-meme.io>'
 let resendClient: Resend | null = null
 
 const getResendClient = () => {
-  resendClient ??= new Resend(serverEnv.RESEND_API_KEY)
+  resendClient ??= new Resend(serverEnv.RESEND_API_KEY, {
+    baseUrl: serverEnv.RESEND_API_ORIGIN
+  })
 
   return resendClient
 }

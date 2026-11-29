@@ -238,7 +238,6 @@ export const countGenerationCalls = (fetchMock: FetchMock) => {
 
 export const stubFillEnv = () => {
   vi.stubEnv('GEMINI_API_KEY', 'gemini-key')
-  vi.stubEnv('VITE_BUNNY_HOSTNAME', 'cdn-test.petit-meme.io')
   vi.stubEnv('BUNNY_TOKEN_AUTH_KEY', 'token-auth-key-of-at-least-32-chars')
   vi.stubEnv('BUNNY_ORIGINAL_ACCESS_KEY', 'original-access-key')
 }

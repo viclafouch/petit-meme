@@ -13,14 +13,17 @@ export default defineConfig({
     'project.inlang/paraglide.config.ts',
     'scripts/*.ts',
     'e2e/*.setup.ts',
-    'e2e/fake-anthropic.ts',
+    'e2e/network-guard.ts',
+    'e2e/emulators/index.ts',
+    'e2e/emulators/vite.config.ts',
+    'e2e/emulators/bunny/fixture/generate.ts',
     '.claude/skills/*/scripts/*.mjs'
   ],
   vite: { config: [] },
   playwright: { config: [] },
   prisma: { config: [] },
   'react-email': { entry: ['src/emails/*.tsx'] },
-  ignore: ['src/db/generated/**'],
+  ignore: ['src/db/generated/**', 'e2e/emulators/bunny/fixture/files/**'],
   ignoreIssues: {
     'src/components/ui/**': ['exports', 'types'],
     'src/components/animate-ui/**': ['exports', 'types']

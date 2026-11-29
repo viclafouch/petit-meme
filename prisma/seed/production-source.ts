@@ -13,7 +13,7 @@ const DOWNLOAD_TIMEOUT_MS = 60_000
 
 const PRODUCTION_SOURCE_SCHEMA = z.object({
   DATABASE_URL: z.url(),
-  VITE_BUNNY_HOSTNAME: z.string().min(1),
+  VITE_BUNNY_ORIGIN: z.url(),
   BUNNY_TOKEN_AUTH_KEY: z.string().min(1),
   BUNNY_ORIGINAL_ACCESS_KEY: z.string().min(1)
 })
@@ -34,8 +34,8 @@ export const assertSeedTargetIsNotProduction = (source: ProductionSource) => {
   const violations = [
     getHost(serverEnv.DATABASE_URL) === getHost(source.DATABASE_URL) &&
       'the target database is the production database',
-    serverEnv.VITE_BUNNY_HOSTNAME === source.VITE_BUNNY_HOSTNAME &&
-      'the target Bunny hostname is the production one',
+    serverEnv.VITE_BUNNY_ORIGIN === source.VITE_BUNNY_ORIGIN &&
+      'the target Bunny origin is the production one',
     !serverEnv.STRIPE_SECRET_KEY.startsWith('sk_test_') &&
       'the target Stripe key is not a test key',
     !serverEnv.EMAIL_OVERRIDE_TO && 'the target sends emails to real recipients'
@@ -116,7 +116,7 @@ export const downloadProductionOriginal = async (
   bunnyId: string
 ) => {
   const response = await fetchSignedOriginal({
-    hostname: source.VITE_BUNNY_HOSTNAME,
+    origin: source.VITE_BUNNY_ORIGIN,
     securityKey: source.BUNNY_TOKEN_AUTH_KEY,
     originalAccessKey: source.BUNNY_ORIGINAL_ACCESS_KEY,
     videoId: bunnyId,

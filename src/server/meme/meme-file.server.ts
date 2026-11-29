@@ -1,7 +1,6 @@
 import { createServerOnlyFn } from '@tanstack/react-start'
 import { del, get, issueSignedToken, presignUrl } from '@vercel/blob'
 import {
-  BUNNY_STORAGE_ENDPOINT,
   MEME_FIRST_FRAME_FILE_NAME,
   MEME_STORED_FILE_CONTENT_TYPES,
   MEME_STORED_FILES,
@@ -39,7 +38,7 @@ const buildMemeFileStorage = createServerOnlyFn(
   (bunnyId: string, file: MemeStoredFile) => {
     if (file === 'first-frame') {
       return {
-        url: `${BUNNY_STORAGE_ENDPOINT}/${serverEnv.BUNNY_IMAGES_STORAGE_ZONE_NAME}/${bunnyId}/${MEME_FIRST_FRAME_FILE_NAME}`,
+        url: `${serverEnv.BUNNY_STORAGE_API_ORIGIN}/${serverEnv.BUNNY_IMAGES_STORAGE_ZONE_NAME}/${bunnyId}/${MEME_FIRST_FRAME_FILE_NAME}`,
         headers: new Headers({
           AccessKey: serverEnv.BUNNY_IMAGES_STORAGE_API_KEY
         })
@@ -47,7 +46,7 @@ const buildMemeFileStorage = createServerOnlyFn(
     }
 
     return {
-      url: `${BUNNY_STORAGE_ENDPOINT}/${serverEnv.BUNNY_STORAGE_ZONE_NAME}/${bunnyId}.${file}`,
+      url: `${serverEnv.BUNNY_STORAGE_API_ORIGIN}/${serverEnv.BUNNY_STORAGE_ZONE_NAME}/${bunnyId}.${file}`,
       headers: new Headers({ AccessKey: serverEnv.BUNNY_STORAGE_API_KEY })
     }
   }

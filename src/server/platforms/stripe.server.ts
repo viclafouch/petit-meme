@@ -2,6 +2,7 @@ import { Stripe } from 'stripe'
 import { STRIPE_API_VERSION } from '~/constants/stripe'
 import { SECOND } from '~/constants/time'
 import { serverEnv } from '~/env/server.server'
+import { toStripeHostOptions } from '~/helpers/service-origin'
 import type {
   BillingInvoice,
   BillingSubscription
@@ -12,8 +13,11 @@ const STRIPE_CUSTOMER_LIST_MAX_ITEMS = 1000
 let stripeClient: Stripe | null = null
 
 export const getStripeClient = () => {
+  const origin = serverEnv.STRIPE_API_ORIGIN
+
   stripeClient ??= new Stripe(serverEnv.STRIPE_SECRET_KEY, {
-    apiVersion: STRIPE_API_VERSION
+    apiVersion: STRIPE_API_VERSION,
+    ...(origin === undefined ? {} : toStripeHostOptions(origin))
   })
 
   return stripeClient

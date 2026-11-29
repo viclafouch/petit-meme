@@ -1,7 +1,6 @@
-import { Stripe } from 'stripe'
 import { expect, test } from '@playwright/test'
 import { HTTP_STATUS } from '~/constants/http'
-import { STRIPE_API_VERSION } from '~/constants/stripe'
+import { getStripeClient } from '~/server/platforms/stripe.server'
 import {
   BUNNY_ZONE_PROBES,
   type BunnyZone,
@@ -11,12 +10,11 @@ import { readStripePriceContract } from '../scripts/lib/stripe-price-contract'
 import vercelConfig from '../vercel.json' with { type: 'json' }
 import {
   E2E_BASE_URL,
-  E2E_BUNNY_HOSTNAME,
-  E2E_BUNNY_IMAGES_HOSTNAME,
+  E2E_BUNNY_IMAGES_ORIGIN,
+  E2E_BUNNY_ORIGIN,
   E2E_BUNNY_ORIGINAL_ACCESS_KEY,
   E2E_BUNNY_TOKEN_AUTH_KEY,
   E2E_STRIPE_PRICE_IDS,
-  E2E_STRIPE_SECRET_KEY,
   E2E_VIDEO_BUNNY_ID
 } from './env'
 
@@ -27,8 +25,8 @@ const CHILD_SITEMAPS = [
 ] as const satisfies readonly `/${string}.xml`[]
 
 const E2E_BUNNY_ZONE = {
-  hostname: E2E_BUNNY_HOSTNAME,
-  imagesHostname: E2E_BUNNY_IMAGES_HOSTNAME,
+  origin: E2E_BUNNY_ORIGIN,
+  imagesOrigin: E2E_BUNNY_IMAGES_ORIGIN,
   videoId: E2E_VIDEO_BUNNY_ID,
   tokenAuthKey: E2E_BUNNY_TOKEN_AUTH_KEY,
   originalAccessKey: E2E_BUNNY_ORIGINAL_ACCESS_KEY
@@ -83,7 +81,7 @@ test.describe('the HTTP contracts', () => {
 
       for (const location of locations) {
         expect(location.startsWith(E2E_BASE_URL)).toBe(true)
-        expect(location).not.toContain(E2E_BUNNY_HOSTNAME)
+        expect(location).not.toContain(E2E_BUNNY_ORIGIN)
       }
     })
   }
@@ -147,11 +145,10 @@ test.describe('the Bunny zone contract', () => {
 
 test.describe('the Stripe price contract', () => {
   test('the Stripe prices match the catalog', async () => {
-    const stripe = new Stripe(E2E_STRIPE_SECRET_KEY, {
-      apiVersion: STRIPE_API_VERSION
-    })
-
-    const results = await readStripePriceContract(stripe, E2E_STRIPE_PRICE_IDS)
+    const results = await readStripePriceContract(
+      getStripeClient(),
+      E2E_STRIPE_PRICE_IDS
+    )
 
     for (const { expected, actual } of results) {
       expect(actual).toStrictEqual(expected)

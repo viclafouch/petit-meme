@@ -1,5 +1,5 @@
-import { z } from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
+import { BUNNY_SUCCESS_RESPONSE_SCHEMA } from '~/constants/bunny-api'
 import { prismaClient } from '~/db/client.server'
 import { processWithConcurrency } from '~/helpers/promise'
 import { cronLogger } from '~/lib/logger'
@@ -17,7 +17,7 @@ const CONCURRENCY = 5
 
 const updateVideoTitle = async (videoId: string, title: string) => {
   return fetchWithZod(
-    z.object({ success: z.literal(true) }),
+    BUNNY_SUCCESS_RESPONSE_SCHEMA,
     buildLibraryApiUrl(`/videos/${videoId}`),
     {
       method: 'POST',

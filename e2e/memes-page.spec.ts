@@ -2,7 +2,7 @@ import { expect } from '@playwright/test'
 import { HTTP_STATUS } from '~/constants/http'
 import { m } from '~/paraglide/messages'
 import { E2E_CATEGORIES, E2E_NAMED_MEMES } from './content'
-import { E2E_BUNNY_IMAGES_HOSTNAME } from './env'
+import { E2E_BUNNY_IMAGES_ORIGIN } from './env'
 import { test } from './fixtures'
 import { readVideoCurrentTime } from './video'
 
@@ -10,7 +10,7 @@ const PLAYABLE_MEME = E2E_NAMED_MEMES.mostViewed
 const PLAYABLE_MEME_CATEGORY = E2E_CATEGORIES.chats
 const PLAYABLE_MEME_KEYWORD = 'cookie'
 const PLAYABLE_MEME_PATHNAME = `/memes/${PLAYABLE_MEME.id}`
-const PLAYABLE_MEME_POSTER_URL = `https://${E2E_BUNNY_IMAGES_HOSTNAME}/${PLAYABLE_MEME.bunnyId}/first-frame.webp`
+const PLAYABLE_MEME_POSTER_URL = `${E2E_BUNNY_IMAGES_ORIGIN}/${PLAYABLE_MEME.bunnyId}/first-frame.webp`
 const AUDIO_LANGUAGE_LABEL = m.meme_audio_language({
   language: m.meme_content_locale_FR()
 })

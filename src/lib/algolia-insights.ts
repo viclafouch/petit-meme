@@ -11,6 +11,7 @@ import { createClientOnlyFn } from '@tanstack/react-start'
 import { ALGOLIA_FAIL_FAST_ON_RATE_LIMIT } from '~/constants/algolia'
 import { COOKIE_ALGOLIA_USER_TOKEN_KEY } from '~/constants/cookie'
 import { clientEnv } from '~/env/client'
+import { withAlgoliaOrigin } from '~/helpers/service-origin'
 import { readClientCookie } from '~/lib/cookie'
 import { matchIsAnalyticsConsentGiven } from '~/lib/cookie-consent'
 import { runInBackground } from '~/lib/main-thread'
@@ -27,7 +28,10 @@ const createAlgoliaInsights = async () => {
       clientEnv.VITE_ALGOLIA_APP_ID,
       clientEnv.VITE_ALGOLIA_INSIGHTS_KEY,
       undefined,
-      ALGOLIA_FAIL_FAST_ON_RATE_LIMIT
+      withAlgoliaOrigin(
+        ALGOLIA_FAIL_FAST_ON_RATE_LIMIT,
+        clientEnv.VITE_ALGOLIA_ORIGIN
+      )
     )
   } catch (error) {
     algoliaInsightsPromise = null

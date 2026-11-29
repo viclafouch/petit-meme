@@ -7,7 +7,7 @@ import type { Locale } from '~/paraglide/runtime'
 import { openAuthDialog } from './auth-flows'
 import { E2E_PASSWORD, E2E_ROLES, E2E_WRONG_PASSWORD } from './constants'
 import { expectDownloadIsNotEmpty } from './downloads'
-import { resolveStorageStatePath } from './env'
+import { E2E_STRIPE_ORIGIN, resolveStorageStatePath } from './env'
 import { test } from './fixtures'
 import { repeatUntilRequested, repeatUntilVisible } from './hydration'
 import { E2E_ENGLISH_LOCALE, E2E_LOCALE } from './locales'
@@ -19,7 +19,6 @@ const IN_ENGLISH = { locale: E2E_ENGLISH_LOCALE } as const satisfies {
 }
 const AVATAR_SLOT_NUMBER = '3'
 const SESSION_URL_PATTERN = /auth\/get-session/u
-const STRIPE_BILLING_PORTAL_ORIGIN = 'https://billing.stripe.com'
 const BILLING_PORTAL_URL_PATTERN = /subscription\/billing-portal/u
 const STRIPE_PORTAL_SESSION_PATH = '/p/session'
 
@@ -251,10 +250,6 @@ test.describe('a Premium', () => {
   test('sees their Premium plan and is handed over to the Stripe portal', async ({
     page
   }) => {
-    await page.route(`${STRIPE_BILLING_PORTAL_ORIGIN}/**`, (route) => {
-      return route.abort()
-    })
-
     await page.goto('/settings')
 
     await expect(page.getByText(m.settings_badge_premium())).toBeVisible()
@@ -263,7 +258,7 @@ test.describe('a Premium', () => {
     ).toBeVisible()
 
     const portalRequested = page.waitForRequest((request) => {
-      return request.url().startsWith(STRIPE_BILLING_PORTAL_ORIGIN)
+      return request.url().startsWith(E2E_STRIPE_ORIGIN)
     })
 
     await repeatUntilRequested(

@@ -8,7 +8,11 @@ import { m } from '~/paraglide/messages'
 import type { Locale } from '~/paraglide/runtime'
 import { getStripeClient } from '~/server/platforms/stripe.server'
 import { STRIPE_TEST_PAYMENT_METHOD } from './constants'
-import { E2E_BASE_URL, E2E_STRIPE_WEBHOOK_SECRET } from './env'
+import {
+  E2E_BASE_URL,
+  E2E_STRIPE_ORIGIN,
+  E2E_STRIPE_WEBHOOK_SECRET
+} from './env'
 import { repeatUntilRequested } from './hydration'
 import { E2E_LOCALE } from './locales'
 
@@ -36,7 +40,7 @@ export const startCheckout = async (
     { page, urlPattern: /subscription\/upgrade/u }
   )
 
-  await page.waitForURL(/checkout\.stripe\.com/u)
+  await page.waitForURL(`${E2E_STRIPE_ORIGIN}/c/pay/**`)
 
   const checkoutSessionId = CHECKOUT_SESSION_ID.exec(
     new URL(page.url()).pathname

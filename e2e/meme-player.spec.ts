@@ -52,7 +52,7 @@ test.describe('the player', () => {
       exact: true
     })
 
-    await expect(pauseButton).toBeVisible()
+    await expect(player).toHaveAttribute('data-started', '')
     await player.hover()
     await pauseButton.click()
 
@@ -156,7 +156,7 @@ test.describe('the player', () => {
       })
     }
 
-    await expect(pauseButton).toBeVisible()
+    await expect(player).toHaveAttribute('data-started', '')
     await player.hover()
     await pauseButton.click()
 

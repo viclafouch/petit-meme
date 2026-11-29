@@ -341,7 +341,8 @@ export default defineConfig(async ({ command, mode }) => {
         bundleSizeOptimizations: {
           excludeChannelInjection: true
         },
-        autoInstrumentMiddleware: false
+        autoInstrumentMiddleware: false,
+        telemetry: mode !== 'e2e'
       })
     ]
   }

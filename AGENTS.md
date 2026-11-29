@@ -60,7 +60,8 @@ The most common defect here is a change that works on the tested path and is mis
 - **Both directions**: a way in comes with the way out. A dialog that opens meets one already open.
 - **Server and client**: the same route renders on the server and hydrates on the client.
 - **Phone and desktop**: layout, touch targets, native share, the video player.
-- **Discoverability**: a new public route needs its sitemap entry, metadata, structured data and OG image. A page whose look changes gets its OG image redrawn to match, with `OG_VERSION` bumped.
+- **Discoverability**: a new public route needs its sitemap entry, metadata, structured data and OG image.
+- **Pictures of Petit Meme**: the OG images, the phones on `/app` and the home, the install dialog screenshots and the Studio demo all show the site. A page whose look changes gets every picture of it matched to production, in both locales: redrawn in code (OG images with `OG_VERSION` bumped), or recaptured with `pnpm screens` once the change is live.
 - **Emails**: a flow that changes an account state usually sends one.
 
 ## Scope and Git

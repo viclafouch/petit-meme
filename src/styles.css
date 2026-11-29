@@ -202,10 +202,6 @@
     radial-gradient(34% 30% at 82% 22%, rgb(251 200 80 / 0.3), transparent),
     radial-gradient(30% 36% at 14% 58%, rgb(122 178 200 / 0.26), transparent),
     radial-gradient(34% 26% at 58% 88%, rgb(214 41 118 / 0.2), transparent);
-  --gradient-glow-app:
-    radial-gradient(28% 42% at 72% 45%, rgb(251 200 80 / 0.3), transparent),
-    radial-gradient(26% 36% at 30% 56%, rgb(122 178 200 / 0.24), transparent),
-    radial-gradient(20% 22% at 62% 76%, rgb(214 41 118 / 0.16), transparent);
   --gradient-aurora-studio:
     radial-gradient(
       ellipse min(36rem, 70vw) min(26rem, 50vw) at 70% 45%,
@@ -236,6 +232,23 @@
     radial-gradient(
       ellipse min(24rem, 48vw) min(16rem, 32vw) at 60% 78%,
       var(--aurora-green),
+      transparent 70%
+    );
+
+  --gradient-aurora-platforms:
+    radial-gradient(
+      ellipse 42% 46% at 36% 52%,
+      var(--aurora-violet),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 40% 44% at 66% 42%,
+      var(--aurora-teal),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 30% 26% at 52% 80%,
+      var(--aurora-pink),
       transparent 70%
     );
 
@@ -540,6 +553,7 @@
   --text-3xs: 0.5rem;
   --text-2xs: 0.625rem;
   --text-caption: 0.6875rem;
+  --color-android: #3ddc84;
   --animate-background-shine: background-shine 2s linear infinite;
   --animate-aurora-drift: aurora-drift linear infinite;
 

@@ -46,9 +46,14 @@ export const AppQrCodeImage = ({
 
 export const AppQrCode = ({ className }: AppQrCodeProps) => {
   return (
-    <div className={cn('flex items-center gap-6', className)}>
+    <div
+      className={cn(
+        'flex flex-col items-start gap-6 sm:flex-row sm:items-center',
+        className
+      )}
+    >
       <AppQrCodeImage />
-      <div className="flex max-w-xs flex-col gap-2">
+      <div className="flex max-w-xs min-w-0 flex-col gap-2">
         <p className="font-bricolage text-xl leading-heading font-semibold text-balance">
           {m.app_page_qr_title()}
         </p>

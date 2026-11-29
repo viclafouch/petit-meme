@@ -38,3 +38,29 @@ export const APPLE_SPLASH_SCREEN_VIEWPORTS = [
 ] as const
 
 export const INSTALL_OFFER_STORAGE_KEY = 'install-offer-shown-at'
+
+export type ScreenshotFormFactor = 'narrow' | 'wide'
+
+export type ScreenshotName = 'home' | 'reels' | 'meme'
+
+export type DeviceViewport = {
+  width: number
+  height: number
+  pixelRatio: number
+}
+
+export const SCREENSHOT_VIEWPORTS = {
+  narrow: { width: 390, height: 664, pixelRatio: 2 },
+  wide: { width: 1440, height: 900, pixelRatio: 1 }
+} as const satisfies Record<ScreenshotFormFactor, DeviceViewport>
+
+export const MANIFEST_SCREENSHOTS = [
+  { name: 'home', formFactor: 'narrow' },
+  { name: 'reels', formFactor: 'narrow' },
+  { name: 'meme', formFactor: 'narrow' },
+  { name: 'home', formFactor: 'wide' },
+  { name: 'meme', formFactor: 'wide' }
+] as const satisfies {
+  name: ScreenshotName
+  formFactor: ScreenshotFormFactor
+}[]

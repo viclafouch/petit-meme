@@ -613,12 +613,14 @@
   "app_page_feature_share_title": "Propose depuis X",
   "app_page_feature_share_description": "Sur Android, partage un tweet vers Petit Meme pour proposer son mème.",
   "app_page_feature_free_title": "Sans compte, sans store",
-  "app_page_install_heading": "Installée en dix secondes",
+  "app_page_install_heading": "Installée en 10 secondes",
   "app_page_install_iphone": "Sur iPhone",
   "app_page_install_android": "Sur Android",
-  "app_page_install_step_scan": "Scanne le code : la page s'ouvre sur ton téléphone.",
-  "app_page_install_step_android_install": "Touche « {label} ».",
-  "app_page_install_step_android_confirm": "Confirme avec « Installer ».",
+  "app_page_install_step_scan": "Scanne le code avec ton téléphone.",
+  "app_page_install_step_iphone_share": "Touche Partager, parfois dans le menu ⋯.",
+  "app_page_install_step_iphone_add": "Choisis « Sur l'écran d'accueil » et valide.",
+  "app_page_install_step_android_install": "Touche « {label} » sur la page.",
+  "app_page_install_step_android_confirm": "Valide avec « Installer » dans la fenêtre.",
   "app_page_install_note": "Gratuite et sans compte. Tu la retires comme n'importe quelle app.",
   "meme_library_count": [
     {

@@ -22,7 +22,7 @@
     "prisma:reset-db:dev": "dotenv run -f .env.development -- prisma migrate reset",
     "avatars:generate": "pnpm dlx tsx scripts/generate-avatars.ts",
     "app:qr": "pnpm dlx tsx scripts/generate-app-qr.ts",
-    "app:screens": "pnpm dlx tsx scripts/capture-app-screens.ts",
+    "screens": "pnpm dlx tsx scripts/capture-screens.ts",
     "pwa:assets": "pwa-assets-generator --manifest=false",
     "postinstall": "paraglide-js compile --project ./project.inlang && node scripts/copy-ffmpeg.ts",
     "test": "vitest run",

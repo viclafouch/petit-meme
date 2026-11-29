@@ -27,7 +27,9 @@ const HOME_SCREENS = {
     dockClassName: 'rounded-full bg-white/12',
     dockIconClassName: 'rounded-full',
     contentClassName: 'top-[9cqw]',
-    launchOrigin: '62.5% 70%'
+    appScreen: 'home',
+    launchOrigin: '61.6% 52%',
+    launchIconScale: '0.178, 0.081'
   },
   iphone: {
     wallpaperClassName:
@@ -37,7 +39,9 @@ const HOME_SCREENS = {
     dockClassName: 'rounded-[8cqw] bg-white/18 backdrop-blur-sm',
     dockIconClassName: 'rounded-[23%]',
     contentClassName: 'top-[12.5cqw]',
-    launchOrigin: '62.5% 27%'
+    appScreen: 'memes',
+    launchOrigin: '61.6% 26.9%',
+    launchIconScale: '0.178, 0.082'
   }
 } as const
 
@@ -164,7 +168,8 @@ export const LaunchDemo = ({
       style={{
         ...style,
         '--launch-delay': delay,
-        '--launch-origin': HOME_SCREENS[platform].launchOrigin
+        '--launch-origin': HOME_SCREENS[platform].launchOrigin,
+        '--launch-icon-scale': HOME_SCREENS[platform].launchIconScale
       }}
     >
       <HomeScreen platform={platform} />
@@ -174,7 +179,7 @@ export const LaunchDemo = ({
           className="absolute top-1/2 left-1/2 aspect-square w-[34%] -translate-1/2 rounded-none ring-0"
         />
         <img
-          src={buildAppScreenPath(locale, 'home')}
+          src={buildAppScreenPath(locale, HOME_SCREENS[platform].appScreen)}
           alt=""
           width={APP_SCREEN_SIZE.width}
           height={APP_SCREEN_SIZE.height}

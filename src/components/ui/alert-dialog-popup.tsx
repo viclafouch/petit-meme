@@ -2,10 +2,12 @@ import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog
 import { cn } from '~/lib/utils'
 import { MODAL_OVERLAY_CLASS, MODAL_SURFACE_CLASS } from './popup-classes'
 
+type AlertDialogOverlayProps = AlertDialogPrimitive.Backdrop.Props
+
 const AlertDialogOverlay = ({
   className,
   ...props
-}: AlertDialogPrimitive.Backdrop.Props) => {
+}: AlertDialogOverlayProps) => {
   return (
     <AlertDialogPrimitive.Backdrop
       data-slot="alert-dialog-overlay"

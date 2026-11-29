@@ -54,7 +54,11 @@ const toDriftOpacity = (scrollY: number) => {
   return 1 - Math.min(Math.max(fadeProgress, 0), 1)
 }
 
-const DriftScrollFadeFallback = ({ children }: React.PropsWithChildren) => {
+type DriftScrollFadeFallbackProps = React.PropsWithChildren
+
+const DriftScrollFadeFallback = ({
+  children
+}: DriftScrollFadeFallbackProps) => {
   const { scrollY } = useScroll()
   const opacity = useTransform(scrollY, toDriftOpacity)
 
@@ -65,7 +69,9 @@ const DriftScrollFadeFallback = ({ children }: React.PropsWithChildren) => {
   )
 }
 
-const Drift = ({ children }: React.PropsWithChildren) => {
+type DriftProps = React.PropsWithChildren
+
+const Drift = ({ children }: DriftProps) => {
   const needsScrollFadeFallback = useNeedsCssFallback(SCROLL_TIMELINE_SUPPORT)
 
   if (needsScrollFadeFallback) {
@@ -75,11 +81,13 @@ const Drift = ({ children }: React.PropsWithChildren) => {
   return <div className="stars-drift">{children}</div>
 }
 
+type StarsBackgroundProps = React.ComponentProps<'div'>
+
 export const StarsBackground = ({
   children,
   className,
   ...props
-}: React.ComponentProps<'div'>) => {
+}: StarsBackgroundProps) => {
   const needsRandomFallback = useNeedsCssFallback(RANDOM_SUPPORT)
   const fallbackShadows = needsRandomFallback ? getFallbackStarShadows() : null
 

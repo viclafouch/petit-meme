@@ -1,12 +1,11 @@
-import * as React from 'react'
+import React from 'react'
 import { cn } from '~/lib/utils'
 
-const Input = ({
-  className,
-  type,
-  ...props
-}: React.ComponentProps<'input'>) => {
+type InputProps = React.ComponentProps<'input'>
+
+const Input = ({ className, type, ...props }: InputProps) => {
   return (
+    // oxlint-disable-next-line react/forbid-elements -- this is the shadcn `Input` every other file must use
     <input
       type={type}
       data-slot="input"

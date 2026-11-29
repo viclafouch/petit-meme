@@ -1,6 +1,8 @@
 import { cn } from '~/lib/utils'
 
-const Skeleton = ({ className, ...props }: React.ComponentProps<'div'>) => {
+type SkeletonProps = React.ComponentProps<'div'>
+
+const Skeleton = ({ className, ...props }: SkeletonProps) => {
   return (
     <div
       data-slot="skeleton"

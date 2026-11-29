@@ -4,7 +4,8 @@ import { toast } from 'sonner'
 import { useMutation } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useStripeCheckout } from '~/components/premium/use-stripe-checkout'
-import { Button, buttonVariants } from '~/components/ui/button'
+import { Button } from '~/components/ui/button'
+import { buttonVariants } from '~/components/ui/button-variants'
 import {
   Card,
   CardContent,

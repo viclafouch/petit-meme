@@ -1,12 +1,11 @@
-import type * as React from 'react'
+import type React from 'react'
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 
-const DrawerOverlay = ({
-  className,
-  ...props
-}: DrawerPrimitive.Backdrop.Props) => {
+type DrawerOverlayProps = DrawerPrimitive.Backdrop.Props
+
+const DrawerOverlay = ({ className, ...props }: DrawerOverlayProps) => {
   return (
     <DrawerPrimitive.Backdrop
       data-slot="drawer-overlay"
@@ -19,10 +18,9 @@ const DrawerOverlay = ({
   )
 }
 
-const DrawerSwipeHandle = ({
-  className,
-  ...props
-}: React.ComponentProps<'div'>) => {
+type DrawerSwipeHandleProps = React.ComponentProps<'div'>
+
+const DrawerSwipeHandle = ({ className, ...props }: DrawerSwipeHandleProps) => {
   return (
     <div
       data-slot="drawer-swipe-handle"
@@ -63,9 +61,9 @@ export const DrawerPopup = ({
 
   return (
     <>
-      {modal === true && (
+      {modal === true ? (
         <DrawerOverlay data-snap-points={hasSnapPoints ? '' : undefined} />
-      )}
+      ) : null}
       <DrawerPrimitive.Viewport
         data-slot="drawer-viewport"
         data-modal={modal}
@@ -92,7 +90,7 @@ export const DrawerPopup = ({
           )}
           {...props}
         >
-          {showSwipeHandle && <DrawerSwipeHandle />}
+          {showSwipeHandle ? <DrawerSwipeHandle /> : null}
           <DrawerPrimitive.Content
             data-slot="drawer-content"
             className={cn(

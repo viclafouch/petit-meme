@@ -1,6 +1,6 @@
 import { EyeOff, Pencil } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
-import { buttonVariants } from '~/components/ui/button'
+import { buttonVariants } from '~/components/ui/button-variants'
 import type { MemeFullData } from '~/constants/meme'
 import { m } from '~/paraglide/messages'
 

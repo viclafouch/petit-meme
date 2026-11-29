@@ -1,14 +1,14 @@
-/* oxlint-disable */
-import * as React from 'react'
+import React from 'react'
 import { ChevronLeftIcon, ChevronRightIcon, EllipsisIcon } from 'lucide-react'
-import type { LinkProps } from '@tanstack/react-router'
-import { Link } from '@tanstack/react-router'
-import { buttonVariants } from '~/components/ui/button'
+import { Link, type LinkProps } from '@tanstack/react-router'
 import type { Button } from '~/components/ui/button'
+import { buttonVariants } from '~/components/ui/button-variants'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 
-const Pagination = ({ className, ...props }: React.ComponentProps<'nav'>) => {
+type PaginationProps = React.ComponentProps<'nav'>
+
+const Pagination = ({ className, ...props }: PaginationProps) => {
   return (
     <nav
       role="navigation"
@@ -20,10 +20,9 @@ const Pagination = ({ className, ...props }: React.ComponentProps<'nav'>) => {
   )
 }
 
-const PaginationContent = ({
-  className,
-  ...props
-}: React.ComponentProps<'ul'>) => {
+type PaginationContentProps = React.ComponentProps<'ul'>
+
+const PaginationContent = ({ className, ...props }: PaginationContentProps) => {
   return (
     <ul
       data-slot="pagination-content"
@@ -33,7 +32,9 @@ const PaginationContent = ({
   )
 }
 
-const PaginationItem = ({ ...props }: React.ComponentProps<'li'>) => {
+type PaginationItemProps = React.ComponentProps<'li'>
+
+const PaginationItem = ({ ...props }: PaginationItemProps) => {
   return <li data-slot="pagination-item" {...props} />
 }
 
@@ -66,10 +67,12 @@ const PaginationLink = ({
   )
 }
 
+type PaginationPreviousProps = React.ComponentProps<typeof PaginationLink>
+
 const PaginationPrevious = ({
   className,
   ...props
-}: React.ComponentProps<typeof PaginationLink>) => {
+}: PaginationPreviousProps) => {
   return (
     <PaginationLink
       aria-label={m.common_previous_page()}
@@ -82,10 +85,9 @@ const PaginationPrevious = ({
   )
 }
 
-const PaginationNext = ({
-  className,
-  ...props
-}: React.ComponentProps<typeof PaginationLink>) => {
+type PaginationNextProps = React.ComponentProps<typeof PaginationLink>
+
+const PaginationNext = ({ className, ...props }: PaginationNextProps) => {
   return (
     <PaginationLink
       aria-label={m.common_next_page()}
@@ -98,10 +100,12 @@ const PaginationNext = ({
   )
 }
 
+type PaginationEllipsisProps = React.ComponentProps<'span'>
+
 const PaginationEllipsis = ({
   className,
   ...props
-}: React.ComponentProps<'span'>) => {
+}: PaginationEllipsisProps) => {
   return (
     <span
       aria-hidden

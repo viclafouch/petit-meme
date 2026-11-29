@@ -1,4 +1,4 @@
-import * as React from 'react'
+import React from 'react'
 import { AnimatePresence } from 'motion/react'
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { mergeProps } from '@base-ui/react/merge-props'
@@ -44,8 +44,12 @@ const Dialog = ({
     onOpenChange?.(nextOpen, eventDetails)
   }
 
+  const contextValue = React.useMemo(() => {
+    return { isOpen }
+  }, [isOpen])
+
   return (
-    <DialogContext value={{ isOpen }}>
+    <DialogContext value={contextValue}>
       <DialogPrimitive.Root
         data-slot="dialog"
         open={isOpen}
@@ -175,6 +179,5 @@ export {
   DialogTitle,
   type DialogTitleProps,
   DialogTrigger,
-  type DialogTriggerProps,
-  useDialog
+  type DialogTriggerProps
 }

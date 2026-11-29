@@ -1,42 +1,21 @@
-/* oxlint-disable id-length */
-/* oxlint-disable @typescript-eslint/no-shadow */
-/* oxlint-disable complexity */
-import * as React from 'react'
-import {
-  FileArchiveIcon,
-  FileHeadphoneIcon,
-  FileCodeIcon,
-  FileCogIcon,
-  FileIcon,
-  FileTextIcon,
-  FilePlayIcon
-} from 'lucide-react'
+import React from 'react'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
+import {
+  createStore,
+  DROPZONE_NAME,
+  FileUploadContext,
+  LIST_NAME,
+  StoreContext,
+  TRIGGER_NAME,
+  useFileUploadContext,
+  useStore,
+  useStoreContext,
+  type Direction,
+  type FileState,
+  type FileUploadContextValue
+} from '~/components/ui/file-upload-store'
 import { cn } from '~/lib/utils'
-
-const ROOT_NAME = 'FileUpload'
-const DROPZONE_NAME = 'FileUploadDropzone'
-const TRIGGER_NAME = 'FileUploadTrigger'
-const LIST_NAME = 'FileUploadList'
-const ITEM_NAME = 'FileUploadItem'
-const ITEM_PREVIEW_NAME = 'FileUploadItemPreview'
-const ITEM_METADATA_NAME = 'FileUploadItemMetadata'
-const ITEM_PROGRESS_NAME = 'FileUploadItemProgress'
-const ITEM_DELETE_NAME = 'FileUploadItemDelete'
-const CLEAR_NAME = 'FileUploadClear'
-
-function useLazyRef<T>(fn: () => T) {
-  const ref = React.useRef<T | null>(null)
-
-  if (ref.current === null) {
-    ref.current = fn()
-  }
-
-  return ref as React.RefObject<T>
-}
-
-type Direction = 'ltr' | 'rtl'
 
 function setInputFiles(input: HTMLInputElement, files: File[]) {
   const dataTransfer = new DataTransfer()
@@ -47,282 +26,6 @@ function setInputFiles(input: HTMLInputElement, files: File[]) {
 
   input.files = dataTransfer.files
   input.dispatchEvent(new Event('change', { bubbles: true }))
-}
-
-const DirectionContext = React.createContext<Direction | undefined>(undefined)
-
-function useDirection(dirProp?: Direction): Direction {
-  const contextDir = React.useContext(DirectionContext)
-
-  return dirProp ?? contextDir ?? 'ltr'
-}
-
-type FileState = {
-  file: File
-  progress: number
-  error?: string
-  status: 'idle' | 'uploading' | 'error' | 'success'
-}
-
-type StoreState = {
-  files: Map<File, FileState>
-  dragOver: boolean
-  invalid: boolean
-}
-
-type StoreAction =
-  | { type: 'ADD_FILES'; files: File[] }
-  | { type: 'SET_FILES'; files: File[] }
-  | { type: 'SET_PROGRESS'; file: File; progress: number }
-  | { type: 'SET_SUCCESS'; file: File }
-  | { type: 'SET_ERROR'; file: File; error: string }
-  | { type: 'REMOVE_FILE'; file: File }
-  | { type: 'SET_DRAG_OVER'; dragOver: boolean }
-  | { type: 'SET_INVALID'; invalid: boolean }
-  | { type: 'CLEAR' }
-
-function createStore(
-  listeners: Set<() => void>,
-  files: Map<File, FileState>,
-  urlCache: WeakMap<File, string>,
-  invalid: boolean,
-  onValueChange?: (files: File[]) => void
-) {
-  let state: StoreState = {
-    files,
-    dragOver: false,
-    invalid
-  }
-
-  function reducer(state: StoreState, action: StoreAction): StoreState {
-    switch (action.type) {
-      case 'ADD_FILES': {
-        for (const file of action.files) {
-          files.set(file, {
-            file,
-            progress: 0,
-            status: 'idle'
-          })
-        }
-
-        if (onValueChange) {
-          const fileList = Array.from(files.values()).map((fileState) => {
-            return fileState.file
-          })
-          onValueChange(fileList)
-        }
-
-        return { ...state, files }
-      }
-
-      case 'SET_FILES': {
-        const newFileSet = new Set(action.files)
-
-        for (const existingFile of files.keys()) {
-          if (!newFileSet.has(existingFile)) {
-            files.delete(existingFile)
-          }
-        }
-
-        for (const file of action.files) {
-          const existingState = files.get(file)
-
-          if (!existingState) {
-            files.set(file, {
-              file,
-              progress: 0,
-              status: 'idle'
-            })
-          }
-        }
-
-        return { ...state, files }
-      }
-
-      case 'SET_PROGRESS': {
-        const fileState = files.get(action.file)
-
-        if (fileState) {
-          files.set(action.file, {
-            ...fileState,
-            progress: action.progress,
-            status: 'uploading'
-          })
-        }
-
-        return { ...state, files }
-      }
-
-      case 'SET_SUCCESS': {
-        const fileState = files.get(action.file)
-
-        if (fileState) {
-          files.set(action.file, {
-            ...fileState,
-            progress: 100,
-            status: 'success'
-          })
-        }
-
-        return { ...state, files }
-      }
-
-      case 'SET_ERROR': {
-        const fileState = files.get(action.file)
-
-        if (fileState) {
-          files.set(action.file, {
-            ...fileState,
-            error: action.error,
-            status: 'error'
-          })
-        }
-
-        return { ...state, files }
-      }
-
-      case 'REMOVE_FILE': {
-        if (urlCache) {
-          const cachedUrl = urlCache.get(action.file)
-
-          if (cachedUrl) {
-            URL.revokeObjectURL(cachedUrl)
-            urlCache.delete(action.file)
-          }
-        }
-
-        files.delete(action.file)
-
-        if (onValueChange) {
-          const fileList = Array.from(files.values()).map((fileState) => {
-            return fileState.file
-          })
-          onValueChange(fileList)
-        }
-
-        return { ...state, files }
-      }
-
-      case 'SET_DRAG_OVER': {
-        return { ...state, dragOver: action.dragOver }
-      }
-
-      case 'SET_INVALID': {
-        return { ...state, invalid: action.invalid }
-      }
-
-      case 'CLEAR': {
-        if (urlCache) {
-          for (const file of files.keys()) {
-            const cachedUrl = urlCache.get(file)
-
-            if (cachedUrl) {
-              URL.revokeObjectURL(cachedUrl)
-              urlCache.delete(file)
-            }
-          }
-        }
-
-        files.clear()
-
-        if (onValueChange) {
-          onValueChange([])
-        }
-
-        return { ...state, files, invalid: false }
-      }
-
-      default:
-        return state
-    }
-  }
-
-  function getState() {
-    return state
-  }
-
-  function dispatch(action: StoreAction) {
-    state = reducer(state, action)
-
-    for (const listener of listeners) {
-      listener()
-    }
-  }
-
-  function subscribe(listener: () => void) {
-    listeners.add(listener)
-
-    return () => {
-      return listeners.delete(listener)
-    }
-  }
-
-  return { getState, dispatch, subscribe }
-}
-
-const StoreContext = React.createContext<ReturnType<typeof createStore> | null>(
-  null
-)
-
-function useStoreContext(consumerName: string) {
-  const context = React.useContext(StoreContext)
-
-  if (!context) {
-    throw new Error(`\`${consumerName}\` must be used within \`${ROOT_NAME}\``)
-  }
-
-  return context
-}
-
-function useStore<T>(selector: (state: StoreState) => T): T {
-  const store = useStoreContext(ROOT_NAME)
-
-  const lastValueRef = useLazyRef<{ value: T; state: StoreState } | null>(
-    () => {
-      return null
-    }
-  )
-
-  const getSnapshot = React.useCallback(() => {
-    const state = store.getState()
-    const prevValue = lastValueRef.current
-
-    if (prevValue && prevValue.state === state) {
-      return prevValue.value
-    }
-
-    const nextValue = selector(state)
-    lastValueRef.current = { value: nextValue, state }
-
-    return nextValue
-  }, [store, selector, lastValueRef])
-
-  return React.useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot)
-}
-
-type FileUploadContextValue = {
-  inputId: string
-  dropzoneId: string
-  listId: string
-  labelId: string
-  disabled: boolean
-  dir: Direction
-  inputRef: React.RefObject<HTMLInputElement | null>
-  urlCache: WeakMap<File, string>
-}
-
-const FileUploadContext = React.createContext<FileUploadContextValue | null>(
-  null
-)
-
-function useFileUploadContext(consumerName: string) {
-  const context = React.useContext(FileUploadContext)
-
-  if (!context) {
-    throw new Error(`\`${consumerName}\` must be used within \`${ROOT_NAME}\``)
-  }
-
-  return context
 }
 
 type FileUploadRootProps = {
@@ -353,79 +56,210 @@ type FileUploadRootProps = {
   required?: boolean
 } & Omit<React.ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'>
 
-const FileUploadRoot = (props: FileUploadRootProps) => {
-  const {
-    value,
-    defaultValue,
-    onValueChange,
-    onAccept,
-    onFileAccept,
-    onFileReject,
-    onFileValidate,
-    onUpload,
-    accept,
-    maxFiles,
-    maxSize,
-    dir: dirProp,
-    label,
-    name,
-    disabled = false,
-    invalid = false,
-    multiple = false,
-    required = false,
-    children,
-    className,
-    ...rootProps
-  } = props
+const INVALID_FEEDBACK_MS = 2000
 
+const COMPLETE_PROGRESS = 100
+
+type FileUploadStore = ReturnType<typeof createStore>
+
+type FileRules = Pick<
+  FileUploadRootProps,
+  'maxFiles' | 'maxSize' | 'onFileValidate' | 'onFileReject'
+> & {
+  acceptTypes: string[] | null
+}
+
+const matchIsAcceptedType = (file: File, acceptTypes: string[]) => {
+  const fileExtension = `.${file.name.split('.').pop()}`
+
+  return acceptTypes.some((type) => {
+    return (
+      type === file.type ||
+      type === fileExtension ||
+      (type.includes('/*') && file.type.startsWith(type.replace('/*', '/')))
+    )
+  })
+}
+
+const rejectInvalidFile = (
+  file: File,
+  { acceptTypes, maxSize, onFileValidate, onFileReject }: FileRules
+) => {
+  const validationMessage = onFileValidate?.(file)
+
+  if (validationMessage) {
+    onFileReject?.(file, validationMessage)
+
+    return true
+  }
+
+  let isRejected = false
+
+  if (acceptTypes && !matchIsAcceptedType(file, acceptTypes)) {
+    onFileReject?.(file, 'File type not accepted')
+    isRejected = true
+  }
+
+  if (maxSize && file.size > maxSize) {
+    onFileReject?.(file, 'File too large')
+    isRejected = true
+  }
+
+  return isRejected
+}
+
+type SortFilesParams = {
+  files: File[]
+  currentCount: number
+  rules: FileRules
+}
+
+const sortFiles = ({ files, currentCount, rules }: SortFilesParams) => {
+  const remainingSlotCount = rules.maxFiles
+    ? Math.max(0, rules.maxFiles - currentCount)
+    : files.length
+  const overflowFiles = files.slice(remainingSlotCount)
+  const candidateFiles = files.slice(0, remainingSlotCount)
+
+  for (const file of overflowFiles) {
+    rules.onFileReject?.(
+      file,
+      rules.onFileValidate?.(file) || `Maximum ${rules.maxFiles} files allowed`
+    )
+  }
+
+  const acceptedFiles = candidateFiles.filter((file) => {
+    return !rejectInvalidFile(file, rules)
+  })
+
+  return {
+    acceptedFiles,
+    isInvalid:
+      overflowFiles.length > 0 || acceptedFiles.length < candidateFiles.length
+  }
+}
+
+const buildProgressReporter = (store: FileUploadStore) => {
+  let frame = 0
+
+  return (file: File, progress: number) => {
+    if (frame) {
+      return
+    }
+
+    frame = requestAnimationFrame(() => {
+      frame = 0
+      store.dispatch({
+        type: 'SET_PROGRESS',
+        file,
+        progress: Math.min(Math.max(0, progress), COMPLETE_PROGRESS)
+      })
+    })
+  }
+}
+
+type UploadFilesParams = {
+  store: FileUploadStore
+  files: File[]
+  onUpload: NonNullable<FileUploadRootProps['onUpload']>
+  onProgress: (file: File, progress: number) => void
+}
+
+const uploadFiles = async ({
+  store,
+  files,
+  onUpload,
+  onProgress
+}: UploadFilesParams) => {
+  try {
+    for (const file of files) {
+      store.dispatch({ type: 'SET_PROGRESS', file, progress: 0 })
+    }
+
+    await onUpload(files, {
+      onProgress,
+      onSuccess: (file) => {
+        store.dispatch({ type: 'SET_SUCCESS', file })
+      },
+      onError: (file, error) => {
+        store.dispatch({
+          type: 'SET_ERROR',
+          file,
+          error: error.message ?? 'Upload failed'
+        })
+      }
+    })
+  } catch (error) {
+    const errorMessage =
+      error instanceof Error ? error.message : 'Upload failed'
+
+    for (const file of files) {
+      store.dispatch({ type: 'SET_ERROR', file, error: errorMessage })
+    }
+  }
+}
+
+const FileUploadRoot = ({
+  value,
+  defaultValue,
+  onValueChange,
+  onAccept,
+  onFileAccept,
+  onFileReject,
+  onFileValidate,
+  onUpload,
+  accept,
+  maxFiles,
+  maxSize,
+  dir = 'ltr',
+  label,
+  name,
+  disabled = false,
+  invalid = false,
+  multiple = false,
+  required = false,
+  children,
+  className,
+  ...rootProps
+}: FileUploadRootProps) => {
   const inputId = React.useId()
   const dropzoneId = React.useId()
   const listId = React.useId()
   const labelId = React.useId()
 
-  const dir = useDirection(dirProp)
-  const listeners = useLazyRef(() => {
+  const listeners = React.useMemo(() => {
     return new Set<() => void>()
-  }).current
-  const files = useLazyRef<Map<File, FileState>>(() => {
-    return new Map()
-  }).current
-  const urlCache = useLazyRef(() => {
+  }, [])
+  const storedFiles = React.useMemo(() => {
+    return new Map<File, FileState>()
+  }, [])
+  const urlCache = React.useMemo(() => {
     return new WeakMap<File, string>()
-  }).current
+  }, [])
   const inputRef = React.useRef<HTMLInputElement>(null)
   const isControlled = value !== undefined
 
   const store = React.useMemo(() => {
-    return createStore(listeners, files, urlCache, invalid, onValueChange)
-  }, [listeners, files, invalid, onValueChange, urlCache])
+    return createStore({
+      listeners,
+      files: storedFiles,
+      urlCache,
+      invalid,
+      onValueChange
+    })
+  }, [listeners, storedFiles, invalid, onValueChange, urlCache])
 
   const acceptTypes = React.useMemo(() => {
     return (
-      accept?.split(',').map((t) => {
-        return t.trim()
+      accept?.split(',').map((type) => {
+        return type.trim()
       }) ?? null
     )
   }, [accept])
 
-  const onProgress = useLazyRef(() => {
-    let frame = 0
-
-    return (file: File, progress: number) => {
-      if (frame) {
-        return
-      }
-
-      frame = requestAnimationFrame(() => {
-        frame = 0
-        store.dispatch({
-          type: 'SET_PROGRESS',
-          file,
-          progress: Math.min(Math.max(0, progress), 100)
-        })
-      })
-    }
-  }).current
+  const onProgress = React.useMemo(() => {
+    return buildProgressReporter(store)
+  }, [store])
 
   React.useEffect(() => {
     if (isControlled) {
@@ -433,7 +267,7 @@ const FileUploadRoot = (props: FileUploadRootProps) => {
     } else if (
       defaultValue &&
       defaultValue.length > 0 &&
-      !store.getState().files.size
+      store.getState().files.size === 0
     ) {
       store.dispatch({ type: 'SET_FILES', files: defaultValue })
     }
@@ -441,7 +275,7 @@ const FileUploadRoot = (props: FileUploadRootProps) => {
 
   React.useEffect(() => {
     return () => {
-      for (const file of files.keys()) {
+      for (const file of storedFiles.keys()) {
         const cachedUrl = urlCache.get(file)
 
         if (cachedUrl) {
@@ -449,198 +283,57 @@ const FileUploadRoot = (props: FileUploadRootProps) => {
         }
       }
     }
-  }, [files, urlCache])
+  }, [storedFiles, urlCache])
 
-  const onFilesUpload = React.useCallback(
-    async (files: File[]) => {
-      try {
-        for (const file of files) {
-          store.dispatch({ type: 'SET_PROGRESS', file, progress: 0 })
-        }
+  const onFilesChange = (originalFiles: File[]) => {
+    if (disabled) {
+      return
+    }
 
-        if (onUpload) {
-          await onUpload(files, {
-            onProgress,
-            onSuccess: (file) => {
-              store.dispatch({ type: 'SET_SUCCESS', file })
-            },
-            onError: (file, error) => {
-              store.dispatch({
-                type: 'SET_ERROR',
-                file,
-                error: error.message ?? 'Upload failed'
-              })
-            }
-          })
-        } else {
-          for (const file of files) {
-            store.dispatch({ type: 'SET_SUCCESS', file })
-          }
-        }
-      } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : 'Upload failed'
+    const { acceptedFiles, isInvalid } = sortFiles({
+      files: originalFiles,
+      currentCount: store.getState().files.size,
+      rules: { acceptTypes, maxFiles, maxSize, onFileValidate, onFileReject }
+    })
 
-        for (const file of files) {
-          store.dispatch({
-            type: 'SET_ERROR',
-            file,
-            error: errorMessage
-          })
-        }
-      }
-    },
-    [store, onUpload, onProgress]
-  )
+    if (isInvalid) {
+      store.dispatch({ type: 'SET_INVALID', invalid: true })
+      setTimeout(() => {
+        store.dispatch({ type: 'SET_INVALID', invalid: false })
+      }, INVALID_FEEDBACK_MS)
+    }
 
-  const onFilesChange = React.useCallback(
-    (originalFiles: File[]) => {
-      if (disabled) {
-        return
-      }
+    if (acceptedFiles.length === 0) {
+      return
+    }
 
-      let filesToProcess = [...originalFiles]
-      let invalid = false
+    store.dispatch({ type: 'ADD_FILES', files: acceptedFiles })
 
-      if (maxFiles) {
-        const currentCount = store.getState().files.size
-        const remainingSlotCount = Math.max(0, maxFiles - currentCount)
+    if (isControlled && onValueChange) {
+      onValueChange(
+        [...store.getState().files.values()].map((fileState) => {
+          return fileState.file
+        })
+      )
+    }
 
-        if (remainingSlotCount < filesToProcess.length) {
-          const rejectedFiles = filesToProcess.slice(remainingSlotCount)
-          invalid = true
+    onAccept?.(acceptedFiles)
 
-          filesToProcess = filesToProcess.slice(0, remainingSlotCount)
+    for (const file of acceptedFiles) {
+      onFileAccept?.(file)
+    }
 
-          for (const file of rejectedFiles) {
-            let rejectionMessage = `Maximum ${maxFiles} files allowed`
+    if (onUpload) {
+      requestAnimationFrame(() => {
+        void uploadFiles({ store, files: acceptedFiles, onUpload, onProgress })
+      })
+    }
+  }
 
-            if (onFileValidate) {
-              const validationMessage = onFileValidate(file)
-
-              if (validationMessage) {
-                rejectionMessage = validationMessage
-              }
-            }
-
-            onFileReject?.(file, rejectionMessage)
-          }
-        }
-      }
-
-      const acceptedFiles: File[] = []
-      const rejectedFiles: { file: File; message: string }[] = []
-
-      for (const file of filesToProcess) {
-        let rejected = false
-        let rejectionMessage = ''
-
-        if (onFileValidate) {
-          const validationMessage = onFileValidate(file)
-
-          if (validationMessage) {
-            rejectionMessage = validationMessage
-            onFileReject?.(file, rejectionMessage)
-            rejected = true
-            invalid = true
-            continue
-          }
-        }
-
-        if (acceptTypes) {
-          const fileType = file.type
-          const fileExtension = `.${file.name.split('.').pop()}`
-
-          if (
-            !acceptTypes.some((type) => {
-              return (
-                type === fileType ||
-                type === fileExtension ||
-                (type.includes('/*') &&
-                  fileType.startsWith(type.replace('/*', '/')))
-              )
-            })
-          ) {
-            rejectionMessage = 'File type not accepted'
-            onFileReject?.(file, rejectionMessage)
-            rejected = true
-            invalid = true
-          }
-        }
-
-        if (maxSize && file.size > maxSize) {
-          rejectionMessage = 'File too large'
-          onFileReject?.(file, rejectionMessage)
-          rejected = true
-          invalid = true
-        }
-
-        if (!rejected) {
-          acceptedFiles.push(file)
-        } else {
-          rejectedFiles.push({ file, message: rejectionMessage })
-        }
-      }
-
-      if (invalid) {
-        store.dispatch({ type: 'SET_INVALID', invalid })
-        setTimeout(() => {
-          store.dispatch({ type: 'SET_INVALID', invalid: false })
-        }, 2000)
-      }
-
-      if (acceptedFiles.length > 0) {
-        store.dispatch({ type: 'ADD_FILES', files: acceptedFiles })
-
-        if (isControlled && onValueChange) {
-          const currentFiles = Array.from(store.getState().files.values()).map(
-            (f) => {
-              return f.file
-            }
-          )
-          onValueChange([...currentFiles])
-        }
-
-        if (onAccept) {
-          onAccept(acceptedFiles)
-        }
-
-        for (const file of acceptedFiles) {
-          onFileAccept?.(file)
-        }
-
-        if (onUpload) {
-          requestAnimationFrame(() => {
-            onFilesUpload(acceptedFiles)
-          })
-        }
-      }
-    },
-    [
-      store,
-      isControlled,
-      onValueChange,
-      onAccept,
-      onFileAccept,
-      onUpload,
-      onFilesUpload,
-      maxFiles,
-      onFileValidate,
-      onFileReject,
-      acceptTypes,
-      maxSize,
-      disabled
-    ]
-  )
-
-  const onInputChange = React.useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      const files = Array.from(event.target.files ?? [])
-      onFilesChange(files)
-      event.target.value = ''
-    },
-    [onFilesChange]
-  )
+  const onInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    onFilesChange([...(event.target.files ?? [])])
+    event.target.value = ''
+  }
 
   const contextValue = React.useMemo<FileUploadContextValue>(() => {
     return {
@@ -666,6 +359,7 @@ const FileUploadRoot = (props: FileUploadRootProps) => {
           className={cn('relative flex flex-col gap-2', className)}
         >
           {children}
+          {/* oxlint-disable-next-line react/forbid-elements -- the native file picker the dropzone and the trigger open, the shadcn `Input` is a text field */}
           <input
             type="file"
             id={inputId}
@@ -692,19 +386,17 @@ const FileUploadRoot = (props: FileUploadRootProps) => {
 
 type FileUploadDropzoneProps = React.ComponentPropsWithoutRef<'div'>
 
-const FileUploadDropzone = (props: FileUploadDropzoneProps) => {
-  const {
-    className,
-    onClick: onClickProp,
-    onDragOver: onDragOverProp,
-    onDragEnter: onDragEnterProp,
-    onDragLeave: onDragLeaveProp,
-    onDrop: onDropProp,
-    onPaste: onPasteProp,
-    onKeyDown: onKeyDownProp,
-    ...dropzoneProps
-  } = props
-
+const FileUploadDropzone = ({
+  className,
+  onClick: onClickProp,
+  onDragOver: onDragOverProp,
+  onDragEnter: onDragEnterProp,
+  onDragLeave: onDragLeaveProp,
+  onDrop: onDropProp,
+  onPaste: onPasteProp,
+  onKeyDown: onKeyDownProp,
+  ...dropzoneProps
+}: FileUploadDropzoneProps) => {
   const context = useFileUploadContext(DROPZONE_NAME)
   const store = useStoreContext(DROPZONE_NAME)
   const dragOver = useStore((state) => {
@@ -798,7 +490,7 @@ const FileUploadDropzone = (props: FileUploadDropzoneProps) => {
       event.preventDefault()
       store.dispatch({ type: 'SET_DRAG_OVER', dragOver: false })
 
-      const files = Array.from(event.dataTransfer.files)
+      const files = [...event.dataTransfer.files]
       const inputElement = context.inputRef.current
 
       if (!inputElement) {
@@ -829,15 +521,11 @@ const FileUploadDropzone = (props: FileUploadDropzoneProps) => {
 
       const files: File[] = []
 
-      for (let i = 0; i < items.length; i += 1) {
-        const item = items[i]
+      for (const item of items) {
+        const file = item.kind === 'file' ? item.getAsFile() : null
 
-        if (item?.kind === 'file') {
-          const file = item.getAsFile()
-
-          if (file) {
-            files.push(file)
-          }
+        if (file) {
+          files.push(file)
         }
       }
 
@@ -872,12 +560,14 @@ const FileUploadDropzone = (props: FileUploadDropzoneProps) => {
   )
 
   return (
-    // oxlint-disable-next-line jsx-a11y/role-supports-aria-props
     <div
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `section` would add a landmark to the outline, the dropzone stays a plain region inside the form
       role="region"
       id={context.dropzoneId}
       aria-controls={`${context.inputId} ${context.listId}`}
+      // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- the dropzone mirrors the disabled state of the file input it controls
       aria-disabled={context.disabled}
+      // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- the dropzone mirrors the rejected state of the file input it controls
       aria-invalid={invalid}
       data-disabled={context.disabled ? '' : undefined}
       data-dragging={dragOver ? '' : undefined}
@@ -903,8 +593,11 @@ const FileUploadDropzone = (props: FileUploadDropzoneProps) => {
 
 type FileUploadTriggerProps = useRender.ComponentProps<'button'>
 
-const FileUploadTrigger = (props: FileUploadTriggerProps) => {
-  const { render, onClick: onClickProp, ...triggerProps } = props
+const FileUploadTrigger = ({
+  render,
+  onClick: onClickProp,
+  ...triggerProps
+}: FileUploadTriggerProps) => {
   const context = useFileUploadContext(TRIGGER_NAME)
 
   const onClick = React.useCallback(
@@ -940,14 +633,12 @@ type FileUploadListProps = {
   forceMount?: boolean
 } & React.ComponentPropsWithoutRef<'div'>
 
-const FileUploadList = (props: FileUploadListProps) => {
-  const {
-    className,
-    orientation = 'vertical',
-    forceMount,
-    ...listProps
-  } = props
-
+const FileUploadList = ({
+  className,
+  orientation = 'vertical',
+  forceMount,
+  ...listProps
+}: FileUploadListProps) => {
   const context = useFileUploadContext(LIST_NAME)
   const fileCount = useStore((state) => {
     return state.files.size
@@ -959,10 +650,11 @@ const FileUploadList = (props: FileUploadListProps) => {
   }
 
   return (
-    // oxlint-disable-next-line jsx-a11y/role-supports-aria-props
     <div
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `ul` brings list margins and padding, the file list renders as a plain flex box
       role="list"
       id={context.listId}
+      // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- DiceUI exposes the list orientation to assistive tech
       aria-orientation={orientation}
       data-orientation={orientation}
       data-slot="file-upload-list"
@@ -978,518 +670,9 @@ const FileUploadList = (props: FileUploadListProps) => {
   )
 }
 
-type FileUploadItemContextValue = {
-  id: string
-  fileState: FileState | undefined
-  nameId: string
-  sizeId: string
-  statusId: string
-  messageId: string
-}
-
-const FileUploadItemContext =
-  React.createContext<FileUploadItemContextValue | null>(null)
-
-function useFileUploadItemContext(consumerName: string) {
-  const context = React.useContext(FileUploadItemContext)
-
-  if (!context) {
-    throw new Error(`\`${consumerName}\` must be used within \`${ITEM_NAME}\``)
-  }
-
-  return context
-}
-
-type FileUploadItemProps = {
-  value: File
-} & React.ComponentPropsWithoutRef<'div'>
-
-const FileUploadItem = (props: FileUploadItemProps) => {
-  const { value, className, ...itemProps } = props
-
-  const id = React.useId()
-  const statusId = `${id}-status`
-  const nameId = `${id}-name`
-  const sizeId = `${id}-size`
-  const messageId = `${id}-message`
-
-  const context = useFileUploadContext(ITEM_NAME)
-  const fileState = useStore((state) => {
-    return state.files.get(value)
-  })
-  const fileCount = useStore((state) => {
-    return state.files.size
-  })
-  const fileIndex = useStore((state) => {
-    const files = Array.from(state.files.keys())
-
-    return files.indexOf(value) + 1
-  })
-
-  const itemContext = React.useMemo(() => {
-    return {
-      id,
-      fileState,
-      nameId,
-      sizeId,
-      statusId,
-      messageId
-    }
-  }, [id, fileState, statusId, nameId, sizeId, messageId])
-
-  if (!fileState) {
-    return null
-  }
-
-  const statusText = fileState.error
-    ? `Error: ${fileState.error}`
-    : fileState.status === 'uploading'
-      ? `Uploading: ${fileState.progress}% complete`
-      : fileState.status === 'success'
-        ? 'Upload complete'
-        : 'Ready to upload'
-
-  return (
-    <FileUploadItemContext value={itemContext}>
-      <div
-        role="listitem"
-        id={id}
-        aria-setsize={fileCount}
-        aria-posinset={fileIndex}
-        aria-describedby={`${nameId} ${sizeId} ${statusId} ${
-          fileState.error ? messageId : ''
-        }`}
-        aria-labelledby={nameId}
-        data-slot="file-upload-item"
-        dir={context.dir}
-        {...itemProps}
-        className={cn(
-          'relative flex items-center gap-2.5 rounded-md border p-3',
-          className
-        )}
-      >
-        {/* oxlint-disable-next-line react/destructuring-assignment */}
-        {props.children}
-        <span id={statusId} className="sr-only">
-          {statusText}
-        </span>
-      </div>
-    </FileUploadItemContext>
-  )
-}
-
-function formatBytes(bytes: number) {
-  if (bytes === 0) {
-    return '0 B'
-  }
-
-  const sizes = ['B', 'KB', 'MB', 'GB', 'TB']
-  const i = Math.floor(Math.log(bytes) / Math.log(1024))
-
-  return `${(bytes / 1024 ** i).toFixed(i ? 1 : 0)} ${sizes[i]}`
-}
-
-function getFileIcon(file: File) {
-  const { type } = file
-  const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
-
-  if (type.startsWith('video/')) {
-    return <FilePlayIcon />
-  }
-
-  if (type.startsWith('audio/')) {
-    return <FileHeadphoneIcon />
-  }
-
-  if (
-    type.startsWith('text/') ||
-    ['txt', 'md', 'rtf', 'pdf'].includes(extension)
-  ) {
-    return <FileTextIcon />
-  }
-
-  if (
-    [
-      'html',
-      'css',
-      'js',
-      'jsx',
-      'ts',
-      'tsx',
-      'json',
-      'xml',
-      'php',
-      'py',
-      'rb',
-      'java',
-      'c',
-      'cpp',
-      'cs'
-    ].includes(extension)
-  ) {
-    return <FileCodeIcon />
-  }
-
-  if (['zip', 'rar', '7z', 'tar', 'gz', 'bz2'].includes(extension)) {
-    return <FileArchiveIcon />
-  }
-
-  if (
-    ['exe', 'msi', 'app', 'apk', 'deb', 'rpm'].includes(extension) ||
-    type.startsWith('application/')
-  ) {
-    return <FileCogIcon />
-  }
-
-  return <FileIcon />
-}
-
-type FileUploadItemPreviewProps = {
-  render?: (file: File) => React.ReactNode
-} & React.ComponentPropsWithoutRef<'div'>
-
-const FileUploadItemPreview = (props: FileUploadItemPreviewProps) => {
-  const { render, children, className, ...previewProps } = props
-
-  const itemContext = useFileUploadItemContext(ITEM_PREVIEW_NAME)
-  const context = useFileUploadContext(ITEM_PREVIEW_NAME)
-
-  const onPreviewRender = React.useCallback(
-    (file: File) => {
-      if (render) {
-        return render(file)
-      }
-
-      if (itemContext.fileState?.file.type.startsWith('image/')) {
-        let url = context.urlCache.get(file)
-
-        if (!url) {
-          url = URL.createObjectURL(file)
-          context.urlCache.set(file, url)
-        }
-
-        return (
-          <img src={url} alt={file.name} className="size-full object-cover" />
-        )
-      }
-
-      return getFileIcon(file)
-    },
-    [render, itemContext.fileState?.file.type, context.urlCache]
-  )
-
-  if (!itemContext.fileState) {
-    return null
-  }
-
-  return (
-    <div
-      aria-labelledby={itemContext.nameId}
-      data-slot="file-upload-preview"
-      {...previewProps}
-      className={cn(
-        'relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded border bg-accent/50 [&>svg]:size-10',
-        className
-      )}
-    >
-      {onPreviewRender(itemContext.fileState.file)}
-      {children}
-    </div>
-  )
-}
-
-type FileUploadItemMetadataProps = {
-  size?: 'default' | 'sm'
-} & React.ComponentPropsWithoutRef<'div'>
-
-const FileUploadItemMetadata = (props: FileUploadItemMetadataProps) => {
-  const { size = 'default', children, className, ...metadataProps } = props
-
-  const context = useFileUploadContext(ITEM_METADATA_NAME)
-  const itemContext = useFileUploadItemContext(ITEM_METADATA_NAME)
-
-  if (!itemContext.fileState) {
-    return null
-  }
-
-  return (
-    <div
-      data-slot="file-upload-metadata"
-      dir={context.dir}
-      {...metadataProps}
-      className={cn('flex min-w-0 flex-1 flex-col', className)}
-    >
-      {children ?? (
-        <>
-          <span
-            id={itemContext.nameId}
-            className={cn(
-              'truncate font-medium text-sm',
-              size === 'sm' && 'font-normal text-label leading-snug'
-            )}
-          >
-            {itemContext.fileState.file.name}
-          </span>
-          <span
-            id={itemContext.sizeId}
-            className={cn(
-              'truncate text-muted-foreground text-xs',
-              size === 'sm' && 'text-caption leading-snug'
-            )}
-          >
-            {formatBytes(itemContext.fileState.file.size)}
-          </span>
-          {itemContext.fileState.error ? (
-            <span
-              id={itemContext.messageId}
-              className="text-destructive text-xs"
-            >
-              {itemContext.fileState.error}
-            </span>
-          ) : null}
-        </>
-      )}
-    </div>
-  )
-}
-
-type FileUploadItemProgressProps = {
-  variant?: 'linear' | 'circular' | 'fill'
-  size?: number
-  forceMount?: boolean
-} & React.ComponentPropsWithoutRef<'div'>
-
-const FileUploadItemProgress = (props: FileUploadItemProgressProps) => {
-  const {
-    variant = 'linear',
-    size = 40,
-    forceMount,
-    className,
-    ...progressProps
-  } = props
-
-  const itemContext = useFileUploadItemContext(ITEM_PROGRESS_NAME)
-
-  if (!itemContext.fileState) {
-    return null
-  }
-
-  const shouldRender = forceMount || itemContext.fileState.progress !== 100
-
-  if (!shouldRender) {
-    return null
-  }
-
-  const progressElement = (
-    <progress
-      value={itemContext.fileState.progress}
-      max={100}
-      aria-labelledby={itemContext.nameId}
-      className="sr-only"
-    />
-  )
-
-  switch (variant) {
-    case 'circular': {
-      const circumference = 2 * Math.PI * ((size - 4) / 2)
-      const strokeDashoffset =
-        circumference - (itemContext.fileState.progress / 100) * circumference
-
-      return (
-        <div
-          data-slot="file-upload-progress"
-          {...progressProps}
-          className={cn(
-            '-translate-x-1/2 -translate-y-1/2 absolute top-1/2 left-1/2',
-            className
-          )}
-        >
-          {progressElement}
-          <svg
-            aria-hidden="true"
-            className="rotate-[-90deg] transform"
-            width={size}
-            height={size}
-            viewBox={`0 0 ${size} ${size}`}
-            fill="none"
-            stroke="currentColor"
-          >
-            <circle
-              className="text-primary/20"
-              strokeWidth="2"
-              cx={size / 2}
-              cy={size / 2}
-              r={(size - 4) / 2}
-            />
-            <circle
-              className="text-primary transition-[stroke-dashoffset] duration-300 ease-linear"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeDasharray={circumference}
-              strokeDashoffset={strokeDashoffset}
-              cx={size / 2}
-              cy={size / 2}
-              r={(size - 4) / 2}
-            />
-          </svg>
-        </div>
-      )
-    }
-
-    case 'fill': {
-      const progressPercentage = itemContext.fileState.progress
-      const topInset = 100 - progressPercentage
-
-      return (
-        <div
-          data-slot="file-upload-progress"
-          {...progressProps}
-          className={cn('absolute inset-0', className)}
-        >
-          {progressElement}
-          <div
-            aria-hidden="true"
-            className="size-full bg-primary/50 transition-[clip-path] duration-300 ease-linear"
-            style={{
-              clipPath: `inset(${topInset}% 0% 0% 0%)`
-            }}
-          />
-        </div>
-      )
-    }
-
-    default:
-      return (
-        <div
-          data-slot="file-upload-progress"
-          {...progressProps}
-          className={cn('h-1.5 w-full', className)}
-        >
-          <progress
-            value={itemContext.fileState.progress}
-            max={100}
-            aria-labelledby={itemContext.nameId}
-            className="block size-full appearance-none overflow-clip rounded-full border-0 bg-primary/20 [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-primary [&::-webkit-progress-value]:transition-[inline-size] [&::-webkit-progress-value]:duration-300 [&::-webkit-progress-value]:ease-linear"
-          />
-        </div>
-      )
-  }
-}
-
-type FileUploadItemDeleteProps = useRender.ComponentProps<'button'>
-
-const FileUploadItemDelete = (props: FileUploadItemDeleteProps) => {
-  const { render, onClick: onClickProp, ...deleteProps } = props
-
-  const store = useStoreContext(ITEM_DELETE_NAME)
-  const itemContext = useFileUploadItemContext(ITEM_DELETE_NAME)
-
-  const onClick = React.useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>) => {
-      onClickProp?.(event)
-
-      if (!itemContext.fileState || event.defaultPrevented) {
-        return
-      }
-
-      store.dispatch({
-        type: 'REMOVE_FILE',
-        file: itemContext.fileState.file
-      })
-    },
-    [store, itemContext.fileState, onClickProp]
-  )
-
-  return useRender({
-    enabled: Boolean(itemContext.fileState),
-    defaultTagName: 'button',
-    render,
-    props: mergeProps<'button'>(
-      {
-        type: 'button',
-        'aria-controls': itemContext.id,
-        'aria-describedby': itemContext.nameId
-      },
-      deleteProps,
-      { onClick }
-    ),
-    state: {
-      slot: 'file-upload-item-delete'
-    }
-  })
-}
-
-type FileUploadClearProps = {
-  forceMount?: boolean
-} & React.ComponentPropsWithoutRef<'button'>
-
-const FileUploadClear = (props: FileUploadClearProps) => {
-  const { forceMount, disabled, onClick: onClickProp, ...clearProps } = props
-
-  const context = useFileUploadContext(CLEAR_NAME)
-  const store = useStoreContext(CLEAR_NAME)
-  const fileCount = useStore((state) => {
-    return state.files.size
-  })
-
-  const isDisabled = disabled || context.disabled
-
-  const onClick = React.useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>) => {
-      onClickProp?.(event)
-
-      if (event.defaultPrevented) {
-        return
-      }
-
-      store.dispatch({ type: 'CLEAR' })
-    },
-    [store, onClickProp]
-  )
-
-  const shouldRender = forceMount || fileCount > 0
-
-  if (!shouldRender) {
-    return null
-  }
-
-  return (
-    <button
-      type="button"
-      aria-controls={context.listId}
-      data-slot="file-upload-clear"
-      data-disabled={isDisabled ? '' : undefined}
-      {...clearProps}
-      disabled={isDisabled}
-      onClick={onClick}
-    />
-  )
-}
-
 export {
-  FileUploadClear as Clear,
-  FileUploadDropzone as Dropzone,
   FileUploadRoot as FileUpload,
-  FileUploadClear,
   FileUploadDropzone,
-  FileUploadItem,
-  FileUploadItemDelete,
-  FileUploadItemMetadata,
-  FileUploadItemPreview,
-  FileUploadItemProgress,
   FileUploadList,
-  //
-  type FileUploadRootProps as FileUploadProps,
-  FileUploadTrigger,
-  FileUploadItem as Item,
-  FileUploadItemDelete as ItemDelete,
-  FileUploadItemMetadata as ItemMetadata,
-  FileUploadItemPreview as ItemPreview,
-  FileUploadItemProgress as ItemProgress,
-  FileUploadList as List,
-  //
-  FileUploadRoot as Root,
-  FileUploadTrigger as Trigger,
-  //
-  useStore as useFileUpload
+  FileUploadTrigger
 }

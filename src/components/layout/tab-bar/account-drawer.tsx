@@ -23,7 +23,7 @@ import { FLAG_ICON_CLASS, LOCALE_FLAGS } from '~/components/icon/flags'
 import { useInstallApp } from '~/components/install/use-install-app'
 import { TAB_ITEM_CLASS } from '~/components/layout/tab-bar/tab-item-class'
 import { useAccountMenu } from '~/components/layout/use-account-menu'
-import { buttonVariants } from '~/components/ui/button'
+import { buttonVariants } from '~/components/ui/button-variants'
 import {
   Drawer,
   DrawerClose,

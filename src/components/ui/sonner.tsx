@@ -1,5 +1,4 @@
-import type { ToasterProps } from 'sonner'
-import { Toaster as Sonner } from 'sonner'
+import { type ToasterProps, Toaster as Sonner } from 'sonner'
 import { useSelector } from '@tanstack/react-store'
 import { useThemeStore } from '~/stores/theme.store'
 
@@ -12,13 +11,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme}
       className="toaster group"
-      style={
-        {
-          '--normal-bg': 'var(--popover)',
-          '--normal-text': 'var(--popover-foreground)',
-          '--normal-border': 'var(--border)'
-        } as React.CSSProperties
-      }
+      style={{
+        '--normal-bg': 'var(--popover)',
+        '--normal-text': 'var(--popover-foreground)',
+        '--normal-border': 'var(--border)'
+      }}
       {...props}
     />
   )

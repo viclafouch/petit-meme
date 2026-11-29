@@ -1,4 +1,4 @@
-import * as React from 'react'
+import React from 'react'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import { preloadOnIntent } from '~/components/ui/preload-on-intent'
@@ -16,11 +16,15 @@ const LazyPopoverPopup = lazyComponent(async () => {
   return PopoverPopup
 })
 
-function Popover({ ...props }: PopoverPrimitive.Root.Props) {
+type PopoverProps = PopoverPrimitive.Root.Props
+
+const Popover = ({ ...props }: PopoverProps) => {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />
 }
 
-function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
+type PopoverTriggerProps = PopoverPrimitive.Trigger.Props
+
+const PopoverTrigger = ({ ...props }: PopoverTriggerProps) => {
   return (
     <PopoverPrimitive.Trigger
       data-slot="popover-trigger"
@@ -29,7 +33,9 @@ function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
   )
 }
 
-function PopoverContent(props: PopoverPopupProps) {
+type PopoverContentProps = PopoverPopupProps
+
+const PopoverContent = (props: PopoverContentProps) => {
   return (
     <PopoverPrimitive.Portal>
       <React.Suspense fallback={null}>
@@ -39,7 +45,9 @@ function PopoverContent(props: PopoverPopupProps) {
   )
 }
 
-function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
+type PopoverTitleProps = PopoverPrimitive.Title.Props
+
+const PopoverTitle = ({ className, ...props }: PopoverTitleProps) => {
   return (
     <PopoverPrimitive.Title
       data-slot="popover-title"
@@ -49,10 +57,12 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
   )
 }
 
-function PopoverDescription({
+type PopoverDescriptionProps = PopoverPrimitive.Description.Props
+
+const PopoverDescription = ({
   className,
   ...props
-}: PopoverPrimitive.Description.Props) {
+}: PopoverDescriptionProps) => {
   return (
     <PopoverPrimitive.Description
       data-slot="popover-description"

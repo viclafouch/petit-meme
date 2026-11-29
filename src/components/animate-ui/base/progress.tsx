@@ -1,7 +1,8 @@
-import * as React from 'react'
-import { type Transition } from 'motion/react'
+import React from 'react'
+import type { Transition } from 'motion/react'
 import * as motion from 'motion/react-m'
 import { Progress as ProgressPrimitive } from '@base-ui/react/progress'
+import { PERCENT_SCALE } from '~/constants/number'
 import { cn } from '~/lib/utils'
 
 const MotionProgressIndicator = motion.create(ProgressPrimitive.Indicator)
@@ -35,8 +36,7 @@ const Progress = ({
           data-slot="progress-indicator"
           className="block h-full rounded-full bg-primary"
           style={{ width: '100%' }}
-          // oxlint-disable-next-line id-length
-          animate={{ x: `-${100 - (value ?? 0)}%` }}
+          animate={{ x: `-${PERCENT_SCALE - (value ?? 0)}%` }}
           initial={false}
           transition={transition}
         />

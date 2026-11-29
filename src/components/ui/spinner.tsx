@@ -1,11 +1,13 @@
 import { SvgIcon } from '~/components/icon/svg-icon'
 import { cn } from '~/lib/utils'
 
+type LoadingSpinnerProps = React.ComponentProps<'svg'>
+
 export const LoadingSpinner = ({
   className,
   'aria-label': ariaLabel,
   ...props
-}: React.ComponentProps<'svg'>) => {
+}: LoadingSpinnerProps) => {
   return (
     <SvgIcon
       variant="stroke"

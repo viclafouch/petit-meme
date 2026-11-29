@@ -6,13 +6,15 @@ import { Field, FieldDescription, FieldError } from '~/components/ui/field'
 import {
   FileUpload,
   FileUploadDropzone,
-  FileUploadItem,
-  FileUploadItemDelete,
-  FileUploadItemMetadata,
-  FileUploadItemPreview,
   FileUploadList,
   FileUploadTrigger
 } from '~/components/ui/file-upload'
+import {
+  FileUploadItem,
+  FileUploadItemDelete,
+  FileUploadItemMetadata,
+  FileUploadItemPreview
+} from '~/components/ui/file-upload-item'
 import { MEME_FILE_IMPORT_SCHEMA } from '~/constants/meme-form'
 import { focusFirstInvalidField, matchIsFieldInvalid } from '~/lib/form'
 import { ImportFormFooter } from '~/routes/admin/-components/import-form-footer'

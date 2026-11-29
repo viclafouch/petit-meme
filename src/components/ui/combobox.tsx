@@ -1,4 +1,4 @@
-import * as React from 'react'
+import React from 'react'
 import { CheckIcon, XIcon } from 'lucide-react'
 import { Combobox as ComboboxPrimitive } from '@base-ui/react/combobox'
 import { mergeProps } from '@base-ui/react/merge-props'
@@ -20,11 +20,15 @@ const LazyComboboxPopup = lazyComponent(async () => {
 
 const Combobox = ComboboxPrimitive.Root
 
-function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
+type ComboboxValueProps = ComboboxPrimitive.Value.Props
+
+const ComboboxValue = ({ ...props }: ComboboxValueProps) => {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />
 }
 
-function ComboboxContent(props: ComboboxPopupProps) {
+type ComboboxContentProps = ComboboxPopupProps
+
+const ComboboxContent = (props: ComboboxContentProps) => {
   return (
     <ComboboxPrimitive.Portal>
       <React.Suspense fallback={null}>
@@ -34,7 +38,9 @@ function ComboboxContent(props: ComboboxPopupProps) {
   )
 }
 
-function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
+type ComboboxListProps = ComboboxPrimitive.List.Props
+
+const ComboboxList = ({ className, ...props }: ComboboxListProps) => {
   return (
     <ComboboxPrimitive.List
       data-slot="combobox-list"
@@ -47,11 +53,9 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
   )
 }
 
-function ComboboxItem({
-  className,
-  children,
-  ...props
-}: ComboboxPrimitive.Item.Props) {
+type ComboboxItemProps = ComboboxPrimitive.Item.Props
+
+const ComboboxItem = ({ className, children, ...props }: ComboboxItemProps) => {
   return (
     <ComboboxPrimitive.Item
       data-slot="combobox-item"
@@ -73,7 +77,9 @@ function ComboboxItem({
   )
 }
 
-function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
+type ComboboxEmptyProps = ComboboxPrimitive.Empty.Props
+
+const ComboboxEmpty = ({ className, ...props }: ComboboxEmptyProps) => {
   return (
     <ComboboxPrimitive.Empty
       data-slot="combobox-empty"
@@ -86,11 +92,12 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
   )
 }
 
-function ComboboxChips({
-  className,
-  ...props
-}: React.ComponentPropsWithRef<typeof ComboboxPrimitive.Chips> &
-  ComboboxPrimitive.Chips.Props) {
+type ComboboxChipsProps = React.ComponentPropsWithRef<
+  typeof ComboboxPrimitive.Chips
+> &
+  ComboboxPrimitive.Chips.Props
+
+const ComboboxChips = ({ className, ...props }: ComboboxChipsProps) => {
   return (
     <ComboboxPrimitive.Chips
       data-slot="combobox-chips"
@@ -103,14 +110,16 @@ function ComboboxChips({
   )
 }
 
-function ComboboxChip({
+type ComboboxChipProps = ComboboxPrimitive.Chip.Props & {
+  showRemove?: boolean
+}
+
+const ComboboxChip = ({
   className,
   children,
   showRemove = true,
   ...props
-}: ComboboxPrimitive.Chip.Props & {
-  showRemove?: boolean
-}) {
+}: ComboboxChipProps) => {
   return (
     <ComboboxPrimitive.Chip
       data-slot="combobox-chip"
@@ -134,10 +143,12 @@ function ComboboxChip({
   )
 }
 
-function ComboboxChipsInput({
+type ComboboxChipsInputProps = ComboboxPrimitive.Input.Props
+
+const ComboboxChipsInput = ({
   className,
   ...props
-}: ComboboxPrimitive.Input.Props) {
+}: ComboboxChipsInputProps) => {
   return (
     <ComboboxPrimitive.Input
       data-slot="combobox-chip-input"
@@ -145,10 +156,6 @@ function ComboboxChipsInput({
       {...mergeProps(preloadOnIntent(loadComboboxPopup), props)}
     />
   )
-}
-
-function useComboboxAnchor() {
-  return React.useRef<HTMLDivElement | null>(null)
 }
 
 export {
@@ -160,6 +167,5 @@ export {
   ComboboxEmpty,
   ComboboxItem,
   ComboboxList,
-  ComboboxValue,
-  useComboboxAnchor
+  ComboboxValue
 }

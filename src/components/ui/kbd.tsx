@@ -1,6 +1,8 @@
 import { cn } from '~/lib/utils'
 
-function Kbd({ className, ...props }: React.ComponentProps<'kbd'>) {
+type KbdProps = React.ComponentProps<'kbd'>
+
+const Kbd = ({ className, ...props }: KbdProps) => {
   return (
     <kbd
       data-slot="kbd"
@@ -13,7 +15,9 @@ function Kbd({ className, ...props }: React.ComponentProps<'kbd'>) {
   )
 }
 
-function KbdGroup({ className, ...props }: React.ComponentProps<'div'>) {
+type KbdGroupProps = React.ComponentProps<'div'>
+
+const KbdGroup = ({ className, ...props }: KbdGroupProps) => {
   return (
     <kbd
       data-slot="kbd-group"

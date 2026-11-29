@@ -1,7 +1,9 @@
 import React from 'react'
 import { LoadingSpinner } from '~/components/ui/spinner'
 
-export const OverlaySpinner = (props: React.ComponentProps<'div'>) => {
+type OverlaySpinnerProps = React.ComponentProps<'div'>
+
+export const OverlaySpinner = (props: OverlaySpinnerProps) => {
   return (
     <div
       aria-hidden="true"

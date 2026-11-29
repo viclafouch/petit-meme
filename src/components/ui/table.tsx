@@ -1,4 +1,4 @@
-import * as React from 'react'
+import React from 'react'
 import { cn } from '~/lib/utils'
 
 type TableProps = React.ComponentProps<'table'> & {
@@ -29,10 +29,9 @@ const Table = ({ className, scrollRegionLabelledBy, ...props }: TableProps) => {
   )
 }
 
-const TableHeader = ({
-  className,
-  ...props
-}: React.ComponentProps<'thead'>) => {
+type TableHeaderProps = React.ComponentProps<'thead'>
+
+const TableHeader = ({ className, ...props }: TableHeaderProps) => {
   return (
     <thead
       data-slot="table-header"
@@ -42,7 +41,9 @@ const TableHeader = ({
   )
 }
 
-const TableBody = ({ className, ...props }: React.ComponentProps<'tbody'>) => {
+type TableBodyProps = React.ComponentProps<'tbody'>
+
+const TableBody = ({ className, ...props }: TableBodyProps) => {
   return (
     <tbody
       data-slot="table-body"
@@ -52,10 +53,9 @@ const TableBody = ({ className, ...props }: React.ComponentProps<'tbody'>) => {
   )
 }
 
-const TableFooter = ({
-  className,
-  ...props
-}: React.ComponentProps<'tfoot'>) => {
+type TableFooterProps = React.ComponentProps<'tfoot'>
+
+const TableFooter = ({ className, ...props }: TableFooterProps) => {
   return (
     <tfoot
       data-slot="table-footer"
@@ -68,7 +68,9 @@ const TableFooter = ({
   )
 }
 
-const TableRow = ({ className, ...props }: React.ComponentProps<'tr'>) => {
+type TableRowProps = React.ComponentProps<'tr'>
+
+const TableRow = ({ className, ...props }: TableRowProps) => {
   return (
     <tr
       data-slot="table-row"
@@ -81,11 +83,9 @@ const TableRow = ({ className, ...props }: React.ComponentProps<'tr'>) => {
   )
 }
 
-const TableHead = ({
-  className,
-  scope = 'col',
-  ...props
-}: React.ComponentProps<'th'>) => {
+type TableHeadProps = React.ComponentProps<'th'>
+
+const TableHead = ({ className, scope = 'col', ...props }: TableHeadProps) => {
   return (
     <th
       data-slot="table-head"
@@ -99,7 +99,9 @@ const TableHead = ({
   )
 }
 
-const TableCell = ({ className, ...props }: React.ComponentProps<'td'>) => {
+type TableCellProps = React.ComponentProps<'td'>
+
+const TableCell = ({ className, ...props }: TableCellProps) => {
   return (
     <td
       data-slot="table-cell"
@@ -112,10 +114,9 @@ const TableCell = ({ className, ...props }: React.ComponentProps<'td'>) => {
   )
 }
 
-const TableCaption = ({
-  className,
-  ...props
-}: React.ComponentProps<'caption'>) => {
+type TableCaptionProps = React.ComponentProps<'caption'>
+
+const TableCaption = ({ className, ...props }: TableCaptionProps) => {
   return (
     <caption
       data-slot="table-caption"

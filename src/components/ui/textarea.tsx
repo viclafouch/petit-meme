@@ -1,11 +1,11 @@
-import * as React from 'react'
+import React from 'react'
 import { cn } from '~/lib/utils'
 
-const Textarea = ({
-  className,
-  ...props
-}: React.ComponentProps<'textarea'>) => {
+type TextareaProps = React.ComponentProps<'textarea'>
+
+const Textarea = ({ className, ...props }: TextareaProps) => {
   return (
+    // oxlint-disable-next-line react/forbid-elements -- this is the shadcn `Textarea` every other file must use
     <textarea
       data-slot="textarea"
       className={cn(

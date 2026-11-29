@@ -1,5 +1,5 @@
-import * as React from 'react'
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
+import React from 'react'
+import { CheckIcon, ChevronDownIcon } from 'lucide-react'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { Select as SelectPrimitive } from '@base-ui/react/select'
 import { preloadOnIntent } from '~/components/ui/preload-on-intent'
@@ -20,7 +20,9 @@ const LazySelectPopup = lazyComponent(async () => {
 
 const Select = SelectPrimitive.Root
 
-function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
+type SelectGroupProps = SelectPrimitive.Group.Props
+
+const SelectGroup = ({ className, ...props }: SelectGroupProps) => {
   return (
     <SelectPrimitive.Group
       data-slot="select-group"
@@ -30,7 +32,9 @@ function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   )
 }
 
-function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
+type SelectValueProps = SelectPrimitive.Value.Props
+
+const SelectValue = ({ className, ...props }: SelectValueProps) => {
   return (
     <SelectPrimitive.Value
       data-slot="select-value"
@@ -40,14 +44,16 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
   )
 }
 
-function SelectTrigger({
+type SelectTriggerProps = SelectPrimitive.Trigger.Props & {
+  size?: 'sm' | 'default'
+}
+
+const SelectTrigger = ({
   className,
   size = 'default',
   children,
   ...props
-}: SelectPrimitive.Trigger.Props & {
-  size?: 'sm' | 'default'
-}) {
+}: SelectTriggerProps) => {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
@@ -69,7 +75,9 @@ function SelectTrigger({
   )
 }
 
-function SelectContent(props: SelectPopupProps) {
+type SelectContentProps = SelectPopupProps
+
+const SelectContent = (props: SelectContentProps) => {
   return (
     <SelectPrimitive.Portal>
       <React.Suspense fallback={null}>
@@ -79,10 +87,9 @@ function SelectContent(props: SelectPopupProps) {
   )
 }
 
-function SelectLabel({
-  className,
-  ...props
-}: SelectPrimitive.GroupLabel.Props) {
+type SelectLabelProps = SelectPrimitive.GroupLabel.Props
+
+const SelectLabel = ({ className, ...props }: SelectLabelProps) => {
   return (
     <SelectPrimitive.GroupLabel
       data-slot="select-label"
@@ -92,11 +99,9 @@ function SelectLabel({
   )
 }
 
-function SelectItem({
-  className,
-  children,
-  ...props
-}: SelectPrimitive.Item.Props) {
+type SelectItemProps = SelectPrimitive.Item.Props
+
+const SelectItem = ({ className, children, ...props }: SelectItemProps) => {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
@@ -120,10 +125,9 @@ function SelectItem({
   )
 }
 
-function SelectSeparator({
-  className,
-  ...props
-}: SelectPrimitive.Separator.Props) {
+type SelectSeparatorProps = SelectPrimitive.Separator.Props
+
+const SelectSeparator = ({ className, ...props }: SelectSeparatorProps) => {
   return (
     <SelectPrimitive.Separator
       data-slot="select-separator"

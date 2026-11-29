@@ -1,6 +1,6 @@
 import type React from 'react'
 import { Link } from '@tanstack/react-router'
-import { buttonVariants } from '~/components/ui/button'
+import { buttonVariants } from '~/components/ui/button-variants'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 

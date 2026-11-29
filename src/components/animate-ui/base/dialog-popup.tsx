@@ -5,6 +5,12 @@ import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 
+const DEFAULT_TRANSITION: Transition = {
+  type: 'spring',
+  stiffness: 150,
+  damping: 25
+}
+
 type FlipDirection = 'top' | 'bottom' | 'left' | 'right'
 
 export type DialogPopupProps = Omit<DialogPrimitive.Popup.Props, 'render'> & {
@@ -16,7 +22,7 @@ export const DialogPopup = ({
   className,
   children,
   from = 'top',
-  transition = { type: 'spring', stiffness: 150, damping: 25 },
+  transition = DEFAULT_TRANSITION,
   ...props
 }: DialogPopupProps) => {
   const initialRotation = from === 'top' || from === 'left' ? '20deg' : '-20deg'

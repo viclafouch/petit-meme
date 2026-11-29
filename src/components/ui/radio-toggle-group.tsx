@@ -1,8 +1,8 @@
-import * as React from 'react'
-import { type VariantProps } from 'class-variance-authority'
+import React from 'react'
+import type { VariantProps } from 'class-variance-authority'
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
-import { toggleVariants } from '~/components/ui/toggle'
+import { toggleVariants } from '~/components/ui/toggle-variants'
 import { cn } from '~/lib/utils'
 
 type RadioToggleGroupVariants = VariantProps<typeof toggleVariants>
@@ -12,13 +12,20 @@ const RadioToggleGroupContext = React.createContext<RadioToggleGroupVariants>({
   variant: 'default'
 })
 
-function RadioToggleGroup<Value>({
+type RadioToggleGroupProps<Value> = RadioGroup.Props<Value> &
+  RadioToggleGroupVariants
+
+const RadioToggleGroup = <Value,>({
   className,
   variant,
   size,
   children,
   ...props
-}: RadioGroup.Props<Value> & RadioToggleGroupVariants) {
+}: RadioToggleGroupProps<Value>) => {
+  const contextValue = React.useMemo(() => {
+    return { variant, size }
+  }, [variant, size])
+
   return (
     <RadioGroup
       data-slot="radio-toggle-group"
@@ -30,17 +37,19 @@ function RadioToggleGroup<Value>({
       )}
       {...props}
     >
-      <RadioToggleGroupContext value={{ variant, size }}>
+      <RadioToggleGroupContext value={contextValue}>
         {children}
       </RadioToggleGroupContext>
     </RadioGroup>
   )
 }
 
-function RadioToggleGroupItem<Value>({
+type RadioToggleGroupItemProps<Value> = Radio.Root.Props<Value>
+
+const RadioToggleGroupItem = <Value,>({
   className,
   ...props
-}: Radio.Root.Props<Value>) {
+}: RadioToggleGroupItemProps<Value>) => {
   const { variant, size } = React.useContext(RadioToggleGroupContext)
 
   return (

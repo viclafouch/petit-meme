@@ -1,4 +1,4 @@
-import * as React from 'react'
+import React from 'react'
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { preloadOnIntent } from '~/components/ui/preload-on-intent'
@@ -28,20 +28,21 @@ function useDrawer() {
   return context
 }
 
-function Drawer({
+type DrawerProps = DrawerPrimitive.Root.Props & {
+  showSwipeHandle?: boolean
+}
+
+const Drawer = ({
   modal = true,
   showSwipeHandle = false,
   snapPoints,
   swipeDirection = 'down',
   ...props
-}: DrawerPrimitive.Root.Props & {
-  showSwipeHandle?: boolean
-}) {
-  const hasSnapPoints = snapPoints != null && snapPoints.length > 0
-  const contextValue = React.useMemo(
-    () => ({ hasSnapPoints, modal, showSwipeHandle, swipeDirection }),
-    [hasSnapPoints, modal, showSwipeHandle, swipeDirection]
-  )
+}: DrawerProps) => {
+  const hasSnapPoints = snapPoints !== undefined && snapPoints.length > 0
+  const contextValue = React.useMemo(() => {
+    return { hasSnapPoints, modal, showSwipeHandle, swipeDirection }
+  }, [hasSnapPoints, modal, showSwipeHandle, swipeDirection])
 
   return (
     <DrawerContext value={contextValue}>
@@ -56,7 +57,9 @@ function Drawer({
   )
 }
 
-function DrawerTrigger({ ...props }: DrawerPrimitive.Trigger.Props) {
+type DrawerTriggerProps = DrawerPrimitive.Trigger.Props
+
+const DrawerTrigger = ({ ...props }: DrawerTriggerProps) => {
   return (
     <DrawerPrimitive.Trigger
       data-slot="drawer-trigger"
@@ -65,17 +68,21 @@ function DrawerTrigger({ ...props }: DrawerPrimitive.Trigger.Props) {
   )
 }
 
-function DrawerPortal({ ...props }: DrawerPrimitive.Portal.Props) {
+type DrawerPortalProps = DrawerPrimitive.Portal.Props
+
+const DrawerPortal = ({ ...props }: DrawerPortalProps) => {
   return <DrawerPrimitive.Portal data-slot="drawer-portal" {...props} />
 }
 
-function DrawerClose({ ...props }: DrawerPrimitive.Close.Props) {
+type DrawerCloseProps = DrawerPrimitive.Close.Props
+
+const DrawerClose = ({ ...props }: DrawerCloseProps) => {
   return <DrawerPrimitive.Close data-slot="drawer-close" {...props} />
 }
 
-function DrawerContent(
-  props: Omit<DrawerPopupProps, keyof DrawerContextProps>
-) {
+type DrawerContentProps = Omit<DrawerPopupProps, keyof DrawerContextProps>
+
+const DrawerContent = (props: DrawerContentProps) => {
   const drawerContext = useDrawer()
 
   return (
@@ -87,7 +94,9 @@ function DrawerContent(
   )
 }
 
-function DrawerHeader({ className, ...props }: React.ComponentProps<'div'>) {
+type DrawerHeaderProps = React.ComponentProps<'div'>
+
+const DrawerHeader = ({ className, ...props }: DrawerHeaderProps) => {
   return (
     <div
       data-slot="drawer-header"
@@ -100,7 +109,9 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<'div'>) {
   )
 }
 
-function DrawerFooter({ className, ...props }: React.ComponentProps<'div'>) {
+type DrawerFooterProps = React.ComponentProps<'div'>
+
+const DrawerFooter = ({ className, ...props }: DrawerFooterProps) => {
   return (
     <div
       data-slot="drawer-footer"
@@ -110,7 +121,9 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<'div'>) {
   )
 }
 
-function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
+type DrawerTitleProps = DrawerPrimitive.Title.Props
+
+const DrawerTitle = ({ className, ...props }: DrawerTitleProps) => {
   return (
     <DrawerPrimitive.Title
       data-slot="drawer-title"
@@ -120,10 +133,9 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
   )
 }
 
-function DrawerDescription({
-  className,
-  ...props
-}: DrawerPrimitive.Description.Props) {
+type DrawerDescriptionProps = DrawerPrimitive.Description.Props
+
+const DrawerDescription = ({ className, ...props }: DrawerDescriptionProps) => {
   return (
     <DrawerPrimitive.Description
       data-slot="drawer-description"

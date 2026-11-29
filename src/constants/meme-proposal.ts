@@ -1,6 +1,6 @@
 import type { VariantProps } from 'class-variance-authority'
 import { z } from 'zod'
-import type { badgeVariants } from '~/components/ui/badge'
+import type { badgeVariants } from '~/components/ui/badge-variants'
 import { TWEET_LINK_SCHEMA, YOUTUBE_LINK_SCHEMA } from '~/constants/url'
 import {
   MemeContentLocale,

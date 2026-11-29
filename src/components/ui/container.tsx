@@ -1,9 +1,8 @@
 import React from 'react'
 import { cn } from '~/lib/utils'
 
-export const Container = ({
-  className,
-  ...restDivProps
-}: React.ComponentPropsWithoutRef<'div'>) => {
+type ContainerProps = React.ComponentPropsWithoutRef<'div'>
+
+export const Container = ({ className, ...restDivProps }: ContainerProps) => {
   return <div className={cn('container', className)} {...restDivProps} />
 }

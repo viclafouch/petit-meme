@@ -45,9 +45,8 @@ Available in **French** and **English**.
 | [Neon](https://neon.tech/) | PostgreSQL database |
 | [Bunny CDN](https://bunny.net/) | Video storage and HLS delivery |
 | [Stripe](https://stripe.com/) | Payment processing and subscriptions |
-| [Algolia](https://www.algolia.com/) | Search indexing |
+| [Algolia](https://www.algolia.com/) | Search indexing and analytics |
 | [Resend](https://resend.com/) | Transactional emails |
-| [Algolia](https://www.algolia.com/) | Search and analytics |
 
 ## Prerequisites
 

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { expect } from '@playwright/test'
 import { COOKIE_ALGOLIA_USER_TOKEN_KEY } from '~/constants/cookie'
+import { HTTP_STATUS } from '~/constants/http'
 import { m } from '~/paraglide/messages'
 import {
   AI_SEARCH_PATH,
@@ -20,6 +21,8 @@ const PLAYABLE_MEME_PATHNAME = `/memes/${E2E_NAMED_MEMES.mostViewed.id}`
 const LIBRARY_PATHNAME = '/memes/category/all'
 
 const FAR_DOWN_CARD_INDEX = 19
+
+const REELS_MODULE_PATTERN = /\/assets\/use-register-meme-view-[\w-]+\.js$/u
 
 const ALGOLIA_INSIGHTS_EVENTS_URL = new URL('/1/events', E2E_ALGOLIA_ORIGIN)
   .href
@@ -73,6 +76,39 @@ test.describe('the phone journey', () => {
     await tabBar.getByRole('link', { name: m.nav_home(), exact: true }).click()
 
     await expect(page).toHaveURL('/')
+  })
+
+  test('the Reels feed recovers from a module that failed to load once', async ({
+    page
+  }) => {
+    await page.goto('/')
+    await expect(
+      page.getByRole('region', { name: /^Notifications/u })
+    ).toBeAttached()
+
+    let hasFailedAModule = false
+
+    await page.route(REELS_MODULE_PATTERN, (route) => {
+      if (hasFailedAModule) {
+        return route.fallback()
+      }
+
+      hasFailedAModule = true
+
+      return route.fulfill({ status: HTTP_STATUS.SERVICE_UNAVAILABLE })
+    })
+
+    const tabBar = page.getByTestId('tab-bar')
+
+    await tabBar.getByRole('link', { name: m.nav_reels(), exact: true }).click()
+
+    await expect(page).toHaveURL('/reels')
+    await expect(
+      page.getByRole('feed', { name: m.meme_video_feed() })
+    ).toBeFocused()
+    await tabBar.getByRole('link', { name: m.nav_home(), exact: true }).click()
+    await expect(page).toHaveURL('/')
+    expect(hasFailedAModule).toBe(true)
   })
 
   test('the search tab finds a Meme by its title', async ({ page }) => {

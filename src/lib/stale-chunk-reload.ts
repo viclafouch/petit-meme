@@ -17,8 +17,40 @@ const matchLeavesTheDocument = (event: NavigateEvent) => {
   return !event.destination.sameDocument && event.downloadRequest === null
 }
 
+const PAGE_MODULE_SELECTOR = 'link[rel="modulepreload"], script[type="module"]'
+
+const readPageModuleUrls = () => {
+  const assetsUrl = new URL('/assets/', window.location.origin).href
+  const resourceUrls = performance.getEntriesByType('resource').map((entry) => {
+    return entry.name
+  })
+  const elementUrls = Array.from(
+    document.querySelectorAll<HTMLLinkElement | HTMLScriptElement>(
+      PAGE_MODULE_SELECTOR
+    ),
+    (element) => {
+      return element instanceof HTMLLinkElement ? element.href : element.src
+    }
+  )
+
+  return new Set(
+    [...resourceUrls, ...elementUrls].filter((url) => {
+      return url.startsWith(assetsUrl) && url.endsWith('.js')
+    })
+  )
+}
+
+const forgetFailedPageModules = () => {
+  return Promise.allSettled(
+    Array.from(readPageModuleUrls(), (url) => {
+      return fetch(url)
+    })
+  )
+}
+
 export const reloadOnStaleChunk = () => {
   let isImportCancelledByLeaving = false
+  let isReloading = false
 
   window.navigation?.addEventListener('navigate', (event) => {
     isImportCancelledByLeaving = matchLeavesTheDocument(event)
@@ -30,12 +62,22 @@ export const reloadOnStaleChunk = () => {
     }
   })
 
+  const reloadWithFreshModules = async () => {
+    isReloading = true
+    await forgetFailedPageModules()
+    writeStorageTimestamp(sessionStorage, LAST_RELOAD_STORAGE_KEY)
+    window.location.reload()
+  }
+
   window.addEventListener('vite:preloadError', () => {
-    if (isImportCancelledByLeaving || matchHasReloadedRecently()) {
+    if (
+      isReloading ||
+      isImportCancelledByLeaving ||
+      matchHasReloadedRecently()
+    ) {
       return
     }
 
-    writeStorageTimestamp(sessionStorage, LAST_RELOAD_STORAGE_KEY)
-    window.location.reload()
+    void reloadWithFreshModules()
   })
 }

@@ -102,6 +102,7 @@ const PRELOADS_LOADING_ON_PLAY = new Set(['none', 'metadata'])
 
 const matchIsLoadingOnPlay = (video: HTMLVideoElement) => {
   return (
+    video.paused &&
     !bufferingByVideo.has(video) &&
     PRELOADS_LOADING_ON_PLAY.has(video.getAttribute('preload') ?? '')
   )

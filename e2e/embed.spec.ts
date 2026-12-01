@@ -16,6 +16,7 @@ const IN_ENGLISH = { locale: E2E_ENGLISH_LOCALE } as const satisfies {
   locale: Locale
 }
 const BANNER_GRACE_MS = 1000
+const HLS_PLAYER_CHUNK_PATTERN = /\/hls\.light-[\w-]+\.js$/u
 
 test.describe('the embed player', () => {
   test('lets any site frame it and stays out of the index', async ({
@@ -45,6 +46,36 @@ test.describe('the embed player', () => {
       },
       page.getByRole('button', { name: m.meme_pause_video(), exact: true })
     )
+    await expect
+      .poll(() => {
+        return readVideoCurrentTime(video)
+      })
+      .toBeGreaterThan(0)
+  })
+
+  test('plays the Video when Play comes before the player has loaded', async ({
+    page
+  }) => {
+    const { promise: playPressed, resolve: releasePlayer } =
+      Promise.withResolvers<null>()
+
+    await page.route(HLS_PLAYER_CHUNK_PATTERN, async (route) => {
+      await playPressed
+      await route.fallback()
+    })
+    await page.goto(EMBED_PATHNAME)
+
+    const video = page.getByTestId('meme-video')
+
+    await repeatUntilVisible(
+      () => {
+        return page
+          .getByRole('button', { name: m.meme_play_video(), exact: true })
+          .click()
+      },
+      page.getByRole('button', { name: m.meme_pause_video(), exact: true })
+    )
+    releasePlayer(null)
     await expect
       .poll(() => {
         return readVideoCurrentTime(video)

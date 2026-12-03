@@ -1,8 +1,9 @@
 import type { AnyRouteMatch } from '@tanstack/react-router'
-import { SITE_NAME } from '~/constants/branding'
+import { ADMIN_SITE_NAME, SITE_NAME } from '~/constants/branding'
 import type { MemeWithCategories, MemeWithVideo } from '~/constants/meme'
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '~/constants/og'
 import { MemeStatus } from '~/db/generated/prisma/enums'
+import { buildPageTitle } from '~/helpers/page-title'
 import { buildMemePathname } from '~/helpers/pathname'
 import {
   buildMemeOgImageUrl,
@@ -23,12 +24,6 @@ const OG_LOCALE_MAP = {
   fr: 'fr_FR',
   en: 'en_US'
 } as const satisfies Record<Locale, string>
-
-const ADMIN_SITE_NAME = `Admin ${SITE_NAME}`
-
-export const buildPageTitle = (title: string, siteName = SITE_NAME) => {
-  return `${siteName} - ${title}`
-}
 
 export const NOINDEX_NOFOLLOW_META = {
   name: 'robots',
@@ -78,9 +73,7 @@ export const buildSeo = ({
   ogType = 'website'
 }: SeoParams): SeoResult => {
   const locale = getLocale()
-  const titlePrefixed = isAdmin
-    ? buildPageTitle(title, ADMIN_SITE_NAME)
-    : buildPageTitle(title)
+  const pageTitle = buildPageTitle(title, isAdmin ? ADMIN_SITE_NAME : SITE_NAME)
 
   const canonicalBase = canonicalPathname ?? pathname
   const canonicalUrl = buildUrl(canonicalBase, locale)
@@ -89,7 +82,7 @@ export const buildSeo = ({
   })
 
   const meta = [
-    { title: titlePrefixed },
+    { title: pageTitle },
     ...(keywords ? [{ name: 'keywords', content: keywords }] : []),
     { name: 'author', content: 'Victor de la Fouchardière' },
     { name: 'twitter:title', content: title },

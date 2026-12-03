@@ -33,6 +33,8 @@ const memeRouteApi = getRouteApi('/_public__root/memes/$memeId')
 
 const LONG_DATE_OPTIONS: Intl.DateTimeFormatOptions = { dateStyle: 'long' }
 
+const CRAWLER_WORD_BREAK = ' '
+
 type WatchedMeme = Awaited<ReturnType<typeof getMeme>>
 
 type MemeMetaProps = {
@@ -128,6 +130,7 @@ const MemeDetails = ({ meme }: MemeDetailsProps) => {
           {meme.categories.map(({ category }) => {
             return (
               <li key={category.id}>
+                {CRAWLER_WORD_BREAK}
                 <Link
                   to="/memes/category/$slug"
                   params={{ slug: category.slug }}
@@ -146,6 +149,7 @@ const MemeDetails = ({ meme }: MemeDetailsProps) => {
           {keywords.map((keyword) => {
             return (
               <li key={keyword}>
+                {CRAWLER_WORD_BREAK}
                 <Link
                   to="/memes/category/$slug"
                   params={{ slug: ALL_CATEGORY_SLUG }}

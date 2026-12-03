@@ -1,4 +1,8 @@
-import type { InteractionCounter, VideoObject } from 'schema-dts'
+import type {
+  BreadcrumbList,
+  InteractionCounter,
+  VideoObject
+} from 'schema-dts'
 import { createIsomorphicFn } from '@tanstack/react-start'
 import { HLS_MIME_TYPE } from '~/constants/bunny'
 import type { MemeWithCategories, MemeWithVideo } from '~/constants/meme'
@@ -75,6 +79,28 @@ export const buildVideoNode = (
   }
 }
 
+type MemeCategoryLink = MemeWithCategories['categories'][number]
+
+const findFirstLinkedCategory = (links: readonly MemeCategoryLink[]) => {
+  const [firstLink] = links.toSorted((first, second) => {
+    return (
+      first.createdAt.getTime() - second.createdAt.getTime() ||
+      first.categoryId.localeCompare(second.categoryId)
+    )
+  })
+
+  return firstLink?.category
+}
+
+export const buildMemeBreadcrumbNode = (
+  meme: Pick<MemeWithCategories, 'id' | 'title' | 'categories'>
+): BreadcrumbList => {
+  return buildBreadcrumbNode([
+    buildCategoryCrumb(findFirstLinkedCategory(meme.categories)),
+    { name: meme.title, pathname: buildMemePathname(meme.id) }
+  ])
+}
+
 export const getMemeJsonLd = createIsomorphicFn()
   .server(
     async (meme: MemeWithVideo & Pick<MemeWithCategories, 'categories'>) => {
@@ -82,10 +108,7 @@ export const getMemeJsonLd = createIsomorphicFn()
 
       return serializeJsonLdGraph([
         buildVideoNode(meme, crawlerStreamUrl),
-        buildBreadcrumbNode([
-          buildCategoryCrumb(meme.categories[0]?.category),
-          { name: meme.title, pathname: buildMemePathname(meme.id) }
-        ])
+        buildMemeBreadcrumbNode(meme)
       ])
     }
   )

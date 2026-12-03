@@ -1,5 +1,4 @@
 import { expect, type Page } from '@playwright/test'
-import { SITE_NAME } from '~/constants/branding'
 import { COOKIE_LOCALE_BANNER_DISMISSED_KEY } from '~/constants/cookie'
 import { HTTP_STATUS } from '~/constants/http'
 import { ALL_CATEGORY_SLUG, MEMES_PER_PAGE } from '~/constants/meme'
@@ -7,6 +6,7 @@ import { PREMIUM_PLAN_PRICING } from '~/constants/plan'
 import { MONTHS_IN_YEAR } from '~/constants/time'
 import { getLocaleDisplayName } from '~/helpers/locale'
 import { formatCentsToEuros } from '~/helpers/number'
+import { buildPageTitle } from '~/helpers/page-title'
 import { m } from '~/paraglide/messages'
 import { baseLocale, cookieName, type Locale } from '~/paraglide/runtime'
 import {
@@ -294,7 +294,7 @@ test.describe('the English journey', () => {
       const englishUrl = buildE2eUrl(englishPage.pathname, E2E_ENGLISH_LOCALE)
       const frenchUrl = buildE2eUrl(englishPage.pathname, baseLocale)
 
-      await expect(page).toHaveTitle(`${SITE_NAME} - ${englishPage.title}`)
+      await expect(page).toHaveTitle(buildPageTitle(englishPage.title))
       await expect
         .poll(() => {
           return readLocaleMetadata(page)

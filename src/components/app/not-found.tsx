@@ -1,11 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import { buttonVariants } from '~/components/ui/button-variants'
+import { buildPageTitle } from '~/helpers/page-title'
 import { m } from '~/paraglide/messages'
 
 export const NotFound = () => {
   return (
     <div className="flex items-center px-4 py-12 sm:px-6 md:px-8 lg:px-12 xl:px-16">
-      <title>{m.error_not_found_title()}</title>
+      <title>{buildPageTitle(m.error_not_found_title())}</title>
       <meta name="robots" content="noindex,nofollow" />
       <div className="w-full space-y-6 text-center">
         <div className="space-y-3">

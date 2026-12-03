@@ -184,7 +184,7 @@
   "error_premium_required": "This feature requires Premium",
   "error_rate_limited": "Too many requests, please try again in a few minutes",
   "error_not_found_description": "Looks like you've ventured into the unknown digital realm.",
-  "error_not_found_title": "Petit Meme - Page not found",
+  "error_not_found_title": "Page not found",
   "error_root_description": "Oops! The site encountered an unexpected problem.",
   "error_search_timeout": "The search could not be completed. Check your internet connection and try again.",
   "error_sign_out": "An error occurred while signing out",

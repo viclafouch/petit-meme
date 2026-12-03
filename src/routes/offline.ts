@@ -4,7 +4,7 @@ import {
   VIEWPORT_CONTENT,
   WEB_APP_THEME_COLOR
 } from '~/constants/pwa'
-import { buildPageTitle } from '~/lib/seo/meta'
+import { buildPageTitle } from '~/helpers/page-title'
 import { m } from '~/paraglide/messages'
 import {
   baseLocale,

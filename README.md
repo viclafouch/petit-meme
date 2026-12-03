@@ -82,7 +82,7 @@ Vercel stores every credential as a Secret, write-only after saving, on Producti
 
 ### 3. Database setup
 
-Push the schema to your database:
+Apply the migrations to your database:
 
 ```bash
 pnpm exec dotenv run -f .env.development -- pnpm exec prisma migrate dev

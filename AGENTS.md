@@ -20,11 +20,11 @@ Every session, whatever the task, before any file changes:
 
 1. Read every file in `knowledge/`.
 2. Load with the Skill tool each skill whose trigger the task meets:
-   - Anything a browser runs (HTML, CSS, client JS, a component): `modern-web-guidance`.
-   - A screen created or reshaped: `frontend-design`.
-   - Motion: `animate`, plus `animation-performance` for a dropped frame or the choice of a property.
-   - Phone layout, touch, a PWA: `mobile-native`.
-   - A drag, a swipe, a sheet: `gestures`.
+   - Anything a browser runs (HTML, CSS, client JS, a component): `modern-web-guidance:modern-web-guidance`.
+   - A screen created or reshaped: `frontend-design:frontend-design`.
+   - Motion: `emil:animate`, plus `emil:animation-performance` for a dropped frame or the choice of a property.
+   - Phone layout, touch, a PWA: `emil:mobile-native`.
+   - A drag, a swipe, a sheet: `emil:gestures`.
 
    Pass the task as `args`: without one, the design skills answer with a greeting.
 

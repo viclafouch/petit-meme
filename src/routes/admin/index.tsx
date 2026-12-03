@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
+import { buildAdminPageHead } from '~/lib/seo/meta'
 import { listAdminRecentActivityQueryOpts } from '~/queries/admin/activity'
 import { listAdminRecentAuditQueryOpts } from '~/queries/admin/dashboard'
 import { DashboardPage } from '~/routes/admin/-components/dashboard/dashboard-page'
@@ -26,8 +27,6 @@ export const Route = createFileRoute('/admin/')({
     ])
   },
   head: () => {
-    return {
-      meta: [{ title: 'Dashboard — Admin' }]
-    }
+    return buildAdminPageHead('Dashboard')
   }
 })

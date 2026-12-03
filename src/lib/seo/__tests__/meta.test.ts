@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { PUBLISHED_MEME_FAKE } from '~/constants/__tests__/meme.fakes'
 import type { MemeWithCategories, MemeWithVideo } from '~/constants/meme'
-import { buildMemeSeo, buildSeo } from '~/lib/seo/meta'
+import { buildAdminPageHead, buildMemeSeo, buildSeo } from '~/lib/seo/meta'
 import { buildOgImage } from '~/lib/seo/url'
 import { getLocale, type Locale, overwriteGetLocale } from '~/paraglide/runtime'
 
@@ -157,5 +157,21 @@ describe('the public page tags', () => {
     expect(readMeta(meta, 'og:title')).toBe('Pricing')
     expect(readMeta(meta, 'twitter:title')).toBe('Pricing')
     expect(readMeta(meta, 'og:site_name')).toBe('Petit Meme')
+  })
+
+  it('should lead the page title with what the page holds, the site name last', () => {
+    const { meta } = buildSeo({ title: 'Mister V - On s’en bat les couilles' })
+
+    expect(meta[0]).toStrictEqual({
+      title: 'Mister V - On s’en bat les couilles | Petit Meme'
+    })
+  })
+})
+
+describe('the administration tags', () => {
+  it('should lead the page title with the page, then the administration name', () => {
+    expect(buildAdminPageHead('Catégories')).toStrictEqual({
+      meta: [{ title: 'Catégories | Admin Petit Meme' }]
+    })
   })
 })

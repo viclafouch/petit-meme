@@ -5,8 +5,8 @@ import {
   useCloseStudio,
   usePlaceMemePageBelowStudio
 } from '~/components/studio/use-studio-history'
+import { buildPageTitle } from '~/helpers/page-title'
 import { toStudioMeme } from '~/helpers/studio-meme'
-import { buildPageTitle } from '~/lib/seo/meta'
 import { m } from '~/paraglide/messages'
 import { getMemeQueryOpts } from '~/queries/meme'
 import { getPremiumSubscriptionQueryOpts } from '~/queries/subscription'

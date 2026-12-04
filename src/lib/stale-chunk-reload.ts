@@ -51,6 +51,7 @@ const forgetFailedPageModules = () => {
 export const reloadOnStaleChunk = () => {
   let isImportCancelledByLeaving = false
   let isReloading = false
+  const importsCancelledByLeaving = new WeakSet<Error>()
 
   window.navigation?.addEventListener('navigate', (event) => {
     isImportCancelledByLeaving = matchLeavesTheDocument(event)
@@ -69,15 +70,27 @@ export const reloadOnStaleChunk = () => {
     window.location.reload()
   }
 
-  window.addEventListener('vite:preloadError', () => {
-    if (
-      isReloading ||
-      isImportCancelledByLeaving ||
-      matchHasReloadedRecently()
-    ) {
+  window.addEventListener('vite:preloadError', (event) => {
+    if (isImportCancelledByLeaving) {
+      importsCancelledByLeaving.add(event.payload)
+
+      return
+    }
+
+    if (isReloading || matchHasReloadedRecently()) {
       return
     }
 
     void reloadWithFreshModules()
+  })
+
+  const matchIsImportCancelledByLeaving = (reason: unknown) => {
+    return reason instanceof Error && importsCancelledByLeaving.has(reason)
+  }
+
+  window.addEventListener('unhandledrejection', (event) => {
+    if (matchIsImportCancelledByLeaving(event.reason)) {
+      event.preventDefault()
+    }
   })
 }

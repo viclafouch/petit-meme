@@ -72,8 +72,24 @@ const navigate = (
   )
 }
 
-const failChunkImport = (page: EventTarget) => {
-  page.dispatchEvent(new Event('vite:preloadError'))
+const failChunkImport = (
+  page: EventTarget,
+  error = new TypeError('Importing a module script failed.')
+) => {
+  page.dispatchEvent(
+    Object.assign(new Event('vite:preloadError'), { payload: error })
+  )
+}
+
+const leaveUnhandled = (page: EventTarget, reason: unknown) => {
+  const rejection = Object.assign(
+    new Event('unhandledrejection', { cancelable: true }),
+    { reason }
+  )
+
+  page.dispatchEvent(rejection)
+
+  return rejection
 }
 
 const restoreFromBackForwardCache = (page: EventTarget) => {
@@ -118,6 +134,30 @@ describe('reloadOnStaleChunk', () => {
     failChunkImport(page)
 
     expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('should silence the import the page cancelled by leaving', () => {
+    const cancelledImport = new TypeError('Importing a module script failed.')
+
+    navigate(navigation, { sameDocument: false })
+    failChunkImport(page, cancelledImport)
+
+    expect(leaveUnhandled(page, cancelledImport).defaultPrevented).toBe(true)
+  })
+
+  it('should keep every other rejection loud while the page is leaving', () => {
+    navigate(navigation, { sameDocument: false })
+    failChunkImport(page)
+
+    expect(leaveUnhandled(page, new Error('boom')).defaultPrevented).toBe(false)
+  })
+
+  it('should keep a failed import loud while the page stays', () => {
+    const failedImport = new TypeError('Importing a module script failed.')
+
+    failChunkImport(page, failedImport)
+
+    expect(leaveUnhandled(page, failedImport).defaultPrevented).toBe(false)
   })
 
   it('should still reload after a client-side navigation', async () => {

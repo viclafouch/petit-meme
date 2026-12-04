@@ -1,7 +1,7 @@
+import React from 'react'
 import { User } from 'lucide-react'
-import { useScroll, useTransform } from 'motion/react'
-import * as motion from 'motion/react-m'
 import { Link, useRouteContext } from '@tanstack/react-router'
+import { LazyScrollFadeFallback } from '~/components/animate-ui/lazy-scroll-fade-fallback'
 import { ThemeSwitcher } from '~/components/animate-ui/theme-switcher'
 import { LanguageSwitcher } from '~/components/layout/language-switcher'
 import { useIsLibraryActive } from '~/components/layout/use-is-library-active'
@@ -52,17 +52,12 @@ const NavigationLinks = () => {
   )
 }
 
-const NavbarScrollFadeFallback = () => {
-  const { scrollY } = useScroll()
-  const opacity = useTransform(scrollY, [0, NAVBAR_SCROLL_FADE_RANGE], [0, 1])
+const toNavbarBackdropOpacity = (scrollY: number) => {
+  return Math.min(Math.max(scrollY / NAVBAR_SCROLL_FADE_RANGE, 0), 1)
+}
 
-  return (
-    <motion.div
-      className={NAVBAR_BACKDROP_CLASS_NAME}
-      style={{ opacity }}
-      aria-hidden="true"
-    />
-  )
+const NavbarBackdrop = () => {
+  return <div className={NAVBAR_BACKDROP_CLASS_NAME} aria-hidden="true" />
 }
 
 const AccountAction = () => {
@@ -106,9 +101,14 @@ export const Navbar = ({ isHomePage, isSolidOnPhone }: NavbarProps) => {
         />
       ) : null}
       {needsFallback ? (
-        <NavbarScrollFadeFallback />
+        <React.Suspense fallback={<NavbarBackdrop />}>
+          <LazyScrollFadeFallback
+            className={NAVBAR_BACKDROP_CLASS_NAME}
+            toOpacity={toNavbarBackdropOpacity}
+          />
+        </React.Suspense>
       ) : (
-        <div className={NAVBAR_BACKDROP_CLASS_NAME} aria-hidden="true" />
+        <NavbarBackdrop />
       )}
       <div className="relative container-wide flex h-full items-center justify-between gap-3 lg:gap-6">
         <div className="flex min-w-max shrink-0 items-center gap-4 lg:flex-1">

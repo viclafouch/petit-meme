@@ -3,10 +3,7 @@ import { ArrowRight, ChevronRight, Clapperboard } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { BookmarkStar } from '~/components/bookmark/bookmark-star'
 import { useBookmark } from '~/components/bookmark/use-bookmark'
-import {
-  MemeExportPanelBody,
-  MemeExportSheetHeader
-} from '~/components/meme/meme-export-panel'
+import { LazyMemeExportDrawerBody } from '~/components/meme/lazy-meme-export-panel-body'
 import {
   MEME_EXPORT_MODE_DISPLAY,
   SHEET_BODY_CLASS_NAME,
@@ -28,6 +25,7 @@ import {
 } from '~/components/ui/drawer'
 import type { MemeDerivedFormat } from '~/constants/bunny'
 import type { MemeExportMode, MemeWithVideo } from '~/constants/meme'
+import { preloadOnIntent } from '~/helpers/preload-on-intent'
 import { useActionAfterClose } from '~/hooks/use-action-after-close'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
@@ -85,34 +83,34 @@ export const MemeActionsSheet = ({
 
               return (
                 <Drawer key={mode} showSwipeHandle>
-                  <DrawerTrigger className={SHEET_ROW_CLASS_NAME}>
+                  <DrawerTrigger
+                    className={SHEET_ROW_CLASS_NAME}
+                    {...preloadOnIntent(LazyMemeExportDrawerBody.preload)}
+                  >
                     <ModeIcon />
                     {label()}
                     <ChevronRight className="ml-auto text-muted-foreground" />
                   </DrawerTrigger>
                   <DrawerContent>
-                    <MemeExportSheetHeader mode={mode} meme={meme} />
-                    <div className={SHEET_BODY_CLASS_NAME}>
-                      <MemeExportPanelBody
-                        mode={mode}
-                        meme={meme}
-                        isPending={false}
-                        onSelectFormat={(format) => {
-                          if (isPremium) {
+                    <LazyMemeExportDrawerBody
+                      mode={mode}
+                      meme={meme}
+                      isPending={false}
+                      onSelectFormat={(format) => {
+                        if (isPremium) {
+                          onExport(mode, format)
+                        } else {
+                          runAfterClose(() => {
                             onExport(mode, format)
-                          } else {
-                            runAfterClose(() => {
-                              onExport(mode, format)
-                            })
-                          }
+                          })
+                        }
 
-                          setIsOpen(false)
-                        }}
-                        onDone={() => {
-                          setIsOpen(false)
-                        }}
-                      />
-                    </div>
+                        setIsOpen(false)
+                      }}
+                      onDone={() => {
+                        setIsOpen(false)
+                      }}
+                    />
                   </DrawerContent>
                 </Drawer>
               )

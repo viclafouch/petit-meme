@@ -1,25 +1,25 @@
 import React from 'react'
 import { Search, X } from 'lucide-react'
 import { Autocomplete } from '@base-ui/react/autocomplete'
+import { mergeProps } from '@base-ui/react/merge-props'
 import { useMatch } from '@tanstack/react-router'
 import { Kbd } from '~/components/ui/kbd'
+import { preloadOnIntent } from '~/helpers/preload-on-intent'
 import { useIsLargeScreen } from '~/hooks/use-is-large-screen'
 import { useResettableState } from '~/hooks/use-resettable-state'
 import { lazyComponent } from '~/lib/lazy-component'
 import { m } from '~/paraglide/messages'
-import { SearchSuggestionContent } from './search-suggestion'
-import {
-  SUGGESTION_GROUP_CLASS_NAMES,
-  SUGGESTION_HEADING_CLASS_NAMES,
-  SUGGESTION_ITEM_CLASS_NAMES
-} from './search-suggestion-classes'
-import {
-  SEARCH_GROUP_LABELS,
-  type SearchSuggestion,
-  type SearchSuggestionGroup
-} from './search-suggestion-groups'
+import type { SearchSuggestion } from './search-suggestion-groups'
 import { useSearchNavigation } from './use-search-navigation'
 import { useSearchSuggestions } from './use-search-suggestions'
+
+const LazyNavbarSearchPopup = lazyComponent(async () => {
+  const { NavbarSearchPopup } = await import('./navbar-search-popup')
+
+  return NavbarSearchPopup
+})
+
+const searchPopupIntent = preloadOnIntent(LazyNavbarSearchPopup.preload)
 
 const LazyNavbarSearchHotkeys = lazyComponent(async () => {
   const { NavbarSearchHotkeys } = await import('./navbar-search-hotkeys')
@@ -42,6 +42,7 @@ export const NavbarSearch = () => {
   const highlightedRef = React.useRef<SearchSuggestion | undefined>(undefined)
   const [inputValue, setInputValue] = useResettableState(currentQuery)
   const [isOpen, setIsOpen] = React.useState(false)
+  const [hasOpenedSuggestions, setHasOpenedSuggestions] = React.useState(false)
   const { groups } = useSearchSuggestions(inputValue, isOpen)
   const { showResults, selectSuggestion } = useSearchNavigation()
   const isLargeScreen = useIsLargeScreen()
@@ -49,6 +50,14 @@ export const NavbarSearch = () => {
   const focusSearch = () => {
     inputRef.current?.focus()
     inputRef.current?.select()
+  }
+
+  const changeSuggestionsOpen = (nextIsOpen: boolean) => {
+    setIsOpen(nextIsOpen)
+
+    if (nextIsOpen) {
+      setHasOpenedSuggestions(true)
+    }
   }
 
   const closeAndBlur = () => {
@@ -90,7 +99,7 @@ export const NavbarSearch = () => {
             }
           }}
           open={isOpen && groups.length > 0}
-          onOpenChange={setIsOpen}
+          onOpenChange={changeSuggestionsOpen}
           onItemHighlighted={(suggestion: SearchSuggestion | undefined) => {
             highlightedRef.current = suggestion
           }}
@@ -111,9 +120,11 @@ export const NavbarSearch = () => {
               placeholder={m.search_placeholder()}
               aria-label={m.search_label()}
               className="size-full rounded-[inherit] bg-transparent pr-11 pl-10 text-sm outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
-              onFocus={() => {
-                setIsOpen(true)
-              }}
+              {...mergeProps(searchPopupIntent, {
+                onFocus: () => {
+                  changeSuggestionsOpen(true)
+                }
+              })}
               onKeyDown={(event) => {
                 if (
                   event.key === 'Enter' &&
@@ -144,56 +155,11 @@ export const NavbarSearch = () => {
               </Autocomplete.Clear>
             )}
           </div>
-          <Autocomplete.Portal>
-            <Autocomplete.Positioner
-              className="z-(--z-celebration) w-(--anchor-width) outline-none"
-              sideOffset={8}
-              align="start"
-            >
-              <Autocomplete.Popup className="max-h-[min(35rem,var(--available-height))] origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-2xl bg-popover p-2 text-popover-foreground shadow-(--shadow-sheet) ring-1 ring-foreground/10 transition-[opacity,scale] duration-150 ease-(--ease-out-strong) data-ending-style:scale-98 data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0 motion-reduce:data-ending-style:scale-100 motion-reduce:data-starting-style:scale-100">
-                <Autocomplete.List>
-                  {(group: SearchSuggestionGroup) => {
-                    return (
-                      <Autocomplete.Group
-                        key={group.id}
-                        items={group.items}
-                        className={SUGGESTION_GROUP_CLASS_NAMES[group.layout]}
-                      >
-                        <Autocomplete.GroupLabel
-                          className={
-                            SUGGESTION_HEADING_CLASS_NAMES[group.layout]
-                          }
-                        >
-                          {SEARCH_GROUP_LABELS[group.id]()}
-                        </Autocomplete.GroupLabel>
-                        <Autocomplete.Collection>
-                          {(suggestion: SearchSuggestion) => {
-                            return (
-                              <Autocomplete.Item
-                                key={suggestion.id}
-                                value={suggestion}
-                                className={
-                                  SUGGESTION_ITEM_CLASS_NAMES[group.layout]
-                                }
-                                data-kind={suggestion.kind}
-                                onClick={() => {
-                                  handleSelect(suggestion)
-                                }}
-                              >
-                                <SearchSuggestionContent
-                                  suggestion={suggestion}
-                                />
-                              </Autocomplete.Item>
-                            )
-                          }}
-                        </Autocomplete.Collection>
-                      </Autocomplete.Group>
-                    )
-                  }}
-                </Autocomplete.List>
-              </Autocomplete.Popup>
-            </Autocomplete.Positioner>
-          </Autocomplete.Portal>
+          {hasOpenedSuggestions ? (
+            <React.Suspense fallback={null}>
+              <LazyNavbarSearchPopup onSelect={handleSelect} />
+            </React.Suspense>
+          ) : null}
         </Autocomplete.Root>
       </form>
     </search>

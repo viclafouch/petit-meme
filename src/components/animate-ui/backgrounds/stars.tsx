@@ -1,6 +1,5 @@
-import type React from 'react'
-import { useScroll, useTransform } from 'motion/react'
-import * as motion from 'motion/react-m'
+import React from 'react'
+import { LazyScrollFadeFallback } from '~/components/animate-ui/lazy-scroll-fade-fallback'
 import { SCROLL_TIMELINE_SUPPORT } from '~/constants/media-query'
 import { useNeedsCssFallback } from '~/hooks/use-needs-css-fallback'
 import { cn } from '~/lib/utils'
@@ -46,6 +45,8 @@ const getFallbackStarShadows = () => {
   return fallbackStarShadows
 }
 
+const DRIFT_CLASS_NAME = 'stars-drift'
+
 const toDriftOpacity = (scrollY: number) => {
   const depthInViewports = scrollY / window.innerHeight
   const fadeProgress =
@@ -55,31 +56,27 @@ const toDriftOpacity = (scrollY: number) => {
   return 1 - Math.min(Math.max(fadeProgress, 0), 1)
 }
 
-type DriftScrollFadeFallbackProps = React.PropsWithChildren
-
-const DriftScrollFadeFallback = ({
-  children
-}: DriftScrollFadeFallbackProps) => {
-  const { scrollY } = useScroll()
-  const opacity = useTransform(scrollY, toDriftOpacity)
-
-  return (
-    <motion.div className="stars-drift" style={{ opacity }}>
-      {children}
-    </motion.div>
-  )
-}
-
 type DriftProps = React.PropsWithChildren
 
 const Drift = ({ children }: DriftProps) => {
   const needsScrollFadeFallback = useNeedsCssFallback(SCROLL_TIMELINE_SUPPORT)
 
+  const staticDrift = <div className={DRIFT_CLASS_NAME}>{children}</div>
+
   if (needsScrollFadeFallback) {
-    return <DriftScrollFadeFallback>{children}</DriftScrollFadeFallback>
+    return (
+      <React.Suspense fallback={staticDrift}>
+        <LazyScrollFadeFallback
+          className={DRIFT_CLASS_NAME}
+          toOpacity={toDriftOpacity}
+        >
+          {children}
+        </LazyScrollFadeFallback>
+      </React.Suspense>
+    )
   }
 
-  return <div className="stars-drift">{children}</div>
+  return staticDrift
 }
 
 export type AuroraScene = 'home' | 'app' | 'library' | 'meme' | 'page'

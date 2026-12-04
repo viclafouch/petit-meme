@@ -22,7 +22,8 @@ const LIBRARY_PATHNAME = '/memes/category/all'
 
 const FAR_DOWN_CARD_INDEX = 19
 
-const REELS_MODULE_PATTERN = /\/assets\/use-register-meme-view-[\w-]+\.js$/u
+const REELS_EXPORT_PANEL_MODULE_PATTERN =
+  /\/assets\/meme-export-panel-[\w-]{8}\.js$/u
 
 const ALGOLIA_INSIGHTS_EVENTS_URL = new URL('/1/events', E2E_ALGOLIA_ORIGIN)
   .href
@@ -88,7 +89,7 @@ test.describe('the phone journey', () => {
 
     let hasFailedAModule = false
 
-    await page.route(REELS_MODULE_PATTERN, (route) => {
+    await page.route(REELS_EXPORT_PANEL_MODULE_PATTERN, (route) => {
       if (hasFailedAModule) {
         return route.fallback()
       }

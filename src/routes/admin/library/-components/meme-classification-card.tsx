@@ -112,9 +112,15 @@ export const MemeClassificationCard = ({
                           return (
                             <>
                               {categoryIds.map((categoryId) => {
+                                const categoryLabel =
+                                  getCategoryLabel(categoryId)
+
                                 return (
-                                  <ComboboxChip key={categoryId}>
-                                    {getCategoryLabel(categoryId)}
+                                  <ComboboxChip
+                                    key={categoryId}
+                                    removeLabel={`Retirer la catégorie « ${categoryLabel ?? ''} »`}
+                                  >
+                                    {categoryLabel}
                                   </ComboboxChip>
                                 )
                               })}

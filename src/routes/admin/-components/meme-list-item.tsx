@@ -8,7 +8,7 @@ import { Skeleton } from '~/components/ui/skeleton'
 import { DEFAULT_MEME_TITLE, MemeStatusMeta } from '~/constants/meme'
 import { formatCount } from '~/helpers/number'
 import { cn } from '~/lib/utils'
-import { matchIsVideoPlayable } from '~/lib/video'
+import { matchIsVideoPlayable, resolveLatestBunnyStatus } from '~/lib/video'
 import { m } from '~/paraglide/messages'
 import { getLocale } from '~/paraglide/runtime'
 import { getAdminVideoStatusQueryOpts } from '~/queries/admin/meme'
@@ -57,7 +57,10 @@ export const MemeListItem = React.memo(({ meme }: MemeListItemProps) => {
     }
   })
 
-  const currentStatus = videoStatusQuery.data?.status ?? meme.video.bunnyStatus
+  const currentStatus = resolveLatestBunnyStatus(
+    videoStatusQuery.data?.status,
+    meme.video.bunnyStatus
+  )
   const isPlayable = matchIsVideoPlayable(currentStatus)
   const statusMeta = MemeStatusMeta[meme.status]
   const hasPlaceholderTitle = meme.title === DEFAULT_MEME_TITLE

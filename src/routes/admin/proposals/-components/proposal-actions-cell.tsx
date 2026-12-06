@@ -89,7 +89,11 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
         createMemeFromTweet({ data: proposal.url }),
         {
           loading: 'Création du mème depuis Twitter...',
-          success: 'Mème créé avec succès'
+          success: ({ isAlreadyImported }) => {
+            return isAlreadyImported
+              ? 'Déjà dans la librairie, proposition reliée à son Meme'
+              : 'Mème créé avec succès'
+          }
         }
       )
 

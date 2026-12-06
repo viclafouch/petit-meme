@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
+import { HTTP_STATUS } from '~/constants/http'
 import {
   ADMIN_MEMES_FILTERS_SCHEMA,
   type AdminMemesFilters,
@@ -17,6 +18,7 @@ import {
 import { prismaClient } from '~/db/client.server'
 import type { Prisma } from '~/db/generated/prisma/client'
 import { type MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
+import { matchIsPrismaError } from '~/db/prisma-error.server'
 import {
   CONTENT_LOCALE_TO_LOCALE,
   findTranslationByLocale,
@@ -29,7 +31,7 @@ import { READY_MEME_DRAFT_WHERE } from '~/server/admin/ai-assist/meme-fill.serve
 import { logAuditAction } from '~/server/admin/audit/audit.server'
 import { throwMemeNotFound } from '~/server/admin/meme/meme.server'
 import { adminRequiredMiddleware } from '~/server/auth/auth.middleware'
-import { throwUnprocessable } from '~/server/http/http.server'
+import { throwUnprocessable, throwWithStatus } from '~/server/http/http.server'
 import {
   deleteMemeFiles,
   findMissingMemeFiles
@@ -204,40 +206,55 @@ export const updateMeme = createServerFn({ method: 'POST' })
     )
     const requiredLocales = REQUIRED_TRANSLATION_LOCALES[values.contentLocale]
 
-    const memeUpdated = await prismaClient.meme.update({
-      where: {
-        id: values.id
-      },
-      data: {
-        contentLocale: values.contentLocale,
-        title: sourceTranslation.title,
-        description: sourceTranslation.description,
-        categories: {
-          deleteMany:
-            toRemove.length > 0 ? { categoryId: { in: toRemove } } : undefined,
-          create: toAdd.map((categoryId) => {
-            return {
-              category: {
-                connect: { id: categoryId }
-              }
-            }
-          })
+    const memeUpdated = await prismaClient.meme
+      .update({
+        where: {
+          id: values.id
         },
-        keywords: normalizeKeywords(sourceTranslation.keywords),
-        tweetUrl: values.tweetUrl ?? null,
-        translations: {
-          upsert: buildTranslationUpserts({
-            memeId: values.id,
-            contentLocale: values.contentLocale,
-            translations: values.translations
-          }),
-          deleteMany: {
-            locale: { notIn: [...requiredLocales] }
+        data: {
+          contentLocale: values.contentLocale,
+          title: sourceTranslation.title,
+          description: sourceTranslation.description,
+          categories: {
+            deleteMany:
+              toRemove.length > 0
+                ? { categoryId: { in: toRemove } }
+                : undefined,
+            create: toAdd.map((categoryId) => {
+              return {
+                category: {
+                  connect: { id: categoryId }
+                }
+              }
+            })
+          },
+          keywords: normalizeKeywords(sourceTranslation.keywords),
+          tweetUrl: values.tweetUrl ?? null,
+          translations: {
+            upsert: buildTranslationUpserts({
+              memeId: values.id,
+              contentLocale: values.contentLocale,
+              translations: values.translations
+            }),
+            deleteMany: {
+              locale: { notIn: [...requiredLocales] }
+            }
           }
+        },
+        include: MEME_ALGOLIA_INCLUDE
+      })
+      .catch((error: unknown) => {
+        if (matchIsPrismaError(error, 'UNIQUE_CONSTRAINT_FAILED')) {
+          return throwWithStatus(
+            HTTP_STATUS.CONFLICT,
+            new Error('Ce tweet appartient déjà à un autre Meme', {
+              cause: error
+            })
+          )
         }
-      },
-      include: MEME_ALGOLIA_INCLUDE
-    })
+
+        throw error
+      })
 
     await safeAlgoliaOp(syncMemeToAllIndices(memeUpdated))
 

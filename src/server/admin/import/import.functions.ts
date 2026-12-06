@@ -15,6 +15,8 @@ import {
   MemeFillStatus,
   MemeStatus
 } from '~/db/generated/prisma/enums'
+import { matchIsPrismaError } from '~/db/prisma-error.server'
+import { extractTweetIdFromUrl } from '~/helpers/tweet-url'
 import { adminLogger } from '~/lib/logger'
 import { captureWithFeature } from '~/lib/sentry'
 import { baseLocale } from '~/paraglide/runtime'
@@ -73,6 +75,28 @@ type CreateMemeWithVideoParams = {
   tweetUrl?: string
 }
 
+const ALREADY_IMPORTED_MESSAGE = 'Ce tweet est déjà dans la librairie'
+
+export type ImportedMeme = {
+  id: string
+  isAlreadyImported: boolean
+}
+
+const findMemeIdByTweetId = async (tweetId: string) => {
+  const meme = await prismaClient.meme.findFirst({
+    where: {
+      OR: [
+        { tweetUrl: { endsWith: `/status/${tweetId}` } },
+        { tweetUrl: { contains: `/status/${tweetId}/` } },
+        { tweetUrl: { contains: `/status/${tweetId}?` } }
+      ]
+    },
+    select: { id: true }
+  })
+
+  return meme?.id ?? null
+}
+
 const rollbackMemeCreation = async (memeId: string, bunnyId: string) => {
   await Promise.all([
     prismaClient.meme
@@ -92,7 +116,7 @@ const createMemeWithVideo = async ({
   buffer,
   tweetUrl,
   adminId
-}: CreateMemeWithVideoParams) => {
+}: CreateMemeWithVideoParams): Promise<ImportedMeme> => {
   const title = DEFAULT_MEME_TITLE
   const { videoId } = await createVideo(title)
   const meme = await prismaClient.meme
@@ -122,6 +146,14 @@ const createMemeWithVideo = async ({
     })
     .catch(async (error: unknown) => {
       await deleteMemeFiles(videoId)
+
+      if (matchIsPrismaError(error, 'UNIQUE_CONSTRAINT_FAILED')) {
+        return throwWithStatus(
+          HTTP_STATUS.CONFLICT,
+          new Error(ALREADY_IMPORTED_MESSAGE, { cause: error })
+        )
+      }
+
       throw error
     })
 
@@ -155,7 +187,7 @@ const createMemeWithVideo = async ({
 
   adminLogger.info({ memeId: meme.id, tweetUrl }, 'Meme created')
 
-  return { id: meme.id }
+  return { id: meme.id, isAlreadyImported: false }
 }
 
 export const getTweet = createServerFn({ method: 'GET' })
@@ -188,7 +220,19 @@ export const createMemeFromTweet = createServerFn({ method: 'POST' })
     return TWEET_LINK_SCHEMA.parse(url)
   })
   .middleware([adminRequiredMiddleware])
-  .handler(async ({ data: url, context }) => {
+  .handler(async ({ data: url, context }): Promise<ImportedMeme> => {
+    const tweetId = extractTweetIdFromUrl(url)
+    const existingMemeId = tweetId ? await findMemeIdByTweetId(tweetId) : null
+
+    if (existingMemeId) {
+      adminLogger.info(
+        { memeId: existingMemeId, tweetId },
+        'Tweet already imported'
+      )
+
+      return { id: existingMemeId, isAlreadyImported: true }
+    }
+
     const tweet = await getTweetByUrl(url)
     const media = await getTweetMedia(tweet.video.url, tweet.poster.url)
     const videoSize = filesize(media.video.blob.size)

@@ -1,4 +1,5 @@
 import React from 'react'
+import { toast } from 'sonner'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { Button } from '~/components/ui/button'
@@ -7,6 +8,7 @@ import { invalidateAdminMemesOverview } from '~/queries/admin/meme'
 import { FileForm } from '~/routes/admin/-components/file-form'
 import { FormDialog } from '~/routes/admin/-components/form-dialog'
 import { TwitterForm } from '~/routes/admin/-components/twitter-form'
+import type { ImportedMeme } from '~/server/admin/import/import.functions'
 
 type NewMemeButtonProps = Partial<React.ComponentProps<typeof Button>>
 
@@ -15,10 +17,16 @@ export const NewMemeButton = ({ ...restButtonProps }: NewMemeButtonProps) => {
   const navigate = useNavigate()
   const [isOpen, setIsOpen] = React.useState(false)
 
-  const handleImported = async (memeId: string) => {
+  const handleImported = async ({ id, isAlreadyImported }: ImportedMeme) => {
     await invalidateAdminMemesOverview(queryClient)
-    await navigate({ to: '/admin/library/$memeId', params: { memeId } })
+    await navigate({ to: '/admin/library/$memeId', params: { memeId: id } })
     setIsOpen(false)
+
+    if (isAlreadyImported) {
+      toast.info('Ce tweet est déjà dans la librairie', {
+        description: 'Voici son Meme.'
+      })
+    }
   }
 
   return (

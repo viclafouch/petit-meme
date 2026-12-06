@@ -109,13 +109,13 @@ const ComboboxChips = ({ className, ...props }: ComboboxChipsProps) => {
 }
 
 type ComboboxChipProps = ComboboxPrimitive.Chip.Props & {
-  showRemove?: boolean
+  removeLabel?: string
 }
 
 const ComboboxChip = ({
   className,
   children,
-  showRemove = true,
+  removeLabel,
   ...props
 }: ComboboxChipProps) => {
   return (
@@ -128,9 +128,10 @@ const ComboboxChip = ({
       {...props}
     >
       {children}
-      {showRemove ? (
+      {removeLabel ? (
         <ComboboxPrimitive.ChipRemove
           render={<Button variant="ghost" size="icon-xs" />}
+          aria-label={removeLabel}
           className="-ml-1 opacity-50 hover:opacity-100"
           data-slot="combobox-chip-remove"
         >

@@ -1,3 +1,4 @@
+import React from 'react'
 import { CircleCheckBig, RefreshCw, TriangleAlert } from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
@@ -123,6 +124,7 @@ type MemeStatusCardProps = {
   index: number
   meme: MemeFullData
   publisher: MemePublisher
+  isVideoReady: boolean
   onPublish: () => void
   className?: string
 }
@@ -131,6 +133,7 @@ export const MemeStatusCard = ({
   index,
   meme,
   publisher,
+  isVideoReady,
   onPublish,
   className
 }: MemeStatusCardProps) => {
@@ -139,6 +142,7 @@ export const MemeStatusCard = ({
   const { description, canPublish, transition } =
     STATUS_CARD_CONTENT[meme.status]
   const isBusy = isRunning || isChangingStatus
+  const publishHintId = React.useId()
 
   const handleRegenerate = () => {
     publisher.regenerate()
@@ -182,17 +186,28 @@ export const MemeStatusCard = ({
       </CardContent>
       <CardFooter className="flex-col gap-2">
         {canPublish ? (
-          <LoadingButton
-            type="button"
-            size="lg"
-            className="w-full"
-            isLoading={isRunning}
-            loadingText={run ? RUNNING_LABELS[run.kind] : undefined}
-            disabled={isChangingStatus || !missingFiles}
-            onClick={onPublish}
-          >
-            Publier
-          </LoadingButton>
+          <>
+            <LoadingButton
+              type="button"
+              size="lg"
+              className="w-full"
+              isLoading={isRunning}
+              loadingText={run ? RUNNING_LABELS[run.kind] : undefined}
+              disabled={isChangingStatus || !missingFiles || !isVideoReady}
+              aria-describedby={isVideoReady ? undefined : publishHintId}
+              onClick={onPublish}
+            >
+              Publier
+            </LoadingButton>
+            {isVideoReady ? null : (
+              <p
+                id={publishHintId}
+                className="text-center text-sm text-muted-foreground"
+              >
+                Publier attend que Bunny ait fini la vidéo.
+              </p>
+            )}
+          </>
         ) : null}
         <LoadingButton
           type="button"

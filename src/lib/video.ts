@@ -30,6 +30,13 @@ export const matchIsVideoPlayable = (bunnyStatus: number) => {
   return PLAYABLE_BUNNY_STATUSES.includes(bunnyStatus)
 }
 
+export const resolveLatestBunnyStatus = (
+  polledStatus: number | undefined,
+  loadedStatus: number
+) => {
+  return Math.max(polledStatus ?? loadedStatus, loadedStatus)
+}
+
 const matchIsNativeHlsPreferred = (video: HTMLVideoElement) => {
   const canPlayHlsNatively = video.canPlayType(HLS_MIME_TYPE) !== ''
   const hasMediaSource = 'MediaSource' in window

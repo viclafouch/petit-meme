@@ -11,6 +11,7 @@ import { useMemeAutosave } from './use-meme-autosave'
 import { useMemeFill } from './use-meme-fill'
 import { useMemeForm } from './use-meme-form'
 import { useMemePublisher } from './use-meme-publisher'
+import { useMemeVideoStatus } from './use-meme-video-status'
 
 const handleNativeSubmit = (event: React.SyntheticEvent<HTMLFormElement>) => {
   event.preventDefault()
@@ -22,6 +23,7 @@ type MemeEditorProps = {
 
 export const MemeEditor = ({ meme }: MemeEditorProps) => {
   const publisher = useMemePublisher(meme)
+  const videoStatus = useMemeVideoStatus(meme.video)
   const autosave = useMemeAutosave(meme)
   const {
     form,
@@ -94,11 +96,16 @@ export const MemeEditor = ({ meme }: MemeEditorProps) => {
                   />
                 </div>
                 <div className="flex flex-col gap-6 max-lg:contents">
-                  <MemeVideoCard meme={meme} className="max-lg:order-1" />
+                  <MemeVideoCard
+                    meme={meme}
+                    videoStatus={videoStatus}
+                    className="max-lg:order-1"
+                  />
                   <MemeStatusCard
                     index={classificationIndex + 1}
                     meme={meme}
                     publisher={publisher}
+                    isVideoReady={videoStatus.phase === 'ready'}
                     onPublish={handlePublish}
                     className="max-lg:order-3 lg:sticky lg:top-6"
                   />

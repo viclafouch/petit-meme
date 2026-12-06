@@ -554,6 +554,7 @@ type MemePlayerProps = {
   bunnyId: string
   title: string
   onVideoChange: (video: HTMLVideoElement | null) => void
+  poster?: string
   playbackFailure?: PlaybackFailure | null
   autoPlay?: boolean
   muted?: boolean
@@ -567,6 +568,7 @@ type MemePlayerProps = {
 export const MemePlayer = ({
   bunnyId,
   title,
+  poster = buildVideoFirstFrameUrl(bunnyId),
   onVideoChange,
   playbackFailure = null,
   autoPlay = false,
@@ -629,7 +631,7 @@ export const MemePlayer = ({
       />
       <img
         data-testid="meme-poster"
-        src={buildVideoFirstFrameUrl(bunnyId)}
+        src={poster}
         alt=""
         fetchPriority="high"
         decoding="async"

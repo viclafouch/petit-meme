@@ -13,12 +13,18 @@ export const WEB_APP_BACKGROUND_COLOR = '#000000'
 
 export const WEB_APP_THEME_COLOR = '#000000'
 
-export const APP_ICONS = [
-  { pathname: '/android-chrome-192x192.png', sizes: '192x192' },
-  { pathname: '/android-chrome-512x512.png', sizes: '512x512' }
-] as const
+export const APP_ICON_SIZE = {
+  small: 192,
+  medium: 384,
+  large: 512,
+  extraLarge: 1024
+} as const
 
-export const APP_ICON_PATHNAME = APP_ICONS[0].pathname
+export const APP_ICON_SIZES = Object.values(APP_ICON_SIZE)
+
+export const APP_ICON_PURPOSES = ['any', 'maskable'] as const
+
+export type AppIconPurpose = (typeof APP_ICON_PURPOSES)[number]
 
 export const VIEWPORT_CONTENT =
   'width=device-width, initial-scale=1, viewport-fit=cover'

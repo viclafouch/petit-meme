@@ -1,4 +1,5 @@
-import { APP_ICON_PATHNAME } from '~/constants/pwa'
+import { APP_ICON_SIZE } from '~/constants/pwa'
+import { buildAppIconPathname } from '~/helpers/app-icon'
 import { cn } from '~/lib/utils'
 
 type AppIconProps = {
@@ -9,7 +10,7 @@ type AppIconProps = {
 export const AppIcon = ({ size, className }: AppIconProps) => {
   return (
     <img
-      src={APP_ICON_PATHNAME}
+      src={buildAppIconPathname(APP_ICON_SIZE.small, 'any')}
       alt=""
       aria-hidden="true"
       width={size}

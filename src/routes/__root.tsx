@@ -4,11 +4,12 @@ import { createRootRouteWithContext } from '@tanstack/react-router'
 import appCss from '~/styles.css?url'
 import { SITE_NAME } from '~/constants/branding'
 import {
-  APP_ICONS,
+  APP_ICON_SIZE,
   APPLE_SPLASH_SCREEN_VIEWPORTS,
   VIEWPORT_CONTENT,
   WEB_APP_THEME_COLOR
 } from '~/constants/pwa'
+import { buildAppIconPathname, buildAppIconSizes } from '~/helpers/app-icon'
 import { matchIsAnalyticsConsented } from '~/helpers/cookie-consent'
 import { buildSplashScreenSize } from '~/helpers/web-app-assets'
 import { ensureAlgoliaUserToken } from '~/lib/algolia-user-token'
@@ -86,6 +87,7 @@ export const Route = createRootRouteWithContext<{
           name: 'mobile-web-app-capable',
           content: 'yes'
         },
+        { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
         { name: 'apple-mobile-web-app-title', content: SITE_NAME },
         { name: 'application-name', content: SITE_NAME },
@@ -109,8 +111,13 @@ export const Route = createRootRouteWithContext<{
           type: 'image/png'
         },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
-        ...APP_ICONS.map(({ pathname, sizes }) => {
-          return { rel: 'icon', href: pathname, sizes, type: 'image/png' }
+        ...[APP_ICON_SIZE.small, APP_ICON_SIZE.large].map((size) => {
+          return {
+            rel: 'icon',
+            href: buildAppIconPathname(size, 'any'),
+            sizes: buildAppIconSizes(size),
+            type: 'image/png'
+          }
         }),
         {
           rel: 'manifest',

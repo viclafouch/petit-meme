@@ -1,7 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { SITE_NAME } from '~/constants/branding'
 import {
-  APP_ICONS,
+  APP_ICON_PURPOSES,
+  APP_ICON_SIZES,
   MANIFEST_SCREENSHOTS,
   type ScreenshotFormFactor,
   type ScreenshotName,
@@ -9,6 +10,7 @@ import {
   WEB_APP_ID,
   WEB_APP_THEME_COLOR
 } from '~/constants/pwa'
+import { buildAppIconPathname, buildAppIconSizes } from '~/helpers/app-icon'
 import {
   buildScreenshotPath,
   buildScreenshotSizes
@@ -46,6 +48,17 @@ const buildScreenshot = ({ name, formFactor }: BuildScreenshotParams) => {
   }
 }
 
+const APP_ICONS = APP_ICON_PURPOSES.flatMap((purpose) => {
+  return APP_ICON_SIZES.map((size) => {
+    return {
+      src: buildAppIconPathname(size, purpose),
+      type: 'image/png',
+      sizes: buildAppIconSizes(size),
+      purpose
+    }
+  })
+})
+
 const buildManifest = () => {
   return {
     id: WEB_APP_ID,
@@ -67,17 +80,7 @@ const buildManifest = () => {
       m.manifest_category_creation(),
       m.manifest_category_social()
     ],
-    icons: [
-      ...APP_ICONS.map(({ pathname, sizes }) => {
-        return { src: pathname, type: 'image/png', sizes, purpose: 'any' }
-      }),
-      {
-        src: '/maskable-icon-512x512.png',
-        type: 'image/png',
-        sizes: '512x512',
-        purpose: 'maskable'
-      }
-    ],
+    icons: APP_ICONS,
     shortcuts: [
       {
         name: m.nav_reels(),

@@ -4,12 +4,12 @@ import {
   defineConfig
 } from '@vite-pwa/assets-generator/config'
 import {
+  APP_ICON_SIZES,
   APPLE_SPLASH_SCREEN_VIEWPORTS,
   WEB_APP_BACKGROUND_COLOR
 } from './src/constants/pwa.ts'
+import { buildAppIconFileName } from './src/helpers/app-icon.ts'
 
-const SMALL_APP_ICON_SIZE = 192
-const LARGE_APP_ICON_SIZE = 512
 const APPLE_TOUCH_ICON_SIZE = 180
 const APP_ICON_PADDING = 0.26
 const MASKABLE_ICON_PADDING = 0.34
@@ -17,11 +17,11 @@ const MASKABLE_ICON_PADDING = 0.34
 const APP_ICON_RESIZE_OPTIONS = { background: WEB_APP_BACKGROUND_COLOR }
 
 const ASSET_NAMES = {
-  transparent: ({ width, height }) => {
-    return `android-chrome-${width}x${height}.png`
+  transparent: ({ width }) => {
+    return buildAppIconFileName(width, 'any')
   },
-  maskable: ({ width, height }) => {
-    return `maskable-icon-${width}x${height}.png`
+  maskable: ({ width }) => {
+    return buildAppIconFileName(width, 'maskable')
   },
   apple: () => {
     return 'apple-touch-icon.png'
@@ -48,11 +48,11 @@ export default defineConfig({
       return ASSET_NAMES[type](size)
     },
     transparent: {
-      sizes: [SMALL_APP_ICON_SIZE, LARGE_APP_ICON_SIZE],
+      sizes: APP_ICON_SIZES,
       padding: APP_ICON_PADDING
     },
     maskable: {
-      sizes: [LARGE_APP_ICON_SIZE],
+      sizes: APP_ICON_SIZES,
       padding: MASKABLE_ICON_PADDING,
       resizeOptions: APP_ICON_RESIZE_OPTIONS
     },

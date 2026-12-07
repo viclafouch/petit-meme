@@ -9,7 +9,7 @@ Available in **French** and **English**.
 ## Features
 
 - Video meme library with HLS streaming and reels navigation
-- User authentication (email/password, Twitter OAuth)
+- User authentication (email/password, Twitter/X OAuth)
 - Bookmarking and favorites system
 - Premium subscriptions via Stripe
 - Full-text search powered by Algolia

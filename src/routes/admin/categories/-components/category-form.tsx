@@ -12,10 +12,10 @@ import {
 import { focusFirstInvalidField } from '~/lib/form'
 import { captureWithFeature } from '~/lib/sentry'
 import { toastPromise } from '~/lib/toast'
-import { locales, type Locale } from '~/paraglide/runtime'
+import { locales } from '~/paraglide/runtime'
 import { invalidateCategories } from '~/queries/category'
 import { KeywordsField } from '~/routes/admin/-components/keywords-field'
-import { useKeywordsField } from '~/routes/admin/-components/use-keywords-field'
+import { useLocaleKeywordsFields } from '~/routes/admin/-components/use-keywords-field'
 import {
   CategoryEmojiField,
   CategoryFamilyField
@@ -126,22 +126,9 @@ export const CategoryForm = ({
     }
   })
 
-  const frKeywordsField = useKeywordsField({
-    setKeywordsValue: (updater) => {
-      form.setFieldValue('translations.fr.keywords', updater)
-    }
+  const keywordsFields = useLocaleKeywordsFields((locale, updater) => {
+    form.setFieldValue(`translations.${locale}.keywords`, updater)
   })
-
-  const enKeywordsField = useKeywordsField({
-    setKeywordsValue: (updater) => {
-      form.setFieldValue('translations.en.keywords', updater)
-    }
-  })
-
-  const keywordsFields = {
-    fr: frKeywordsField,
-    en: enKeywordsField
-  } satisfies Record<Locale, ReturnType<typeof useKeywordsField>>
 
   return (
     <form.AppForm>

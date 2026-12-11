@@ -7,6 +7,7 @@
     "**/server/legal/**"
   ],
   "ignorePattern": ["-webkit-[a-z-]+:[^;]*;"],
+  "crossFormats": "typescript,tsx",
   "minTokens": 70,
   "exitCode": 1,
   "failOnEmpty": true,

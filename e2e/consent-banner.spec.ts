@@ -1,4 +1,4 @@
-import { errors, expect } from '@playwright/test'
+import { errors, expect, type Page } from '@playwright/test'
 import { CONSENT_BANNER_DELAY_MS, CONSENT_COOKIE_KEY } from '~/constants/cookie'
 import { m } from '~/paraglide/messages'
 import { test } from './fixtures'
@@ -9,19 +9,25 @@ const BANNER_TIMEOUT_MS = CONSENT_BANNER_DELAY_MS + HYDRATION_GRACE_MS
 
 const REFUSED_CLICK_TIMEOUT_MS = 2000
 
+const openBannerOnFirstVisit = async (page: Page) => {
+  await page.context().clearCookies({ name: CONSENT_COOKIE_KEY })
+  await page.goto('/')
+
+  const banner = page.getByRole('dialog', {
+    name: m.cookie_title(),
+    exact: true
+  })
+
+  await expect(banner).toBeVisible({ timeout: BANNER_TIMEOUT_MS })
+
+  return banner
+}
+
 test.describe('the consent banner', () => {
   test('asks on a first visit, and the answer survives a reload', async ({
     page
   }) => {
-    await page.context().clearCookies({ name: CONSENT_COOKIE_KEY })
-    await page.goto('/')
-
-    const banner = page.getByRole('dialog', {
-      name: m.cookie_title(),
-      exact: true
-    })
-
-    await expect(banner).toBeVisible({ timeout: BANNER_TIMEOUT_MS })
+    const banner = await openBannerOnFirstVisit(page)
 
     await banner.getByRole('button', { name: m.cookie_accept() }).click()
 
@@ -41,15 +47,7 @@ test.describe('the consent banner', () => {
   })
 
   test('holds the page until it is answered', async ({ page }) => {
-    await page.context().clearCookies({ name: CONSENT_COOKIE_KEY })
-    await page.goto('/')
-
-    const banner = page.getByRole('dialog', {
-      name: m.cookie_title(),
-      exact: true
-    })
-
-    await expect(banner).toBeVisible({ timeout: BANNER_TIMEOUT_MS })
+    const banner = await openBannerOnFirstVisit(page)
 
     const libraryLink = page.getByRole('link', {
       name: m.home_hero_cta_discover()

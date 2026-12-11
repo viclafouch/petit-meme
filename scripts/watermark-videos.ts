@@ -263,14 +263,7 @@ const formatProgress = (index: number, total: number, bunnyId: string) => {
   return `  [${index + 1}/${total}] ${bunnyId}`
 }
 
-const runUpload = async (options: ParsedOptions) => {
-  await fs.access(WATERMARK_PATH)
-
-  console.log(
-    `Storage:   ${serverEnv.BUNNY_STORAGE_API_ORIGIN}/${serverEnv.BUNNY_STORAGE_ZONE_NAME}`
-  )
-  console.log(`Watermark: ${WATERMARK_PATH}`)
-
+const fetchMemesToProcess = async (options: ParsedOptions) => {
   if (options.dryRun) {
     console.log('Mode:      DRY RUN')
   }
@@ -283,6 +276,19 @@ const runUpload = async (options: ParsedOptions) => {
   if (memes.length === 0) {
     process.exit(0)
   }
+
+  return memes
+}
+
+const runUpload = async (options: ParsedOptions) => {
+  await fs.access(WATERMARK_PATH)
+
+  console.log(
+    `Storage:   ${serverEnv.BUNNY_STORAGE_API_ORIGIN}/${serverEnv.BUNNY_STORAGE_ZONE_NAME}`
+  )
+  console.log(`Watermark: ${WATERMARK_PATH}`)
+
+  const memes = await fetchMemesToProcess(options)
 
   const results = await processWithConcurrency(
     memes,
@@ -344,18 +350,7 @@ const main = async () => {
   console.log(`Watermark: ${WATERMARK_PATH}`)
   console.log(`Output:    ${OUTPUT_DIR}`)
 
-  if (options.dryRun) {
-    console.log('Mode:      DRY RUN')
-  }
-
-  console.log('')
-
-  const memes = await fetchMemes(options)
-  console.log(`Found ${memes.length} published memes to process\n`)
-
-  if (memes.length === 0) {
-    process.exit(0)
-  }
+  const memes = await fetchMemesToProcess(options)
 
   const results = await processWithConcurrency(
     memes,

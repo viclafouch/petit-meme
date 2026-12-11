@@ -66,7 +66,7 @@ const DIALOGS = {
 
 type Dialogs = typeof DIALOGS
 
-export type DialogKey = keyof Dialogs
+type DialogKey = keyof Dialogs
 
 type DefaultDialogProps = keyof WithDialog
 

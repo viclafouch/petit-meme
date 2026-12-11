@@ -25,7 +25,7 @@ jobs:
           path: .turbo/cache
           key: turbo-lint-${{ runner.os }}-${{ github.sha }}
           restore-keys: turbo-lint-${{ runner.os }}-
-      - run: pnpm turbo run lint
+      - run: pnpm turbo run lint fallow
       - run: pnpm run format:check
       - run: pnpm run env:check
 
@@ -44,22 +44,6 @@ jobs:
           key: turbo-typecheck-${{ runner.os }}-${{ github.sha }}
           restore-keys: turbo-typecheck-${{ runner.os }}-
       - run: pnpm turbo run typecheck
-
-  knip:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/setup@v3
-        with:
-          runtime: node@24
-          cache: true
-      - uses: actions/cache@v6
-        with:
-          path: .turbo/cache
-          key: turbo-knip-${{ runner.os }}-${{ github.sha }}
-          restore-keys: turbo-knip-${{ runner.os }}-
-      - run: pnpm turbo run knip
 
   unit:
     runs-on: ubuntu-latest

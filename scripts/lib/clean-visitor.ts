@@ -19,7 +19,7 @@ type ApplyCleanVisitorParams = {
   isAnalyticsAccepted: boolean
 }
 
-export type CleanVisitor = {
+type CleanVisitor = {
   cookies: { name: string; value: string }[]
   localStorage: Record<string, string>
 }

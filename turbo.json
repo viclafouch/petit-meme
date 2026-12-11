@@ -15,8 +15,8 @@
       "description": "Runs the Vitest unit tests",
       "inputs": ["$TURBO_DEFAULT$", "!**/*.md", "!.claude/**"]
     },
-    "knip": {
-      "description": "Finds unused files, exports and dependencies with Knip",
+    "fallow": {
+      "description": "Fails on unused code, unused dependencies, import cycles and copy-pasted code with Fallow",
       "inputs": ["$TURBO_DEFAULT$", "!**/*.md", "!.claude/**"]
     },
     "format:check": {

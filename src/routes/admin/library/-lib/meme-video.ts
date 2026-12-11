@@ -1,7 +1,7 @@
 import { BUNNY_STATUS } from '~/constants/bunny'
 import { matchIsVideoPlayable } from '~/lib/video'
 
-export type MemeVideoPhase = 'encoding' | 'ready' | 'failed' | 'deleted'
+type MemeVideoPhase = 'encoding' | 'ready' | 'failed' | 'deleted'
 
 export const resolveMemeVideoPhase = (bunnyStatus: number): MemeVideoPhase => {
   if (matchIsVideoPlayable(bunnyStatus)) {

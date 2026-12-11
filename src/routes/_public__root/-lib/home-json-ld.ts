@@ -18,7 +18,7 @@ export const buildWebsiteNode = (): WebSite => {
   }
 }
 
-export const buildOrganizationNode = (): Organization => {
+const buildOrganizationNode = (): Organization => {
   return {
     '@type': 'Organization',
     '@id': ORGANIZATION_ID,

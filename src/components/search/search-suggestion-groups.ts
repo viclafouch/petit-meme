@@ -11,9 +11,7 @@ const CATEGORY_SUGGESTION_COUNT = 4
 const MEME_SUGGESTION_COUNT = 6
 const AI_PROMPT_MIN_WORDS = 3
 
-export type SuggestedCategory = Awaited<
-  ReturnType<typeof listCategories>
->[number]
+type SuggestedCategory = Awaited<ReturnType<typeof listCategories>>[number]
 
 type SuggestedMeme = Awaited<ReturnType<typeof listMemes>>['memes'][number]
 

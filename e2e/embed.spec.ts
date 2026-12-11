@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { CONSENT_BANNER_DELAY_MS, CONSENT_COOKIE_KEY } from '~/constants/cookie'
 import { HTTP_STATUS } from '~/constants/http'
 import { m } from '~/paraglide/messages'
@@ -17,6 +17,17 @@ const IN_ENGLISH = { locale: E2E_ENGLISH_LOCALE } as const satisfies {
 }
 const BANNER_GRACE_MS = 1000
 const HLS_PLAYER_CHUNK_PATTERN = /\/hls\.light-[\w-]+\.js$/u
+
+const pressPlay = (page: Page) => {
+  return repeatUntilVisible(
+    () => {
+      return page
+        .getByRole('button', { name: m.meme_play_video(), exact: true })
+        .click()
+    },
+    page.getByRole('button', { name: m.meme_pause_video(), exact: true })
+  )
+}
 
 test.describe('the embed player', () => {
   test('lets any site frame it and stays out of the index', async ({
@@ -38,14 +49,7 @@ test.describe('the embed player', () => {
 
     const video = page.getByTestId('meme-video')
 
-    await repeatUntilVisible(
-      () => {
-        return page
-          .getByRole('button', { name: m.meme_play_video(), exact: true })
-          .click()
-      },
-      page.getByRole('button', { name: m.meme_pause_video(), exact: true })
-    )
+    await pressPlay(page)
     await expect
       .poll(() => {
         return readVideoCurrentTime(video)
@@ -67,14 +71,7 @@ test.describe('the embed player', () => {
 
     const video = page.getByTestId('meme-video')
 
-    await repeatUntilVisible(
-      () => {
-        return page
-          .getByRole('button', { name: m.meme_play_video(), exact: true })
-          .click()
-      },
-      page.getByRole('button', { name: m.meme_pause_video(), exact: true })
-    )
+    await pressPlay(page)
     releasePlayer(null)
     await expect
       .poll(() => {
@@ -105,14 +102,7 @@ test.describe('the embed player', () => {
     await page.clock.install()
     await page.goto(EMBED_PATHNAME)
 
-    await repeatUntilVisible(
-      () => {
-        return page
-          .getByRole('button', { name: m.meme_play_video(), exact: true })
-          .click()
-      },
-      page.getByRole('button', { name: m.meme_pause_video(), exact: true })
-    )
+    await pressPlay(page)
     await page.clock.runFor(CONSENT_BANNER_DELAY_MS + BANNER_GRACE_MS)
     await expect(
       page.getByRole('dialog', { name: m.cookie_title(), exact: true })

@@ -29,6 +29,22 @@ const readSignature = async (response: Response) => {
   return Buffer.from(await response.arrayBuffer()).toString('latin1')
 }
 
+const CDN_CACHED_JPEG = {
+  status: HTTP_STATUS.OK,
+  contentType: 'image/jpeg',
+  cdnCacheControl: ONE_DAY_CDN_TTL,
+  isJpeg: true
+}
+
+const readImageResponse = async (response: Response) => {
+  return {
+    status: response.status,
+    contentType: response.headers.get('Content-Type'),
+    cdnCacheControl: response.headers.get('Vercel-CDN-Cache-Control'),
+    isJpeg: JPEG_SIGNATURE.test(await readSignature(response))
+  }
+}
+
 const renderPortraitThumbnail = () => {
   return render(
     createElement('div', {
@@ -74,12 +90,7 @@ describe('the share images', () => {
 
     const response = await renderMemeOgImage(thumbnail)
 
-    expect(response.status).toBe(HTTP_STATUS.OK)
-    expect(response.headers.get('Content-Type')).toBe('image/jpeg')
-    expect(response.headers.get('Vercel-CDN-Cache-Control')).toBe(
-      ONE_DAY_CDN_TTL
-    )
-    expect(await readSignature(response)).toMatch(JPEG_SIGNATURE)
+    expect(await readImageResponse(response)).toStrictEqual(CDN_CACHED_JPEG)
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
@@ -90,12 +101,7 @@ describe('the share images', () => {
 
       const response = await renderThumbnail(thumbnail, ratio)
 
-      expect(response.status).toBe(HTTP_STATUS.OK)
-      expect(response.headers.get('Content-Type')).toBe('image/jpeg')
-      expect(response.headers.get('Vercel-CDN-Cache-Control')).toBe(
-        ONE_DAY_CDN_TTL
-      )
-      expect(await readSignature(response)).toMatch(JPEG_SIGNATURE)
+      expect(await readImageResponse(response)).toStrictEqual(CDN_CACHED_JPEG)
     }
   )
 

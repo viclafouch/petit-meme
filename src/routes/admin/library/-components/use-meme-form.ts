@@ -18,7 +18,7 @@ import {
 import { focusFirstInvalidField } from '~/lib/form'
 import { baseLocale, isLocale, type Locale } from '~/paraglide/runtime'
 import { listCategoriesQueryOpts } from '~/queries/category'
-import { useKeywordsField } from '~/routes/admin/-components/use-keywords-field'
+import { useLocaleKeywordsFields } from '~/routes/admin/-components/use-keywords-field'
 import { translateMemeRecord } from '~/server/admin/ai-assist/ai-assist.functions'
 
 export type MemeFormValues = z.infer<typeof MEME_FORM_SCHEMA>
@@ -69,22 +69,9 @@ export function useMemeForm({ meme, onChange, onSubmit }: UseMemeFormParams) {
     }
   })
 
-  const frKeywordsField = useKeywordsField({
-    setKeywordsValue: (updater) => {
-      form.setFieldValue('translations.fr.keywords', updater)
-    }
+  const keywordsFields = useLocaleKeywordsFields((locale, updater) => {
+    form.setFieldValue(`translations.${locale}.keywords`, updater)
   })
-
-  const enKeywordsField = useKeywordsField({
-    setKeywordsValue: (updater) => {
-      form.setFieldValue('translations.en.keywords', updater)
-    }
-  })
-
-  const keywordsFields = {
-    fr: frKeywordsField,
-    en: enKeywordsField
-  } satisfies Record<Locale, ReturnType<typeof useKeywordsField>>
 
   const translateContentMutation = useMutation({
     mutationKey: ['translate-content'],

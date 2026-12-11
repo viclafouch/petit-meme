@@ -9,7 +9,7 @@ import {
 } from '~/components/ui/pagination'
 import { buildVisiblePages } from '~/helpers/pagination'
 
-export type PaginatorProps = {
+type PaginatorProps = {
   currentPage: number
   totalPages: number
   getLinkProps: (pageNumber: number) => LinkProps

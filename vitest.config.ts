@@ -17,6 +17,7 @@ export default defineConfig({
       VITE_BUNNY_ORIGIN: 'https://cdn-test.petit-meme.io',
       VITE_BUNNY_IMAGES_ORIGIN: 'https://images-test.petit-meme.io'
     },
+    setupFiles: ['./vitest.setup.ts'],
     pool: 'threads',
     isolate: false,
     maxWorkers: 2

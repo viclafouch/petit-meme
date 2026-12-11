@@ -1,12 +1,4 @@
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi
-} from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BUNNY_STATUS } from '~/constants/bunny'
 import { HTTP_STATUS } from '~/constants/http'
 import { DEFAULT_MEME_TITLE } from '~/constants/meme'
@@ -19,6 +11,7 @@ import {
   stubDatabase,
   stubFillEnv
 } from '~/server/admin/ai-assist/__tests__/meme-fill.fakes'
+import { runMemeFillNight } from '~/server/admin/ai-assist/meme-fill-night.server'
 import { syncMemeToAllIndices } from '~/server/meme/meme-index.server'
 import { sendEmail } from '~/server/platforms/resend.server'
 
@@ -83,15 +76,7 @@ const readUpdatedMemeIds = (
   })
 }
 
-let runMemeFillNight: typeof import('~/server/admin/ai-assist/meme-fill-night.server').runMemeFillNight
-
 describe('runMemeFillNight', () => {
-  beforeAll(async () => {
-    vi.resetModules()
-    ;({ runMemeFillNight } =
-      await import('~/server/admin/ai-assist/meme-fill-night.server'))
-  })
-
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'], now: STARTED_AT })
     stubFillEnv()

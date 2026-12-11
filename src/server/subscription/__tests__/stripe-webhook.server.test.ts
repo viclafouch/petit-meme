@@ -1,5 +1,6 @@
 import type { Stripe } from 'stripe'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { waitUntil } from '@vercel/functions'
 import { resolveLikePrisma } from '~/db/__tests__/prisma.fakes'
 import { prismaClient } from '~/db/client.server'
 import type { Prisma, Subscription } from '~/db/generated/prisma/client'
@@ -27,19 +28,14 @@ import { FRENCH_USER } from '~/server/user/__tests__/user.fakes'
 
 const backgroundWork: Promise<unknown>[] = []
 
-const VERCEL_REQUEST_CONTEXT = Symbol.for('@vercel/request-context')
-
-const stubVercelRequestContext = () => {
-  vi.stubGlobal(VERCEL_REQUEST_CONTEXT, {
-    get: () => {
-      return {
-        waitUntil: (promise: Promise<unknown>) => {
-          backgroundWork.push(promise)
-        }
-      }
-    }
-  })
-}
+vi.mock(import('@vercel/functions'), async (importOriginal) => {
+  return {
+    ...(await importOriginal()),
+    waitUntil: vi.fn<typeof waitUntil>((promise) => {
+      backgroundWork.push(promise)
+    })
+  }
+})
 
 vi.mock(import('~/server/platforms/stripe.server'), async (importOriginal) => {
   return {
@@ -162,7 +158,6 @@ const stubSubscriptionRow = (status: string | null) => {
 const startFromScratch = () => {
   vi.restoreAllMocks()
   backgroundWork.length = 0
-  stubVercelRequestContext()
   vi.mocked(getStripeClient).mockReturnValue(stripeClient)
   stubUser('fr')
   stubCustomerBilling([])

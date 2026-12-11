@@ -71,6 +71,7 @@ export const ModelName = {
   CategoryTranslation: 'CategoryTranslation',
   AiSearchLog: 'AiSearchLog',
   RecommendCache: 'RecommendCache',
+  SentEmail: 'SentEmail',
   ActivityEvent: 'ActivityEvent'
 } as const
 
@@ -380,6 +381,14 @@ export const RecommendCacheScalarFieldEnum = {
 } as const
 
 export type RecommendCacheScalarFieldEnum = (typeof RecommendCacheScalarFieldEnum)[keyof typeof RecommendCacheScalarFieldEnum]
+
+
+export const SentEmailScalarFieldEnum = {
+  idempotencyKey: 'idempotencyKey',
+  sentAt: 'sentAt'
+} as const
+
+export type SentEmailScalarFieldEnum = (typeof SentEmailScalarFieldEnum)[keyof typeof SentEmailScalarFieldEnum]
 
 
 export const ActivityEventScalarFieldEnum = {

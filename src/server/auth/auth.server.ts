@@ -218,7 +218,8 @@ const getAuthConfig = createServerOnlyFn(() => {
           to: user.email,
           subject: emailSubjects[locale].welcome,
           react: WelcomeEmail({ username: user.name, locale }),
-          logMessage: 'Email verified for'
+          logMessage: 'Email verified for',
+          idempotencyKey: `welcome/${user.id}`
         })
       }
     },
@@ -317,11 +318,10 @@ const getAuthConfig = createServerOnlyFn(() => {
             }
           ],
           onSubscriptionComplete: async (
-            { event, subscription, stripeSubscription, plan },
+            { subscription, stripeSubscription, plan },
             endpointContext
           ) => {
             await notifySubscriptionConfirmed({
-              eventId: event.id,
               userId: subscription.referenceId,
               planName: plan.name,
               billingInterval: subscription.billingInterval,

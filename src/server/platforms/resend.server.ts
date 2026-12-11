@@ -1,6 +1,7 @@
 import type React from 'react'
 import { Resend, type ErrorResponse } from 'resend'
 import { waitUntil } from '@vercel/functions'
+import { prismaClient } from '~/db/client.server'
 import { serverEnv } from '~/env/server.server'
 import { emailLogger } from '~/lib/logger'
 import { captureWithFeature } from '~/lib/sentry'
@@ -36,6 +37,32 @@ const matchIsDuplicateSend = ({ name }: ErrorResponse) => {
   })
 }
 
+const findSentEmail = async (idempotencyKey: string) => {
+  try {
+    return await prismaClient.sentEmail.findUnique({
+      where: { idempotencyKey },
+      select: { sentAt: true }
+    })
+  } catch (error) {
+    emailLogger.error({ error, idempotencyKey }, 'Failed to read sent email')
+    captureWithFeature(error, 'resend-email')
+
+    return null
+  }
+}
+
+const recordSentEmail = async (idempotencyKey: string) => {
+  try {
+    await prismaClient.sentEmail.createMany({
+      data: [{ idempotencyKey }],
+      skipDuplicates: true
+    })
+  } catch (error) {
+    emailLogger.error({ error, idempotencyKey }, 'Failed to record sent email')
+    captureWithFeature(error, 'resend-email')
+  }
+}
+
 type SendEmailInBackgroundParams = {
   to: string
   subject: string
@@ -53,6 +80,15 @@ export const sendEmail = async ({
   idempotencyKey
 }: SendEmailParams) => {
   try {
+    if (idempotencyKey && (await findSentEmail(idempotencyKey))) {
+      emailLogger.info(
+        { idempotencyKey, subject, to },
+        'Email already sent for this idempotency key'
+      )
+
+      return true
+    }
+
     const { error } = await getResendClient().emails.send(
       {
         from: getEmailFrom(),
@@ -77,6 +113,10 @@ export const sendEmail = async ({
       captureWithFeature(error, 'resend-email')
 
       return false
+    }
+
+    if (idempotencyKey) {
+      await recordSentEmail(idempotencyKey)
     }
 
     return true

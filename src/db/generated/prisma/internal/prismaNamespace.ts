@@ -417,6 +417,7 @@ export const ModelName = {
   CategoryTranslation: 'CategoryTranslation',
   AiSearchLog: 'AiSearchLog',
   RecommendCache: 'RecommendCache',
+  SentEmail: 'SentEmail',
   ActivityEvent: 'ActivityEvent'
 } as const
 
@@ -433,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "bookmark" | "category" | "memeCategory" | "video" | "meme" | "memeViewDaily" | "memeActionDaily" | "user" | "adminAuditLog" | "session" | "subscription" | "account" | "verification" | "studioGeneration" | "rateLimit" | "memeProposal" | "memeTranslation" | "categoryTranslation" | "aiSearchLog" | "recommendCache" | "activityEvent"
+    modelProps: "bookmark" | "category" | "memeCategory" | "video" | "meme" | "memeViewDaily" | "memeActionDaily" | "user" | "adminAuditLog" | "session" | "subscription" | "account" | "verification" | "studioGeneration" | "rateLimit" | "memeProposal" | "memeTranslation" | "categoryTranslation" | "aiSearchLog" | "recommendCache" | "sentEmail" | "activityEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1917,6 +1918,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SentEmail: {
+      payload: Prisma.$SentEmailPayload<ExtArgs>
+      fields: Prisma.SentEmailFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SentEmailFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentEmailPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SentEmailFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentEmailPayload>
+        }
+        findFirst: {
+          args: Prisma.SentEmailFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentEmailPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SentEmailFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentEmailPayload>
+        }
+        findMany: {
+          args: Prisma.SentEmailFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentEmailPayload>[]
+        }
+        create: {
+          args: Prisma.SentEmailCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentEmailPayload>
+        }
+        createMany: {
+          args: Prisma.SentEmailCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SentEmailCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentEmailPayload>[]
+        }
+        delete: {
+          args: Prisma.SentEmailDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentEmailPayload>
+        }
+        update: {
+          args: Prisma.SentEmailUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentEmailPayload>
+        }
+        deleteMany: {
+          args: Prisma.SentEmailDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SentEmailUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SentEmailUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentEmailPayload>[]
+        }
+        upsert: {
+          args: Prisma.SentEmailUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentEmailPayload>
+        }
+        aggregate: {
+          args: Prisma.SentEmailAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSentEmail>
+        }
+        groupBy: {
+          args: Prisma.SentEmailGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SentEmailGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SentEmailCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SentEmailCountAggregateOutputType> | number
+        }
+      }
+    }
     ActivityEvent: {
       payload: Prisma.$ActivityEventPayload<ExtArgs>
       fields: Prisma.ActivityEventFieldRefs
@@ -2320,6 +2395,14 @@ export const RecommendCacheScalarFieldEnum = {
 } as const
 
 export type RecommendCacheScalarFieldEnum = (typeof RecommendCacheScalarFieldEnum)[keyof typeof RecommendCacheScalarFieldEnum]
+
+
+export const SentEmailScalarFieldEnum = {
+  idempotencyKey: 'idempotencyKey',
+  sentAt: 'sentAt'
+} as const
+
+export type SentEmailScalarFieldEnum = (typeof SentEmailScalarFieldEnum)[keyof typeof SentEmailScalarFieldEnum]
 
 
 export const ActivityEventScalarFieldEnum = {
@@ -2780,6 +2863,7 @@ export type GlobalOmitConfig = {
   categoryTranslation?: Prisma.CategoryTranslationOmit
   aiSearchLog?: Prisma.AiSearchLogOmit
   recommendCache?: Prisma.RecommendCacheOmit
+  sentEmail?: Prisma.SentEmailOmit
   activityEvent?: Prisma.ActivityEventOmit
 }
 

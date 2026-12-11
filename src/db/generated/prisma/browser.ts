@@ -118,6 +118,11 @@ export type AiSearchLog = Prisma.AiSearchLogModel
  */
 export type RecommendCache = Prisma.RecommendCacheModel
 /**
+ * Model SentEmail
+ * 
+ */
+export type SentEmail = Prisma.SentEmailModel
+/**
  * Model ActivityEvent
  * 
  */

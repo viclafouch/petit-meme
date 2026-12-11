@@ -1,6 +1,13 @@
 import { createElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { HTTP_STATUS } from '~/constants/http'
+import { prismaClient } from '~/db/client.server'
 import { captureWithFeature } from '~/lib/sentry'
+import {
+  type ForgetfulResend,
+  stubForgetfulResend,
+  stubSentEmailTable
+} from '~/server/platforms/__tests__/resend.fakes'
 import {
   sendEmail,
   sendEmailInBackground
@@ -13,22 +20,43 @@ vi.mock(import('~/lib/sentry'), async (importOriginal) => {
   }
 })
 
-const fetchMock = vi.fn<typeof fetch>(async () => {
-  return Response.json({ id: 'email-id' })
-})
+const resend: ForgetfulResend = {
+  deliveredEmails: [],
+  respondLikeResend: vi.fn<typeof fetch>()
+}
 
-const getSentIdempotencyKey = () => {
-  const [, init] = fetchMock.mock.lastCall ?? []
+const answerOnceWithResendError = (name: string, status: number) => {
+  resend.respondLikeResend.mockResolvedValueOnce(
+    Response.json(
+      { name, message: 'Fake Resend error', statusCode: status },
+      { status }
+    )
+  )
+}
 
-  return new Headers(init?.headers).get('Idempotency-Key')
+const sendWelcomeEmail = () => {
+  return sendEmail({
+    to: 'alan@example.com',
+    subject: 'Welcome',
+    react: createElement('div'),
+    idempotencyKey: 'welcome/user-id'
+  })
+}
+
+const sendPasswordChangedEmail = () => {
+  return sendEmail({
+    to: 'alan@example.com',
+    subject: 'Password changed',
+    react: createElement('div')
+  })
 }
 
 describe('resend', () => {
   beforeEach(() => {
-    vi.stubEnv('RESEND_API_KEY', 're_test')
-    vi.stubGlobal('fetch', fetchMock)
-    fetchMock.mockClear()
+    vi.restoreAllMocks()
     vi.mocked(captureWithFeature).mockClear()
+    stubSentEmailTable()
+    Object.assign(resend, stubForgetfulResend())
   })
 
   afterEach(() => {
@@ -38,48 +66,86 @@ describe('resend', () => {
 
   describe('sendEmail', () => {
     it('should send the idempotency key to Resend', async () => {
-      await sendEmail({
-        to: 'alan@example.com',
-        subject: 'Payment failed',
-        react: createElement('div'),
-        idempotencyKey: 'payment-failed/evt_123'
-      })
+      await sendWelcomeEmail()
 
-      expect(getSentIdempotencyKey()).toBe('payment-failed/evt_123')
+      expect(resend.deliveredEmails).toMatchObject([
+        { idempotencyKey: 'welcome/user-id' }
+      ])
     })
 
     it('should send no idempotency key when the caller gives none', async () => {
-      await sendEmail({
-        to: 'alan@example.com',
-        subject: 'Password changed',
-        react: createElement('div')
-      })
+      await sendPasswordChangedEmail()
 
-      expect(fetchMock).toHaveBeenCalledTimes(1)
-      expect(getSentIdempotencyKey()).toBeNull()
+      expect(resend.deliveredEmails).toMatchObject([{ idempotencyKey: null }])
     })
 
     it.each(['invalid_idempotent_request', 'concurrent_idempotent_requests'])(
       'should count a %s answer as an email already sent',
       async (name) => {
-        fetchMock.mockResolvedValueOnce(
-          Response.json(
-            { name, message: 'Duplicate', statusCode: 409 },
-            { status: 409 }
-          )
-        )
+        answerOnceWithResendError(name, HTTP_STATUS.CONFLICT)
 
-        const isSent = await sendEmail({
-          to: 'alan@example.com',
-          subject: 'Payment failed',
-          react: createElement('div'),
-          idempotencyKey: 'payment-failed/evt_123'
-        })
+        const isSent = await sendWelcomeEmail()
 
         expect(isSent).toBe(true)
         expect(captureWithFeature).not.toHaveBeenCalled()
       }
     )
+  })
+
+  describe('sending the same email twice', () => {
+    it('should send it once, even after Resend forgot the idempotency key', async () => {
+      const isSentFirst = await sendWelcomeEmail()
+      const isSentAgain = await sendWelcomeEmail()
+
+      expect(isSentFirst).toBe(true)
+      expect(isSentAgain).toBe(true)
+      expect(resend.deliveredEmails).toHaveLength(1)
+    })
+
+    it('should send it again when the first send failed', async () => {
+      answerOnceWithResendError(
+        'application_error',
+        HTTP_STATUS.INTERNAL_SERVER_ERROR
+      )
+
+      const isSentFirst = await sendWelcomeEmail()
+      const isSentAgain = await sendWelcomeEmail()
+
+      expect(isSentFirst).toBe(false)
+      expect(isSentAgain).toBe(true)
+      expect(resend.deliveredEmails).toHaveLength(1)
+    })
+
+    it('should leave the key free when Resend answers that another send is still running', async () => {
+      answerOnceWithResendError(
+        'concurrent_idempotent_requests',
+        HTTP_STATUS.CONFLICT
+      )
+
+      await sendWelcomeEmail()
+      await sendWelcomeEmail()
+
+      expect(resend.deliveredEmails).toHaveLength(1)
+      expect(resend.respondLikeResend).toHaveBeenCalledTimes(2)
+    })
+
+    it('should still send the email when the database cannot say whether it went out', async () => {
+      vi.spyOn(prismaClient.sentEmail, 'findUnique').mockRejectedValue(
+        new Error('Database unreachable')
+      )
+
+      const isSent = await sendWelcomeEmail()
+
+      expect(isSent).toBe(true)
+      expect(resend.deliveredEmails).toHaveLength(1)
+    })
+
+    it('should send an email without an idempotency key every time', async () => {
+      await sendPasswordChangedEmail()
+      await sendPasswordChangedEmail()
+
+      expect(resend.deliveredEmails).toHaveLength(2)
+    })
   })
 
   describe('sendEmailInBackground', () => {
@@ -89,11 +155,13 @@ describe('resend', () => {
         subject: 'Subscription confirmed',
         react: createElement('div'),
         logMessage: 'Sending subscription confirmed email to',
-        idempotencyKey: 'subscription-confirmed/evt_456'
+        idempotencyKey: 'subscription-confirmed/sub_test'
       })
 
       await vi.waitFor(() => {
-        expect(getSentIdempotencyKey()).toBe('subscription-confirmed/evt_456')
+        expect(resend.deliveredEmails).toMatchObject([
+          { idempotencyKey: 'subscription-confirmed/sub_test' }
+        ])
       })
     })
   })

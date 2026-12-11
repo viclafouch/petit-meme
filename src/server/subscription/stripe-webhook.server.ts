@@ -47,7 +47,6 @@ type PaymentReceivedEvent = {
 }
 
 type NotifySubscriptionConfirmedParams = {
-  eventId: string
   userId: string
   planName: string
   billingInterval: string | null | undefined
@@ -143,7 +142,6 @@ export const notifyPaymentFailed = async (event: PaymentFailedEvent) => {
 }
 
 export const notifySubscriptionConfirmed = async ({
-  eventId,
   userId,
   planName,
   billingInterval,
@@ -160,6 +158,7 @@ export const notifySubscriptionConfirmed = async ({
   recordActivityEvent({
     type: ActivityEventType.SUBSCRIPTION,
     actor: { id: userId },
+    dedupKey: `subscription/${stripeSubscription.id}`,
     metadata: {
       plan: planName,
       billingInterval
@@ -182,7 +181,7 @@ export const notifySubscriptionConfirmed = async ({
       locale
     }),
     logMessage: 'Sending subscription confirmed email to',
-    idempotencyKey: `subscription-confirmed/${eventId}`
+    idempotencyKey: `subscription-confirmed/${stripeSubscription.id}`
   })
 }
 

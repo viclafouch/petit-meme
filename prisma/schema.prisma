@@ -426,6 +426,14 @@ model RecommendCache {
   @@map("recommend_cache")
 }
 
+model SentEmail {
+  idempotencyKey String   @id @map("idempotency_key")
+  sentAt         DateTime @default(now()) @map("sent_at")
+
+  @@index([sentAt])
+  @@map("sent_email")
+}
+
 enum ActivityEventType {
   VIEW
   DOWNLOAD

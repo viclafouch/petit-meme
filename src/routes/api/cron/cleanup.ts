@@ -20,6 +20,7 @@ const VERIFICATION_GRACE_PERIOD_MS = DAY
 const VIEW_RETENTION_DAYS = 90
 const ANALYTICS_RETENTION_DAYS = 365
 const AUDIT_LOG_RETENTION_YEARS = 2
+const SENT_EMAIL_RETENTION_DAYS = 35
 const MASKED_ID_LENGTH = 8
 
 type PrunedViewsRow = {
@@ -109,6 +110,19 @@ const runRetentionCleanup = async () => {
   log.info(
     { count: deletedAiSearchLogs.count },
     'Deleted old AI search logs (365d)'
+  )
+
+  const sentEmailCutoff = new Date(
+    now.getTime() - SENT_EMAIL_RETENTION_DAYS * DAY
+  )
+
+  const deletedSentEmails = await prismaClient.sentEmail.deleteMany({
+    where: { sentAt: { lt: sentEmailCutoff } }
+  })
+
+  log.info(
+    { count: deletedSentEmails.count },
+    'Deleted old sent email keys (35d)'
   )
 
   const auditLogCutoff = new Date(
@@ -208,6 +222,7 @@ const runRetentionCleanup = async () => {
     deletedActions: deletedActions.count,
     deletedAuditLogs: deletedAuditLogs.count,
     deletedAiSearchLogs: deletedAiSearchLogs.count,
+    deletedSentEmails: deletedSentEmails.count,
     deletedActivityEvents: deletedActivityEvents.count,
     anonymizedActivityEvents: anonymizedActivityEvents.count,
     anonymizedCount

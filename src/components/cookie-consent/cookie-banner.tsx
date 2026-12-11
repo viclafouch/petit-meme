@@ -9,6 +9,7 @@ import { DialogContent } from '~/components/ui/dialog'
 import { CONSENT_BANNER_DELAY_MS } from '~/constants/cookie'
 import { useIsMobile } from '~/hooks/use-is-mobile'
 import { useTimeout } from '~/hooks/use-timeout'
+import { trackOpenOverlay } from '~/lib/overlay-open'
 import { m } from '~/paraglide/messages'
 import { useCookieConsentStore } from '~/stores/cookie-consent.store'
 import { useDialogStore } from '~/stores/dialog.store'
@@ -102,6 +103,7 @@ export const CookieBanner = () => {
               transition: { duration: 0.3 }
             }}
             exit={{ opacity: 0, transition: { duration: 0.2 } }}
+            ref={trackOpenOverlay}
             data-slot="dialog-overlay"
             className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
             aria-hidden="true"

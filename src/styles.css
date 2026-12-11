@@ -12,7 +12,7 @@
 
 @custom-variant intro-seen (&:where([data-intro-seen] *));
 
-@custom-variant overlay-open (:root:has([data-slot$='-overlay']) &);
+@custom-variant overlay-open (&:where([data-overlay-open] *));
 
 @font-face {
   font-family: 'Bricolage Grotesque';

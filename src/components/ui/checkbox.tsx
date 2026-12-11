@@ -11,7 +11,7 @@ const Checkbox = ({ className, ...props }: CheckboxProps) => {
       data-slot="checkbox"
       className={cn(
         FIELD_FOCUS_INVALID_CLASS,
-        'peer relative flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input shadow-xs transition-shadow outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:aria-checked:border-primary dark:bg-input/30 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary dark:data-checked:bg-primary',
+        'peer relative flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input shadow-xs transition-shadow outline-none in-[[data-slot=field]:has(:disabled)]:opacity-50 in-[[data-slot=field-label]:has(:focus-visible)]:ring-0 in-[[data-slot=field-label]:has(:focus-visible)]:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:aria-checked:border-primary dark:bg-input/30 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground in-[[data-slot=field-label]:has(:focus-visible)]:data-checked:border-primary dark:data-checked:bg-primary',
         className
       )}
       {...props}

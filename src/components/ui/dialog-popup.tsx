@@ -1,6 +1,7 @@
 import { XIcon } from 'lucide-react'
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import { Button } from '~/components/ui/button'
+import { trackOpenOverlay } from '~/lib/overlay-open'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 import { MODAL_OVERLAY_CLASS, MODAL_SURFACE_CLASS } from './popup-classes'
@@ -11,6 +12,7 @@ const DialogOverlay = ({ className, ...props }: DialogOverlayProps) => {
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
+      ref={trackOpenOverlay}
       className={cn(MODAL_OVERLAY_CLASS, className)}
       {...props}
     />

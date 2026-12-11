@@ -1,5 +1,6 @@
 import type React from 'react'
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
+import { trackOpenOverlay } from '~/lib/overlay-open'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 
@@ -9,6 +10,7 @@ const DrawerOverlay = ({ className, ...props }: DrawerOverlayProps) => {
   return (
     <DrawerPrimitive.Backdrop
       data-slot="drawer-overlay"
+      ref={trackOpenOverlay}
       className={cn(
         'fixed inset-0 z-50 min-h-dvh bg-black/40 opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-450 ease-[cubic-bezier(0.32,0.72,0,1)] select-none data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)] data-snap-points:[--drawer-overlay-min-opacity:0.5] data-starting-style:opacity-0 data-swiping:duration-0 supports-[-webkit-touch-callout:none]:absolute',
         className

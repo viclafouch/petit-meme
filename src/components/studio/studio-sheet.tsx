@@ -11,6 +11,7 @@ import { useStudio } from '~/components/studio/use-studio'
 import { LOGO_PATH, SITE_NAME } from '~/constants/branding'
 import { CAPTION_FONT_FILES, type StudioMeme } from '~/constants/studio'
 import { useAnimationsFinished } from '~/hooks/use-animations-finished'
+import { trackOpenOverlay } from '~/lib/overlay-open'
 import { m } from '~/paraglide/messages'
 
 const preloadCaptionFonts = () => {
@@ -95,6 +96,10 @@ export const StudioSheet = ({ meme, onClose }: StudioSheetProps) => {
   const hasEntered = useAnimationsFinished(sheet)
   useSheetDrag({ sheet, scrim, onDismiss: onClose })
 
+  React.useEffect(() => {
+    return trackOpenOverlay(scrim)
+  }, [scrim])
+
   return (
     <dialog
       ref={setDialog}
@@ -107,7 +112,6 @@ export const StudioSheet = ({ meme, onClose }: StudioSheetProps) => {
       <div
         ref={setScrim}
         aria-hidden="true"
-        data-slot="studio-overlay"
         className="studio-scrim"
         onClick={onClose}
       />

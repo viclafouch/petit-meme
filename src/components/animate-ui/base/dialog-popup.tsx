@@ -2,6 +2,7 @@ import { X } from 'lucide-react'
 import type { Transition } from 'motion/react'
 import * as motion from 'motion/react-m'
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
+import { trackOpenOverlay } from '~/lib/overlay-open'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 
@@ -33,6 +34,7 @@ export const DialogPopup = ({
     <>
       <DialogPrimitive.Backdrop
         data-slot="dialog-overlay"
+        ref={trackOpenOverlay}
         className="fixed inset-0 z-50 bg-black/80"
         render={
           <motion.div

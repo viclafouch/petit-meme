@@ -33,7 +33,7 @@ import {
 import { getAvatarSlotIdForEmail, resolveAvatarPath } from '~/helpers/avatar'
 import { formatDate } from '~/helpers/date'
 import { boundProviderName } from '~/helpers/user-name'
-import { authLogger, stripeLogger } from '~/lib/logger'
+import { authLogger } from '~/lib/logger'
 import { buildUrl } from '~/lib/seo/url'
 import { getLocale } from '~/paraglide/runtime'
 import { recordActivityEvent } from '~/server/activity/activity.server'
@@ -49,17 +49,13 @@ import {
   sendEmailInBackground
 } from '~/server/platforms/resend.server'
 import { getStripeClient } from '~/server/platforms/stripe.server'
+import { expireOpenCheckoutSessions } from '~/server/subscription/stripe-checkout.server'
 import {
   buildStripeCustomerCreateParams,
   giveUserLocaleToCheckoutStripeCustomer,
   giveUserLocaleToSignUpStripeCustomer
 } from '~/server/subscription/stripe-customer.server'
-import {
-  notifyPaymentFailed,
-  notifyPaymentReceived,
-  notifySubscriptionConfirmed,
-  notifySubscriptionEnded
-} from '~/server/subscription/stripe-webhook.server'
+import { notifyStripeEvent } from '~/server/subscription/stripe-webhook.server'
 import { cleanupUserData } from '~/server/user/user.server'
 
 const PASSWORD_CHANGED_DATE_OPTIONS: Intl.DateTimeFormatOptions = {
@@ -317,47 +313,29 @@ const getAuthConfig = createServerOnlyFn(() => {
               annualDiscountPriceId: serverEnv.STRIPE_ANNUAL_PRICE_ID
             }
           ],
+          getCheckoutSessionParams: async ({ subscription }) => {
+            if (subscription.stripeCustomerId) {
+              await expireOpenCheckoutSessions({
+                stripeClient: getStripeClient(),
+                customerId: subscription.stripeCustomerId
+              })
+            }
+
+            return {}
+          },
           onSubscriptionComplete: async (
-            { subscription, stripeSubscription, plan },
+            { subscription, stripeSubscription },
             endpointContext
           ) => {
-            await notifySubscriptionConfirmed({
-              userId: subscription.referenceId,
-              planName: plan.name,
-              billingInterval: subscription.billingInterval,
-              stripeSubscription
-            })
             await giveUserLocaleToCheckoutStripeCustomer({
               stripeClient: getStripeClient(),
               endpointContext,
               userId: subscription.referenceId,
               stripeSubscription
             })
-          },
-          onSubscriptionDeleted: async ({
-            subscription,
-            stripeSubscription
-          }) => {
-            await notifySubscriptionEnded({
-              userId: subscription.referenceId,
-              stripeSubscription
-            })
           }
         },
-        onEvent: async (event) => {
-          stripeLogger.debug(
-            { eventType: event.type, eventId: event.id },
-            'Stripe event received'
-          )
-
-          if (event.type === 'invoice.payment_failed') {
-            await notifyPaymentFailed(event)
-          }
-
-          if (event.type === 'invoice.paid') {
-            await notifyPaymentReceived(event)
-          }
-        }
+        onEvent: notifyStripeEvent
       }),
       tanstackStartCookies()
     ]

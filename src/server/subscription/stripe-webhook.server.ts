@@ -17,6 +17,7 @@ import {
   countRenewalsUntil,
   getPaymentKind,
   getSubscriptionPriceCents,
+  matchHasBeenPaid,
   matchIsYearlyInterval
 } from '~/helpers/subscription'
 import { buildSubscriptionHistory } from '~/helpers/subscription-history'
@@ -27,10 +28,10 @@ import { recordActivityEvent } from '~/server/activity/activity.server'
 import { sendEmailInBackground } from '~/server/platforms/resend.server'
 import {
   fetchCustomerBilling,
+  getExpandableId,
   getStripeClient,
   type StripePaidInvoice,
-  toBillingInvoice,
-  toBillingSubscription
+  toBillingInvoice
 } from '~/server/platforms/stripe.server'
 
 type PaymentFailedEvent = {
@@ -46,16 +47,31 @@ type PaymentReceivedEvent = {
   }
 }
 
-type NotifySubscriptionConfirmedParams = {
-  userId: string
-  planName: string
-  billingInterval: string | null | undefined
-  stripeSubscription: Stripe.Subscription
+type CheckoutCompletedEvent = {
+  data: {
+    object: Pick<
+      Stripe.Checkout.Session,
+      'id' | 'mode' | 'subscription' | 'payment_status'
+    >
+  }
 }
 
-type NotifySubscriptionEndedParams = {
-  userId: string
-  stripeSubscription: Pick<Stripe.Subscription, 'id' | 'cancellation_details'>
+type SubscriptionDeletedEvent = {
+  data: {
+    object: Pick<Stripe.Subscription, 'id' | 'cancellation_details'>
+  }
+}
+
+const findSubscriptionRow = (stripeSubscriptionId: string) => {
+  return prismaClient.subscription.findFirst({
+    where: { stripeSubscriptionId },
+    select: {
+      referenceId: true,
+      plan: true,
+      billingInterval: true,
+      status: true
+    }
+  })
 }
 
 const findEmailRecipient = (userId: string) => {
@@ -141,13 +157,31 @@ export const notifyPaymentFailed = async (event: PaymentFailedEvent) => {
   })
 }
 
-export const notifySubscriptionConfirmed = async ({
-  userId,
-  planName,
-  billingInterval,
-  stripeSubscription
-}: NotifySubscriptionConfirmedParams) => {
-  stripeLogger.info({ userId, plan: planName }, 'Subscription completed')
+export const notifySubscriptionConfirmed = async (
+  event: CheckoutCompletedEvent
+) => {
+  const checkoutSession = event.data.object
+
+  if (
+    checkoutSession.mode !== 'subscription' ||
+    !checkoutSession.subscription ||
+    checkoutSession.payment_status === 'unpaid'
+  ) {
+    return
+  }
+
+  const stripeSubscriptionId = getExpandableId(checkoutSession.subscription)
+  const subscription = await findSubscriptionRow(stripeSubscriptionId)
+
+  if (!subscription || !matchHasBeenPaid(subscription)) {
+    throw new Error(
+      `Checkout ${checkoutSession.id} is paid, but the database has not recorded its subscription as paid yet`
+    )
+  }
+
+  const { referenceId: userId, plan, billingInterval } = subscription
+
+  stripeLogger.info({ userId, plan }, 'Subscription completed')
 
   const user = await findEmailRecipient(userId)
 
@@ -158,14 +192,10 @@ export const notifySubscriptionConfirmed = async ({
   recordActivityEvent({
     type: ActivityEventType.SUBSCRIPTION,
     actor: { id: userId },
-    dedupKey: `subscription/${stripeSubscription.id}`,
-    metadata: {
-      plan: planName,
-      billingInterval
-    }
+    dedupKey: `subscription/${stripeSubscriptionId}`,
+    metadata: { plan, billingInterval }
   })
 
-  const { interval } = toBillingSubscription(stripeSubscription)
   const { locale } = user
 
   sendEmailInBackground({
@@ -174,24 +204,38 @@ export const notifySubscriptionConfirmed = async ({
     react: SubscriptionConfirmedEmail({
       username: user.name,
       planTitle: 'Premium',
-      amount: formatCentsToEuros(getSubscriptionPriceCents(interval), {
+      amount: formatCentsToEuros(getSubscriptionPriceCents(billingInterval), {
         locale
       }),
-      isAnnual: matchIsYearlyInterval(interval),
+      isAnnual: matchIsYearlyInterval(billingInterval),
       locale
     }),
     logMessage: 'Sending subscription confirmed email to',
-    idempotencyKey: `subscription-confirmed/${stripeSubscription.id}`
+    idempotencyKey: `subscription-confirmed/${stripeSubscriptionId}`
   })
 }
 
-export const notifySubscriptionEnded = async ({
-  userId,
-  stripeSubscription
-}: NotifySubscriptionEndedParams) => {
+export const notifySubscriptionEnded = async (
+  event: SubscriptionDeletedEvent
+) => {
+  const stripeSubscription = event.data.object
+  const subscription = await findSubscriptionRow(stripeSubscription.id)
+
+  if (!subscription) {
+    return
+  }
+
+  if (subscription.status !== 'canceled') {
+    throw new Error(
+      `Subscription ${stripeSubscription.id} is deleted in Stripe, but still ${subscription.status} in the database`
+    )
+  }
+
   if (stripeSubscription.cancellation_details?.reason !== 'payment_failed') {
     return
   }
+
+  const userId = subscription.referenceId
 
   stripeLogger.info(
     { userId, subscriptionId: stripeSubscription.id },
@@ -277,4 +321,41 @@ export const notifyPaymentReceived = async (event: PaymentReceivedEvent) => {
     logMessage: 'Sending payment received email to',
     idempotencyKey: `payment-received/${invoice.id}`
   })
+}
+
+const dispatchStripeEvent = async (event: Stripe.Event) => {
+  if (event.type === 'checkout.session.completed') {
+    await notifySubscriptionConfirmed(event)
+  }
+
+  if (event.type === 'customer.subscription.deleted') {
+    await notifySubscriptionEnded(event)
+  }
+
+  if (event.type === 'invoice.payment_failed') {
+    await notifyPaymentFailed(event)
+  }
+
+  if (event.type === 'invoice.paid') {
+    await notifyPaymentReceived(event)
+  }
+}
+
+export const notifyStripeEvent = async (event: Stripe.Event) => {
+  stripeLogger.debug(
+    { eventType: event.type, eventId: event.id },
+    'Stripe event received'
+  )
+
+  try {
+    await dispatchStripeEvent(event)
+  } catch (error) {
+    stripeLogger.error(
+      { error, eventType: event.type, eventId: event.id },
+      'Stripe event failed, Stripe retries it'
+    )
+    captureWithFeature(error, 'stripe-webhook')
+
+    throw error
+  }
 }

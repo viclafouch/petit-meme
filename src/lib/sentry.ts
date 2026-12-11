@@ -21,6 +21,7 @@ export type SentryFeature =
   | 'stripe-payment'
   | 'stripe-billing-portal'
   | 'stripe-customer-locale'
+  | 'stripe-webhook'
   | 'bunny-webhook'
   | 'bunny-cleanup'
   | 'resend-email'

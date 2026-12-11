@@ -2,7 +2,7 @@ import type { Stripe } from 'stripe'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resolveLikePrisma } from '~/db/__tests__/prisma.fakes'
 import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
+import type { Prisma, Subscription } from '~/db/generated/prisma/client'
 import { formatPaymentAmount } from '~/helpers/payment-received'
 import type { Locale } from '~/paraglide/runtime'
 import {
@@ -58,34 +58,6 @@ const { stripeClient } = createFakeStripeClient({
       id: 'bps_test',
       object: 'billing_portal.session',
       url: 'https://billing.stripe.com/p/session/test'
-    },
-    'GET /v1/subscriptions/sub_test': {
-      id: 'sub_test',
-      object: 'subscription',
-      customer: 'cus_test',
-      status: 'active',
-      start_date: 1_790_000_000,
-      cancel_at_period_end: false,
-      cancel_at: null,
-      canceled_at: null,
-      ended_at: null,
-      items: {
-        object: 'list',
-        data: [
-          {
-            id: 'si_test',
-            object: 'subscription_item',
-            quantity: 1,
-            current_period_end: 1_792_592_000,
-            price: {
-              id: 'price_monthly',
-              object: 'price',
-              unit_amount: MONTHLY_PRICE_CENTS,
-              recurring: { interval: 'month' }
-            }
-          }
-        ]
-      }
     }
   }
 })
@@ -161,6 +133,32 @@ const stubCustomerBilling = (invoices: StripePaidInvoice[]) => {
   })
 }
 
+const PREMIUM_SUBSCRIPTION_ROW = {
+  id: 'subscription-row',
+  plan: 'premium',
+  referenceId: FRENCH_USER.id,
+  stripeCustomerId: 'cus_test',
+  stripeSubscriptionId: 'sub_test',
+  status: 'active',
+  periodStart: new Date('2026-08-06T00:00:00.000Z'),
+  periodEnd: new Date('2026-09-06T00:00:00.000Z'),
+  cancelAtPeriodEnd: false,
+  cancelAt: null,
+  canceledAt: null,
+  seats: 1,
+  billingInterval: 'month',
+  trialStart: null,
+  trialEnd: null,
+  endedAt: null,
+  stripeScheduleId: null
+} as const satisfies Subscription
+
+const stubSubscriptionRow = (status: string | null) => {
+  vi.spyOn(prismaClient.subscription, 'findFirst').mockResolvedValue(
+    status === null ? null : { ...PREMIUM_SUBSCRIPTION_ROW, status }
+  )
+}
+
 const startFromScratch = () => {
   vi.restoreAllMocks()
   backgroundWork.length = 0
@@ -168,6 +166,7 @@ const startFromScratch = () => {
   vi.mocked(getStripeClient).mockReturnValue(stripeClient)
   stubUser('fr')
   stubCustomerBilling([])
+  stubSubscriptionRow('active')
   stubSentEmailTable()
   sideEffects.deliveredEmails = stubForgetfulResend().deliveredEmails
   sideEffects.activityRows = stubActivityEventTable().activityRows
@@ -216,16 +215,35 @@ const buildPaymentFailedEvent = ({
   }
 }
 
-const buildEndedSubscription = (
+const buildSubscriptionDeletedEvent = (
   reason: Stripe.Subscription.CancellationDetails.Reason | null
 ) => {
   return {
-    id: 'sub_test',
-    cancellation_details: {
-      comment: null,
-      feedback: null,
-      feedback_option: null,
-      reason
+    data: {
+      object: {
+        id: 'sub_test',
+        cancellation_details: {
+          comment: null,
+          feedback: null,
+          feedback_option: null,
+          reason
+        }
+      }
+    }
+  }
+}
+
+const buildCheckoutCompletedEvent = (
+  paymentStatus: Stripe.Checkout.Session.PaymentStatus
+) => {
+  return {
+    data: {
+      object: {
+        id: 'cs_test',
+        mode: 'subscription',
+        subscription: 'sub_test',
+        payment_status: paymentStatus
+      } as const
     }
   }
 }
@@ -286,12 +304,7 @@ const toPaidEvent = (invoice: StripePaidInvoice) => {
 }
 
 const confirmCheckout = async () => {
-  await notifySubscriptionConfirmed({
-    userId: FRENCH_USER.id,
-    planName: 'premium',
-    billingInterval: 'month',
-    stripeSubscription: await stripeClient.subscriptions.retrieve('sub_test')
-  })
+  await notifySubscriptionConfirmed(buildCheckoutCompletedEvent('paid'))
 }
 
 const payFirstInvoice = async () => {
@@ -310,10 +323,8 @@ const failFirstPayment = async () => {
 }
 
 const endUnpaidSubscription = async () => {
-  await notifySubscriptionEnded({
-    userId: FRENCH_USER.id,
-    stripeSubscription: buildEndedSubscription('payment_failed')
-  })
+  stubSubscriptionRow('canceled')
+  await notifySubscriptionEnded(buildSubscriptionDeletedEvent('payment_failed'))
 }
 
 describe('notifying from a Stripe webhook', () => {
@@ -393,15 +404,89 @@ describe('notifying from a Stripe webhook', () => {
     it.each(['cancellation_requested', 'payment_disputed', null] as const)(
       'should send nothing when the subscription ends for the %s reason',
       async (reason) => {
-        await notifySubscriptionEnded({
-          userId: FRENCH_USER.id,
-          stripeSubscription: buildEndedSubscription(reason)
-        })
+        stubSubscriptionRow('canceled')
+        await notifySubscriptionEnded(buildSubscriptionDeletedEvent(reason))
         await settleBackgroundWork()
 
         expect(sideEffects.deliveredEmails).toStrictEqual([])
       }
     )
+  })
+
+  describe('a subscription deleted in Stripe', () => {
+    it('should fail, so Stripe retries, while the database still reads the subscription as Premium', async () => {
+      await expect(
+        notifySubscriptionEnded(buildSubscriptionDeletedEvent('payment_failed'))
+      ).rejects.toThrow('sub_test')
+      await settleBackgroundWork()
+
+      expect(sideEffects.deliveredEmails).toStrictEqual([])
+    })
+
+    it('should announce nothing when the User and their subscription are gone', async () => {
+      stubSubscriptionRow(null)
+
+      await notifySubscriptionEnded(
+        buildSubscriptionDeletedEvent('payment_failed')
+      )
+      await settleBackgroundWork()
+
+      expect(sideEffects.deliveredEmails).toStrictEqual([])
+    })
+  })
+
+  describe('a completed checkout', () => {
+    it('should confirm Premium to the User and record the subscription once', async () => {
+      await confirmCheckout()
+      await settleBackgroundWork()
+
+      expect(sideEffects).toStrictEqual({
+        deliveredEmails: [
+          {
+            to: 'alan@example.test',
+            subject: 'Ton abonnement Premium Petit Meme est activé !',
+            idempotencyKey: 'subscription-confirmed/sub_test'
+          }
+        ],
+        activityRows: [
+          {
+            type: 'SUBSCRIPTION',
+            userId: FRENCH_USER.id,
+            dedupKey: 'subscription/sub_test'
+          }
+        ]
+      })
+    })
+
+    it.each(['incomplete', null])(
+      'should fail, so Stripe retries, while the database reads the paid subscription as %s',
+      async (status) => {
+        stubSubscriptionRow(status)
+
+        await expect(confirmCheckout()).rejects.toThrow('cs_test')
+        await settleBackgroundWork()
+
+        expect(sideEffects.deliveredEmails).toStrictEqual([])
+      }
+    )
+
+    it('should leave a replayed checkout alone once its subscription ended', async () => {
+      stubSubscriptionRow('canceled')
+
+      await expect(confirmCheckout()).resolves.toBeUndefined()
+    })
+
+    it('should confirm nothing while the payment of the checkout is still pending', async () => {
+      stubSubscriptionRow('incomplete')
+
+      await notifySubscriptionConfirmed(buildCheckoutCompletedEvent('unpaid'))
+      await settleBackgroundWork()
+
+      expect(sideEffects).toStrictEqual({
+        deliveredEmails: [],
+        activityRows: []
+      })
+    })
   })
 
   describe('a paid invoice', () => {

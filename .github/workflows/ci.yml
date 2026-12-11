@@ -15,7 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # The full history gives fallow audit the merge base of the pull request.
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: pnpm/setup@v3
         with:
           runtime: node@24
@@ -26,6 +29,8 @@ jobs:
           key: turbo-lint-${{ runner.os }}-${{ github.sha }}
           restore-keys: turbo-lint-${{ runner.os }}-
       - run: pnpm turbo run lint fallow
+      - if: github.event_name == 'pull_request'
+        run: pnpm exec fallow audit --base origin/${{ github.base_ref }}
       - run: pnpm run format:check
       - run: pnpm run env:check
 

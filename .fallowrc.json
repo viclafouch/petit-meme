@@ -54,7 +54,12 @@
     "type-only-dependencies": "error",
     "test-only-dependencies": "error",
     "dev-dependencies-in-production": "off",
-    "require-suppression-reason": "error"
+    "require-suppression-reason": "error",
+    "weakened-tests": "error",
+    "added-suppression": "error",
+    "test-only-branch": "error",
+    "diverged-clone-sibling": "error",
+    "added-dependency": "warn"
   },
   "duplicates": {
     "minTokens": 65,

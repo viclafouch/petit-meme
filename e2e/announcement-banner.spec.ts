@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test'
-import { ANNOUNCEMENT_DAY } from '~/constants/banner'
+import { ANNOUNCEMENT_BANNER_DISMISSAL } from '~/constants/banner'
 import {
   COOKIE_ANNOUNCEMENT_DISMISSED_KEY,
   COOKIE_LOCALE_BANNER_DISMISSED_KEY
@@ -38,7 +38,7 @@ const closeBanner = ({ page, content, locale }: CloseBannerParams) => {
   }, content)
 }
 
-const announcementDay = ANNOUNCEMENT_DAY
+const announcementDay = ANNOUNCEMENT_BANNER_DISMISSAL?.dismissedValue ?? null
 
 if (announcementDay !== null) {
   test.describe('the announcement banner', () => {

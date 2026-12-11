@@ -13,6 +13,7 @@ import {
 import { test } from './fixtures'
 import { repeatUntilNavigated, repeatUntilVisible } from './hydration'
 import { getMemeCardLinks, getMemeLink } from './library'
+import { requestRedirect } from './urls'
 
 const LIBRARY_PATHNAME = '/memes/category/all'
 
@@ -129,16 +130,12 @@ test.describe('the library', () => {
     test(`an old sorting Category leads for good to the library sorted the same way (${localePrefix || '/'})`, async ({
       request
     }) => {
-      const response = await request.get(
-        `${localePrefix}/memes/category/news`,
-        { maxRedirects: 0 }
-      )
-      const location = new URL(
-        response.headers().location ?? '',
-        response.url()
+      const { status, location } = await requestRedirect(
+        request,
+        `${localePrefix}/memes/category/news`
       )
 
-      expect(response.status()).toBe(HTTP_STATUS.PERMANENT_REDIRECT)
+      expect(status).toBe(HTTP_STATUS.PERMANENT_REDIRECT)
       expect(`${location.pathname}${location.search}`).toBe(
         `${localePrefix}${LIBRARY_PATHNAME}?sort=new`
       )

@@ -47,36 +47,36 @@ export default defineConfig({
   projects: [
     {
       name: 'seed',
-      testMatch: /seed\.setup\.ts/u
+      testMatch: '**/seed.setup.ts'
     },
     {
       name: 'auth',
-      testMatch: /auth\.setup\.ts/u,
+      testMatch: '**/auth.setup.ts',
       dependencies: ['seed'],
       teardown: 'last'
     },
     {
       name: 'chromium',
-      testMatch: /.*\.spec\.ts/u,
-      testIgnore: [/.*\.mobile\.spec\.ts/u, /.*\.last\.spec\.ts/u],
+      testMatch: '**/*.spec.ts',
+      testIgnore: ['**/*.mobile.spec.ts', '**/*.last.spec.ts'],
       use: { ...devices['Desktop Chrome'], locale: 'fr-FR' },
       dependencies: ['auth']
     },
     {
       name: 'mobile-safari',
-      testMatch: /.*\.mobile\.spec\.ts/u,
+      testMatch: '**/*.mobile.spec.ts',
       use: { ...devices['iPhone 15'], locale: 'fr-FR' },
       dependencies: ['auth']
     },
     {
       name: 'mobile-chrome',
-      testMatch: /(?:meme-files|phone-journey)\.mobile\.spec\.ts/u,
+      testMatch: '**/{meme-files,phone-journey}.mobile.spec.ts',
       use: { ...devices['Pixel 7'], locale: 'fr-FR' },
       dependencies: ['auth']
     },
     {
       name: 'last',
-      testMatch: /.*\.last\.spec\.ts/u,
+      testMatch: '**/*.last.spec.ts',
       use: { ...devices['Desktop Chrome'], locale: 'fr-FR' }
     }
   ]

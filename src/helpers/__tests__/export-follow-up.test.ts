@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { DAY } from '~/constants/time'
-import {
-  PREMIUM_INVITATION_QUIET_PERIOD_MS,
-  resolveExportFollowUp
-} from '~/helpers/export-follow-up'
+import { resolveExportFollowUp } from '~/helpers/export-follow-up'
 
 const NOW = new Date('2026-11-14T12:00:00.000Z').getTime()
+const PREMIUM_QUIET_DAYS = 3
 
 const FREE_PERSON_AFTER_AN_EXPORT = {
   isPremium: false,
@@ -63,7 +61,7 @@ describe('resolveExportFollowUp', () => {
       resolveExportFollowUp({
         ...FREE_PERSON_AFTER_AN_EXPORT,
         wasInstallOffered: true,
-        premiumSnoozedAt: NOW - PREMIUM_INVITATION_QUIET_PERIOD_MS
+        premiumSnoozedAt: NOW - PREMIUM_QUIET_DAYS * DAY
       })
     ).toBe('premium')
   })

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { type APIRequestContext, expect, test } from '@playwright/test'
 import { HTTP_STATUS } from '~/constants/http'
 import { getStripeClient } from '~/server/platforms/stripe.server'
 import {
@@ -41,18 +41,24 @@ const readLocations = (body: string) => {
   })
 }
 
+const requestXml = async (request: APIRequestContext, pathname: string) => {
+  const response = await request.get(pathname)
+
+  expect(response.status()).toBe(HTTP_STATUS.OK)
+  expect(response.headers()['content-type']).toContain('xml')
+
+  const body = await response.text()
+
+  expect(body.startsWith(XML_DECLARATION)).toBe(true)
+
+  return body
+}
+
 test.describe('the HTTP contracts', () => {
   test('the sitemap index points at its three children', async ({
     request
   }) => {
-    const response = await request.get('/sitemap.xml')
-
-    expect(response.status()).toBe(HTTP_STATUS.OK)
-    expect(response.headers()['content-type']).toContain('xml')
-
-    const body = await response.text()
-
-    expect(body.startsWith(XML_DECLARATION)).toBe(true)
+    const body = await requestXml(request, '/sitemap.xml')
     expect(readLocations(body)).toStrictEqual(
       CHILD_SITEMAPS.map((pathname) => {
         return `${E2E_BASE_URL}${pathname}`
@@ -62,14 +68,7 @@ test.describe('the HTTP contracts', () => {
 
   for (const pathname of CHILD_SITEMAPS) {
     test(`${pathname} is XML`, async ({ request }) => {
-      const response = await request.get(pathname)
-
-      expect(response.status()).toBe(HTTP_STATUS.OK)
-      expect(response.headers()['content-type']).toContain('xml')
-
-      const body = await response.text()
-
-      expect(body.startsWith(XML_DECLARATION)).toBe(true)
+      const body = await requestXml(request, pathname)
       expect(body).toContain('</urlset>')
     })
 

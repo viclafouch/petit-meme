@@ -19,7 +19,7 @@ import {
   unbanUser
 } from '~/server/admin/user/user.functions'
 
-export type UserActionDialog =
+type UserActionDialog =
   | 'ban'
   | 'unban'
   | 'delete'

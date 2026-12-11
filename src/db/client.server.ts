@@ -6,7 +6,7 @@ import { MEME_FILL_OMIT } from '~/constants/meme-fill'
 import { serverEnv } from '~/env/server.server'
 import { PrismaClient } from './generated/prisma/client'
 
-export const DATABASE_POOL_MAX_CONNECTIONS = 5
+const DATABASE_POOL_MAX_CONNECTIONS = 5
 
 const prismaClientSingleton = () => {
   const pool = new Pool({

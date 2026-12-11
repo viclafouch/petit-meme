@@ -2,10 +2,9 @@ import { DAY } from '~/constants/time'
 
 const PREMIUM_INVITATION_QUIET_DAYS = 3
 
-export const PREMIUM_INVITATION_QUIET_PERIOD_MS =
-  PREMIUM_INVITATION_QUIET_DAYS * DAY
+const PREMIUM_INVITATION_QUIET_PERIOD_MS = PREMIUM_INVITATION_QUIET_DAYS * DAY
 
-export type ExportFollowUp = 'install' | 'premium' | null
+type ExportFollowUp = 'install' | 'premium' | null
 
 type ResolveExportFollowUpParams = {
   isPremium: boolean

@@ -101,7 +101,7 @@ type StartupHrefs = {
   routes: Record<string, readonly string[]>
 }
 
-export const toBrotliSize = (content: Uint8Array) => {
+const toBrotliSize = (content: Uint8Array) => {
   return brotliCompressSync(content, {
     params: { [constants.BROTLI_PARAM_QUALITY]: constants.BROTLI_MAX_QUALITY }
   }).length
@@ -115,7 +115,7 @@ export const toBudgetBytes = (budgetKb: number) => {
   return budgetKb * BYTES_PER_KB
 }
 
-export const matchIsOverBudget = (bytes: number, budgetKb: number) => {
+const matchIsOverBudget = (bytes: number, budgetKb: number) => {
   return bytes > toBudgetBytes(budgetKb)
 }
 
@@ -127,7 +127,7 @@ export const matchIsLineFailing = (line: BudgetLine) => {
   return matchIsOverBudget(line.size.bytes, line.budgetKb)
 }
 
-export const toChunkName = (href: string) => {
+const toChunkName = (href: string) => {
   return (href.split('/').at(-1) ?? href).replace(CHUNK_HASH_SUFFIX, '')
 }
 
@@ -167,7 +167,7 @@ const toRoutePath = (routeId: string) => {
   return `/${segments.join('/')}`
 }
 
-export const listStartupHrefs = (routes: StartManifestRoutes): StartupHrefs => {
+const listStartupHrefs = (routes: StartManifestRoutes): StartupHrefs => {
   const rootRoute = routes[ROOT_ROUTE_ID]
 
   if (rootRoute === undefined) {
@@ -390,8 +390,8 @@ export const readBundleBudget = (path = BUDGET_FILE) => {
   return bundleBudgetSchema.parse(JSON.parse(readFileSync(path, 'utf8')))
 }
 
-const findStartManifestPath = () => {
-  const manifestPath = readdirSync(SERVER_DIRECTORY, { recursive: true })
+const findStartManifestPath = (serverDirectory: string) => {
+  const manifestPath = readdirSync(serverDirectory, { recursive: true })
     .map(String)
     .find((path) => {
       return START_MANIFEST_FILE.test(path)
@@ -399,16 +399,16 @@ const findStartManifestPath = () => {
 
   if (manifestPath === undefined) {
     throw new Error(
-      `No TanStack Start manifest in ${SERVER_DIRECTORY}: run \`pnpm run build:e2e\` first`
+      `No TanStack Start manifest in ${serverDirectory}: run \`pnpm run build:e2e\` first`
     )
   }
 
-  return resolve(SERVER_DIRECTORY, manifestPath)
+  return resolve(serverDirectory, manifestPath)
 }
 
-export const readStartupHrefs = async () => {
+export const readStartupHrefs = async (serverDirectory = SERVER_DIRECTORY) => {
   const startManifestModule: unknown = await import(
-    pathToFileURL(findStartManifestPath()).href
+    pathToFileURL(findStartManifestPath(serverDirectory)).href
   )
   const { tsrStartManifest } =
     startManifestModuleSchema.parse(startManifestModule)

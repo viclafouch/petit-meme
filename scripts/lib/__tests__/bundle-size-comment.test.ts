@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BundleBudget, BundleReport } from '../bundle-size'
-import { COMMENT_MARKER, formatComment } from '../bundle-size-comment'
+import { formatComment } from '../bundle-size-comment'
 
 const MAIN_REPORT: BundleReport = {
   shell: { bytes: 150_000, chunks: { entry: 100_000, react: 50_000 } },
@@ -30,6 +30,16 @@ const GROWN_REPORT: BundleReport = {
 
 const BASE = { report: MAIN_REPORT, label: 'abc1234', runId: '42' }
 
+const formatCommentWithUnchangedBudget = (report: BundleReport) => {
+  return formatComment({
+    report,
+    budget: BUDGET,
+    baseBudget: BUDGET,
+    base: BASE,
+    runUrl: undefined
+  })
+}
+
 const toAgentData = (comment: string) => {
   const brief = comment.slice(comment.indexOf('🤖 Agent brief'))
   const json = brief.slice(
@@ -43,13 +53,9 @@ const toAgentData = (comment: string) => {
 describe('formatComment', () => {
   it('should open with the marker the workflow finds the comment by', () => {
     expect(
-      formatComment({
-        report: MAIN_REPORT,
-        budget: BUDGET,
-        baseBudget: BUDGET,
-        base: BASE,
-        runUrl: undefined
-      }).startsWith(COMMENT_MARKER)
+      formatCommentWithUnchangedBudget(MAIN_REPORT).startsWith(
+        '<!-- bundle-size-report -->'
+      )
     ).toBe(true)
   })
 
@@ -100,13 +106,7 @@ describe('formatComment', () => {
         chunks: { entry: 85_000, react: 50_000, router: 10_000 }
       }
     }
-    const comment = formatComment({
-      report: rechunkedReport,
-      budget: BUDGET,
-      baseBudget: BUDGET,
-      base: BASE,
-      runUrl: undefined
-    })
+    const comment = formatCommentWithUnchangedBudget(rechunkedReport)
 
     expect(comment).toContain(
       '| `router` | ⚪\u00A0+10.0\u00A0kB | every route |'
@@ -131,13 +131,7 @@ describe('formatComment', () => {
         chunks: { entry: 100_000, react: 300, createServerFn: 49_700 }
       }
     }
-    const comment = formatComment({
-      report: renamedReport,
-      budget: BUDGET,
-      baseBudget: BUDGET,
-      base: BASE,
-      runUrl: undefined
-    })
+    const comment = formatCommentWithUnchangedBudget(renamedReport)
 
     expect(comment).toContain(
       '| `react` → `createServerFn` | ⚪\u00A0renamed | every route |'
@@ -248,13 +242,7 @@ describe('formatComment', () => {
   })
 
   it('should say when nothing changed, and leave the prompt out', () => {
-    const comment = formatComment({
-      report: MAIN_REPORT,
-      budget: BUDGET,
-      baseBudget: BUDGET,
-      base: BASE,
-      runUrl: undefined
-    })
+    const comment = formatCommentWithUnchangedBudget(MAIN_REPORT)
 
     expect(comment).toContain('### 📦 Startup JS · ✅ No heavier')
     expect(comment).toContain('No route changed against main.')
@@ -289,13 +277,7 @@ describe('formatComment against main', () => {
         }
       }
     }
-    const comment = formatComment({
-      report: movedReport,
-      budget: BUDGET,
-      baseBudget: BUDGET,
-      base: BASE,
-      runUrl: undefined
-    })
+    const comment = formatCommentWithUnchangedBudget(movedReport)
 
     expect(comment).toContain('### 📦 Startup JS · ✅ No heavier')
     expect(comment).toContain('No route changed against main.')
@@ -311,13 +293,7 @@ describe('formatComment against main', () => {
         '/': { bytes: 20_500, chunks: { home: 20_500 } }
       }
     }
-    const comment = formatComment({
-      report: slightlyGrownReport,
-      budget: BUDGET,
-      baseBudget: BUDGET,
-      base: BASE,
-      runUrl: undefined
-    })
+    const comment = formatCommentWithUnchangedBudget(slightlyGrownReport)
 
     expect(comment).toContain('### 📦 Startup JS · ✅ Within budget')
     expect(comment).toContain(

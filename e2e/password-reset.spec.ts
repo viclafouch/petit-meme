@@ -1,7 +1,7 @@
-import { expect } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { prismaClient } from '~/db/client.server'
 import { m } from '~/paraglide/messages'
-import { openAuthDialog } from './auth-flows'
+import { signInWithPassword } from './auth-flows'
 import { E2E_ROLES } from './constants'
 import { resolveStorageStatePath } from './env'
 import { test } from './fixtures'
@@ -22,6 +22,12 @@ const readResetToken = async () => {
   })
 
   return verification.identifier.slice(RESET_IDENTIFIER_PREFIX.length)
+}
+
+const submitNewPassword = async (page: Page) => {
+  await page.getByLabel(m.common_password(), { exact: true }).fill(NEW_PASSWORD)
+  await page.getByLabel(m.auth_confirm_password()).fill(NEW_PASSWORD)
+  await page.getByRole('button', { name: m.common_confirm() }).click()
 }
 
 test.describe('the password reset', () => {
@@ -47,11 +53,7 @@ test.describe('the password reset', () => {
           await page.goto(createNewPasswordPathname)
         }
 
-        await page
-          .getByLabel(m.common_password(), { exact: true })
-          .fill(NEW_PASSWORD)
-        await page.getByLabel(m.auth_confirm_password()).fill(NEW_PASSWORD)
-        await page.getByRole('button', { name: m.common_confirm() }).click()
+        await submitNewPassword(page)
       },
       { page, urlPattern: /auth\/reset-password/u }
     )
@@ -69,14 +71,10 @@ test.describe('the password reset', () => {
     await page.context().clearCookies({ name: /^better-auth/u })
     await page.goto('/')
 
-    const dialog = await openAuthDialog(page)
-    const loginPanel = dialog.getByRole('tabpanel')
-
-    await loginPanel
-      .getByRole('textbox', { name: m.common_email() })
-      .fill(E2E_ROLES.passwordReset.email)
-    await loginPanel.getByLabel(m.common_password()).fill(NEW_PASSWORD)
-    await loginPanel.getByRole('button', { name: m.nav_sign_in() }).click()
+    await signInWithPassword(page, {
+      email: E2E_ROLES.passwordReset.email,
+      password: NEW_PASSWORD
+    })
 
     await expect(
       page.getByRole('banner').getByText(E2E_ROLES.passwordReset.name)
@@ -87,11 +85,7 @@ test.describe('the password reset', () => {
     await page.goto('/password/create-new?token=not-a-token')
 
     await repeatUntilVisible(async () => {
-      await page
-        .getByLabel(m.common_password(), { exact: true })
-        .fill(NEW_PASSWORD)
-      await page.getByLabel(m.auth_confirm_password()).fill(NEW_PASSWORD)
-      await page.getByRole('button', { name: m.common_confirm() }).click()
+      await submitNewPassword(page)
     }, page.getByText(m.auth_error_invalid_token()))
 
     await expect(page).toHaveURL(/password\/create-new/u)

@@ -8,7 +8,7 @@ export type BannerDismissal = {
   dismissedValue: string
 }
 
-export const ANNOUNCEMENT_DAY: string | null = null
+const ANNOUNCEMENT_DAY: string | null = null
 
 export const LOCALE_BANNER_DISMISSAL = {
   cookieKey: COOKIE_LOCALE_BANNER_DISMISSED_KEY,

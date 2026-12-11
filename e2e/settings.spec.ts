@@ -4,7 +4,7 @@ import { getBillingPeriodLabel, PREMIUM_PLAN_PRICING } from '~/constants/plan'
 import { formatCentsToEuros } from '~/helpers/number'
 import { m } from '~/paraglide/messages'
 import type { Locale } from '~/paraglide/runtime'
-import { openAuthDialog } from './auth-flows'
+import { signInWithPassword } from './auth-flows'
 import { E2E_PASSWORD, E2E_ROLES, E2E_WRONG_PASSWORD } from './constants'
 import { expectDownloadIsNotEmpty } from './downloads'
 import { E2E_STRIPE_ORIGIN, resolveStorageStatePath } from './env'
@@ -229,14 +229,10 @@ test.describe('a User who changes their password', () => {
     await page.context().clearCookies({ name: /^better-auth/u })
     await page.goto('/')
 
-    const authDialog = await openAuthDialog(page)
-    const loginPanel = authDialog.getByRole('tabpanel')
-
-    await loginPanel
-      .getByRole('textbox', { name: m.common_email() })
-      .fill(E2E_ROLES.passwordUpdate.email)
-    await loginPanel.getByLabel(m.common_password()).fill(NEW_PASSWORD)
-    await loginPanel.getByRole('button', { name: m.nav_sign_in() }).click()
+    await signInWithPassword(page, {
+      email: E2E_ROLES.passwordUpdate.email,
+      password: NEW_PASSWORD
+    })
 
     await expect(
       page.getByRole('banner').getByText(E2E_ROLES.passwordUpdate.name)

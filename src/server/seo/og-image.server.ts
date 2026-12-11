@@ -126,7 +126,7 @@ const buildThumbnailSources = (thumbnail: Uint8Array) => {
   ]
 }
 
-export const renderMemeOgImage = (thumbnail: Uint8Array) => {
+const renderMemeOgImage = (thumbnail: Uint8Array) => {
   return renderOgImage({
     template: OgMemeTemplate(),
     output: PHOTO_OUTPUT,
@@ -135,10 +135,7 @@ export const renderMemeOgImage = (thumbnail: Uint8Array) => {
   })
 }
 
-export const renderThumbnail = (
-  thumbnail: Uint8Array,
-  ratio: ThumbnailRatio
-) => {
+const renderThumbnail = (thumbnail: Uint8Array, ratio: ThumbnailRatio) => {
   return renderOgImage({
     template: OgThumbnailFrame({}),
     size: THUMBNAIL_SIZES[ratio],

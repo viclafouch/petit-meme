@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 import { m } from '~/paraglide/messages'
-import { openAuthDialog } from './auth-flows'
+import { openAuthDialog, signInWithPassword } from './auth-flows'
 import { E2E_PASSWORD, E2E_ROLES, E2E_WRONG_PASSWORD } from './constants'
 import { E2E_BASE_URL } from './env'
 import { test } from './fixtures'
@@ -30,14 +30,10 @@ test.describe('the sign in', () => {
   }) => {
     await page.goto('/')
 
-    const dialog = await openAuthDialog(page)
-    const loginPanel = dialog.getByRole('tabpanel')
-
-    await loginPanel
-      .getByRole('textbox', { name: m.common_email() })
-      .fill(E2E_ROLES.free.email)
-    await loginPanel.getByLabel(m.common_password()).fill(E2E_PASSWORD)
-    await loginPanel.getByRole('button', { name: m.nav_sign_in() }).click()
+    const { dialog } = await signInWithPassword(page, {
+      email: E2E_ROLES.free.email,
+      password: E2E_PASSWORD
+    })
 
     await expect(
       page.getByRole('banner').getByText(E2E_ROLES.free.name)
@@ -50,14 +46,10 @@ test.describe('the sign in', () => {
   }) => {
     await page.goto('/')
 
-    const dialog = await openAuthDialog(page)
-    const loginPanel = dialog.getByRole('tabpanel')
-
-    await loginPanel
-      .getByRole('textbox', { name: m.common_email() })
-      .fill(E2E_ROLES.free.email)
-    await loginPanel.getByLabel(m.common_password()).fill(E2E_WRONG_PASSWORD)
-    await loginPanel.getByRole('button', { name: m.nav_sign_in() }).click()
+    const { dialog, loginPanel } = await signInWithPassword(page, {
+      email: E2E_ROLES.free.email,
+      password: E2E_WRONG_PASSWORD
+    })
 
     await expect(
       loginPanel.getByText(m.auth_error_invalid_email_or_password())
@@ -70,14 +62,10 @@ test.describe('the sign in', () => {
   }) => {
     await page.goto('/')
 
-    const dialog = await openAuthDialog(page)
-    const loginPanel = dialog.getByRole('tabpanel')
-
-    await loginPanel
-      .getByRole('textbox', { name: m.common_email() })
-      .fill(E2E_ROLES.unverified.email)
-    await loginPanel.getByLabel(m.common_password()).fill(E2E_PASSWORD)
-    await loginPanel.getByRole('button', { name: m.nav_sign_in() }).click()
+    const { dialog, loginPanel } = await signInWithPassword(page, {
+      email: E2E_ROLES.unverified.email,
+      password: E2E_PASSWORD
+    })
 
     await expect(
       loginPanel.getByText(m.auth_email_not_verified_title())

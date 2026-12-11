@@ -15,7 +15,7 @@ export const matchIsUserBanned = (user: { banned?: boolean | null }) => {
   return user.banned === true
 }
 
-export type PremiumHolder = UserRoleHolder & {
+type PremiumHolder = UserRoleHolder & {
   premiumGrantedAt?: SessionUser['premiumGrantedAt']
 }
 

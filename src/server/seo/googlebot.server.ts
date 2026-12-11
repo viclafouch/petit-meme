@@ -44,10 +44,7 @@ type MatchIsGooglebotIpParams = {
   ranges: GooglebotIpRanges
 }
 
-export const matchIsGooglebotIp = ({
-  ip,
-  ranges
-}: MatchIsGooglebotIpParams) => {
+const matchIsGooglebotIp = ({ ip, ranges }: MatchIsGooglebotIpParams) => {
   const family = isIP(ip)
 
   if (family === 0) {

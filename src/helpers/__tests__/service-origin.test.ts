@@ -1,27 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
-  toServiceHost,
   toStripeHostOptions,
   withAlgoliaOrigin
 } from '~/helpers/service-origin'
-
-describe('toServiceHost', () => {
-  it('should split a loopback emulator origin', () => {
-    expect(toServiceHost('http://127.0.0.1:3112')).toStrictEqual({
-      protocol: 'http',
-      hostname: '127.0.0.1',
-      port: 3112
-    })
-  })
-
-  it('should leave the port out of an https origin on its default port', () => {
-    expect(toServiceHost('https://api.stripe.com')).toStrictEqual({
-      protocol: 'https',
-      hostname: 'api.stripe.com',
-      port: undefined
-    })
-  })
-})
 
 describe('toStripeHostOptions', () => {
   it('should name the host the way the Stripe SDK reads it', () => {
@@ -31,12 +12,36 @@ describe('toStripeHostOptions', () => {
       port: 3106
     })
   })
+
+  it('should leave the port out of an https origin on its default port', () => {
+    expect(toStripeHostOptions('https://api.stripe.com')).toStrictEqual({
+      protocol: 'https',
+      host: 'api.stripe.com',
+      port: undefined
+    })
+  })
 })
 
 describe('withAlgoliaOrigin', () => {
   it('should leave the options alone without an origin', () => {
     expect(withAlgoliaOrigin({ maxRateLimitRetries: 0 })).toStrictEqual({
       maxRateLimitRetries: 0
+    })
+  })
+
+  it('should keep https and drop the default port of a remote origin', () => {
+    expect(
+      withAlgoliaOrigin({ maxRateLimitRetries: 0 }, 'https://search.example')
+    ).toStrictEqual({
+      maxRateLimitRetries: 0,
+      hosts: [
+        {
+          url: 'search.example',
+          port: undefined,
+          protocol: 'https',
+          accept: 'readWrite'
+        }
+      ]
     })
   })
 

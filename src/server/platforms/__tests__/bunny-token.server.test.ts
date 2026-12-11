@@ -2,32 +2,39 @@ import { describe, expect, it } from 'vitest'
 import { PLAYBACK_TOKEN_TTL_SECONDS } from '~/constants/bunny'
 import { ONE_HOUR_IN_SECONDS } from '~/constants/time'
 import {
-  signBunnyUrl,
+  signVideoFileUrl,
+  signVideoPlaybackUrl,
   toSharedExpiresAt
 } from '~/server/platforms/bunny-token.server'
 
 const SECURITY_KEY = 'SecurityKey'
 const EXPIRES_AT = 1598024587
+const TOKEN_TESTER_ORIGIN = 'https://token-tester.b-cdn.net'
 
-describe('signBunnyUrl', () => {
+describe('signVideoFileUrl', () => {
   it('should sign a single file with the Bunny advanced token', async () => {
-    const signedUrl = await signBunnyUrl({
-      url: 'https://token-tester.b-cdn.net/300kb.jpg',
+    const signedUrl = await signVideoFileUrl({
+      origin: TOKEN_TESTER_ORIGIN,
+      videoId: 'abc',
+      file: '300kb.jpg',
       securityKey: SECURITY_KEY,
       expiresAt: EXPIRES_AT
     })
 
     expect(signedUrl).toBe(
-      'https://token-tester.b-cdn.net/300kb.jpg?token=HS256-o10JRWlsAItyAsdKS6jJKjabHN4FrFsplDHPV1idcX4&expires=1598024587'
+      'https://token-tester.b-cdn.net/abc/300kb.jpg?token=HS256-kHBGdFSuDoSXCrWpbKcoW7BJIyQ7UJRAS5-QJJYuAGE&expires=1598024587'
     )
   })
+})
 
+describe('signVideoPlaybackUrl', () => {
   it('should sign a directory in the path so HLS segments inherit the token', async () => {
-    const signedUrl = await signBunnyUrl({
-      url: 'https://token-tester.b-cdn.net/abc/playlist.m3u8',
+    const signedUrl = await signVideoPlaybackUrl({
+      origin: TOKEN_TESTER_ORIGIN,
+      videoId: 'abc',
+      file: 'playlist.m3u8',
       securityKey: SECURITY_KEY,
-      expiresAt: EXPIRES_AT,
-      directoryPath: '/abc/'
+      expiresAt: EXPIRES_AT
     })
 
     expect(signedUrl).toBe(

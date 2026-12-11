@@ -22,7 +22,7 @@ const PUBLISH_RUN_STEPS = {
   regenerate: FILE_STEPS
 } as const satisfies Record<PublishRunKind, readonly PublishStep[]>
 
-export const getPublishRunSteps = (kind: PublishRunKind) => {
+const getPublishRunSteps = (kind: PublishRunKind) => {
   return PUBLISH_RUN_STEPS[kind]
 }
 

@@ -62,15 +62,4 @@ PaymentFailedEmail.PreviewProps = {
   locale: 'fr'
 } satisfies PaymentFailedEmailProps
 
-type PaymentFailedEmailENProps = Omit<PaymentFailedEmailProps, 'locale'>
-
-export const PaymentFailedEmailEN = (props: PaymentFailedEmailENProps) => {
-  return <PaymentFailedEmail {...props} locale="en" />
-}
-
-PaymentFailedEmailEN.PreviewProps = {
-  username: 'Alan',
-  billingPortalUrl: 'https://billing.stripe.com/p/login/test_example'
-} satisfies PaymentFailedEmailENProps
-
 export default PaymentFailedEmail

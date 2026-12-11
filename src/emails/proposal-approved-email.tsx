@@ -57,18 +57,4 @@ ProposalApprovedEmail.PreviewProps = {
   locale: 'fr'
 } satisfies ProposalApprovedEmailProps
 
-type ProposalApprovedEmailENProps = Omit<ProposalApprovedEmailProps, 'locale'>
-
-export const ProposalApprovedEmailEN = (
-  props: ProposalApprovedEmailENProps
-) => {
-  return <ProposalApprovedEmail {...props} locale="en" />
-}
-
-ProposalApprovedEmailEN.PreviewProps = {
-  username: 'Alan',
-  memeTitle: 'The dancing cat',
-  memeId: 'clx1234567890'
-} satisfies ProposalApprovedEmailENProps
-
 export default ProposalApprovedEmail

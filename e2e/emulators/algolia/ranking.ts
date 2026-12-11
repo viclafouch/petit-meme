@@ -198,7 +198,7 @@ const buildRankingComparator = (settings: IndexSettings): Comparator => {
   }
 }
 
-export type RankParams = {
+type RankParams = {
   records: AlgoliaRecord[]
   settings: IndexSettings
   query?: string | undefined

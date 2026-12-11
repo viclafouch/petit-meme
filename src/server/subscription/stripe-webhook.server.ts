@@ -99,7 +99,7 @@ const matchIsRetryOfFailedInvoice = (
   return invoice.attempt_count > 1
 }
 
-export const notifyPaymentFailed = async (event: PaymentFailedEvent) => {
+const notifyPaymentFailed = async (event: PaymentFailedEvent) => {
   const invoice = event.data.object
   const customerId = invoice.customer
 
@@ -157,9 +157,7 @@ export const notifyPaymentFailed = async (event: PaymentFailedEvent) => {
   })
 }
 
-export const notifySubscriptionConfirmed = async (
-  event: CheckoutCompletedEvent
-) => {
+const notifySubscriptionConfirmed = async (event: CheckoutCompletedEvent) => {
   const checkoutSession = event.data.object
 
   if (
@@ -215,9 +213,7 @@ export const notifySubscriptionConfirmed = async (
   })
 }
 
-export const notifySubscriptionEnded = async (
-  event: SubscriptionDeletedEvent
-) => {
+const notifySubscriptionEnded = async (event: SubscriptionDeletedEvent) => {
   const stripeSubscription = event.data.object
   const subscription = await findSubscriptionRow(stripeSubscription.id)
 
@@ -260,7 +256,7 @@ export const notifySubscriptionEnded = async (
   })
 }
 
-export const notifyPaymentReceived = async (event: PaymentReceivedEvent) => {
+const notifyPaymentReceived = async (event: PaymentReceivedEvent) => {
   const invoice = event.data.object
   const customerId = invoice.customer
 

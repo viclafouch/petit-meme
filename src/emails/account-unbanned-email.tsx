@@ -54,14 +54,4 @@ AccountUnbannedEmail.PreviewProps = {
   locale: 'fr'
 } satisfies AccountUnbannedEmailProps
 
-type AccountUnbannedEmailENProps = Omit<AccountUnbannedEmailProps, 'locale'>
-
-export const AccountUnbannedEmailEN = (props: AccountUnbannedEmailENProps) => {
-  return <AccountUnbannedEmail {...props} locale="en" />
-}
-
-AccountUnbannedEmailEN.PreviewProps = {
-  username: 'Alan'
-} satisfies AccountUnbannedEmailENProps
-
 export default AccountUnbannedEmail

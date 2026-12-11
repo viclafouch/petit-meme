@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { formOptions } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
 import { FormErrorAlert, FormSuccessAlert } from '~/components/form/form-alerts'
+import { NewPasswordFields } from '~/components/form/new-password-fields'
 import { TermsConsentLabel } from '~/components/form/terms-consent-label'
 import { useAppForm } from '~/components/form/use-app-form'
 import { LoadingButton } from '~/components/ui/loading-button'
@@ -115,24 +116,10 @@ export const SignupForm = () => {
             return <field.EmailField />
           }}
         />
-        <form.AppField
-          name="password"
-          children={(field) => {
-            return (
-              <field.PasswordField label={m.common_password()} kind="new" />
-            )
-          }}
-        />
-        <form.AppField
-          name="confirmPassword"
-          children={(field) => {
-            return (
-              <field.PasswordField
-                label={m.auth_confirm_password()}
-                kind="new"
-              />
-            )
-          }}
+        <NewPasswordFields
+          form={form}
+          fields={{ password: 'password', confirmPassword: 'confirmPassword' }}
+          passwordLabel={m.common_password()}
         />
         <form.AppField
           name="acceptTerms"

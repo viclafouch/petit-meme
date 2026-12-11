@@ -6,20 +6,15 @@ import {
   estimateCaptionText,
   getBlockTop,
   layoutCaption,
-  moveCaptionToLook,
-  wrapCaptionText
+  moveCaptionToLook
 } from '~/helpers/caption'
 
 const NO_BREAK_SPACE = '\u00A0'
 const VIDEO_WIDTH = 1280
 const VIDEO_HEIGHT = 720
-const MONOSPACE_ADVANCE = 10
-const SEVEN_CHARACTERS_WIDTH = 70
-const FOUR_CHARACTERS_WIDTH = 40
-
-const measureMonospace = (text: string) => {
-  return text.length * MONOSPACE_ADVANCE
-}
+const VIDEO_WIDTH_FOR_90_PIXEL_LINES = 100
+const NINE_CHARACTERS_ADVANCE = 10
+const FOUR_CHARACTERS_ADVANCE = 20
 
 const buildCaption = (overrides: Partial<Caption>): Caption => {
   return { ...INITIAL_CAPTION, ...overrides }
@@ -70,21 +65,32 @@ describe('moveCaptionToLook', () => {
   })
 })
 
-describe('wrapCaptionText', () => {
+const wrapInBand = (text: string, characterAdvance: number) => {
+  const { blocks } = layoutCaption({
+    caption: buildCaption({ top: text }),
+    width: VIDEO_WIDTH_FOR_90_PIXEL_LINES,
+    videoHeight: VIDEO_HEIGHT,
+    measureText: (candidate) => {
+      return candidate.length * characterAdvance
+    }
+  })
+
+  return blocks.map(({ lines }) => {
+    return lines
+  })
+}
+
+describe('caption line wrapping', () => {
   it('should wrap on words and keep explicit line breaks', () => {
     expect(
-      wrapCaptionText(
-        'un deux trois\nquatre',
-        SEVEN_CHARACTERS_WIDTH,
-        measureMonospace
-      )
-    ).toStrictEqual(['un deux', 'trois', 'quatre'])
+      wrapInBand('un deux trois\nquatre', NINE_CHARACTERS_ADVANCE)
+    ).toStrictEqual([['un deux', 'trois', 'quatre']])
   })
 
   it('should split a word wider than the line', () => {
-    expect(
-      wrapCaptionText('abcdefghij', FOUR_CHARACTERS_WIDTH, measureMonospace)
-    ).toStrictEqual(['abcd', 'efgh', 'ij'])
+    expect(wrapInBand('abcdefghij', FOUR_CHARACTERS_ADVANCE)).toStrictEqual([
+      ['abcd', 'efgh', 'ij']
+    ])
   })
 })
 

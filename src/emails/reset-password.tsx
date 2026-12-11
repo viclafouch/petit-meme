@@ -55,14 +55,4 @@ ResetPassword.PreviewProps = {
   locale: 'fr'
 } satisfies ResetPasswordProps
 
-type ResetPasswordENProps = Omit<ResetPasswordProps, 'locale'>
-
-export const ResetPasswordEN = (props: ResetPasswordENProps) => {
-  return <ResetPassword {...props} locale="en" />
-}
-
-ResetPasswordEN.PreviewProps = {
-  resetUrl: buildUrl('/reset-password?token=abc123')
-} satisfies ResetPasswordENProps
-
 export default ResetPassword

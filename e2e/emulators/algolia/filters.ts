@@ -1,7 +1,7 @@
 import { refuse, refuseUnimplemented } from './api'
 import type { AlgoliaRecord } from './settings'
 
-export type Predicate = (record: AlgoliaRecord) => boolean
+type Predicate = (record: AlgoliaRecord) => boolean
 
 type FilterTerm = { kind: 'facet' | 'numeric'; predicate: Predicate }
 

@@ -56,17 +56,4 @@ ProposalRejectedEmail.PreviewProps = {
   locale: 'fr'
 } satisfies ProposalRejectedEmailProps
 
-type ProposalRejectedEmailENProps = Omit<ProposalRejectedEmailProps, 'locale'>
-
-export const ProposalRejectedEmailEN = (
-  props: ProposalRejectedEmailENProps
-) => {
-  return <ProposalRejectedEmail {...props} locale="en" />
-}
-
-ProposalRejectedEmailEN.PreviewProps = {
-  username: 'Alan',
-  memeTitle: 'The dancing cat'
-} satisfies ProposalRejectedEmailENProps
-
 export default ProposalRejectedEmail

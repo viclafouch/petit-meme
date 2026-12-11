@@ -52,7 +52,7 @@ export const seedIndices = () => {
   return indices
 }
 
-export type SearchableAttribute = {
+type SearchableAttribute = {
   name: string
   rank: number
   isOrdered: boolean

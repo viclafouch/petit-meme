@@ -47,14 +47,4 @@ WelcomeEmail.PreviewProps = {
   locale: 'fr'
 } satisfies WelcomeEmailProps
 
-type WelcomeEmailENProps = Omit<WelcomeEmailProps, 'locale'>
-
-export const WelcomeEmailEN = (props: WelcomeEmailENProps) => {
-  return <WelcomeEmail {...props} locale="en" />
-}
-
-WelcomeEmailEN.PreviewProps = {
-  username: 'Alan'
-} satisfies WelcomeEmailENProps
-
 export default WelcomeEmail

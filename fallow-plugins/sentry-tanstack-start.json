@@ -1,0 +1,9 @@
+{
+  "name": "sentry-tanstack-start",
+  "enablers": ["@sentry/tanstackstart-react"],
+  "entryPoints": [
+    "instrument.server.{ts,mts,js,mjs}",
+    "src/instrument.server.{ts,mts,js,mjs}"
+  ],
+  "entryPointRole": "runtime"
+}

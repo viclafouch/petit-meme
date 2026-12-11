@@ -60,19 +60,4 @@ VerificationReminderEmail.PreviewProps = {
   locale: 'fr'
 } satisfies VerificationReminderEmailProps
 
-type VerificationReminderEmailENProps = Omit<
-  VerificationReminderEmailProps,
-  'locale'
->
-
-export const VerificationReminderEmailEN = (
-  props: VerificationReminderEmailENProps
-) => {
-  return <VerificationReminderEmail {...props} locale="en" />
-}
-
-VerificationReminderEmailEN.PreviewProps = {
-  verificationUrl: buildUrl('/verify-email?token=abc123')
-} satisfies VerificationReminderEmailENProps
-
 export default VerificationReminderEmail

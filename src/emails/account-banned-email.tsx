@@ -61,16 +61,4 @@ AccountBannedEmail.PreviewProps = {
   locale: 'fr'
 } satisfies AccountBannedEmailProps
 
-type AccountBannedEmailENProps = Omit<AccountBannedEmailProps, 'locale'>
-
-export const AccountBannedEmailEN = (props: AccountBannedEmailENProps) => {
-  return <AccountBannedEmail {...props} locale="en" />
-}
-
-AccountBannedEmailEN.PreviewProps = {
-  username: 'Alan',
-  banReason: 'Spam',
-  hasActiveSubscription: true
-} satisfies AccountBannedEmailENProps
-
 export default AccountBannedEmail

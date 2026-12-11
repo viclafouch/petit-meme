@@ -1,0 +1,11 @@
+{
+  "name": "react-email",
+  "enablers": ["react-email", "@react-email/components"],
+  "toolingDependencies": ["react-email", "@react-email/ui"],
+  "usedExports": [
+    {
+      "pattern": "**/emails/**/*.{tsx,jsx}",
+      "exports": ["default"]
+    }
+  ]
+}

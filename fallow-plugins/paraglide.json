@@ -1,0 +1,6 @@
+{
+  "name": "paraglide",
+  "enablers": ["@inlang/paraglide-js"],
+  "configPatterns": ["**/*.inlang/paraglide.config.{js,mjs,ts,cjs}"],
+  "toolingDependencies": ["@inlang/paraglide-js"]
+}

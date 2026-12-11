@@ -6,7 +6,7 @@ import {
   FIXTURE_VIDEO
 } from './fixture/video'
 
-export type StoredFile = {
+type StoredFile = {
   bytes: Uint8Array
   contentType: string
 }

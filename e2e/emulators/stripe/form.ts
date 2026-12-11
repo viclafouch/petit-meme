@@ -270,7 +270,7 @@ export const readExpand = (
   return new Set(expand)
 }
 
-export type RangeFilter = {
+type RangeFilter = {
   gt?: number
   gte?: number
   lt?: number

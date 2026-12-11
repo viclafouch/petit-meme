@@ -6,7 +6,7 @@ import { buildId, ID_LENGTH } from './ids'
 
 const INVOICE_NUMBER_DIGITS = 4
 
-export type ToSubscriptionParams = {
+type ToSubscriptionParams = {
   customer: Stripe.Customer
   price: Stripe.Price
   quantity: number

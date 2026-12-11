@@ -1,29 +1,20 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
   "minimumVersion": "3.56.0",
-  "entry": [
-    "src/service-worker/sw.ts",
-    "src/instrument.server.ts",
-    "src/emails/*.tsx",
-    "project.inlang/paraglide.config.ts"
-  ],
+  "plugins": ["fallow-plugins/"],
+  "entry": ["src/service-worker/sw.ts"],
   "supportEntry": [
     "src/**/*.dev.ts",
     "src/**/*.dev.server.ts",
-    "prisma/seed.ts",
     "scripts/*.ts",
-    "e2e/*.setup.ts",
-    "e2e/network-guard.ts",
-    "e2e/emulators/index.ts",
-    "e2e/emulators/vite.config.ts",
     "e2e/emulators/bunny/fixture/generate.ts",
     ".claude/skills/*/scripts/*.mjs"
   ],
-  "ignorePatterns": ["!.claude/skills/**"],
-  "ignoreFindings": [
-    "src/db/generated/**",
+  "ignorePatterns": [
+    "!.claude/skills/**",
     "e2e/emulators/bunny/fixture/files/**"
   ],
+  "ignoreFindings": ["src/db/generated/**"],
   "ignoreBinaries": ["run", "vercel", "ffmpeg", "openssl"],
   "ignoreDependencies": [
     "@ffmpeg/core",
@@ -35,14 +26,21 @@
   "overrides": [
     {
       "files": ["src/components/ui/**", "src/components/animate-ui/**"],
-      "rules": { "unused-exports": "off", "unused-types": "off" }
+      "rules": {
+        "unused-exports": "off",
+        "unused-types": "off"
+      }
     },
     {
       "files": ["src/emails/*.tsx"],
-      "rules": { "duplicate-export-aliases": "off" }
+      "rules": {
+        "duplicate-export-aliases": "off"
+      }
     }
   ],
-  "circularDependencies": { "ignoreLazyImports": true },
+  "circularDependencies": {
+    "ignoreLazyImports": true
+  },
   "failOnParseError": true,
   "rules": {
     "unused-dev-dependencies": "error",

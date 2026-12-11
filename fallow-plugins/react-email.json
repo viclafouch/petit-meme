@@ -1,0 +1,10 @@
+{
+  "name": "react-email",
+  "enablers": ["react-email", "@react-email/components"],
+  "usedExports": [
+    {
+      "pattern": "**/emails/**/*.{tsx,jsx}",
+      "exports": ["default"]
+    }
+  ]
+}

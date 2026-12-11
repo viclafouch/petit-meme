@@ -3,6 +3,7 @@ import { formOptions } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import { FormErrorAlert } from '~/components/form/form-alerts'
+import { NewPasswordFields } from '~/components/form/new-password-fields'
 import { useAppForm } from '~/components/form/use-app-form'
 import { LoadingButton } from '~/components/ui/loading-button'
 import { getPasswordWithConfirmationSchema } from '~/constants/auth'
@@ -63,24 +64,10 @@ export const CreateNewPasswordForm = ({
         <h1 className="text-xl font-semibold text-center text-balance">
           {m.auth_create_new_password_heading()}
         </h1>
-        <form.AppField
-          name="password"
-          children={(field) => {
-            return (
-              <field.PasswordField label={m.common_password()} kind="new" />
-            )
-          }}
-        />
-        <form.AppField
-          name="confirmPassword"
-          children={(field) => {
-            return (
-              <field.PasswordField
-                label={m.auth_confirm_password()}
-                kind="new"
-              />
-            )
-          }}
+        <NewPasswordFields
+          form={form}
+          fields={{ password: 'password', confirmPassword: 'confirmPassword' }}
+          passwordLabel={m.common_password()}
         />
         <LoadingButton
           isLoading={resetPasswordMutation.isPending}

@@ -220,7 +220,7 @@ const wrapParagraph = (
   return current === '' ? lines : [...lines, current]
 }
 
-export const wrapCaptionText = (
+const wrapCaptionText = (
   text: string,
   maxWidth: number,
   measure: (text: string) => number

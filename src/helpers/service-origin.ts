@@ -1,6 +1,6 @@
 import type { AlgoliaClientOptions } from '~/constants/algolia'
 
-export const toServiceHost = (origin: string) => {
+const toServiceHost = (origin: string) => {
   const { protocol, hostname, port } = new URL(origin)
 
   return {

@@ -5,7 +5,7 @@ import { BUNNY_STATUS } from '~/constants/bunny'
 import { HTTP_STATUS } from '~/constants/http'
 import { TRENDING_CATEGORY_DAYS } from '~/constants/meme'
 import { DAY, THIRTY_DAYS_MS } from '~/constants/time'
-import { DATABASE_POOL_MAX_CONNECTIONS, prismaClient } from '~/db/client.server'
+import { prismaClient } from '~/db/client.server'
 import { MemeStatus, UserLocale } from '~/db/generated/prisma/enums'
 import { getStripeClient } from '~/server/platforms/stripe.server'
 import { clearDatabase } from './clear-database'
@@ -21,17 +21,14 @@ import {
 import { E2E_CRON_SECRET } from './env'
 
 const SEED_TIMEOUT_MS = 180_000
+const SEED_BATCH_SIZE = 5
 
 const createWithinPool = async <TItem>(
   items: readonly TItem[],
   create: (item: TItem) => Promise<void>
 ) => {
-  for (
-    let index = 0;
-    index < items.length;
-    index += DATABASE_POOL_MAX_CONNECTIONS
-  ) {
-    const batch = items.slice(index, index + DATABASE_POOL_MAX_CONNECTIONS)
+  for (let index = 0; index < items.length; index += SEED_BATCH_SIZE) {
+    const batch = items.slice(index, index + SEED_BATCH_SIZE)
 
     // oxlint-disable-next-line no-await-in-loop -- waiting is the point here, the parallel form the rule asks for is the bug
     await Promise.all(batch.map(create))

@@ -2,9 +2,12 @@ import React from 'react'
 import { removeDuplicates } from '~/helpers/array'
 import { matchIsImeComposing } from '~/helpers/keyboard'
 import { parseKeywordsInput } from '~/helpers/keywords'
+import type { Locale } from '~/paraglide/runtime'
+
+type KeywordsUpdater = (prev: string[]) => string[]
 
 type UseKeywordsFieldParams = {
-  setKeywordsValue: (updater: (prev: string[]) => string[]) => void
+  setKeywordsValue: (updater: KeywordsUpdater) => void
 }
 
 export function useKeywordsField({ setKeywordsValue }: UseKeywordsFieldParams) {
@@ -53,4 +56,25 @@ export function useKeywordsField({ setKeywordsValue }: UseKeywordsFieldParams) {
     handleKeywordKeyDown,
     handleRemoveKeyword
   }
+}
+
+export const useLocaleKeywordsFields = (
+  setLocaleKeywords: (locale: Locale, updater: KeywordsUpdater) => void
+) => {
+  const frKeywordsField = useKeywordsField({
+    setKeywordsValue: (updater) => {
+      setLocaleKeywords('fr', updater)
+    }
+  })
+
+  const enKeywordsField = useKeywordsField({
+    setKeywordsValue: (updater) => {
+      setLocaleKeywords('en', updater)
+    }
+  })
+
+  return {
+    fr: frKeywordsField,
+    en: enKeywordsField
+  } satisfies Record<Locale, ReturnType<typeof useKeywordsField>>
 }

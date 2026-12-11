@@ -1,30 +1,17 @@
 import { http, HttpResponse } from 'msw/http'
 import type { Stripe } from 'stripe'
 import { HTTP_STATUS } from '~/constants/http'
+import { escapeMarkup } from '~/helpers/markup'
 import { formatAmount } from './catalog'
 import type { StripeState } from './state'
 
 const CHECKOUT_PAGE_TITLE = 'Stripe Checkout (e2e emulator)'
 const PORTAL_PAGE_TITLE = 'Stripe billing portal (e2e emulator)'
 
-const HTML_ESCAPES = new Map([
-  ['&', '&amp;'],
-  ['<', '&lt;'],
-  ['>', '&gt;'],
-  ['"', '&quot;'],
-  ["'", '&#39;']
-])
-
-const escapeHtml = (text: string) => {
-  return text.replaceAll(/[&<>"']/gu, (character) => {
-    return HTML_ESCAPES.get(character) ?? character
-  })
-}
-
 const renderLink = (href: string | null, label: string) => {
   return href === null
     ? ''
-    : `<p><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></p>`
+    : `<p><a href="${escapeMarkup(href)}">${escapeMarkup(label)}</a></p>`
 }
 
 const answerPage = (
@@ -38,11 +25,11 @@ const answerPage = (
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>${escapeHtml(title)}</title>
+    <title>${escapeMarkup(title)}</title>
   </head>
   <body>
     <main>
-      <h1>${escapeHtml(title)}</h1>
+      <h1>${escapeMarkup(title)}</h1>
       ${body}
     </main>
   </body>
@@ -59,7 +46,7 @@ const renderLineItem = (
   const amount = formatAmount(amountTotal, currency, locale)
   const period = interval === undefined ? '' : ` per ${interval}`
 
-  return `<li>${escapeHtml(`${description ?? ''}: ${amount}${period}`)}</li>`
+  return `<li>${escapeMarkup(`${description ?? ''}: ${amount}${period}`)}</li>`
 }
 
 const serveCheckoutPage = (state: StripeState) => {
@@ -83,7 +70,7 @@ const serveCheckoutPage = (state: StripeState) => {
 
     return answerPage(
       CHECKOUT_PAGE_TITLE,
-      `<ul>${items}</ul><p>${escapeHtml(`Status: ${session.status ?? 'open'}`)}</p>${renderLink(session.cancel_url, 'Back')}`
+      `<ul>${items}</ul><p>${escapeMarkup(`Status: ${session.status ?? 'open'}`)}</p>${renderLink(session.cancel_url, 'Back')}`
     )
   })
 }
@@ -104,7 +91,7 @@ const servePortalPage = (state: StripeState) => {
 
     return answerPage(
       PORTAL_PAGE_TITLE,
-      `<p>${escapeHtml(`Customer ${portalSession.customer}`)}</p>${renderLink(portalSession.return_url, 'Return')}`
+      `<p>${escapeMarkup(`Customer ${portalSession.customer}`)}</p>${renderLink(portalSession.return_url, 'Return')}`
     )
   })
 }

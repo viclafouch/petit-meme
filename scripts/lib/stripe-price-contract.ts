@@ -1,7 +1,7 @@
 import type { Stripe } from 'stripe'
 import { type BillingPeriod, PREMIUM_PLAN_PRICING } from '~/constants/plan'
 
-export type StripePriceIds = Record<BillingPeriod, string>
+type StripePriceIds = Record<BillingPeriod, string>
 
 const CATALOG_CURRENCY = 'eur'
 

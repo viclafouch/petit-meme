@@ -56,7 +56,7 @@ const buildThumbnailUrls = (meme: MemeWithVideo) => {
   ]
 }
 
-export const buildVideoNode = (
+const buildVideoNode = (
   meme: MemeWithVideo,
   crawlerStreamUrl: string | null
 ): VideoObject => {
@@ -92,7 +92,7 @@ const findFirstLinkedCategory = (links: readonly MemeCategoryLink[]) => {
   return firstLink?.category
 }
 
-export const buildMemeBreadcrumbNode = (
+const buildMemeBreadcrumbNode = (
   meme: Pick<MemeWithCategories, 'id' | 'title' | 'categories'>
 ): BreadcrumbList => {
   return buildBreadcrumbNode([

@@ -7,7 +7,7 @@ import { fieldContext, formContext } from '~/components/form/form-context'
 import { FormFooter } from '~/components/form/form-footer'
 import { TextField } from '~/components/form/text-field'
 
-export const { useAppForm } = createFormHook({
+export const { useAppForm, withFieldGroup } = createFormHook({
   fieldContext,
   formContext,
   fieldComponents: {

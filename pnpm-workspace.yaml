@@ -37,6 +37,8 @@ minimumReleaseAgeExclude:
   - '@tanstack/*'
   - '@viclafouch/*'
 permissions:
+  fallow:
+    skills: false
   '@tanstack/ai':
     skills: false
   '@tanstack/charts':

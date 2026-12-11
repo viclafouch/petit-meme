@@ -154,11 +154,11 @@ The CLI outputs a webhook signing secret (`whsec_...`). Add it to your `.env.dev
 | `pnpm run dev` | Start development server |
 | `pnpm run build` | Build for production |
 | `pnpm start` | Start production server |
-| `pnpm run check` | Typecheck, lint, Knip, unit tests and format check, cached by Turbo |
+| `pnpm run check` | Typecheck, lint, Fallow, unit tests and format check, cached by Turbo |
 | `pnpm run typecheck` | TypeScript check |
 | `pnpm run lint` | oxlint |
 | `pnpm run lint:fix` | Auto-fix lint issues |
-| `pnpm run knip` | Find unused files, exports and dependencies |
+| `pnpm run fallow` | Find unused files, exports, dependencies, import cycles and copy-pasted code |
 | `pnpm run env:check` | Compare the env schemas with every env file and Vercel |
 | `pnpm run prisma:migrate:dev` | Apply pending migrations (via `.env.development`) |
 | `pnpm run prisma:migrate:prod` | Apply pending migrations (via `.env.production`) |

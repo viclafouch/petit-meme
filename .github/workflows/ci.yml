@@ -15,7 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # The full history gives fallow audit the base of the change.
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: pnpm/setup@v3
         with:
           runtime: node@24
@@ -25,7 +28,16 @@ jobs:
           path: .turbo/cache
           key: turbo-lint-${{ runner.os }}-${{ github.sha }}
           restore-keys: turbo-lint-${{ runner.os }}-
-      - run: pnpm turbo run lint
+      - run: pnpm turbo run lint fallow
+      # fallow audit measures a change, a pull request or a push to main,
+      # against the Fallow config of its base, so it starts once the base has one.
+      - name: Audit the change with Fallow
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          if git ls-tree --name-only "$BASE" | grep -qxE '\.fallowrc\.jsonc?|\.?fallow\.toml'; then
+            pnpm exec fallow audit --base "$BASE"
+          fi
       - run: pnpm run format:check
       - run: pnpm run env:check
 
@@ -44,22 +56,6 @@ jobs:
           key: turbo-typecheck-${{ runner.os }}-${{ github.sha }}
           restore-keys: turbo-typecheck-${{ runner.os }}-
       - run: pnpm turbo run typecheck
-
-  knip:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/setup@v3
-        with:
-          runtime: node@24
-          cache: true
-      - uses: actions/cache@v6
-        with:
-          path: .turbo/cache
-          key: turbo-knip-${{ runner.os }}-${{ github.sha }}
-          restore-keys: turbo-knip-${{ runner.os }}-
-      - run: pnpm turbo run knip
 
   unit:
     runs-on: ubuntu-latest

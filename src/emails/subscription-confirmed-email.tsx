@@ -84,22 +84,4 @@ SubscriptionConfirmedEmail.PreviewProps = {
   locale: 'fr'
 } satisfies SubscriptionConfirmedEmailProps
 
-type SubscriptionConfirmedEmailENProps = Omit<
-  SubscriptionConfirmedEmailProps,
-  'locale'
->
-
-export const SubscriptionConfirmedEmailEN = (
-  props: SubscriptionConfirmedEmailENProps
-) => {
-  return <SubscriptionConfirmedEmail {...props} locale="en" />
-}
-
-SubscriptionConfirmedEmailEN.PreviewProps = {
-  username: 'Alan',
-  planTitle: 'Premium',
-  amount: '€3.99',
-  isAnnual: false
-} satisfies SubscriptionConfirmedEmailENProps
-
 export default SubscriptionConfirmedEmail

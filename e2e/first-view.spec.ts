@@ -1,10 +1,10 @@
-import { expect, type Page, type Response } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import {
   formatKb,
-  matchIsOverBudget,
+  readBuiltAssetSize,
   readBundleBudget,
   readStartupHrefs,
-  toBrotliSize
+  toBudgetBytes
 } from '../scripts/lib/bundle-size'
 import { E2E_NAMED_MEMES } from './content'
 import { test } from './fixtures'
@@ -28,11 +28,11 @@ const SERVER_RENDERED_SCRIPT_SELECTOR =
   'link[rel="modulepreload"][href], script[type="module"][src]'
 
 const measureFirstView = async (page: Page, url: string) => {
-  const stylesheetByUrl = new Map<string, Response>()
+  const stylesheetHrefs = new Set<string>()
 
   page.on('response', (response) => {
     if (response.request().resourceType() === 'stylesheet') {
-      stylesheetByUrl.set(response.url(), response)
+      stylesheetHrefs.add(new URL(response.url()).pathname)
     }
   })
 
@@ -59,16 +59,10 @@ const measureFirstView = async (page: Page, url: string) => {
     { documentHtml: html, selector: SERVER_RENDERED_SCRIPT_SELECTOR }
   )
 
-  const cssSizes = await Promise.all(
-    [...stylesheetByUrl.values()].map(async (stylesheet) => {
-      return toBrotliSize(await stylesheet.body())
-    })
-  )
-
   return {
     serverRenderedScripts: new Set(serverRenderedScripts),
-    cssBytes: cssSizes.reduce((total, size) => {
-      return total + size
+    cssBytes: [...stylesheetHrefs].reduce((total, href) => {
+      return total + readBuiltAssetSize(href)
     }, 0)
   }
 }
@@ -98,9 +92,9 @@ test.describe('the first view', () => {
         `${route} has no first-view CSS budget in bundle-budget.json`
       ).toBeDefined()
       expect(
-        matchIsOverBudget(cssBytes, cssBudgetKb ?? 0),
+        cssBytes,
         `${route} loads ${formatKb(cssBytes)} of CSS on its first view, over its ${cssBudgetKb} kB budget in bundle-budget.json`
-      ).toBe(false)
+      ).toBeLessThanOrEqual(toBudgetBytes(cssBudgetKb ?? 0))
     })
   }
 })

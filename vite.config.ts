@@ -130,6 +130,7 @@ const SERVER_ONLY_PACKAGES = [
   '@google/genai',
   '@prisma/adapter-pg',
   '@prisma/client',
+  '@prisma/client/runtime/client',
   '@tanstack/ai',
   '@tanstack/ai-anthropic',
   '@tanstack/ai-gemini',

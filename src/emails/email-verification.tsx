@@ -54,14 +54,4 @@ EmailVerification.PreviewProps = {
   locale: 'fr'
 } satisfies EmailVerificationProps
 
-type EmailVerificationENProps = Omit<EmailVerificationProps, 'locale'>
-
-export const EmailVerificationEN = (props: EmailVerificationENProps) => {
-  return <EmailVerification {...props} locale="en" />
-}
-
-EmailVerificationEN.PreviewProps = {
-  verificationUrl: buildUrl('/verify-email?token=abc123')
-} satisfies EmailVerificationENProps
-
 export default EmailVerification

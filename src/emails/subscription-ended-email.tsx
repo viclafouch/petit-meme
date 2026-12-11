@@ -59,16 +59,4 @@ SubscriptionEndedEmail.PreviewProps = {
   locale: 'fr'
 } satisfies SubscriptionEndedEmailProps
 
-type SubscriptionEndedEmailENProps = Omit<SubscriptionEndedEmailProps, 'locale'>
-
-export const SubscriptionEndedEmailEN = (
-  props: SubscriptionEndedEmailENProps
-) => {
-  return <SubscriptionEndedEmail {...props} locale="en" />
-}
-
-SubscriptionEndedEmailEN.PreviewProps = {
-  username: 'Alan'
-} satisfies SubscriptionEndedEmailENProps
-
 export default SubscriptionEndedEmail

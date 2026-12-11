@@ -1,0 +1,192 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  "minimumVersion": "3.56.0",
+  "plugins": ["fallow-plugins/"],
+  "entry": ["src/service-worker/sw.ts"],
+  "supportEntry": [
+    "src/**/*.dev.ts",
+    "src/**/*.dev.server.ts",
+    "scripts/*.ts",
+    "e2e/emulators/bunny/fixture/generate.ts",
+    ".claude/skills/*/scripts/*.mjs"
+  ],
+  "ignorePatterns": [
+    "!.claude/skills/**",
+    "e2e/emulators/bunny/fixture/files/**"
+  ],
+  "ignoreFindings": ["src/db/generated/**"],
+  "ignoreBinaries": ["vercel"],
+  "ignoreDependencies": [
+    "@dicebear/styles",
+    "pino-pretty",
+    "@tanstack/intent",
+    "@react-email/ui"
+  ],
+  "overrides": [
+    {
+      "files": ["src/components/ui/**", "src/components/animate-ui/**"],
+      "rules": {
+        "unused-exports": "off",
+        "unused-types": "off"
+      }
+    },
+    {
+      "files": ["src/emails/*.tsx"],
+      "rules": {
+        "duplicate-export-aliases": "off"
+      }
+    },
+    {
+      "files": ["e2e/**"],
+      "rules": {
+        "test-only-exports": "off"
+      }
+    },
+    {
+      "files": [
+        "vite-plugins/**",
+        "src/constants/http.ts",
+        "src/constants/meme-fill.ts",
+        "src/constants/sentry.ts",
+        "src/helpers/app-icon.ts"
+      ],
+      "rules": {
+        "test-only-exports": "off"
+      }
+    }
+  ],
+  "circularDependencies": {
+    "ignoreLazyImports": true
+  },
+  "failOnParseError": true,
+  "rules": {
+    "unused-dev-dependencies": "error",
+    "unused-optional-dependencies": "error",
+    "unused-namespace-members": "error",
+    "duplicate-export-aliases": "error",
+    "unlisted-binaries": "error",
+    "unused-catalog-entries": "error",
+    "stale-suppressions": "error",
+    "re-export-cycle": "error",
+    "test-only-dependencies": "error",
+    "dev-dependencies-in-production": "off",
+    "require-suppression-reason": "error",
+    "weakened-tests": "error",
+    "added-suppression": "error",
+    "test-only-branch": "error",
+    "diverged-clone-sibling": "error",
+    "added-dependency": "warn",
+    "deprecated-exports-in-use": "error",
+    "namespace-escapes": "error",
+    "unused-protected-class-members": "error",
+    "unused-component-props": "error",
+    "absent-component-props": "error",
+    "constant-parameters": "error",
+    "prop-drilling": "error",
+    "thin-wrapper": "error",
+    "duplicate-prop-shape": "error",
+    "introduced-clone-group": "error",
+    "unused-dependency-overrides": "error",
+    "empty-catalog-groups": "error",
+    "css-broken-reference": "error",
+    "css-duplicate-block": "error",
+    "test-only-exports": "error",
+    "policy-violation": "off",
+    "complexity-crap": "warn"
+  },
+  "duplicates": {
+    "minTokens": 65,
+    "ignoreDefaults": false,
+    "ignore": [
+      "src/db/generated/**",
+      "src/routeTree.gen.ts",
+      "src/components/ui/**",
+      "src/server/legal/**",
+      "e2e/emulators/bunny/fixture/files/**"
+    ],
+    "near": true,
+    "ignoredClones": [
+      "dup:0248394a:3",
+      "dup:1d6dd956:2",
+      "dup:1f782a9f:2",
+      "dup:371c2d04:2",
+      "dup:494d4b06:2",
+      "dup:4b1c19ed:2",
+      "dup:6a2f6029:2",
+      "dup:6b32df8d:2",
+      "dup:b022f99d:2",
+      "dup:b7d73959:2",
+      "dup:c63cf7ac:2",
+      "dup:cd565f9e:2",
+      "dup:ee6090a0:2"
+    ]
+  },
+  "keepExportTags": [],
+  "sealed": true,
+  "health": {
+    "ignore": [
+      "src/db/generated/**",
+      "src/routeTree.gen.ts",
+      "src/components/ui/**",
+      "src/components/animate-ui/**"
+    ],
+    "suggestInlineSuppression": false,
+    "inlineThresholdOverrides": false
+  },
+  "audit": {
+    "worsened": "error",
+    "gateTestFiles": true
+  },
+  "boundaries": {
+    "zones": [
+      {
+        "name": "tests",
+        "patterns": ["src/**/__tests__/**", "src/**/*.test.{ts,tsx}"]
+      },
+      {
+        "name": "server-only",
+        "patterns": [
+          "src/**/*.server.{ts,tsx}",
+          "src/emails/**",
+          "src/db/generated/prisma/client.ts",
+          "src/db/generated/prisma/models.ts",
+          "src/db/generated/prisma/models/**",
+          "src/db/generated/prisma/internal/class.ts",
+          "src/db/generated/prisma/internal/prismaNamespace.ts",
+          "src/db/generated/prisma/commonInputTypes.ts"
+        ]
+      },
+      {
+        "name": "isomorphic",
+        "patterns": ["src/lib/crawler-video.ts", "src/lib/logger.ts"]
+      },
+      {
+        "name": "server-entry",
+        "patterns": [
+          "src/**/*.functions.ts",
+          "src/**/*.middleware.ts",
+          "src/routes/*.ts",
+          "src/routes/api/**",
+          "src/server.ts",
+          "src/start.ts"
+        ]
+      },
+      {
+        "name": "app",
+        "patterns": ["src/**"]
+      }
+    ],
+    "rules": [
+      {
+        "from": "app",
+        "allow": ["server-entry", "isomorphic"],
+        "allowTypeOnly": ["server-only"]
+      }
+    ]
+  },
+  "security": {
+    "categories": {
+      "include": ["hardcoded-secret", "secret-to-network"]
+    }
+  }
+}

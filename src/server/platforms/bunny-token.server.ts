@@ -7,7 +7,7 @@ type SignBunnyUrlParams = {
   directoryPath?: string
 }
 
-export const signBunnyUrl = async ({
+const signBunnyUrl = async ({
   url,
   securityKey,
   expiresAt,

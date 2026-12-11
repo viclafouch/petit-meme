@@ -19,6 +19,25 @@ export const openAuthDialog = async (page: Page) => {
   return dialog
 }
 
+type PasswordCredentials = {
+  email: string
+  password: string
+}
+
+export const signInWithPassword = async (
+  page: Page,
+  { email, password }: PasswordCredentials
+) => {
+  const dialog = await openAuthDialog(page)
+  const loginPanel = dialog.getByRole('tabpanel')
+
+  await loginPanel.getByRole('textbox', { name: m.common_email() }).fill(email)
+  await loginPanel.getByLabel(m.common_password()).fill(password)
+  await loginPanel.getByRole('button', { name: m.nav_sign_in() }).click()
+
+  return { dialog, loginPanel }
+}
+
 export const getAuthDialogSignInButton = (page: Page) => {
   return page
     .getByRole('dialog')

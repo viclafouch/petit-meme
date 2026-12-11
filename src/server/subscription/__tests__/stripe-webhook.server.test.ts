@@ -18,12 +18,7 @@ import {
   type StripePaidInvoice,
   toBillingInvoice
 } from '~/server/platforms/stripe.server'
-import {
-  notifyPaymentFailed,
-  notifyPaymentReceived,
-  notifySubscriptionConfirmed,
-  notifySubscriptionEnded
-} from '~/server/subscription/stripe-webhook.server'
+import { notifyStripeEvent } from '~/server/subscription/stripe-webhook.server'
 import { FRENCH_USER } from '~/server/user/__tests__/user.fakes'
 
 const backgroundWork: Promise<unknown>[] = []
@@ -187,6 +182,22 @@ const deliverFromScratch = async (
   return { ...sideEffects }
 }
 
+type ToStripeEventParams = {
+  type: Stripe.Event['type']
+  object: object
+  id?: string
+}
+
+const toStripeEvent = ({
+  id = 'evt_test',
+  type,
+  object
+}: ToStripeEventParams) => {
+  return stripeClient.webhooks.constructEventWithoutVerification(
+    JSON.stringify({ id, object: 'event', type, data: { object } })
+  )
+}
+
 type BuildPaymentFailedEventParams = {
   eventId: string
   invoiceId: string
@@ -198,49 +209,46 @@ const buildPaymentFailedEvent = ({
   invoiceId,
   attemptCount
 }: BuildPaymentFailedEventParams) => {
-  return {
+  return toStripeEvent({
     id: eventId,
-    data: {
-      object: {
-        id: invoiceId,
-        customer: 'cus_test',
-        attempt_count: attemptCount
-      }
+    type: 'invoice.payment_failed',
+    object: {
+      id: invoiceId,
+      customer: 'cus_test',
+      attempt_count: attemptCount
     }
-  }
+  })
 }
 
 const buildSubscriptionDeletedEvent = (
   reason: Stripe.Subscription.CancellationDetails.Reason | null
 ) => {
-  return {
-    data: {
-      object: {
-        id: 'sub_test',
-        cancellation_details: {
-          comment: null,
-          feedback: null,
-          feedback_option: null,
-          reason
-        }
+  return toStripeEvent({
+    type: 'customer.subscription.deleted',
+    object: {
+      id: 'sub_test',
+      cancellation_details: {
+        comment: null,
+        feedback: null,
+        feedback_option: null,
+        reason
       }
     }
-  }
+  })
 }
 
 const buildCheckoutCompletedEvent = (
   paymentStatus: Stripe.Checkout.Session.PaymentStatus
 ) => {
-  return {
-    data: {
-      object: {
-        id: 'cs_test',
-        mode: 'subscription',
-        subscription: 'sub_test',
-        payment_status: paymentStatus
-      } as const
+  return toStripeEvent({
+    type: 'checkout.session.completed',
+    object: {
+      id: 'cs_test',
+      mode: 'subscription',
+      subscription: 'sub_test',
+      payment_status: paymentStatus
     }
-  }
+  })
 }
 
 type BuildPaidInvoiceParams = {
@@ -295,20 +303,20 @@ const THIRD_PAYMENT = buildPaidInvoice({
 })
 
 const toPaidEvent = (invoice: StripePaidInvoice) => {
-  return { data: { object: invoice } }
+  return toStripeEvent({ type: 'invoice.paid', object: invoice })
 }
 
 const confirmCheckout = async () => {
-  await notifySubscriptionConfirmed(buildCheckoutCompletedEvent('paid'))
+  await notifyStripeEvent(buildCheckoutCompletedEvent('paid'))
 }
 
 const payFirstInvoice = async () => {
   stubCustomerBilling([FIRST_PAYMENT])
-  await notifyPaymentReceived(toPaidEvent(FIRST_PAYMENT))
+  await notifyStripeEvent(toPaidEvent(FIRST_PAYMENT))
 }
 
 const failFirstPayment = async () => {
-  await notifyPaymentFailed(
+  await notifyStripeEvent(
     buildPaymentFailedEvent({
       eventId: 'evt_payment_failed',
       invoiceId: 'in_first',
@@ -319,7 +327,7 @@ const failFirstPayment = async () => {
 
 const endUnpaidSubscription = async () => {
   stubSubscriptionRow('canceled')
-  await notifySubscriptionEnded(buildSubscriptionDeletedEvent('payment_failed'))
+  await notifyStripeEvent(buildSubscriptionDeletedEvent('payment_failed'))
 }
 
 describe('notifying from a Stripe webhook', () => {
@@ -351,7 +359,7 @@ describe('notifying from a Stripe webhook', () => {
     )
 
     it('should send nothing on a retry of the same invoice', async () => {
-      await notifyPaymentFailed(
+      await notifyStripeEvent(
         buildPaymentFailedEvent({
           eventId: 'evt_retry',
           invoiceId: 'in_first',
@@ -365,7 +373,7 @@ describe('notifying from a Stripe webhook', () => {
 
     it('should send it again when the next invoice fails', async () => {
       await failFirstPayment()
-      await notifyPaymentFailed(
+      await notifyStripeEvent(
         buildPaymentFailedEvent({
           eventId: 'evt_next_period',
           invoiceId: 'in_next_renewal',
@@ -400,7 +408,7 @@ describe('notifying from a Stripe webhook', () => {
       'should send nothing when the subscription ends for the %s reason',
       async (reason) => {
         stubSubscriptionRow('canceled')
-        await notifySubscriptionEnded(buildSubscriptionDeletedEvent(reason))
+        await notifyStripeEvent(buildSubscriptionDeletedEvent(reason))
         await settleBackgroundWork()
 
         expect(sideEffects.deliveredEmails).toStrictEqual([])
@@ -411,7 +419,7 @@ describe('notifying from a Stripe webhook', () => {
   describe('a subscription deleted in Stripe', () => {
     it('should fail, so Stripe retries, while the database still reads the subscription as Premium', async () => {
       await expect(
-        notifySubscriptionEnded(buildSubscriptionDeletedEvent('payment_failed'))
+        notifyStripeEvent(buildSubscriptionDeletedEvent('payment_failed'))
       ).rejects.toThrow('sub_test')
       await settleBackgroundWork()
 
@@ -421,9 +429,7 @@ describe('notifying from a Stripe webhook', () => {
     it('should announce nothing when the User and their subscription are gone', async () => {
       stubSubscriptionRow(null)
 
-      await notifySubscriptionEnded(
-        buildSubscriptionDeletedEvent('payment_failed')
-      )
+      await notifyStripeEvent(buildSubscriptionDeletedEvent('payment_failed'))
       await settleBackgroundWork()
 
       expect(sideEffects.deliveredEmails).toStrictEqual([])
@@ -474,7 +480,7 @@ describe('notifying from a Stripe webhook', () => {
     it('should confirm nothing while the payment of the checkout is still pending', async () => {
       stubSubscriptionRow('incomplete')
 
-      await notifySubscriptionConfirmed(buildCheckoutCompletedEvent('unpaid'))
+      await notifyStripeEvent(buildCheckoutCompletedEvent('unpaid'))
       await settleBackgroundWork()
 
       expect(sideEffects).toStrictEqual({
@@ -501,7 +507,7 @@ describe('notifying from a Stripe webhook', () => {
     it('should number a renewal among the renewals of its subscription', async () => {
       stubCustomerBilling([THIRD_PAYMENT, SECOND_PAYMENT, FIRST_PAYMENT])
 
-      await notifyPaymentReceived(toPaidEvent(THIRD_PAYMENT))
+      await notifyStripeEvent(toPaidEvent(THIRD_PAYMENT))
       await settleBackgroundWork()
 
       expect(sideEffects.deliveredEmails).toMatchObject([
@@ -512,7 +518,7 @@ describe('notifying from a Stripe webhook', () => {
     it('should count the renewal even before Stripe lists its invoice', async () => {
       stubCustomerBilling([FIRST_PAYMENT])
 
-      await notifyPaymentReceived(toPaidEvent(SECOND_PAYMENT))
+      await notifyStripeEvent(toPaidEvent(SECOND_PAYMENT))
       await settleBackgroundWork()
 
       expect(sideEffects.deliveredEmails).toMatchObject([
@@ -521,9 +527,7 @@ describe('notifying from a Stripe webhook', () => {
     })
 
     it('should send nothing for an invoice with nothing paid', async () => {
-      await notifyPaymentReceived(
-        toPaidEvent({ ...FIRST_PAYMENT, amount_paid: 0 })
-      )
+      await notifyStripeEvent(toPaidEvent({ ...FIRST_PAYMENT, amount_paid: 0 }))
       await settleBackgroundWork()
 
       expect(sideEffects.deliveredEmails).toStrictEqual([])

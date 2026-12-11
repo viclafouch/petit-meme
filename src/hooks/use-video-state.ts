@@ -1,7 +1,7 @@
 import React from 'react'
 import { useEventListener } from '~/hooks/use-event-listener'
 
-export type VideoState = 'playing' | 'paused' | 'waiting'
+type VideoState = 'playing' | 'paused' | 'waiting'
 
 const VIDEO_STATE_EVENTS = [
   'playing',

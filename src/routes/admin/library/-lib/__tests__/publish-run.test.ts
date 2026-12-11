@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest'
 import {
   buildPublishTimeline,
   enterPublishStep,
-  getPublishRunSteps,
   getPublishRunTarget,
   pacePublishRun,
   settlePublishRun,
   startPublishRun,
   trackPublishProgress,
-  type PublishRun
+  type PublishRun,
+  type PublishRunKind
 } from '~/routes/admin/library/-lib/publish-run'
 
 const RUN_ID = 1
@@ -20,13 +20,19 @@ const getStatuses = (run: PublishRun) => {
   })
 }
 
-describe('getPublishRunSteps', () => {
+const getSteps = (kind: PublishRunKind) => {
+  return buildPublishTimeline(startPublishRun(kind, RUN_ID)).map(({ step }) => {
+    return step
+  })
+}
+
+describe('the steps of a publish run', () => {
   it('only saves when the files are already on Bunny', () => {
-    expect(getPublishRunSteps('publish')).toStrictEqual(['saving'])
+    expect(getSteps('publish')).toStrictEqual(['saving'])
   })
 
   it('runs the five file steps then the save when a file is missing', () => {
-    expect(getPublishRunSteps('publish-with-files')).toStrictEqual([
+    expect(getSteps('publish-with-files')).toStrictEqual([
       'preparing',
       'watermarking',
       'extracting-mp3',
@@ -37,7 +43,7 @@ describe('getPublishRunSteps', () => {
   })
 
   it('runs the five file steps without saving on a regeneration', () => {
-    expect(getPublishRunSteps('regenerate')).toStrictEqual([
+    expect(getSteps('regenerate')).toStrictEqual([
       'preparing',
       'watermarking',
       'extracting-mp3',
@@ -106,13 +112,14 @@ describe('pacePublishRun', () => {
   })
 
   it('holds a success back until every step has been revealed', () => {
+    const run = {
+      kind: 'regenerate',
+      step: 'uploading',
+      outcome: 'succeeded'
+    } as const satisfies PublishRun
+
     expect(
-      getStatuses(
-        pacePublishRun(
-          { kind: 'regenerate', step: 'uploading', outcome: 'succeeded' },
-          getPublishRunSteps('regenerate').length - 1
-        )
-      )
+      getStatuses(pacePublishRun(run, getPublishRunTarget(run) - 1))
     ).toStrictEqual(['done', 'done', 'done', 'done', 'active'])
   })
 

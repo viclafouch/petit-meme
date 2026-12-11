@@ -78,14 +78,4 @@ PremiumGrantedEmail.PreviewProps = {
   locale: 'fr'
 } satisfies PremiumGrantedEmailProps
 
-type PremiumGrantedEmailENProps = Omit<PremiumGrantedEmailProps, 'locale'>
-
-export const PremiumGrantedEmailEN = (props: PremiumGrantedEmailENProps) => {
-  return <PremiumGrantedEmail {...props} locale="en" />
-}
-
-PremiumGrantedEmailEN.PreviewProps = {
-  username: 'Alan'
-} satisfies PremiumGrantedEmailENProps
-
 export default PremiumGrantedEmail

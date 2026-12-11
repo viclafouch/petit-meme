@@ -5,9 +5,7 @@ type MinutesAndSeconds = {
   seconds: number
 }
 
-export const splitMinutesAndSeconds = (
-  totalSeconds: number
-): MinutesAndSeconds => {
+const splitMinutesAndSeconds = (totalSeconds: number): MinutesAndSeconds => {
   return {
     minutes: Math.floor(totalSeconds / SECONDS_PER_MINUTE),
     seconds: Math.floor(totalSeconds % SECONDS_PER_MINUTE)

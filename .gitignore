@@ -56,6 +56,9 @@ public/ffmpeg/
 # MCP config (contains auth tokens)
 .mcp.json
 
+# Fallow analysis cache
+.fallow/
+
 # Watermark batch output (temporary)
 watermarked/
 

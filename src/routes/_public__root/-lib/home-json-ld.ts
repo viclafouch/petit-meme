@@ -9,7 +9,7 @@ import {
 import { websiteOrigin } from '~/lib/seo/url'
 import { m } from '~/paraglide/messages'
 
-export const buildWebsiteNode = (): WebSite => {
+const buildWebsiteNode = (): WebSite => {
   return {
     '@type': 'WebSite',
     '@id': `${websiteOrigin}/#website`,
@@ -18,7 +18,7 @@ export const buildWebsiteNode = (): WebSite => {
   }
 }
 
-export const buildOrganizationNode = (): Organization => {
+const buildOrganizationNode = (): Organization => {
   return {
     '@type': 'Organization',
     '@id': ORGANIZATION_ID,

@@ -25,7 +25,7 @@ import {
   toBudgetLines
 } from './bundle-size.ts'
 
-export const COMMENT_MARKER = '<!-- bundle-size-report -->'
+const COMMENT_MARKER = '<!-- bundle-size-report -->'
 
 const MARKER_GAP = '\u00A0'
 const NOTABLE_DELTA_BYTES = 10_000

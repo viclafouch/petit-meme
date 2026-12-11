@@ -7,6 +7,7 @@ import { E2E_NAMED_MEMES } from './content'
 import { resolveStorageStatePath } from './env'
 import { test } from './fixtures'
 import { expectVisibleAfterReload, repeatUntilVisible } from './hydration'
+import { requestRedirect } from './urls'
 
 const BOOKMARKS_PATHNAME = '/memes/bookmarks'
 
@@ -147,15 +148,12 @@ test.describe('an anonymous Visitor', () => {
     test(`an old bookmarks address leads for good to the library (${localePrefix || '/'})`, async ({
       request
     }) => {
-      const response = await request.get(`${localePrefix}/bookmarks`, {
-        maxRedirects: 0
-      })
-      const location = new URL(
-        response.headers().location ?? '',
-        response.url()
+      const { status, location } = await requestRedirect(
+        request,
+        `${localePrefix}/bookmarks`
       )
 
-      expect(response.status()).toBe(HTTP_STATUS.PERMANENT_REDIRECT)
+      expect(status).toBe(HTTP_STATUS.PERMANENT_REDIRECT)
       expect(location.pathname).toBe(`${localePrefix}${BOOKMARKS_PATHNAME}`)
     })
   }

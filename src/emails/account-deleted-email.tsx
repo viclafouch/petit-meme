@@ -57,14 +57,4 @@ AccountDeletedEmail.PreviewProps = {
   locale: 'fr'
 } satisfies AccountDeletedEmailProps
 
-type AccountDeletedEmailENProps = Omit<AccountDeletedEmailProps, 'locale'>
-
-export const AccountDeletedEmailEN = (props: AccountDeletedEmailENProps) => {
-  return <AccountDeletedEmail {...props} locale="en" />
-}
-
-AccountDeletedEmailEN.PreviewProps = {
-  username: 'Alan'
-} satisfies AccountDeletedEmailENProps
-
 export default AccountDeletedEmail

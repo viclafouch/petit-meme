@@ -3,7 +3,7 @@ import type {
   HighlightResultOption
 } from '@algolia/client-search'
 
-export type Token = {
+type Token = {
   normalized: string
   start: number
   end: number

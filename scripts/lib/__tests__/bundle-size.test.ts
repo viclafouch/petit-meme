@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   buildBudget,
@@ -5,9 +8,8 @@ import {
   checkBudget,
   listLooseBudgetLines,
   listRaisedBudgets,
-  listStartupHrefs,
   measureBundle,
-  toChunkName
+  readStartupHrefs
 } from '../bundle-size'
 
 const SIZE_BY_HREF = new Map(
@@ -53,10 +55,35 @@ const sizeOf = (href: string) => {
   return size
 }
 
-const REPORT = measureBundle({
-  startupHrefs: listStartupHrefs(ROUTES),
-  sizeOf
-})
+const readStartupHrefsOf = async (routes: object) => {
+  const serverDirectory = mkdtempSync(join(tmpdir(), 'bundle-size-'))
+
+  writeFileSync(
+    join(serverDirectory, '_tanstack-start-manifest_test.mjs'),
+    `export const tsrStartManifest = () => (${JSON.stringify({ routes })})`
+  )
+
+  try {
+    return await readStartupHrefs(serverDirectory)
+  } finally {
+    rmSync(serverDirectory, { recursive: true, force: true })
+  }
+}
+
+const STARTUP_HREFS = await readStartupHrefsOf(ROUTES)
+
+const REPORT = measureBundle({ startupHrefs: STARTUP_HREFS, sizeOf })
+
+const listChunkNames = (href: string) => {
+  const { shell } = measureBundle({
+    startupHrefs: { shell: [href], routes: {} },
+    sizeOf: () => {
+      return 1
+    }
+  })
+
+  return Object.keys(shell.chunks)
+}
 
 const BUDGET: BundleBudget = {
   goal: { startupJs: 150, routeJs: 50, firstViewCss: 20 },
@@ -70,20 +97,9 @@ const BUDGET: BundleBudget = {
   firstViewCss: { '/': 33 }
 }
 
-describe('toChunkName', () => {
-  it('should drop the Rolldown hash', () => {
-    expect(toChunkName('/assets/meme-card-GTTlQrUU.js')).toBe('meme-card')
-    expect(toChunkName('/assets/_memeId.studio-B1OVxS7X.js')).toBe(
-      '_memeId.studio'
-    )
-  })
-})
-
-describe('listStartupHrefs', () => {
+describe('readStartupHrefs', () => {
   it('should key pages by URL path, and leave out pathless and index-owning layouts', () => {
-    expect(
-      Object.keys(listStartupHrefs(ROUTES).routes).toSorted()
-    ).toStrictEqual([
+    expect(Object.keys(STARTUP_HREFS.routes).toSorted()).toStrictEqual([
       '/admin',
       '/memes/$memeId',
       '/memes/$memeId/studio',
@@ -92,20 +108,29 @@ describe('listStartupHrefs', () => {
   })
 
   it('should include a layout the manifest pruned from the children lists, and leave the shell out', () => {
-    expect(listStartupHrefs(ROUTES).routes['/settings']).toStrictEqual([
+    expect(STARTUP_HREFS.routes['/settings']).toStrictEqual([
       '/assets/public-layout-CCCCCCCC.js',
       '/assets/settings-GGGGGGGG.js'
     ])
   })
 
-  it('should fail loudly without a root route', () => {
-    expect(() => {
-      return listStartupHrefs({})
-    }).toThrow('The TanStack Start manifest has no root route')
+  it('should fail loudly without a root route', async () => {
+    await expect(readStartupHrefsOf({})).rejects.toThrow(
+      'The TanStack Start manifest has no root route'
+    )
   })
 })
 
 describe('measureBundle', () => {
+  it('should name each chunk without its Rolldown hash', () => {
+    expect(listChunkNames('/assets/meme-card-GTTlQrUU.js')).toStrictEqual([
+      'meme-card'
+    ])
+    expect(listChunkNames('/assets/_memeId.studio-B1OVxS7X.js')).toStrictEqual([
+      '_memeId.studio'
+    ])
+  })
+
   it('should count each file once, and size it by chunk name', () => {
     expect(REPORT.shell).toStrictEqual({
       bytes: 150_000,

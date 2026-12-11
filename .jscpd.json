@@ -1,0 +1,15 @@
+{
+  "path": ["src", "e2e", "scripts", "vite-plugins"],
+  "ignore": [
+    "**/db/generated/**",
+    "**/routeTree.gen.ts",
+    "**/components/ui/**",
+    "**/server/legal/**"
+  ],
+  "ignorePattern": ["-webkit-[a-z-]+:[^;]*;"],
+  "minTokens": 70,
+  "exitCode": 1,
+  "failOnEmpty": true,
+  "reporters": ["console"],
+  "noTips": true
+}

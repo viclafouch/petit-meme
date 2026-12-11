@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { prismaClient } from '~/db/client.server'
 import { m } from '~/paraglide/messages'
-import { openAuthDialog } from './auth-flows'
+import { signInWithPassword } from './auth-flows'
 import { E2E_PASSWORD, E2E_ROLES, E2E_WRONG_PASSWORD } from './constants'
 import { resolveStorageStatePath } from './env'
 import { test } from './fixtures'
@@ -56,14 +56,10 @@ test.describe('a deletion that goes through', () => {
       })
       .toBe(0)
 
-    const authDialog = await openAuthDialog(page)
-    const loginPanel = authDialog.getByRole('tabpanel')
-
-    await loginPanel
-      .getByRole('textbox', { name: m.common_email() })
-      .fill(E2E_ROLES.deletion.email)
-    await loginPanel.getByLabel(m.common_password()).fill(E2E_PASSWORD)
-    await loginPanel.getByRole('button', { name: m.nav_sign_in() }).click()
+    const { loginPanel } = await signInWithPassword(page, {
+      email: E2E_ROLES.deletion.email,
+      password: E2E_PASSWORD
+    })
 
     await expect(
       loginPanel.getByText(m.auth_error_invalid_email_or_password())

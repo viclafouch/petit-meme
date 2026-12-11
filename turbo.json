@@ -19,6 +19,10 @@
       "description": "Finds unused files, exports and dependencies with Knip",
       "inputs": ["$TURBO_DEFAULT$", "!**/*.md", "!.claude/**"]
     },
+    "jscpd": {
+      "description": "Fails on any copy-pasted code with jscpd",
+      "inputs": ["$TURBO_DEFAULT$", "!.claude/**"]
+    },
     "format:check": {
       "description": "Checks the formatting with oxfmt",
       "inputs": ["$TURBO_DEFAULT$", "!**/*.md", "!.claude/**"]

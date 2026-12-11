@@ -25,7 +25,7 @@ jobs:
           path: .turbo/cache
           key: turbo-lint-${{ runner.os }}-${{ github.sha }}
           restore-keys: turbo-lint-${{ runner.os }}-
-      - run: pnpm turbo run lint
+      - run: pnpm turbo run lint jscpd
       - run: pnpm run format:check
       - run: pnpm run env:check
 

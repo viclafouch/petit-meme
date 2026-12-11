@@ -12,6 +12,7 @@ import {
 } from '~/components/animate-ui/base/dialog'
 import { HiddenUsernameInput } from '~/components/form/credential-fields'
 import { FormErrorAlert, FormSuccessAlert } from '~/components/form/form-alerts'
+import { NewPasswordFields } from '~/components/form/new-password-fields'
 import { useAppForm } from '~/components/form/use-app-form'
 import { LoadingButton } from '~/components/ui/loading-button'
 import { getPasswordSchema } from '~/constants/auth'
@@ -114,28 +115,13 @@ const UpdatePasswordForm = ({ email }: UpdatePasswordFormProps) => {
               )
             }}
           />
-          <form.AppField
-            name="newPassword"
-            children={(field) => {
-              return (
-                <field.PasswordField
-                  label={m.auth_new_password()}
-                  kind="new"
-                  name="password"
-                />
-              )
+          <NewPasswordFields
+            form={form}
+            fields={{
+              password: 'newPassword',
+              confirmPassword: 'confirmPassword'
             }}
-          />
-          <form.AppField
-            name="confirmPassword"
-            children={(field) => {
-              return (
-                <field.PasswordField
-                  label={m.auth_confirm_password()}
-                  kind="new"
-                />
-              )
-            }}
+            passwordLabel={m.auth_new_password()}
           />
           <LoadingButton
             isLoading={updatePasswordMutation.isPending}

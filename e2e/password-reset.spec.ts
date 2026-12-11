@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 import { prismaClient } from '~/db/client.server'
 import { m } from '~/paraglide/messages'
-import { openAuthDialog } from './auth-flows'
+import { signInWithPassword } from './auth-flows'
 import { E2E_ROLES } from './constants'
 import { resolveStorageStatePath } from './env'
 import { test } from './fixtures'
@@ -69,14 +69,10 @@ test.describe('the password reset', () => {
     await page.context().clearCookies({ name: /^better-auth/u })
     await page.goto('/')
 
-    const dialog = await openAuthDialog(page)
-    const loginPanel = dialog.getByRole('tabpanel')
-
-    await loginPanel
-      .getByRole('textbox', { name: m.common_email() })
-      .fill(E2E_ROLES.passwordReset.email)
-    await loginPanel.getByLabel(m.common_password()).fill(NEW_PASSWORD)
-    await loginPanel.getByRole('button', { name: m.nav_sign_in() }).click()
+    await signInWithPassword(page, {
+      email: E2E_ROLES.passwordReset.email,
+      password: NEW_PASSWORD
+    })
 
     await expect(
       page.getByRole('banner').getByText(E2E_ROLES.passwordReset.name)

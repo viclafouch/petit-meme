@@ -82,10 +82,10 @@ export const readBody = async <TSchema extends z.ZodType>(
   return parseWith(schema, body, 'body')
 }
 
-type KeyRight = 'search' | 'write' | 'events'
+type KeyRight = 'search' | 'write' | 'events' | 'usage'
 
 const KEY_RIGHTS = new Map<string, readonly KeyRight[]>([
-  [E2E_ENV.ALGOLIA_ADMIN_KEY, ['search', 'write', 'events']],
+  [E2E_ENV.ALGOLIA_ADMIN_KEY, ['search', 'write', 'events', 'usage']],
   [E2E_ENV.ALGOLIA_SEARCH_KEY, ['search']],
   [E2E_ENV.VITE_ALGOLIA_INSIGHTS_KEY, ['events']]
 ])

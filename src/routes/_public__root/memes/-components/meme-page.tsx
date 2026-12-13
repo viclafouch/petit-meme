@@ -154,6 +154,7 @@ const MemeDetails = ({ meme }: MemeDetailsProps) => {
                   to="/memes/category/$slug"
                   params={{ slug: ALL_CATEGORY_SLUG }}
                   search={{ query: keyword }}
+                  rel="nofollow"
                   className="pill pill-sm pill-outline meme-keyword"
                   title={keyword}
                 >

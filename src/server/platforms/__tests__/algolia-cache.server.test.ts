@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { FIVE_MINUTES_MS, SECOND } from '~/constants/time'
+import { DAY, SECOND } from '~/constants/time'
 import {
   createAlgoliaCache,
   invalidateAlgoliaCache
@@ -56,21 +56,21 @@ describe('createAlgoliaCache', () => {
     expect(result).toBe('hits for chat')
   })
 
-  it('should fetch again once five minutes have passed', async () => {
+  it('should fetch again once a day has passed', async () => {
     const { fetchFresh, read } = createReader()
     await readQuery(read, 'chat')
 
-    vi.advanceTimersByTime(FIVE_MINUTES_MS + SECOND)
+    vi.advanceTimersByTime(DAY + SECOND)
     await readQuery(read, 'chat')
 
     expect(fetchFresh).toHaveBeenCalledTimes(2)
   })
 
-  it('should keep serving the cache one second before five minutes', async () => {
+  it('should keep serving the cache one second before a day', async () => {
     const { fetchFresh, read } = createReader()
     await readQuery(read, 'chat')
 
-    vi.advanceTimersByTime(FIVE_MINUTES_MS - SECOND)
+    vi.advanceTimersByTime(DAY - SECOND)
     await readQuery(read, 'chat')
 
     expect(fetchFresh).toHaveBeenCalledTimes(1)

@@ -5,6 +5,7 @@ import { buildInsightsHandler, type ReceivedEvent } from './insights'
 import { buildRecommendHandler } from './recommend'
 import { buildSearchHandler } from './search'
 import { createAlgoliaStore } from './store'
+import { buildUsageHandler } from './usage'
 
 export const buildAlgoliaEmulator = (): Emulator => {
   const store = createAlgoliaStore()
@@ -18,6 +19,7 @@ export const buildAlgoliaEmulator = (): Emulator => {
       buildInsightsHandler(receivedEvents),
       buildRecommendHandler(store),
       buildSearchHandler(store),
+      buildUsageHandler(store),
       ...buildIndexingHandlers(store)
     ]
   }

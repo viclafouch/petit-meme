@@ -26,6 +26,9 @@ export const TAILWIND_CONFIG = {
         'brand-danger': '#b91c1c',
         'brand-danger-bg': '#fef2f2',
         'brand-danger-border': '#fecaca',
+        'brand-warning': '#b45309',
+        'brand-warning-bg': '#fffbeb',
+        'brand-warning-border': '#fde68a',
         'brand-success': '#15803d',
         'brand-success-bg': '#f0fdf4',
         'brand-success-border': '#bbf7d0'

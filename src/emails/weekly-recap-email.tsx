@@ -1,5 +1,6 @@
 import { Column, Row, Section, Text } from 'react-email'
 import { PREMIUM_PLAN_PRICING } from '~/constants/plan'
+import { formatDate } from '~/helpers/date'
 import { formatCentsToEuros } from '~/helpers/number'
 import {
   type Comparison,
@@ -42,6 +43,22 @@ const formatMoneyDelta = (cents: number) => {
     maximumFractionDigits: 2,
     signDisplay: 'exceptZero'
   })
+}
+
+const usdFormatter = new Intl.NumberFormat('fr', {
+  style: 'currency',
+  currency: 'USD'
+})
+
+const formatAlgoliaPeriod = ({
+  searchRequests,
+  cap,
+  estimatedCostUsd,
+  periodStart
+}: NonNullable<WeeklyRecap['algolia']>['period']) => {
+  const since = formatDate(periodStart, 'fr', { day: 'numeric', month: 'long' })
+
+  return `Depuis le ${since} : ${formatCount(searchRequests)} sur ${formatCount(cap)}, ${usdFormatter.format(estimatedCostUsd)} HT estimés`
 }
 
 const SUBSCRIBERS_PREVIOUS_LABEL = 'Il y a une semaine'
@@ -174,7 +191,7 @@ const Metric = ({
 }
 
 export const WeeklyRecapEmail = ({ recap }: WeeklyRecapEmailProps) => {
-  const { subscribers, payments, activity } = recap
+  const { subscribers, payments, activity, algolia } = recap
   const periodLabel = getWeeklyRecapPeriodLabel(recap.window)
 
   return (
@@ -266,6 +283,24 @@ export const WeeklyRecapEmail = ({ recap }: WeeklyRecapEmailProps) => {
           count={activity.shares}
         />
       </EmailSection>
+      <EmailSection
+        title="Algolia"
+        caption="Recherches facturées, période de facturation en cours en détail."
+      >
+        {algolia === null ? (
+          <EmailParagraph>
+            Le compteur Algolia n’a pas répondu : le détail est dans Sentry.
+          </EmailParagraph>
+        ) : (
+          <Metric
+            name="Recherches"
+            detail={formatAlgoliaPeriod(algolia.period)}
+            previousLabel={WEEK_PREVIOUS_LABEL}
+            count={algolia.searchRequests}
+            isIncreaseBad
+          />
+        )}
+      </EmailSection>
     </EmailLayout>
   )
 }
@@ -311,6 +346,15 @@ WeeklyRecapEmail.PreviewProps = {
       views: { current: 500, previous: 443 },
       downloads: { current: 524, previous: 561 },
       shares: { current: 143, previous: 120 }
+    },
+    algolia: {
+      searchRequests: { current: 6100, previous: 7400 },
+      period: {
+        searchRequests: 21_300,
+        cap: 50_000,
+        estimatedCostUsd: 6,
+        periodStart: new Date('2026-11-13T00:00:00.000Z')
+      }
     }
   }
 } satisfies WeeklyRecapEmailProps

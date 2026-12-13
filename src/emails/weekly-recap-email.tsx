@@ -1,12 +1,13 @@
 import { Column, Row, Section, Text } from 'react-email'
+import type { AlgoliaPeriodUsage } from '~/constants/algolia'
 import { PREMIUM_PLAN_PRICING } from '~/constants/plan'
-import { formatDate } from '~/helpers/date'
 import { formatCentsToEuros } from '~/helpers/number'
 import {
   type Comparison,
   getWeeklyRecapPeriodLabel
 } from '~/helpers/weekly-recap'
 import type { WeeklyRecap } from '~/server/admin/weekly-recap/weekly-recap.server'
+import { formatDayMonth, formatUsd } from './algolia-usage-notice'
 import { TABULAR_STYLE } from './constants'
 import { EmailParagraph, EmailSection } from './email-blocks'
 import { EmailLayout } from './email-layout'
@@ -45,20 +46,13 @@ const formatMoneyDelta = (cents: number) => {
   })
 }
 
-const usdFormatter = new Intl.NumberFormat('fr', {
-  style: 'currency',
-  currency: 'USD'
-})
-
 const formatAlgoliaPeriod = ({
   searchRequests,
   cap,
   estimatedCostUsd,
   periodStart
-}: NonNullable<WeeklyRecap['algolia']>['period']) => {
-  const since = formatDate(periodStart, 'fr', { day: 'numeric', month: 'long' })
-
-  return `Depuis le ${since} : ${formatCount(searchRequests)} sur ${formatCount(cap)}, ${usdFormatter.format(estimatedCostUsd)} HT estimés`
+}: AlgoliaPeriodUsage) => {
+  return `Depuis le ${formatDayMonth(periodStart)} : ${formatCount(searchRequests)} sur ${formatCount(cap)}, ${formatUsd(estimatedCostUsd)} HT estimés`
 }
 
 const SUBSCRIBERS_PREVIOUS_LABEL = 'Il y a une semaine'
@@ -353,7 +347,9 @@ WeeklyRecapEmail.PreviewProps = {
         searchRequests: 21_300,
         cap: 50_000,
         estimatedCostUsd: 6,
-        periodStart: new Date('2026-11-13T00:00:00.000Z')
+        capCostUsd: 20,
+        periodStart: new Date('2026-11-13T00:00:00.000Z'),
+        nextPeriodStart: new Date('2026-12-13T00:00:00.000Z')
       }
     }
   }

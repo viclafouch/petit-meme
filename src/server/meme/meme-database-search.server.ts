@@ -58,7 +58,7 @@ const buildQueryWhere = (query: string | undefined) => {
   return terms.map(buildTermWhere)
 }
 
-const ALGOLIA_CUSTOM_RANKING_ORDER_BY = [
+const POPULARITY_ORDER_BY = [
   { viewCount: 'desc' },
   { shareCount: 'desc' },
   { downloadCount: 'desc' },
@@ -68,9 +68,9 @@ const ALGOLIA_CUSTOM_RANKING_ORDER_BY = [
 
 const MEMES_ORDER_BY = {
   new: [{ publishedAt: 'desc' }, { id: 'asc' }],
-  popular: ALGOLIA_CUSTOM_RANKING_ORDER_BY,
-  relevance: ALGOLIA_CUSTOM_RANKING_ORDER_BY,
-  trending: ALGOLIA_CUSTOM_RANKING_ORDER_BY
+  popular: POPULARITY_ORDER_BY,
+  relevance: POPULARITY_ORDER_BY,
+  trending: POPULARITY_ORDER_BY
 } as const satisfies Record<MemesSort, Prisma.MemeOrderByWithRelationInput[]>
 
 type FindMemesPageParams = {
@@ -108,7 +108,7 @@ export type ListLibraryMemesParams = {
   category: string | undefined
 }
 
-const listTrendingMemesFromDatabase = async (locale: Locale, page: number) => {
+const findTrendingLibraryMemes = async (locale: Locale, page: number) => {
   const visibleWhere = buildVisibleMemeWhere(VISIBLE_CONTENT_LOCALES[locale])
   const firstPageIds = await findTrendingFirstPageIds(
     VISIBLE_CONTENT_LOCALES[locale]
@@ -146,7 +146,7 @@ const listTrendingMemesFromDatabase = async (locale: Locale, page: number) => {
   }
 }
 
-export const listMemesFromDatabase = async ({
+export const findLibraryMemes = async ({
   locale,
   page,
   sort,
@@ -154,7 +154,7 @@ export const listMemesFromDatabase = async ({
   category
 }: ListLibraryMemesParams) => {
   if (sort === 'trending' && !query && !category) {
-    return listTrendingMemesFromDatabase(locale, page)
+    return findTrendingLibraryMemes(locale, page)
   }
 
   const skip = (page - 1) * MEMES_PER_PAGE
@@ -180,7 +180,7 @@ export const listMemesFromDatabase = async ({
   }
 }
 
-export const countRecentMemesFromDatabase = (locale: Locale) => {
+export const findRecentMemesCount = (locale: Locale) => {
   return prismaClient.meme.count({
     where: {
       ...buildVisibleMemeWhere(VISIBLE_CONTENT_LOCALES[locale]),

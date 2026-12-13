@@ -27,7 +27,7 @@ The Creator signs in to a preview with an email and a password. A test payment t
 ## What the Creator hears about
 
 - **Each sign-up and each payment**: a notification from the Stripe app.
-- **Each week**: the weekly recap by email. It holds tables only, with this week's figures and the change from the week before. The rows cover accounts, views, exports, subscriptions and money.
+- **Each week**: the weekly recap by email. It holds tables only, with this week's figures and the change from the week before. The rows cover accounts, views, exports, subscriptions, money and searches.
 - **Regularly**: a reminder of the Meme proposals waiting for a decision.
-- **Search costs**: an email when search nears its monthly cap, another when the library leaves Algolia for its own search until the next billing period, and a search line in the weekly recap.
+- **Search costs**: an email when searches near the [search limit](glossary.md#the-creators-tools), another when the library leaves Algolia for its own search, and another when the search count cannot be read.
 - **Errors**: Sentry. The Creator asks for a review of the latest errors from time to time.

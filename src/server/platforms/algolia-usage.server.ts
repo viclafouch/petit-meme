@@ -1,11 +1,12 @@
 import { z } from 'zod'
-import {
-  ALGOLIA_BILLING_DAY_OF_MONTH,
-  ALGOLIA_FREE_SEARCH_REQUESTS_PER_BILLING_PERIOD,
-  ALGOLIA_SEARCH_REQUESTS_PER_BILLED_BATCH,
-  ALGOLIA_USD_PER_BILLED_BATCH
-} from '~/constants/algolia'
+import { DAY } from '~/constants/time'
 import { serverEnv } from '~/env/server.server'
+import {
+  buildPeriodUsage,
+  type DailySearchRequests,
+  resolveBillingPeriodStart
+} from '~/helpers/algolia-billing'
+import { truncateToUtcDay } from '~/helpers/date'
 
 const ALGOLIA_USAGE_ORIGIN = 'https://usage.algolia.com'
 
@@ -13,62 +14,27 @@ const USAGE_RESPONSE_SCHEMA = z.object({
   total_search_requests: z.array(z.object({ t: z.number(), v: z.number() }))
 })
 
-type DailySearchRequests = {
-  day: Date
-  count: number
+const toEndOfUtcDay = (date: Date) => {
+  return new Date(truncateToUtcDay(date).getTime() + DAY - 1)
 }
 
-type UsageWindow = {
-  start: Date
-  end: Date
-}
-
-export const resolveBillingPeriodStart = (now: Date) => {
-  const isPastBillingDay = now.getUTCDate() >= ALGOLIA_BILLING_DAY_OF_MONTH
-
-  return new Date(
-    Date.UTC(
-      now.getUTCFullYear(),
-      now.getUTCMonth() - (isPastBillingDay ? 0 : 1),
-      ALGOLIA_BILLING_DAY_OF_MONTH
-    )
-  )
-}
-
-export const resolveNextBillingPeriodStart = (now: Date) => {
-  const periodStart = resolveBillingPeriodStart(now)
-
-  return new Date(
-    Date.UTC(
-      periodStart.getUTCFullYear(),
-      periodStart.getUTCMonth() + 1,
-      ALGOLIA_BILLING_DAY_OF_MONTH
-    )
-  )
-}
-
-const resolveEndOfUtcDay = (now: Date) => {
-  return new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1) - 1
-  )
-}
-
-const buildUsageUrl = ({ start, end }: UsageWindow) => {
+const buildUsageUrl = (start: Date, now: Date) => {
   const url = new URL(
     '/1/usage/total_search_requests',
     serverEnv.VITE_ALGOLIA_ORIGIN ?? ALGOLIA_USAGE_ORIGIN
   )
   url.searchParams.set('startDate', start.toISOString())
-  url.searchParams.set('endDate', resolveEndOfUtcDay(end).toISOString())
+  url.searchParams.set('endDate', toEndOfUtcDay(now).toISOString())
   url.searchParams.set('granularity', 'daily')
 
   return url
 }
 
-export const fetchDailySearchRequests = async (
-  window: UsageWindow
+const fetchDailySearchRequests = async (
+  start: Date,
+  now: Date
 ): Promise<DailySearchRequests[]> => {
-  const response = await fetch(buildUsageUrl(window), {
+  const response = await fetch(buildUsageUrl(start, now), {
     headers: {
       'X-Algolia-Application-Id': serverEnv.VITE_ALGOLIA_APP_ID,
       'X-Algolia-API-Key': serverEnv.ALGOLIA_ADMIN_KEY
@@ -86,23 +52,21 @@ export const fetchDailySearchRequests = async (
   })
 }
 
-export const sumSearchRequestsWithin = (
-  dailySearchRequests: readonly DailySearchRequests[],
-  { start, end }: UsageWindow
-) => {
-  return dailySearchRequests.reduce((total, { day, count }) => {
-    return day >= start && day < end ? total + count : total
-  }, 0)
+type FetchSearchUsageParams = {
+  now: Date
+  since?: Date
 }
 
-export const estimateSearchRequestsCostUsd = (searchRequests: number) => {
-  const billedSearchRequests = Math.max(
-    0,
-    searchRequests - ALGOLIA_FREE_SEARCH_REQUESTS_PER_BILLING_PERIOD
-  )
+export const fetchSearchUsage = async ({
+  now,
+  since
+}: FetchSearchUsageParams) => {
+  const periodStart = resolveBillingPeriodStart(now)
+  const start = since === undefined || since > periodStart ? periodStart : since
+  const dailySearchRequests = await fetchDailySearchRequests(start, now)
 
-  return (
-    Math.ceil(billedSearchRequests / ALGOLIA_SEARCH_REQUESTS_PER_BILLED_BATCH) *
-    ALGOLIA_USD_PER_BILLED_BATCH
-  )
+  return {
+    dailySearchRequests,
+    period: buildPeriodUsage(dailySearchRequests, now)
+  }
 }

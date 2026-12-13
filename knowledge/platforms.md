@@ -6,7 +6,7 @@ Petit Meme runs on a handful of outside services. Each one has one job.
 
 - **Free tier and comfort.** At Petit Meme's size, most services cost nothing or almost nothing, and they have to be pleasant to build with.
 - **Portable over locked in.** A service that only works on one host gets weighed against that lock. A plain scheduled call beats a host's own workflow engine.
-- **Cost stays visible.** Hosting draws on a monthly credit, then bills. Every other service sits on a free or near free tier, where an overage bills in silence. Two invoices already taught this. An admin page that refreshed itself kept the database awake. A recommendation service got a call on every page view, where one stored answer would do. Search results stay out of what crawlers follow, and search holds a monthly cap: past it, the library answers from its own database until the next billing period.
+- **Cost stays visible.** Hosting draws on a monthly credit, then bills. Every other service sits on a free or near free tier, where an overage bills in silence. Two invoices already taught this. An admin page that refreshed itself kept the database awake. A recommendation service got a call on every page view, where one stored answer would do. Search results stay out of what crawlers follow, and search holds a [search limit](glossary.md#the-creators-tools).
 
 ## The services
 
@@ -32,9 +32,9 @@ Runs the checkout, the subscriptions, the invoices and the customer portal where
 
 Powers the search, the trending Memes and the related Memes. It also counts what people export, to learn which results lead somewhere.
 
-Petit Meme is on Algolia's Grow plan: a free monthly allowance of search requests, then a price for each thousand. Every page of the library is a search request, with or without words typed, and so is each count. Trending and related Memes are billed apart, with their own free allowance. The billing period starts in the middle of the month, not on the first. Local development and [the preview of each change](shipping.md#previews) search their own indexes, inside the same Algolia account as production, so their searches land on the same bill.
+As of December 2026, Petit Meme is on Algolia's Grow plan, which bills searches past a free monthly allowance. Browsing the library costs searches, not only typing in the search field. The billing period starts in the middle of the month. Local development and [the preview of each change](shipping.md#previews) search inside the same Algolia account as production, so their searches land on the same bill.
 
-Algolia's budgets only send an email: nothing on Algolia's side stops the spending, which is why the cap lives in Petit Meme. Grow Plus adds AI ranking and AI synonyms at several times the price per search, which Petit Meme's size does not call for.
+Algolia's budgets only send an email and never stop the spending, so the search limit lives in Petit Meme. Past it, the library answers from its own database until the next billing period. Grow Plus adds AI ranking and AI synonyms, which Petit Meme's size does not call for.
 
 ### Resend: email
 

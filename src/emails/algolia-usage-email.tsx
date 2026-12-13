@@ -1,10 +1,11 @@
 import { Text } from 'react-email'
+import type { AlgoliaPeriodUsage } from '~/constants/algolia'
 import { DAY } from '~/constants/time'
-import { formatDate } from '~/helpers/date'
 import {
-  type AlgoliaPeriodUsage,
   type AlgoliaUsageNotice,
-  formatAlgoliaUsageHeading
+  formatAlgoliaUsageHeading,
+  formatDayMonth,
+  formatUsd
 } from './algolia-usage-notice'
 import {
   EmailButton,
@@ -17,17 +18,9 @@ import { EmailLayout } from './email-layout'
 const ALGOLIA_DASHBOARD_URL = 'https://dashboard.algolia.com/'
 
 const countFormatter = new Intl.NumberFormat('fr')
-const usdFormatter = new Intl.NumberFormat('fr', {
-  style: 'currency',
-  currency: 'USD'
-})
-
-const formatDay = (date: Date) => {
-  return formatDate(date, 'fr', { day: 'numeric', month: 'long' })
-}
 
 const formatLastDay = (nextPeriodStart: Date) => {
-  return formatDay(new Date(nextPeriodStart.getTime() - DAY))
+  return formatDayMonth(new Date(nextPeriodStart.getTime() - DAY))
 }
 
 const buildUsageDetails = (usage: AlgoliaPeriodUsage) => {
@@ -42,15 +35,15 @@ const buildUsageDetails = (usage: AlgoliaPeriodUsage) => {
     },
     {
       label: 'Facture estimée, hors taxes',
-      value: usdFormatter.format(usage.estimatedCostUsd)
+      value: formatUsd(usage.estimatedCostUsd)
     },
     {
       label: 'Facture au plafond, hors taxes',
-      value: usdFormatter.format(usage.capCostUsd)
+      value: formatUsd(usage.capCostUsd)
     },
     {
       label: 'Période de facturation',
-      value: `du ${formatDay(usage.periodStart)} au ${formatLastDay(usage.nextPeriodStart)}`
+      value: `du ${formatDayMonth(usage.periodStart)} au ${formatLastDay(usage.nextPeriodStart)}`
     }
   ]
 }
@@ -136,7 +129,7 @@ const AlgoliaUsageBody = ({ notice }: AlgoliaUsageBodyProps) => {
     )
   }
 
-  const resetDay = formatDay(notice.nextPeriodStart)
+  const resetDay = formatDayMonth(notice.nextPeriodStart)
 
   return (
     <>

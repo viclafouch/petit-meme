@@ -1,11 +1,5 @@
-export type AlgoliaPeriodUsage = {
-  searchRequests: number
-  cap: number
-  estimatedCostUsd: number
-  capCostUsd: number
-  periodStart: Date
-  nextPeriodStart: Date
-}
+import type { AlgoliaPeriodUsage } from '~/constants/algolia'
+import { formatDate } from '~/helpers/date'
 
 export type AlgoliaUsageNotice =
   | ({ kind: 'warning' } & AlgoliaPeriodUsage)
@@ -30,4 +24,17 @@ export const formatAlgoliaUsageHeading = (kind: AlgoliaUsageNotice['kind']) => {
 
 export const formatAlgoliaUsageSubject = (kind: AlgoliaUsageNotice['kind']) => {
   return `${formatAlgoliaUsageHeading(kind)} — Petit Meme`
+}
+
+const usdFormatter = new Intl.NumberFormat('fr', {
+  style: 'currency',
+  currency: 'USD'
+})
+
+export const formatUsd = (amount: number) => {
+  return usdFormatter.format(amount)
+}
+
+export const formatDayMonth = (date: Date) => {
+  return formatDate(date, 'fr', { day: 'numeric', month: 'long' })
 }

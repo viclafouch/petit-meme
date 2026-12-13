@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import {
-  estimateSearchRequestsCostUsd,
+  buildPeriodUsage,
   resolveBillingPeriodStart,
-  resolveNextBillingPeriodStart,
   sumSearchRequestsWithin
-} from '~/server/platforms/algolia-usage.server'
+} from '~/helpers/algolia-billing'
 
 const NOVEMBER_INVOICE_SEARCH_REQUESTS = 387_780
 const NOVEMBER_INVOICE_USD = 189
 const FREE_SEARCH_REQUESTS = 10_000
 const USD_PER_BATCH = 0.5
 const DAYS_INSIDE_WINDOW_TOTAL = 110
+const PERIOD_DAY = new Date('2026-11-20T00:00:00.000Z')
 
 describe('resolveBillingPeriodStart', () => {
   it('should start the period on the billing day of the month', () => {
@@ -46,16 +46,6 @@ describe('resolveBillingPeriodStart', () => {
   })
 })
 
-describe('resolveNextBillingPeriodStart', () => {
-  it('should start the next period a month after the current one', () => {
-    const nextStart = resolveNextBillingPeriodStart(
-      new Date('2026-12-20T10:00:00.000Z')
-    )
-
-    expect(nextStart.toISOString()).toBe('2027-01-13T00:00:00.000Z')
-  })
-})
-
 describe('sumSearchRequestsWithin', () => {
   it('should count only the days inside the window', () => {
     const total = sumSearchRequestsWithin(
@@ -75,20 +65,48 @@ describe('sumSearchRequestsWithin', () => {
   })
 })
 
-describe('estimateSearchRequestsCostUsd', () => {
+describe('buildPeriodUsage', () => {
+  it('should count only the current billing period', () => {
+    const usage = buildPeriodUsage(
+      [
+        { day: new Date('2026-12-06T00:00:00.000Z'), count: 1 },
+        { day: new Date('2026-12-13T00:00:00.000Z'), count: 10 },
+        { day: new Date('2026-12-20T00:00:00.000Z'), count: 100 }
+      ],
+      new Date('2026-12-20T10:00:00.000Z')
+    )
+
+    expect(usage).toMatchObject({
+      searchRequests: DAYS_INSIDE_WINDOW_TOTAL,
+      periodStart: new Date('2026-12-13T00:00:00.000Z'),
+      nextPeriodStart: new Date('2027-01-13T00:00:00.000Z')
+    })
+  })
+
   it('should bill nothing within the free search requests', () => {
-    expect(estimateSearchRequestsCostUsd(FREE_SEARCH_REQUESTS)).toBe(0)
+    const usage = buildPeriodUsage(
+      [{ day: PERIOD_DAY, count: FREE_SEARCH_REQUESTS }],
+      PERIOD_DAY
+    )
+
+    expect(usage.estimatedCostUsd).toBe(0)
   })
 
   it('should bill a started batch of a thousand as a whole one', () => {
-    expect(estimateSearchRequestsCostUsd(FREE_SEARCH_REQUESTS + 1)).toBe(
-      USD_PER_BATCH
+    const usage = buildPeriodUsage(
+      [{ day: PERIOD_DAY, count: FREE_SEARCH_REQUESTS + 1 }],
+      PERIOD_DAY
     )
+
+    expect(usage.estimatedCostUsd).toBe(USD_PER_BATCH)
   })
 
   it('should match the November invoice', () => {
-    expect(
-      estimateSearchRequestsCostUsd(NOVEMBER_INVOICE_SEARCH_REQUESTS)
-    ).toBe(NOVEMBER_INVOICE_USD)
+    const usage = buildPeriodUsage(
+      [{ day: PERIOD_DAY, count: NOVEMBER_INVOICE_SEARCH_REQUESTS }],
+      PERIOD_DAY
+    )
+
+    expect(usage.estimatedCostUsd).toBe(NOVEMBER_INVOICE_USD)
   })
 })

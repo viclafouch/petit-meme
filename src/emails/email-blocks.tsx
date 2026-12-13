@@ -86,6 +86,10 @@ const CALLOUT_CLASSES = {
     box: 'border-brand-border bg-neutral-50',
     text: 'text-brand'
   },
+  warning: {
+    box: 'border-brand-warning-border bg-brand-warning-bg',
+    text: 'text-brand-warning'
+  },
   danger: {
     box: 'border-brand-danger-border bg-brand-danger-bg',
     text: 'text-brand-danger'

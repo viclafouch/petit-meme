@@ -13,6 +13,18 @@ export const ALGOLIA_WAIT_ON_RATE_LIMIT = {
   maxRateLimitRetries: 3
 } as const satisfies AlgoliaClientOptions
 
+export const ALGOLIA_BILLING_DAY_OF_MONTH = 13
+
+export const ALGOLIA_SEARCH_REQUESTS_CAP_PER_BILLING_PERIOD = 36_000
+
+export const ALGOLIA_SEARCH_REQUESTS_WARNING_SHARE_OF_CAP = 0.8
+
+export const ALGOLIA_FREE_SEARCH_REQUESTS_PER_BILLING_PERIOD = 10_000
+
+export const ALGOLIA_SEARCH_REQUESTS_PER_BILLED_BATCH = 1000
+
+export const ALGOLIA_USD_PER_BILLED_BATCH = 0.5
+
 const ALGOLIA_SEARCHABLE_ATTRIBUTES = [
   'title',
   'description',

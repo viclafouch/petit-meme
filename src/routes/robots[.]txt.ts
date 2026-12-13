@@ -6,6 +6,8 @@ import {
 } from '~/constants/seo'
 import { websiteOrigin } from '~/lib/seo/url'
 
+const NON_CANONICAL_LIBRARY_PARAMS = ['query', 'sort'] as const
+
 export const Route = createFileRoute('/robots.txt')({
   server: {
     handlers: {
@@ -14,6 +16,9 @@ export const Route = createFileRoute('/robots.txt')({
           'User-agent: *',
           'Allow: /',
           'Disallow: /admin/',
+          ...NON_CANONICAL_LIBRARY_PARAMS.flatMap((param) => {
+            return [`Disallow: /*?${param}=`, `Disallow: /*&${param}=`]
+          }),
           `Allow: ${OG_ENDPOINT_PATHNAME}`,
           `Allow: ${OEMBED_ENDPOINT_PATHNAME}`,
           'Disallow: /api/',

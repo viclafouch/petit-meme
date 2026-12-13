@@ -11,6 +11,7 @@ export const createAlgoliaStore = () => {
   const indices = seedIndices()
   const taskStatuses = new Map<number, TaskStatus>()
   let lastTaskId = 0
+  let searchRequestCount = 0
   let lastPublishedAt = 0
 
   const readIndex = (indexName: string) => {
@@ -81,6 +82,12 @@ export const createAlgoliaStore = () => {
     readRecords,
     ensureIndex,
     refuseReplicaWrite,
-    enqueueTask
+    enqueueTask,
+    countSearchRequest: () => {
+      searchRequestCount += 1
+    },
+    readSearchRequestCount: () => {
+      return searchRequestCount
+    }
   }
 }

@@ -161,6 +161,7 @@ export const buildSearchHandler = (store: AlgoliaStore) => {
   return http.post('/1/indexes/:indexName/query', ({ request, params }) => {
     return answerAlgoliaCall(async () => {
       authorize(request, 'search')
+      store.countSearchRequest()
 
       return HttpResponse.json(
         searchIndex({

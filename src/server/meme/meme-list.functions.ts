@@ -15,6 +15,11 @@ import { resolveMemesSort } from '~/helpers/memes-sort'
 import { algoliaLogger } from '~/lib/logger'
 import { getLocale, type Locale } from '~/paraglide/runtime'
 import {
+  countRecentMemesFromDatabase,
+  type ListLibraryMemesParams,
+  listMemesFromDatabase
+} from '~/server/meme/meme-database-search.server'
+import {
   countMemes,
   recommendMemes,
   searchMemes
@@ -24,6 +29,7 @@ import {
   findMostViewedMemes,
   findTrendingFirstPageIds
 } from '~/server/meme/trending.server'
+import { matchIsAlgoliaSearchCapped } from '~/server/platforms/algolia-search-cap.server'
 import {
   buildAlgoliaExclusionFilter,
   buildAlgoliaPublishedFilter,
@@ -101,41 +107,61 @@ const listTrendingMemesPage = async (locale: Locale, page: number) => {
   }
 }
 
+const listMemesFromAlgolia = async ({
+  locale,
+  page,
+  sort,
+  query,
+  category
+}: ListLibraryMemesParams) => {
+  if (sort === 'trending' && !query && !category) {
+    return listTrendingMemesPage(locale, page)
+  }
+
+  const indexName = SORT_INDEX_RESOLVERS[sort](locale)
+  const searchPage = await searchMemes({
+    cacheKey: `${indexName}:${query ?? ''}:${page}:${category ?? ''}`,
+    indexName,
+    query,
+    page: page - 1,
+    hitsPerPage: MEMES_PER_PAGE,
+    filters: buildCategoryFilters(category),
+    userToken: readConsentedAlgoliaUserToken(),
+    isHighlighted: Boolean(query)
+  })
+
+  return {
+    memes: searchPage.memes,
+    queryID: searchPage.queryID,
+    page,
+    total: searchPage.totalHits,
+    hasNextPage: page < searchPage.totalPages
+  }
+}
+
 export const listMemes = createServerFn({ method: 'GET' })
   .validator(MEMES_FILTERS_SCHEMA)
   .handler(async ({ data }) => {
-    const locale = getLocale()
-    const page = data.page ?? 1
-    const sort = resolveMemesSort(data)
-
-    if (sort === 'trending' && !data.query && !data.category) {
-      return listTrendingMemesPage(locale, page)
-    }
-
-    const indexName = SORT_INDEX_RESOLVERS[sort](locale)
-    const searchPage = await searchMemes({
-      cacheKey: `${indexName}:${data.query ?? ''}:${page}:${data.category ?? ''}`,
-      indexName,
+    const params = {
+      locale: getLocale(),
+      page: data.page ?? 1,
+      sort: resolveMemesSort(data),
       query: data.query,
-      page: page - 1,
-      hitsPerPage: MEMES_PER_PAGE,
-      filters: buildCategoryFilters(data.category),
-      userToken: readConsentedAlgoliaUserToken(),
-      isHighlighted: Boolean(data.query)
-    })
-
-    return {
-      memes: searchPage.memes,
-      queryID: searchPage.queryID,
-      page,
-      total: searchPage.totalHits,
-      hasNextPage: page < searchPage.totalPages
+      category: data.category
     }
+
+    return (await matchIsAlgoliaSearchCapped())
+      ? listMemesFromDatabase(params)
+      : listMemesFromAlgolia(params)
   })
 
 export const countRecentMemes = createServerFn({ method: 'GET' }).handler(
   async () => {
     const locale = getLocale()
+
+    if (await matchIsAlgoliaSearchCapped()) {
+      return countRecentMemesFromDatabase(locale)
+    }
 
     const recentMemesCount = await safeAlgoliaOp(
       countMemes({

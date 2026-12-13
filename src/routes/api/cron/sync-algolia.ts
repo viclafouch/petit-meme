@@ -4,6 +4,7 @@ import { prismaClient } from '~/db/client.server'
 import { cronLogger } from '~/lib/logger'
 import { buildCronHandler } from '~/server/http/cron-handler.server'
 import { replaceAllIndicesWithMemes } from '~/server/meme/meme-index.server'
+import { invalidateAlgoliaCache } from '~/server/platforms/algolia-cache.server'
 
 const log = cronLogger.child({ job: 'sync-algolia' })
 
@@ -44,6 +45,8 @@ export const Route = createFileRoute('/api/cron/sync-algolia')({
           const allMemes = await fetchAllMemes({ memes: [] })
 
           const results = await replaceAllIndicesWithMemes(allMemes)
+
+          await invalidateAlgoliaCache()
 
           const indices = Object.fromEntries(
             results.map(({ locale, count }) => {

@@ -2,6 +2,7 @@ export type AlgoliaPeriodUsage = {
   searchRequests: number
   cap: number
   estimatedCostUsd: number
+  capCostUsd: number
   periodStart: Date
   nextPeriodStart: Date
 }
@@ -12,9 +13,9 @@ export type AlgoliaUsageNotice =
   | { kind: 'check-failed' }
 
 const ALGOLIA_USAGE_HEADINGS = {
-  warning: 'Algolia approche du plafond',
-  capped: 'La bibliothèque tourne sur Postgres',
-  'check-failed': 'Le compteur Algolia ne répond pas'
+  warning: 'Recherches Algolia : bientôt au plafond',
+  capped: 'Recherches Algolia : plafond atteint, bascule sur Postgres',
+  'check-failed': 'Recherches Algolia : le compteur ne répond plus'
 } as const satisfies Record<AlgoliaUsageNotice['kind'], string>
 
 const ALGOLIA_USAGE_ICONS = {

@@ -1,3 +1,4 @@
+import { Text } from 'react-email'
 import { DAY } from '~/constants/time'
 import { formatDate } from '~/helpers/date'
 import {
@@ -25,21 +26,82 @@ const formatDay = (date: Date) => {
   return formatDate(date, 'fr', { day: 'numeric', month: 'long' })
 }
 
+const formatLastDay = (nextPeriodStart: Date) => {
+  return formatDay(new Date(nextPeriodStart.getTime() - DAY))
+}
+
 const buildUsageDetails = (usage: AlgoliaPeriodUsage) => {
   return [
     {
-      label: 'Recherches de la période',
-      value: `${countFormatter.format(usage.searchRequests)} / ${countFormatter.format(usage.cap)}`
+      label: 'Recherches facturées cette période',
+      value: countFormatter.format(usage.searchRequests)
     },
     {
-      label: 'Coût estimé, hors taxes',
+      label: 'Plafond de Petit Meme',
+      value: countFormatter.format(usage.cap)
+    },
+    {
+      label: 'Facture estimée, hors taxes',
       value: usdFormatter.format(usage.estimatedCostUsd)
     },
     {
-      label: 'Période',
-      value: `du ${formatDay(usage.periodStart)} au ${formatDay(new Date(usage.nextPeriodStart.getTime() - DAY))}`
+      label: 'Facture au plafond, hors taxes',
+      value: usdFormatter.format(usage.capCostUsd)
+    },
+    {
+      label: 'Période de facturation',
+      value: `du ${formatDay(usage.periodStart)} au ${formatLastDay(usage.nextPeriodStart)}`
     }
   ]
+}
+
+type EmailTopicProps = {
+  title: string
+  children: React.ReactNode
+}
+
+const EmailTopic = ({ title, children }: EmailTopicProps) => {
+  return (
+    <>
+      <Text className="m-0 mt-6 mb-2 text-sm leading-6 font-semibold text-brand">
+        {title}
+      </Text>
+      {children}
+    </>
+  )
+}
+
+const WhyTheCap = () => {
+  return (
+    <EmailTopic title="Pourquoi ce plafond ?">
+      <EmailParagraph>
+        Algolia fait tourner la recherche et la bibliothèque. Il facture chaque
+        recherche au-delà d’un quota gratuit par mois, et chaque page de la
+        bibliothèque compte comme une recherche, mots tapés ou non. Son budget
+        ne fait qu’envoyer une alerte : rien chez Algolia n’arrête la dépense.
+      </EmailParagraph>
+      <EmailParagraph>
+        Petit Meme s’impose donc un plafond de recherches par période de
+        facturation. Le compteur est relu chaque heure, donc la facture reste
+        autour de la « facture au plafond », même si des robots ou un pic de
+        trafic s’emballent.
+      </EmailParagraph>
+    </EmailTopic>
+  )
+}
+
+const WhatToCheck = () => {
+  return (
+    <EmailTopic title="Que regarder ?">
+      <EmailParagraph>
+        Dans le tableau de bord Algolia, les recherches les plus fréquentes
+        montrent d’où vient la hausse. Des mots-clés de Memes répétés à
+        l’identique, ou une montée brutale en quelques jours, signalent des
+        robots : le pare-feu Vercel et le robots.txt les arrêtent. Si c’est du
+        vrai trafic, le plafond se relève dans src/constants/algolia.ts.
+      </EmailParagraph>
+    </EmailTopic>
+  )
 }
 
 type AlgoliaUsageBodyProps = {
@@ -51,14 +113,25 @@ const AlgoliaUsageBody = ({ notice }: AlgoliaUsageBodyProps) => {
     return (
       <>
         <EmailCallout tone="warning">
-          Le site n’arrive plus à lire la consommation Algolia. Tant que ça
-          dure, la bibliothèque reste sur Algolia et le plafond ne la protège
-          plus.
+          Petit Meme n’arrive plus à lire combien de recherches Algolia lui
+          facture. Tant que ça dure, le plafond ne protège plus la facture.
         </EmailCallout>
-        <EmailParagraph>
-          Le détail de l’erreur est dans Sentry. Un nouvel e-mail part chaque
-          jour où la lecture échoue encore.
-        </EmailParagraph>
+        <EmailTopic title="Pourquoi c’est important ?">
+          <EmailParagraph>
+            Chaque heure, Petit Meme lit le nombre de recherches qu’Algolia lui
+            facture ce mois-ci. C’est ce compteur qui permet de quitter Algolia
+            avant que la facture ne dépasse le plafond. Sans lui, la
+            bibliothèque reste sur Algolia, sans limite de coût.
+          </EmailParagraph>
+        </EmailTopic>
+        <EmailTopic title="Que regarder ?">
+          <EmailParagraph>
+            L’erreur est dans Sentry, sous « Algolia usage check failed ». Les
+            causes probables : la clé admin Algolia a changé ou a été révoquée,
+            ou l’API Usage d’Algolia est en panne. Un nouvel e-mail part chaque
+            jour tant que la lecture échoue.
+          </EmailParagraph>
+        </EmailTopic>
       </>
     )
   }
@@ -69,18 +142,28 @@ const AlgoliaUsageBody = ({ notice }: AlgoliaUsageBodyProps) => {
     <>
       {notice.kind === 'warning' ? (
         <EmailCallout tone="warning">
-          La période en cours approche du plafond. Une fois atteint, la
-          bibliothèque et la recherche passeront sur Postgres jusqu’au{' '}
-          {resetDay}.
+          Les recherches Algolia de cette période approchent du plafond que
+          Petit Meme s’impose. Rien ne change encore pour les visiteurs.
         </EmailCallout>
       ) : (
         <EmailCallout tone="danger">
-          Le plafond est atteint : la bibliothèque et la recherche tournent sur
-          Postgres jusqu’au {resetDay}. La recherche y tolère moins les fautes
-          de frappe.
+          Le plafond de recherches Algolia est atteint : jusqu’au {resetDay}, la
+          bibliothèque et la recherche tournent sur Postgres, et la facture
+          Algolia n’augmente plus.
         </EmailCallout>
       )}
       <EmailDetails details={buildUsageDetails(notice)} />
+      <WhyTheCap />
+      <EmailTopic title="Ce qui se passe au plafond">
+        <EmailParagraph>
+          Le site reste entier : la liste, les catégories, les tris et la
+          recherche répondent depuis Postgres. La recherche y tolère moins les
+          fautes de frappe et classe plus simplement. La recherche IA reste sur
+          Algolia, bornée par son propre quota. Le {resetDay}, une nouvelle
+          période commence et tout repasse sur Algolia, sans rien à faire.
+        </EmailParagraph>
+      </EmailTopic>
+      <WhatToCheck />
     </>
   )
 }
@@ -108,6 +191,7 @@ AlgoliaUsageEmail.PreviewProps = {
     searchRequests: 41_000,
     cap: 50_000,
     estimatedCostUsd: 15.5,
+    capCostUsd: 20,
     periodStart: new Date('2026-12-13T00:00:00.000Z'),
     nextPeriodStart: new Date('2027-01-13T00:00:00.000Z')
   }

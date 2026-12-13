@@ -75,6 +75,9 @@ const checkSearchCapFailingOpen = async () => {
       searchRequests,
       cap: ALGOLIA_SEARCH_REQUESTS_CAP_PER_BILLING_PERIOD,
       estimatedCostUsd: estimateSearchRequestsCostUsd(searchRequests),
+      capCostUsd: estimateSearchRequestsCostUsd(
+        ALGOLIA_SEARCH_REQUESTS_CAP_PER_BILLING_PERIOD
+      ),
       periodStart,
       nextPeriodStart
     }

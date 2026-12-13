@@ -15,9 +15,9 @@ import { resolveMemesSort } from '~/helpers/memes-sort'
 import { algoliaLogger } from '~/lib/logger'
 import { getLocale, type Locale } from '~/paraglide/runtime'
 import {
-  countRecentMemesFromDatabase,
+  findRecentMemesCount,
   type ListLibraryMemesParams,
-  listMemesFromDatabase
+  findLibraryMemes
 } from '~/server/meme/meme-database-search.server'
 import {
   countMemes,
@@ -151,7 +151,7 @@ export const listMemes = createServerFn({ method: 'GET' })
     }
 
     return (await matchIsAlgoliaSearchCapped())
-      ? listMemesFromDatabase(params)
+      ? findLibraryMemes(params)
       : listMemesFromAlgolia(params)
   })
 
@@ -160,7 +160,7 @@ export const countRecentMemes = createServerFn({ method: 'GET' }).handler(
     const locale = getLocale()
 
     if (await matchIsAlgoliaSearchCapped()) {
-      return countRecentMemesFromDatabase(locale)
+      return findRecentMemesCount(locale)
     }
 
     const recentMemesCount = await safeAlgoliaOp(

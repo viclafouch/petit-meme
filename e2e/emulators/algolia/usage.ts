@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw/http'
 import { z } from 'zod'
+import { truncateToUtcDay } from '~/helpers/date'
 import {
   answerAlgoliaCall,
   authorize,
@@ -15,10 +16,6 @@ const USAGE_QUERY_SCHEMA = z.object({
   endDate: z.iso.datetime(),
   granularity: z.enum(['hourly', 'daily']).default('daily')
 })
-
-const startOfUtcDay = (date: Date) => {
-  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())
-}
 
 export const buildUsageHandler = (store: AlgoliaStore) => {
   return http.get('/1/usage/:statistic', ({ request, params }) => {
@@ -42,7 +39,7 @@ export const buildUsageHandler = (store: AlgoliaStore) => {
       return HttpResponse.json({
         [SUPPORTED_STATISTIC]: [
           {
-            t: startOfUtcDay(new Date()),
+            t: truncateToUtcDay(new Date()).getTime(),
             v: store.readSearchRequestCount()
           }
         ]

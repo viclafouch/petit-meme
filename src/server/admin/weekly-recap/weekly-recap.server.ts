@@ -1,8 +1,8 @@
 import * as Sentry from '@sentry/tanstackstart-react'
-import { ALGOLIA_SEARCH_REQUESTS_CAP_PER_BILLING_PERIOD } from '~/constants/algolia'
 import type { MemeExportMode } from '~/constants/meme'
 import { THIRTY_DAYS_MS } from '~/constants/time'
 import { prismaClient } from '~/db/client.server'
+import { sumSearchRequestsWithin } from '~/helpers/algolia-billing'
 import { toUnixSeconds } from '~/helpers/date'
 import {
   type Comparison,
@@ -16,13 +16,7 @@ import {
   tallyPaymentsWithin
 } from '~/helpers/weekly-recap'
 import { algoliaLogger } from '~/lib/logger'
-import {
-  estimateSearchRequestsCostUsd,
-  fetchDailySearchRequests,
-  resolveBillingPeriodStart,
-  resolveNextBillingPeriodStart,
-  sumSearchRequestsWithin
-} from '~/server/platforms/algolia-usage.server'
+import { fetchSearchUsage } from '~/server/platforms/algolia-usage.server'
 import {
   fromUnixSeconds,
   getStripeClient,
@@ -115,19 +109,11 @@ const findActivity = async (windows: RecapWindows) => {
   return { signups, views, downloads, shares }
 }
 
-const findAlgoliaUsage = async (now: Date, windows: RecapWindows) => {
-  const periodStart = resolveBillingPeriodStart(now)
-
+const fetchAlgoliaUsage = async (now: Date, windows: RecapWindows) => {
   try {
-    const dailySearchRequests = await fetchDailySearchRequests({
-      start: new Date(
-        Math.min(periodStart.getTime(), windows.previous.start.getTime())
-      ),
-      end: now
-    })
-    const periodSearchRequests = sumSearchRequestsWithin(dailySearchRequests, {
-      start: periodStart,
-      end: resolveNextBillingPeriodStart(now)
+    const { dailySearchRequests, period } = await fetchSearchUsage({
+      now,
+      since: windows.previous.start
     })
 
     return {
@@ -135,12 +121,7 @@ const findAlgoliaUsage = async (now: Date, windows: RecapWindows) => {
         current: sumSearchRequestsWithin(dailySearchRequests, windows.current),
         previous: sumSearchRequestsWithin(dailySearchRequests, windows.previous)
       },
-      period: {
-        searchRequests: periodSearchRequests,
-        cap: ALGOLIA_SEARCH_REQUESTS_CAP_PER_BILLING_PERIOD,
-        estimatedCostUsd: estimateSearchRequestsCostUsd(periodSearchRequests),
-        periodStart
-      }
+      period
     }
   } catch (error) {
     algoliaLogger.error({ error }, 'Algolia usage unavailable for the recap')
@@ -155,7 +136,7 @@ export const buildWeeklyRecap = async (now: Date) => {
   const [stripeActivity, activity, algolia] = await Promise.all([
     fetchStripeActivity(windows.previous.start),
     findActivity(windows),
-    findAlgoliaUsage(now, windows)
+    fetchAlgoliaUsage(now, windows)
   ])
   const { subscriptions, invoices } = stripeActivity
 

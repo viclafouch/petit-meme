@@ -15,13 +15,7 @@ import { matchIsProductionDeployment } from '~/env/server.server'
 import { truncateToUtcDay } from '~/helpers/date'
 import { algoliaLogger } from '~/lib/logger'
 import { createAlgoliaCache } from '~/server/platforms/algolia-cache.server'
-import {
-  estimateSearchRequestsCostUsd,
-  fetchDailySearchRequests,
-  resolveBillingPeriodStart,
-  resolveNextBillingPeriodStart,
-  sumSearchRequestsWithin
-} from '~/server/platforms/algolia-usage.server'
+import { fetchSearchUsage } from '~/server/platforms/algolia-usage.server'
 import { sendEmailInBackground } from '~/server/platforms/resend.server'
 
 const WARNING_SEARCH_REQUESTS =
@@ -45,57 +39,27 @@ const notifyCreatorOnce = (
   })
 }
 
-const readPeriodSearchRequests = async (now: Date) => {
-  const periodStart = resolveBillingPeriodStart(now)
-  const nextPeriodStart = resolveNextBillingPeriodStart(now)
-  const dailySearchRequests = await fetchDailySearchRequests({
-    start: periodStart,
-    end: now
-  })
-
-  return {
-    periodStart,
-    nextPeriodStart,
-    searchRequests: sumSearchRequestsWithin(dailySearchRequests, {
-      start: periodStart,
-      end: nextPeriodStart
-    })
-  }
-}
-
 const checkSearchCapFailingOpen = async () => {
   const now = new Date()
 
   try {
-    const { periodStart, nextPeriodStart, searchRequests } =
-      await readPeriodSearchRequests(now)
-    const isCapped =
-      searchRequests >= ALGOLIA_SEARCH_REQUESTS_CAP_PER_BILLING_PERIOD
-    const periodUsage = {
-      searchRequests,
-      cap: ALGOLIA_SEARCH_REQUESTS_CAP_PER_BILLING_PERIOD,
-      estimatedCostUsd: estimateSearchRequestsCostUsd(searchRequests),
-      capCostUsd: estimateSearchRequestsCostUsd(
-        ALGOLIA_SEARCH_REQUESTS_CAP_PER_BILLING_PERIOD
-      ),
-      periodStart,
-      nextPeriodStart
-    }
-    const periodKey = periodStart.toISOString()
+    const { period } = await fetchSearchUsage({ now })
+    const isCapped = period.searchRequests >= period.cap
+    const periodKey = period.periodStart.toISOString()
 
     if (isCapped) {
       algoliaLogger.warn(
-        { searchRequests },
+        { searchRequests: period.searchRequests },
         'Algolia search cap reached, the library runs on Postgres'
       )
       Sentry.captureMessage('Algolia search cap reached', 'warning')
       notifyCreatorOnce(
-        { kind: 'capped', ...periodUsage },
+        { kind: 'capped', ...period },
         `algolia-search-cap/capped/${periodKey}`
       )
-    } else if (searchRequests >= WARNING_SEARCH_REQUESTS) {
+    } else if (period.searchRequests >= WARNING_SEARCH_REQUESTS) {
       notifyCreatorOnce(
-        { kind: 'warning', ...periodUsage },
+        { kind: 'warning', ...period },
         `algolia-search-cap/warning/${periodKey}`
       )
     }

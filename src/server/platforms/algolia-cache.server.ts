@@ -6,8 +6,6 @@ import { fetchThroughRuntimeCache } from '~/server/platforms/vercel-runtime-cach
 
 const ALGOLIA_CACHE_TAG = 'algolia'
 
-const ALGOLIA_CACHE_TTL = ONE_DAY_IN_SECONDS
-
 const hashAlgoliaCacheKey = (key: string) => {
   return createHash('sha256').update(key).digest('hex')
 }
@@ -39,7 +37,7 @@ type ReadAlgoliaCacheParams<TParams> = {
 export const createAlgoliaCache = <TParams, TSchema extends z.ZodType>({
   schema,
   fetchFresh,
-  ttl = ALGOLIA_CACHE_TTL
+  ttl = ONE_DAY_IN_SECONDS
 }: CreateAlgoliaCacheParams<TParams, TSchema>) => {
   const pendingRequests = new Map<string, Promise<z.output<TSchema>>>()
 

@@ -25,6 +25,15 @@ export const ALGOLIA_SEARCH_REQUESTS_PER_BILLED_BATCH = 1000
 
 export const ALGOLIA_USD_PER_BILLED_BATCH = 0.5
 
+export type AlgoliaPeriodUsage = {
+  searchRequests: number
+  cap: number
+  estimatedCostUsd: number
+  capCostUsd: number
+  periodStart: Date
+  nextPeriodStart: Date
+}
+
 const ALGOLIA_SEARCHABLE_ATTRIBUTES = [
   'title',
   'description',

@@ -71,3 +71,4 @@ One word, one meaning, across the product, the administration and these document
 - **Regenerate**: rebuilding the exported files of a published Meme.
 - **Activity**: the record of what people did, shown in the administration.
 - **Weekly recap**: the Sunday email with the week's figures.
+- **Search limit**: the most Algolia searches Petit Meme pays for in one billing period. See [platforms](platforms.md#algolia-search).

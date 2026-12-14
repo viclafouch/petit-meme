@@ -752,57 +752,11 @@
   "bookmark_suggestions_title": "Les mèmes du moment, à garder",
   "error_bookmark_load": "Impossible de charger la suite de tes favoris.",
   "bookmark_demo_title": "Pedro Pascal rit puis pleure",
-  "home_hero_new_memes": [
-    {
-      "declarations": [
-        "input count",
-        "input formattedCount",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{formattedCount} nouveau mème",
-        "countPlural=other": "{formattedCount} nouveaux mèmes"
-      }
-    }
-  ],
-  "home_hero_new_memes_added": [
-    {
-      "declarations": [
-        "input count",
-        "input formattedCount",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "ajouté récemment",
-        "countPlural=other": "ajoutés récemment"
-      }
-    }
-  ],
+  "home_hero_new_memes": "Nouveaux mèmes",
+  "home_hero_new_memes_added": "ajoutés récemment",
   "home_trending_title": "Ce qui circule en ce moment",
   "home_trending_description": "Les mèmes vidéo les plus regardés et partagés en ce moment. Touche-en un pour le regarder, puis envoie-le en un geste.",
   "home_trending_list_label": "Mèmes tendance",
-  "home_trending_all": [
-    {
-      "declarations": [
-        "input count",
-        "input formattedCount",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "Le mème de la bibliothèque",
-        "countPlural=other": "Les {formattedCount} mèmes"
-      }
-    }
-  ],
   "home_studio_title": "Ta légende sur n’importe quel mème",
   "home_studio_lead": "Le Studio de Petit Mème écrit ton texte directement sur la vidéo. Choisis ton style, regarde le résultat en direct, et télécharge un mème vidéo personnalisé, prêt à envoyer.",
   "home_studio_feature_slots_title": "En haut, en bas, ou les deux",

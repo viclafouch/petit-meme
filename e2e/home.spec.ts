@@ -1,10 +1,8 @@
 import { expect } from '@playwright/test'
 import { HTTP_STATUS } from '~/constants/http'
 import { TRENDING_MEMES_COUNT } from '~/constants/meme'
-import { formatCount } from '~/helpers/number'
 import { m } from '~/paraglide/messages'
 import { HOME_TRENDING_COUNT } from '~/routes/_public__root/-lib/home'
-import { E2E_RECENT_MEMES } from './content'
 import { test } from './fixtures'
 import { getFirstMemeCardLink } from './library'
 
@@ -42,30 +40,22 @@ test.describe('the home page', () => {
   }) => {
     await page.goto('/')
 
-    const [libraryLabelStart, libraryLabelEnd] = m
-      .home_trending_all({ count: 2, formattedCount: '\u0000' })
-      .split('\u0000')
-
     await page
-      .getByRole('link', {
-        name: new RegExp(`^${libraryLabelStart}.+${libraryLabelEnd}$`, 'u')
-      })
-      .filter({ visible: true })
+      .getByRole('region', { name: m.home_trending_title() })
+      .getByRole('link', { name: m.meme_all_memes(), exact: true })
       .click()
 
     await expect(page).toHaveURL('/memes/category/all?sort=trending')
     await expect(getFirstMemeCardLink(page)).toBeVisible()
   })
 
-  test('the announcement counts what was published lately and leads to it', async ({
+  test('the announcement points to what was published lately', async ({
     page
   }) => {
     await page.goto('/')
 
-    const count = E2E_RECENT_MEMES.length
-    const formattedCount = formatCount(count, 'fr', 'standard')
     const announcement = page.getByRole('link', {
-      name: `${m.home_hero_new_memes({ count, formattedCount })} ${m.home_hero_new_memes_added({ count, formattedCount })}`,
+      name: `${m.home_hero_new_memes()} ${m.home_hero_new_memes_added()}`,
       exact: true
     })
 

@@ -5,12 +5,7 @@ import { buildOgImage } from '~/lib/seo/url'
 import { m } from '~/paraglide/messages'
 import { getLocale } from '~/paraglide/runtime'
 import { listBookmarkIdsQueryOpts } from '~/queries/bookmark'
-import { countLibraryMemesQueryOpts } from '~/queries/category'
-import {
-  countRecentMemesQueryOpts,
-  listMemesQueryOpts,
-  listTrendingMemesQueryOpts
-} from '~/queries/meme'
+import { listMemesQueryOpts, listTrendingMemesQueryOpts } from '~/queries/meme'
 import { HomePage } from './-components/home-page'
 import homeCss from './-components/home.css?url'
 import { NEW_MEMES_FILTERS } from './-lib/home'
@@ -27,15 +22,7 @@ export const Route = createFileRoute('/_public__root/')({
         staleTime: 'static'
       }),
       context.queryClient.query({
-        ...countRecentMemesQueryOpts(),
-        staleTime: 'static'
-      }),
-      context.queryClient.query({
         ...listMemesQueryOpts(NEW_MEMES_FILTERS),
-        staleTime: 'static'
-      }),
-      context.queryClient.query({
-        ...countLibraryMemesQueryOpts(getLocale()),
         staleTime: 'static'
       }),
       context.user

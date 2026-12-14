@@ -105,7 +105,6 @@ const LibraryGrid = () => {
 }
 
 const LibraryPageHeader = () => {
-  const pagesQuery = useLibraryPages()
   const { category } = categoryRouteApi.useLoaderData()
   const query = categoryRouteApi.useSearch({
     select: (search) => {
@@ -120,7 +119,6 @@ const LibraryPageHeader = () => {
           ? m.meme_library_query_title({ query })
           : (category?.title ?? m.meme_all_memes())
       }
-      count={pagesQuery.data.pages[0]?.total ?? 0}
     >
       <MemesSortControl />
     </LibraryHeader>

@@ -3,17 +3,12 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { MemeCardGrid } from '~/components/meme/meme-card-grid'
 import { ALL_CATEGORY_SLUG } from '~/constants/meme'
-import { formatCount } from '~/helpers/number'
 import { m } from '~/paraglide/messages'
-import { getLocale } from '~/paraglide/runtime'
-import { countLibraryMemesQueryOpts } from '~/queries/category'
 import { listTrendingMemesQueryOpts } from '~/queries/meme'
 import { HOME_TRENDING_COUNT } from '~/routes/_public__root/-lib/home'
 
 export const HomeTrending = () => {
-  const locale = getLocale()
   const trendingQuery = useSuspenseQuery(listTrendingMemesQueryOpts())
-  const libraryCountQuery = useSuspenseQuery(countLibraryMemesQueryOpts(locale))
   const cards = trendingQuery.data
     .slice(0, HOME_TRENDING_COUNT)
     .map((meme, index) => {
@@ -42,14 +37,7 @@ export const HomeTrending = () => {
         search={{ sort: 'trending' }}
         className="pill pill-sm max-sm:order-last max-sm:w-full"
       >
-        {m.home_trending_all({
-          count: libraryCountQuery.data,
-          formattedCount: formatCount(
-            libraryCountQuery.data,
-            locale,
-            'standard'
-          )
-        })}
+        {m.meme_all_memes()}
         <ChevronRight aria-hidden="true" className="max-sm:hidden" />
       </Link>
       <div className="sm:col-span-2">

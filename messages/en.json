@@ -752,57 +752,11 @@
   "bookmark_suggestions_title": "Trending Memes to keep",
   "error_bookmark_load": "Couldn't load more of your favorites.",
   "bookmark_demo_title": "Pedro Pascal laughs then cries",
-  "home_hero_new_memes": [
-    {
-      "declarations": [
-        "input count",
-        "input formattedCount",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{formattedCount} new meme",
-        "countPlural=other": "{formattedCount} new memes"
-      }
-    }
-  ],
-  "home_hero_new_memes_added": [
-    {
-      "declarations": [
-        "input count",
-        "input formattedCount",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "added recently",
-        "countPlural=other": "added recently"
-      }
-    }
-  ],
+  "home_hero_new_memes": "New memes",
+  "home_hero_new_memes_added": "added recently",
   "home_trending_title": "What’s going around right now",
   "home_trending_description": "The most watched and shared video memes right now. Tap one to watch it, then send it in one gesture.",
   "home_trending_list_label": "Trending memes",
-  "home_trending_all": [
-    {
-      "declarations": [
-        "input count",
-        "input formattedCount",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "The library’s meme",
-        "countPlural=other": "All {formattedCount} memes"
-      }
-    }
-  ],
   "home_studio_title": "Your caption on any meme",
   "home_studio_lead": "The Petit Mème Studio writes your text right onto the video. Pick a style, watch the result live, and download a custom video meme, ready to send.",
   "home_studio_feature_slots_title": "Top, bottom, or both",

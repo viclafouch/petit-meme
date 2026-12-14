@@ -9,13 +9,11 @@ import {
   TRENDING_MEMES_COUNT,
   type MemesSort
 } from '~/constants/meme'
-import { THIRTY_DAYS_MS } from '~/constants/time'
 import { VISIBLE_CONTENT_LOCALES } from '~/helpers/i18n-content'
 import { resolveMemesSort } from '~/helpers/memes-sort'
 import { algoliaLogger } from '~/lib/logger'
 import { getLocale, type Locale } from '~/paraglide/runtime'
 import {
-  findRecentMemesCount,
   type ListLibraryMemesParams,
   findLibraryMemes
 } from '~/server/meme/meme-database-search.server'
@@ -36,8 +34,7 @@ import {
   readConsentedAlgoliaUserToken,
   resolveAlgoliaIndexName,
   resolveAlgoliaReplicaPopular,
-  resolveAlgoliaReplicaRecent,
-  safeAlgoliaOp
+  resolveAlgoliaReplicaRecent
 } from '~/server/platforms/algolia.server'
 
 const SORT_INDEX_RESOLVERS = {
@@ -154,29 +151,6 @@ export const listMemes = createServerFn({ method: 'GET' })
       ? findLibraryMemes(params)
       : listMemesFromAlgolia(params)
   })
-
-export const countRecentMemes = createServerFn({ method: 'GET' }).handler(
-  async () => {
-    const locale = getLocale()
-
-    if (await matchIsAlgoliaSearchCapped()) {
-      return findRecentMemesCount(locale)
-    }
-
-    const recentMemesCount = await safeAlgoliaOp(
-      countMemes({
-        cacheKey: `recent-count:${locale}`,
-        indexName: resolveAlgoliaIndexName(locale),
-        filters: [
-          buildAlgoliaPublishedFilter(),
-          `publishedAtTime >= ${Date.now() - THIRTY_DAYS_MS}`
-        ].join(' AND ')
-      })
-    )
-
-    return recentMemesCount ?? 0
-  }
-)
 
 type FetchTrendingMemesParams = {
   locale: Locale

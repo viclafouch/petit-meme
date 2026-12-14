@@ -1,10 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { getLocale } from '~/paraglide/runtime'
 import { listBookmarkIdsQueryOpts } from '~/queries/bookmark'
-import {
-  countLibraryMemesQueryOpts,
-  listCategoriesQueryOpts
-} from '~/queries/category'
+import { listCategoriesQueryOpts } from '~/queries/category'
 import { LibraryLayout } from './_library/-components/library-layout'
 import memesLibraryCss from './_library/-components/memes-library.css?url'
 
@@ -16,7 +13,6 @@ export const Route = createFileRoute('/_public__root/memes/_library')({
         ...listCategoriesQueryOpts(getLocale()),
         staleTime: 'static'
       }),
-      context.queryClient.query(countLibraryMemesQueryOpts(getLocale())),
       context.user
         ? context.queryClient.query({
             ...listBookmarkIdsQueryOpts(),

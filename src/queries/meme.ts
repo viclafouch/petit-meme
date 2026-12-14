@@ -11,7 +11,6 @@ import type { Meme } from '~/db/generated/prisma/client'
 import { resolveLibraryFilters } from '~/helpers/memes-sort'
 import { lowPriorityServerFnFetch } from '~/lib/server-fn-fetch'
 import {
-  countRecentMemes,
   listMemes,
   listRelatedMemes,
   listTrendingMemes
@@ -126,18 +125,6 @@ export const getMemeWithPlaybackUrlQueryOpts = (memeId: Meme['id']) => {
     }
   })
 }
-
-export const countRecentMemesQueryOpts = () => {
-  return queryOptions({
-    queryKey: [...countRecentMemesQueryOpts.all],
-    queryFn: () => {
-      return countRecentMemes()
-    },
-    staleTime: TEN_MINUTES_MS
-  })
-}
-
-countRecentMemesQueryOpts.all = ['recent-count-memes'] as const
 
 export const listReelsQueryOpts = () => {
   return infiniteQueryOptions({

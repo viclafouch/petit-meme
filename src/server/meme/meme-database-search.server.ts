@@ -3,7 +3,6 @@ import {
   MEMES_PER_PAGE,
   type MemesSort
 } from '~/constants/meme'
-import { THIRTY_DAYS_MS } from '~/constants/time'
 import { prismaClient } from '~/db/client.server'
 import type { Prisma } from '~/db/generated/prisma/client'
 import { localizeMemes, VISIBLE_CONTENT_LOCALES } from '~/helpers/i18n-content'
@@ -178,13 +177,4 @@ export const findLibraryMemes = async ({
     total,
     hasNextPage: skip + MEMES_PER_PAGE < total
   }
-}
-
-export const findRecentMemesCount = (locale: Locale) => {
-  return prismaClient.meme.count({
-    where: {
-      ...buildVisibleMemeWhere(VISIBLE_CONTENT_LOCALES[locale]),
-      publishedAt: { gte: new Date(Date.now() - THIRTY_DAYS_MS) }
-    }
-  })
 }

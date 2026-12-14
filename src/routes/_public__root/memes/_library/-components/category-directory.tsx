@@ -20,10 +20,7 @@ import { formatCount } from '~/helpers/number'
 import { m } from '~/paraglide/messages'
 import { getLocale } from '~/paraglide/runtime'
 import { countBookmarksQueryOpts } from '~/queries/bookmark'
-import {
-  countLibraryMemesQueryOpts,
-  listCategoriesQueryOpts
-} from '~/queries/category'
+import { listCategoriesQueryOpts } from '~/queries/category'
 import {
   groupByFamily,
   type LibraryCategory
@@ -88,8 +85,8 @@ const BookmarksLink = ({ onNavigate }: BookmarksLinkProps) => {
 type CategoryLinkProps = {
   slug: string
   title: string
-  count: number
   isActive: boolean
+  isEmpty?: boolean
   emoji?: string | null
   onNavigate?: () => void
 }
@@ -97,7 +94,7 @@ type CategoryLinkProps = {
 const CategoryLink = ({
   slug,
   title,
-  count,
+  isEmpty = false,
   emoji,
   isActive,
   onNavigate
@@ -112,7 +109,7 @@ const CategoryLink = ({
         }
       }}
       aria-current={isActive ? 'page' : undefined}
-      data-empty={count === 0 || undefined}
+      data-empty={isEmpty || undefined}
       className={DIRECTORY_LINK_CLASS_NAME}
       onClick={onNavigate}
     >
@@ -121,12 +118,6 @@ const CategoryLink = ({
       )}
       <span className="min-w-0 flex-1 truncate" title={title}>
         {title}
-      </span>
-      <span
-        className="shrink-0 text-xs text-muted-foreground tabular-nums"
-        aria-hidden="true"
-      >
-        {formatCount(count, getLocale(), 'compact')}
       </span>
     </Link>
   )
@@ -170,7 +161,7 @@ const CategoryFamilySection = ({
               <CategoryLink
                 slug={category.slug}
                 title={category.title}
-                count={category.memeCount}
+                isEmpty={category.memeCount === 0}
                 emoji={category.emoji}
                 isActive={category.slug === activeSlug}
                 onNavigate={onNavigate}
@@ -203,9 +194,6 @@ type CategoryDirectoryProps = {
 
 export const CategoryDirectory = ({ onNavigate }: CategoryDirectoryProps) => {
   const categories = useLibraryCategories()
-  const totalCount = useSuspenseQuery(
-    countLibraryMemesQueryOpts(getLocale())
-  ).data
   const activeSlug = useActiveSlug()
 
   return (
@@ -215,7 +203,6 @@ export const CategoryDirectory = ({ onNavigate }: CategoryDirectoryProps) => {
           <CategoryLink
             slug={ALL_CATEGORY_SLUG}
             title={m.meme_all_memes()}
-            count={totalCount}
             isActive={activeSlug === ALL_CATEGORY_SLUG}
             onNavigate={onNavigate}
           />

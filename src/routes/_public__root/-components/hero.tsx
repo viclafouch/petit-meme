@@ -4,13 +4,12 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { IntroOncePerSessionScript } from '~/components/app/intro-once-per-session-script'
 import { ALL_CATEGORY_SLUG } from '~/constants/meme'
-import { formatCount } from '~/helpers/number'
+import { THIRTY_DAYS_MS } from '~/constants/time'
 import { useIntroOncePerSession } from '~/hooks/use-intro-once-per-session'
 import { buildVideoImageUrl } from '~/lib/bunny-public-urls'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
-import { getLocale } from '~/paraglide/runtime'
-import { countRecentMemesQueryOpts, listMemesQueryOpts } from '~/queries/meme'
+import { listMemesQueryOpts } from '~/queries/meme'
 import { NEW_MEMES_FILTERS } from '~/routes/_public__root/-lib/home'
 import { FloatingLogos } from './floating-logos'
 import {
@@ -82,16 +81,14 @@ const HeroHeading = () => {
 }
 
 const NewMemesBadge = () => {
-  const recentCountQuery = useSuspenseQuery(countRecentMemesQueryOpts())
   const newMemesQuery = useSuspenseQuery(listMemesQueryOpts(NEW_MEMES_FILTERS))
+  const newestPublishedAt = newMemesQuery.data.memes[0]?.publishedAt
 
-  if (recentCountQuery.data === 0) {
+  if (
+    !newestPublishedAt ||
+    newMemesQuery.dataUpdatedAt - newestPublishedAt.getTime() >= THIRTY_DAYS_MS
+  ) {
     return null
-  }
-
-  const countParams = {
-    count: recentCountQuery.data,
-    formattedCount: formatCount(recentCountQuery.data, getLocale(), 'standard')
   }
 
   return (
@@ -124,11 +121,11 @@ const NewMemesBadge = () => {
         </span>
         <span>
           <strong className="bg-(image:--gradient-brand) bg-clip-text font-bold text-transparent">
-            {m.home_hero_new_memes(countParams)}
+            {m.home_hero_new_memes()}
           </strong>
           <span className="max-sm:sr-only">
             {' '}
-            {m.home_hero_new_memes_added(countParams)}
+            {m.home_hero_new_memes_added()}
           </span>
         </span>
         <ChevronRight

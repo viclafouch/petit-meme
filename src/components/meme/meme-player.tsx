@@ -16,6 +16,7 @@ import {
 import { useSpinDelay } from 'spin-delay'
 import { Slider } from '@base-ui/react/slider'
 import { ClientOnly } from '@tanstack/react-router'
+import { MemeQualityMenu } from '~/components/meme/meme-quality-menu'
 import { useControlsVisibility } from '~/components/meme/use-controls-visibility'
 import { VideoPlaybackError } from '~/components/meme/video-playback-error'
 import { VideoPlayer } from '~/components/ui/kibo-ui/video-player'
@@ -473,6 +474,7 @@ const PlayerControls = ({
           <MuteButton />
           <TimeDisplay />
           <span className="flex-1" />
+          <MemeQualityMenu video={video} />
           {hasFullscreen ? <FullscreenButton /> : null}
         </div>
       </div>

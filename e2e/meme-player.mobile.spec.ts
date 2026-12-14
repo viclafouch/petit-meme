@@ -61,6 +61,10 @@ const getPlayer = (page: Page) => {
     }),
     muteButton: player.getByRole('button', {
       name: new RegExp(`^(?:${m.meme_mute()}|${m.meme_unmute()})$`, 'u')
+    }),
+    qualityButton: player.getByRole('button', {
+      name: m.meme_quality(),
+      exact: true
     })
   }
 }
@@ -126,5 +130,30 @@ test.describe('the player on a phone', () => {
     await expectShown(pauseButton, true)
     await expectPaused(video, false)
     expect(await readVideoIsMuted(video)).toBe(wasMuted)
+  })
+
+  test('picks the quality from the controls, without pausing', async ({
+    page
+  }) => {
+    await page.goto(MEME_PATHNAME)
+
+    const { player, video, pauseButton, qualityButton } = getPlayer(page)
+
+    await expectPaused(video, false)
+    await tapRightOfCenter(page, player)
+    await expectShown(pauseButton, true)
+
+    await tapCenterOf(page, qualityButton)
+
+    const lowQualityItem = page.getByRole('menuitemradio', {
+      name: '240p',
+      exact: true
+    })
+    const lowQualitySegment = page.waitForRequest(/\/240p\/video\d+\.ts/u)
+
+    await tapCenterOf(page, lowQualityItem)
+    await lowQualitySegment
+
+    await expectPaused(video, false)
   })
 })

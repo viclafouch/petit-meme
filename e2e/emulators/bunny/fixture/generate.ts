@@ -8,7 +8,7 @@ import {
 } from '~/constants/watermark'
 import { buildMp3InputArgs } from '~/lib/mp3'
 import {
-  FIXTURE_RENDITION,
+  FIXTURE_RENDITIONS,
   FIXTURE_STORED_FILES,
   FIXTURE_STREAM_FILES,
   FIXTURE_VIDEO
@@ -64,13 +64,37 @@ const buildOriginal = () => {
   ])
 }
 
-const buildHlsStream = async () => {
-  await mkdir(fromDirectory(FIXTURE_RENDITION), { recursive: true })
+type FixtureRendition = (typeof FIXTURE_RENDITIONS)[number]
+
+const buildRenditionEncodingArgs = ({
+  width,
+  height,
+  isSource
+}: FixtureRendition) => {
+  if (isSource) {
+    return ['-c', 'copy']
+  }
+
+  return [
+    '-filter:v',
+    `scale=${width}:${height}`,
+    '-c:v',
+    'libx264',
+    '-profile:v',
+    'main',
+    '-pix_fmt',
+    'yuv420p',
+    '-crf',
+    '32'
+  ]
+}
+
+const buildRendition = async (rendition: FixtureRendition) => {
+  await mkdir(fromDirectory(rendition.name), { recursive: true })
   await ffmpeg([
     '-i',
     fromDirectory(FIXTURE_STREAM_FILES.original),
-    '-c',
-    'copy',
+    ...buildRenditionEncodingArgs(rendition),
     '-f',
     'hls',
     '-hls_time',
@@ -78,16 +102,24 @@ const buildHlsStream = async () => {
     '-hls_playlist_type',
     'vod',
     '-hls_segment_filename',
-    fromDirectory(FIXTURE_RENDITION, 'video%d.ts'),
-    fromDirectory(FIXTURE_RENDITION, 'video.m3u8')
+    fromDirectory(rendition.name, 'video%d.ts'),
+    fromDirectory(rendition.name, 'video.m3u8')
   ])
+}
+
+const buildHlsStream = async () => {
+  await Promise.all(FIXTURE_RENDITIONS.map(buildRendition))
   await writeFile(
     fromDirectory(FIXTURE_STREAM_FILES.playlist),
     [
       '#EXTM3U',
       '#EXT-X-VERSION:3',
-      `#EXT-X-STREAM-INF:BANDWIDTH=400000,RESOLUTION=${FIXTURE_VIDEO.width}x${FIXTURE_VIDEO.height}`,
-      `${FIXTURE_RENDITION}/video.m3u8`,
+      ...FIXTURE_RENDITIONS.flatMap(({ name, width, height, bandwidth }) => {
+        return [
+          `#EXT-X-STREAM-INF:BANDWIDTH=${bandwidth},RESOLUTION=${width}x${height}`,
+          `${name}/video.m3u8`
+        ]
+      }),
       ''
     ].join('\n')
   )

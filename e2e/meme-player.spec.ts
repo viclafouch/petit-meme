@@ -171,4 +171,45 @@ test.describe('the player', () => {
 
     await expect.poll(readControlsOpacity).toBe('1')
   })
+
+  test('plays the quality a Visitor picks for the rest of the session', async ({
+    page
+  }) => {
+    await page.goto(PLAYABLE_MEME_PATHNAME)
+
+    const player = page.getByTestId('meme-video-player')
+    const qualityButton = player.getByRole('button', {
+      name: m.meme_quality(),
+      exact: true
+    })
+    const getQualityItem = (name: string | RegExp) => {
+      return page.getByRole('menuitemradio', { name, exact: true })
+    }
+
+    await expect(player).toHaveAttribute('data-started', '')
+    await player.hover()
+    await qualityButton.click()
+
+    await expect(
+      getQualityItem(new RegExp(`^${m.meme_quality_auto()}`, 'u'))
+    ).toBeChecked()
+    await expect(getQualityItem('360p')).not.toBeChecked()
+
+    const lowQualitySegment = page.waitForRequest(/\/240p\/video\d+\.ts/u)
+
+    await getQualityItem('240p').click()
+    await lowQualitySegment
+
+    const lowQualitySegmentAfterReload =
+      page.waitForRequest(/\/240p\/video\d+\.ts/u)
+
+    await page.reload()
+    await lowQualitySegmentAfterReload
+
+    await expect(player).toHaveAttribute('data-started', '')
+    await player.hover()
+    await qualityButton.click()
+
+    await expect(getQualityItem('240p')).toBeChecked()
+  })
 })

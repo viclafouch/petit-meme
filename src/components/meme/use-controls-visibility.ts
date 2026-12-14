@@ -9,18 +9,17 @@ const matchIsHoverPointer = (pointerType: string) => {
   return pointerType !== 'touch'
 }
 
-const matchIsFocusingControls = (controls: HTMLElement) => {
-  return controls.matches(':has(:focus-visible)')
+const matchIsUsingControls = (controls: HTMLElement) => {
+  return controls.matches(
+    ':has(:focus-visible, [data-dragging], [data-popup-open])'
+  )
 }
 
 const matchIsHoldingControls = (
   controls: HTMLElement,
   isHoverPointer: boolean
 ) => {
-  if (
-    matchIsFocusingControls(controls) ||
-    controls.matches(':has([data-dragging])')
-  ) {
+  if (matchIsUsingControls(controls)) {
     return true
   }
 
@@ -85,7 +84,7 @@ export const useControlsVisibility = ({
 
       if (
         matchIsHoverPointer(event.pointerType) &&
-        !(controls && matchIsFocusingControls(controls))
+        !(controls && matchIsUsingControls(controls))
       ) {
         setIsShown(false)
       }

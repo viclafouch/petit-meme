@@ -290,6 +290,8 @@
   "meme_pending_banner_edit": "Open in admin",
   "meme_pause_video": "Pause",
   "meme_play_video": "Play video",
+  "meme_quality": "Quality",
+  "meme_quality_auto": "Auto",
   "meme_open_options_named": "Options for “{title}”",
   "common_breadcrumb": "Breadcrumbs",
   "legal_table_label": "Table, scrolls horizontally",

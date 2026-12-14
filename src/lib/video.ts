@@ -2,11 +2,22 @@ import hlsWorkerUrl from 'hls.js/dist/hls.worker.js?url'
 import { createClientOnlyFn } from '@tanstack/react-start'
 import { HLS_MIME_TYPE, PLAYABLE_BUNNY_STATUSES } from '~/constants/bunny'
 import { COARSE_POINTER_QUERY } from '~/constants/media-query'
+import { AUTO_RENDITION, type RenditionChoice } from '~/constants/video'
+import {
+  pickRenditionLevel,
+  resolveRenditionResolution
+} from '~/helpers/video-rendition'
 import { matchIsDataSaverOn } from '~/lib/data-saver'
 
 const MEDIA_ERROR_RECOVERY_INTERVAL_MS = 5_000
 
 const MAX_DEVICE_PIXEL_RATIO = 1.5
+
+const HLS_AUTO_LEVEL = -1
+
+const CHOSEN_RESOLUTION_STORAGE_KEY = 'meme-video-resolution'
+
+const RENDITIONS_CHANGE_EVENT = 'renditionschange'
 
 const BUFFER_CONFIG_BY_BUFFERING = {
   preload: { maxBufferLength: 3, maxMaxBufferLength: 3 },
@@ -26,6 +37,20 @@ const bufferingByVideo = new WeakMap<HTMLVideoElement, VideoBuffering>()
 
 let lastBandwidthEstimate: number | null = null
 
+type VideoRenditions = {
+  resolutions: number[]
+  chosen: RenditionChoice
+  playingResolution: number | null
+}
+
+const NO_RENDITIONS: VideoRenditions = {
+  resolutions: [],
+  chosen: AUTO_RENDITION,
+  playingResolution: null
+}
+
+const renditionsByVideo = new WeakMap<HTMLVideoElement, VideoRenditions>()
+
 export const matchIsVideoPlayable = (bunnyStatus: number) => {
   return PLAYABLE_BUNNY_STATUSES.includes(bunnyStatus)
 }
@@ -35,15 +60,6 @@ export const resolveLatestBunnyStatus = (
   loadedStatus: number
 ) => {
   return Math.max(polledStatus ?? loadedStatus, loadedStatus)
-}
-
-const matchIsNativeHlsPreferred = (video: HTMLVideoElement) => {
-  const canPlayHlsNatively = video.canPlayType(HLS_MIME_TYPE) !== ''
-  const hasMediaSource = 'MediaSource' in window
-
-  return (
-    canPlayHlsNatively && ('ManagedMediaSource' in window || !hasMediaSource)
-  )
 }
 
 const loadHls = async () => {
@@ -57,10 +73,6 @@ const loadHls = async () => {
 }
 
 export const preloadHls = createClientOnlyFn(() => {
-  if (matchIsNativeHlsPreferred(document.createElement('video'))) {
-    return
-  }
-
   void loadHls()
 })
 
@@ -84,24 +96,127 @@ type AttachHlsSourceParams = {
   onFatalError: () => void
 }
 
-type AttachHlsJsSourceParams = AttachHlsSourceParams & {
+type AttachSourceParams = AttachHlsSourceParams & {
   signal: AbortSignal
 }
 
 const attachNativeHlsSource = ({
   video,
   videoSrc,
-  onFatalError
-}: AttachHlsSourceParams) => {
-  video.addEventListener('error', onFatalError, { once: true })
+  onFatalError,
+  signal
+}: AttachSourceParams) => {
+  video.addEventListener('error', onFatalError, { once: true, signal })
   video.src = videoSrc
+}
 
-  return () => {
-    video.removeEventListener('error', onFatalError)
+const readChosenResolution = () => {
+  try {
+    const storedResolution = sessionStorage.getItem(
+      CHOSEN_RESOLUTION_STORAGE_KEY
+    )
+
+    return storedResolution === null ? null : Number(storedResolution)
+  } catch {
+    return null
   }
 }
 
-type StartHlsPlayerParams = AttachHlsJsSourceParams & {
+const rememberRenditionChoice = (choice: RenditionChoice) => {
+  try {
+    if (choice === AUTO_RENDITION) {
+      sessionStorage.removeItem(CHOSEN_RESOLUTION_STORAGE_KEY)
+    } else {
+      sessionStorage.setItem(CHOSEN_RESOLUTION_STORAGE_KEY, String(choice))
+    }
+
+    return true
+  } catch {
+    return false
+  }
+}
+
+const readLevelResolutions = (hls: HlsPlayer) => {
+  return hls.levels.map(resolveRenditionResolution)
+}
+
+const publishRenditions = (
+  video: HTMLVideoElement,
+  hls: HlsPlayer,
+  chosen: RenditionChoice
+) => {
+  const levelResolutions = readLevelResolutions(hls)
+
+  renditionsByVideo.set(video, {
+    resolutions: [...new Set(levelResolutions)].toSorted((first, second) => {
+      return second - first
+    }),
+    chosen,
+    playingResolution: levelResolutions[hls.currentLevel] ?? null
+  })
+  video.dispatchEvent(new Event(RENDITIONS_CHANGE_EVENT))
+}
+
+const forgetRenditions = (video: HTMLVideoElement) => {
+  renditionsByVideo.delete(video)
+  video.dispatchEvent(new Event(RENDITIONS_CHANGE_EVENT))
+}
+
+const openOnChosenRendition = (hls: HlsPlayer): RenditionChoice => {
+  const chosenResolution = readChosenResolution()
+
+  if (chosenResolution === null) {
+    return AUTO_RENDITION
+  }
+
+  const levelResolutions = readLevelResolutions(hls)
+  const level = pickRenditionLevel(levelResolutions, chosenResolution)
+
+  if (level === undefined) {
+    return AUTO_RENDITION
+  }
+
+  hls.startLevel = level
+  hls.loadLevel = level
+
+  return levelResolutions[level] ?? AUTO_RENDITION
+}
+
+export const subscribeVideoRenditions = (
+  video: HTMLVideoElement,
+  onChange: () => void
+) => {
+  video.addEventListener(RENDITIONS_CHANGE_EVENT, onChange)
+
+  return () => {
+    video.removeEventListener(RENDITIONS_CHANGE_EVENT, onChange)
+  }
+}
+
+export const readVideoRenditions = (video: HTMLVideoElement | null) => {
+  return (video && renditionsByVideo.get(video)) ?? NO_RENDITIONS
+}
+
+export const chooseVideoRendition = (
+  video: HTMLVideoElement,
+  choice: RenditionChoice
+) => {
+  const hls = hlsPlayerByVideo.get(video)
+
+  if (!hls) {
+    return
+  }
+
+  hls.currentLevel =
+    choice === AUTO_RENDITION
+      ? HLS_AUTO_LEVEL
+      : (pickRenditionLevel(readLevelResolutions(hls), choice) ??
+        HLS_AUTO_LEVEL)
+  rememberRenditionChoice(choice)
+  publishRenditions(video, hls, choice)
+}
+
+type StartHlsPlayerParams = AttachSourceParams & {
   Hls: NonNullable<Awaited<ReturnType<typeof loadHls>>>
 }
 
@@ -125,6 +240,7 @@ const destroyHlsPlayer = (video: HTMLVideoElement, hls: HlsPlayer) => {
   recordBandwidthEstimate(hls)
   hlsPlayerByVideo.delete(video)
   hls.destroy()
+  forgetRenditions(video)
 }
 
 const startHlsPlayer = ({
@@ -138,7 +254,6 @@ const startHlsPlayer = ({
   const hls = new Hls({
     workerPath: hlsWorkerUrl,
     autoStartLoad: !isLoadingOnPlay,
-    loopBackBufferFlush: false,
     capLevelToPlayerSize: true,
     maxDevicePixelRatio: MAX_DEVICE_PIXEL_RATIO,
     ...(lastBandwidthEstimate === null
@@ -151,6 +266,12 @@ const startHlsPlayer = ({
   hlsPlayerByVideo.set(video, hls)
   hls.on(Hls.Events.FRAG_LOADED, () => {
     recordBandwidthEstimate(hls)
+  })
+  hls.on(Hls.Events.MANIFEST_PARSED, () => {
+    publishRenditions(video, hls, openOnChosenRendition(hls))
+  })
+  hls.on(Hls.Events.LEVEL_SWITCHED, () => {
+    publishRenditions(video, hls, readVideoRenditions(video).chosen)
   })
 
   const failPlayback = () => {
@@ -200,35 +321,37 @@ const startHlsPlayer = ({
   hls.attachMedia(video)
 }
 
-const attachHlsJsSource = async (params: AttachHlsJsSourceParams) => {
+const attachSource = async (params: AttachSourceParams) => {
   const Hls = await loadHls()
 
   if (params.signal.aborted) {
     return
   }
 
-  if (!Hls?.isSupported()) {
-    params.onFatalError()
+  if (Hls?.isSupported()) {
+    try {
+      startHlsPlayer({ ...params, Hls })
+    } catch {
+      params.onFatalError()
+    }
 
     return
   }
 
-  try {
-    startHlsPlayer({ ...params, Hls })
-  } catch {
-    params.onFatalError()
+  if (params.video.canPlayType(HLS_MIME_TYPE) !== '') {
+    attachNativeHlsSource(params)
+
+    return
   }
+
+  params.onFatalError()
 }
 
 export const attachHlsSource = createClientOnlyFn(
   (params: AttachHlsSourceParams) => {
-    if (matchIsNativeHlsPreferred(params.video)) {
-      return attachNativeHlsSource(params)
-    }
-
     const abortController = new AbortController()
 
-    void attachHlsJsSource({ ...params, signal: abortController.signal })
+    void attachSource({ ...params, signal: abortController.signal })
 
     return () => {
       abortController.abort()

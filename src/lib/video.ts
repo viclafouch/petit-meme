@@ -216,6 +216,27 @@ export const chooseVideoRendition = (
   publishRenditions(video, hls, choice)
 }
 
+const matchIsBufferedAhead = (
+  { buffered, currentTime }: HTMLVideoElement,
+  seconds: number
+) => {
+  return Array.from({ length: buffered.length }).some((_, range) => {
+    return (
+      buffered.start(range) <= currentTime &&
+      currentTime + seconds < buffered.end(range)
+    )
+  })
+}
+
+const nudgePlayheadFrozenInBuffer = (
+  video: HTMLVideoElement,
+  nudgeOffset: number
+) => {
+  if (!video.paused && matchIsBufferedAhead(video, nudgeOffset)) {
+    video.currentTime += nudgeOffset
+  }
+}
+
 type StartHlsPlayerParams = AttachSourceParams & {
   Hls: NonNullable<Awaited<ReturnType<typeof loadHls>>>
 }
@@ -281,6 +302,10 @@ const startHlsPlayer = ({
 
   hls.on(Hls.Events.ERROR, (_event, data) => {
     if (!data.fatal) {
+      if (data.details === Hls.ErrorDetails.BUFFER_STALLED_ERROR) {
+        nudgePlayheadFrozenInBuffer(video, hls.config.nudgeOffset)
+      }
+
       return
     }
 

@@ -7,7 +7,16 @@ export const FIXTURE_VIDEO = {
   directory: path.resolve(import.meta.dirname, 'files')
 } as const
 
-export const FIXTURE_RENDITION = '360p'
+export const FIXTURE_RENDITIONS = [
+  {
+    name: '360p',
+    width: FIXTURE_VIDEO.width,
+    height: FIXTURE_VIDEO.height,
+    bandwidth: 400_000,
+    isSource: true
+  },
+  { name: '240p', width: 240, height: 284, bandwidth: 200_000, isSource: false }
+] as const
 
 export const FIXTURE_STREAM_FILES = {
   original: 'original.mp4',

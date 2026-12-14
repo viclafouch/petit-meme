@@ -7,7 +7,7 @@ It started from the Creator's own need: find a video meme fast and send it to fr
 ## What it does
 
 - **Discover.** The home is the showcase for a first visit and for Google: the life of Petit Meme, with the trending Memes, the Studio, the app, and words that make people click. The library is where people stay.
-- **Watch.** Each Meme has its own page, and on a phone the [Reels](reels.md) chain them.
+- **Watch.** Each Meme has its own page, and on a phone the [Reels](reels.md) chain them. The picture follows the screen and the connection on its own, and a Visitor can pick the quality, kept for the rest of the visit.
 - **Find.** The library opens on every Meme, sorted by trend, by newest or by most viewed, and browses by category, grouped by mood, reply, theme and source. A search on every page, the trending Memes, related Memes and a random Meme. Signed-in Users also get an AI search that understands a description in plain words. No screen gives the exact number of Memes in the library or in a Category: the library reads as endless, and a precise figure would set its ceiling.
 - **Take away.** Every Meme exports as a video or as its sound, by download or through the phone's share sheet.
 - **Make your own.** The Studio adds a caption to a Meme and exports the result.

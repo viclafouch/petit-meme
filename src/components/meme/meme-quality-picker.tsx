@@ -1,3 +1,4 @@
+import React from 'react'
 import { Settings } from 'lucide-react'
 import {
   DropdownMenu,
@@ -50,12 +51,14 @@ export const MemeQualityPicker = ({
   chosen,
   playingResolution
 }: MemeQualityPickerProps) => {
+  const [isMenuOpen, setIsMenuOpen] = React.useState(false)
+
   const handleValueChange = (choice: RenditionChoice) => {
     chooseVideoRendition(video, choice)
   }
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
       <Tooltip>
         <TooltipTrigger
           render={
@@ -74,11 +77,18 @@ export const MemeQualityPicker = ({
         >
           <Settings />
         </TooltipTrigger>
-        <TooltipContent side="top" sideOffset={8}>
-          {m.meme_quality()}
-        </TooltipContent>
+        {isMenuOpen ? null : (
+          <TooltipContent side="top" sideOffset={8}>
+            {m.meme_quality()}
+          </TooltipContent>
+        )}
       </Tooltip>
-      <DropdownMenuContent side="top" align="end" sideOffset={8}>
+      <DropdownMenuContent
+        side="top"
+        align="end"
+        sideOffset={8}
+        className="dark"
+      >
         <DropdownMenuRadioGroup
           value={chosen}
           onValueChange={handleValueChange}

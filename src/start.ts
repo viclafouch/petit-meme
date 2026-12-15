@@ -20,14 +20,18 @@ const appErrorAdapter = createSerializationAdapter({
   test: (value) => {
     return value instanceof AppError
   },
-  toSerializable: ({ message, code }) => {
+  toSerializable: ({ message, code, retryAt }) => {
     return {
       message,
-      code
+      code,
+      retryAt: retryAt?.toISOString()
     }
   },
-  fromSerializable: ({ message, code }) => {
-    return new AppError(message, { code })
+  fromSerializable: ({ message, code, retryAt }) => {
+    return new AppError(message, {
+      code,
+      retryAt: retryAt === undefined ? undefined : new Date(retryAt)
+    })
   }
 })
 

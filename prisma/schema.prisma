@@ -426,6 +426,21 @@ model RecommendCache {
   @@map("recommend_cache")
 }
 
+model ExportBudget {
+  key             String    @id
+  windowStartedAt DateTime  @map("window_started_at")
+  count           Int
+  burstStartedAt  DateTime  @map("burst_started_at")
+  burstCount      Int       @map("burst_count")
+  strikes         Int
+  lastStrikeAt    DateTime? @map("last_strike_at")
+  blockedUntil    DateTime? @map("blocked_until")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@index([updatedAt])
+  @@map("export_budget")
+}
+
 model SentEmail {
   idempotencyKey String   @id @map("idempotency_key")
   sentAt         DateTime @default(now()) @map("sent_at")
@@ -443,6 +458,7 @@ enum ActivityEventType {
   BOOKMARK_ADDED
   SIGNUP
   SUBSCRIPTION
+  EXPORT_BLOCKED
 }
 
 enum MemeExportFormat {

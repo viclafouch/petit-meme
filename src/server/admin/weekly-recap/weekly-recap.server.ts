@@ -2,6 +2,7 @@ import * as Sentry from '@sentry/tanstackstart-react'
 import type { MemeExportMode } from '~/constants/meme'
 import { THIRTY_DAYS_MS } from '~/constants/time'
 import { prismaClient } from '~/db/client.server'
+import { ActivityEventType } from '~/db/generated/prisma/enums'
 import { sumSearchRequestsWithin } from '~/helpers/algolia-billing'
 import { toUnixSeconds } from '~/helpers/date'
 import {
@@ -86,6 +87,32 @@ const sumMemeActions = async (
   return result._sum.count ?? 0
 }
 
+const countBlockedExports = (
+  reason: 'budget' | 'bot',
+  { start, end }: RecapWindow
+) => {
+  return prismaClient.activityEvent.count({
+    where: {
+      type: ActivityEventType.EXPORT_BLOCKED,
+      metadata: { path: ['reason'], equals: reason },
+      createdAt: { gte: start, lt: end }
+    }
+  })
+}
+
+const findScraping = async (windows: RecapWindows) => {
+  const [spentBudgets, refusedBots] = await Promise.all([
+    compareWindows((window) => {
+      return countBlockedExports('budget', window)
+    }, windows),
+    compareWindows((window) => {
+      return countBlockedExports('bot', window)
+    }, windows)
+  ])
+
+  return { spentBudgets, refusedBots }
+}
+
 const findActivity = async (windows: RecapWindows) => {
   const [signups, views, downloads, shares] = await Promise.all([
     compareWindows(({ start, end }) => {
@@ -133,9 +160,10 @@ const fetchAlgoliaUsage = async (now: Date, windows: RecapWindows) => {
 
 export const buildWeeklyRecap = async (now: Date) => {
   const windows = getRecapWindows(now)
-  const [stripeActivity, activity, algolia] = await Promise.all([
+  const [stripeActivity, activity, scraping, algolia] = await Promise.all([
     fetchStripeActivity(windows.previous.start),
     findActivity(windows),
+    findScraping(windows),
     fetchAlgoliaUsage(now, windows)
   ])
   const { subscriptions, invoices } = stripeActivity
@@ -206,6 +234,7 @@ export const buildWeeklyRecap = async (now: Date) => {
       downloads: activity.downloads,
       shares: activity.shares
     },
+    scraping,
     algolia
   }
 }

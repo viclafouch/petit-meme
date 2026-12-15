@@ -417,6 +417,7 @@ export const ModelName = {
   CategoryTranslation: 'CategoryTranslation',
   AiSearchLog: 'AiSearchLog',
   RecommendCache: 'RecommendCache',
+  ExportBudget: 'ExportBudget',
   SentEmail: 'SentEmail',
   ActivityEvent: 'ActivityEvent'
 } as const
@@ -434,7 +435,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "bookmark" | "category" | "memeCategory" | "video" | "meme" | "memeViewDaily" | "memeActionDaily" | "user" | "adminAuditLog" | "session" | "subscription" | "account" | "verification" | "studioGeneration" | "rateLimit" | "memeProposal" | "memeTranslation" | "categoryTranslation" | "aiSearchLog" | "recommendCache" | "sentEmail" | "activityEvent"
+    modelProps: "bookmark" | "category" | "memeCategory" | "video" | "meme" | "memeViewDaily" | "memeActionDaily" | "user" | "adminAuditLog" | "session" | "subscription" | "account" | "verification" | "studioGeneration" | "rateLimit" | "memeProposal" | "memeTranslation" | "categoryTranslation" | "aiSearchLog" | "recommendCache" | "exportBudget" | "sentEmail" | "activityEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1918,6 +1919,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ExportBudget: {
+      payload: Prisma.$ExportBudgetPayload<ExtArgs>
+      fields: Prisma.ExportBudgetFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExportBudgetFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExportBudgetPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExportBudgetFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExportBudgetPayload>
+        }
+        findFirst: {
+          args: Prisma.ExportBudgetFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExportBudgetPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExportBudgetFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExportBudgetPayload>
+        }
+        findMany: {
+          args: Prisma.ExportBudgetFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExportBudgetPayload>[]
+        }
+        create: {
+          args: Prisma.ExportBudgetCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExportBudgetPayload>
+        }
+        createMany: {
+          args: Prisma.ExportBudgetCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ExportBudgetCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExportBudgetPayload>[]
+        }
+        delete: {
+          args: Prisma.ExportBudgetDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExportBudgetPayload>
+        }
+        update: {
+          args: Prisma.ExportBudgetUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExportBudgetPayload>
+        }
+        deleteMany: {
+          args: Prisma.ExportBudgetDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExportBudgetUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ExportBudgetUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExportBudgetPayload>[]
+        }
+        upsert: {
+          args: Prisma.ExportBudgetUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExportBudgetPayload>
+        }
+        aggregate: {
+          args: Prisma.ExportBudgetAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExportBudget>
+        }
+        groupBy: {
+          args: Prisma.ExportBudgetGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExportBudgetGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExportBudgetCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExportBudgetCountAggregateOutputType> | number
+        }
+      }
+    }
     SentEmail: {
       payload: Prisma.$SentEmailPayload<ExtArgs>
       fields: Prisma.SentEmailFieldRefs
@@ -2397,6 +2472,21 @@ export const RecommendCacheScalarFieldEnum = {
 export type RecommendCacheScalarFieldEnum = (typeof RecommendCacheScalarFieldEnum)[keyof typeof RecommendCacheScalarFieldEnum]
 
 
+export const ExportBudgetScalarFieldEnum = {
+  key: 'key',
+  windowStartedAt: 'windowStartedAt',
+  count: 'count',
+  burstStartedAt: 'burstStartedAt',
+  burstCount: 'burstCount',
+  strikes: 'strikes',
+  lastStrikeAt: 'lastStrikeAt',
+  blockedUntil: 'blockedUntil',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExportBudgetScalarFieldEnum = (typeof ExportBudgetScalarFieldEnum)[keyof typeof ExportBudgetScalarFieldEnum]
+
+
 export const SentEmailScalarFieldEnum = {
   idempotencyKey: 'idempotencyKey',
   sentAt: 'sentAt'
@@ -2863,6 +2953,7 @@ export type GlobalOmitConfig = {
   categoryTranslation?: Prisma.CategoryTranslationOmit
   aiSearchLog?: Prisma.AiSearchLogOmit
   recommendCache?: Prisma.RecommendCacheOmit
+  exportBudget?: Prisma.ExportBudgetOmit
   sentEmail?: Prisma.SentEmailOmit
   activityEvent?: Prisma.ActivityEventOmit
 }

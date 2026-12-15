@@ -6,12 +6,6 @@ export type RateLimitConfig = {
   windowMs: number
 }
 
-export const RATE_LIMIT_DOWNLOAD = {
-  action: 'download',
-  maxRequests: 10,
-  windowMs: FIVE_MINUTES_MS
-} as const satisfies RateLimitConfig
-
 export const RATE_LIMIT_VIEW = {
   action: 'view',
   maxRequests: 60,

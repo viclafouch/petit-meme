@@ -118,6 +118,11 @@ export type AiSearchLog = Prisma.AiSearchLogModel
  */
 export type RecommendCache = Prisma.RecommendCacheModel
 /**
+ * Model ExportBudget
+ * 
+ */
+export type ExportBudget = Prisma.ExportBudgetModel
+/**
  * Model SentEmail
  * 
  */

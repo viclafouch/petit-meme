@@ -14,6 +14,8 @@ Petit Meme runs on a handful of outside services. Each one has one job.
 
 Runs the site, the scheduled jobs, and the preview of each change. It also keeps admin uploads for a moment, before they move to Bunny.
 
+It also checks, with no visible step, that an export comes from a person's browser. That check is Vercel-only, and earns its place because nothing else does it without a challenge or a script from another host: see [content rules](content-rules.md#protecting-the-files).
+
 The Creator started on Vercel, left for Railway when Vercel's plan had no usage credit, then came back once it did. Vercel stays pleasant to work with. What bothers the Creator is the lock: moving away would mean changing code. The site's framework runs on other hosts too, which keeps that door open, and it is why a Vercel-only feature has to earn its place.
 
 ### Neon: the database

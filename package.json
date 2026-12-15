@@ -77,6 +77,7 @@
     "@vercel/blob": "^2.8.2",
     "@vercel/functions": "^3.10.1",
     "better-auth": "^1.7.13",
+    "botid": "^1.5.15",
     "canvas-confetti": "^1.9.4",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.0",

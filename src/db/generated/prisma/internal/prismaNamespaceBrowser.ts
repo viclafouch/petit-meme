@@ -71,6 +71,7 @@ export const ModelName = {
   CategoryTranslation: 'CategoryTranslation',
   AiSearchLog: 'AiSearchLog',
   RecommendCache: 'RecommendCache',
+  ExportBudget: 'ExportBudget',
   SentEmail: 'SentEmail',
   ActivityEvent: 'ActivityEvent'
 } as const
@@ -381,6 +382,21 @@ export const RecommendCacheScalarFieldEnum = {
 } as const
 
 export type RecommendCacheScalarFieldEnum = (typeof RecommendCacheScalarFieldEnum)[keyof typeof RecommendCacheScalarFieldEnum]
+
+
+export const ExportBudgetScalarFieldEnum = {
+  key: 'key',
+  windowStartedAt: 'windowStartedAt',
+  count: 'count',
+  burstStartedAt: 'burstStartedAt',
+  burstCount: 'burstCount',
+  strikes: 'strikes',
+  lastStrikeAt: 'lastStrikeAt',
+  blockedUntil: 'blockedUntil',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExportBudgetScalarFieldEnum = (typeof ExportBudgetScalarFieldEnum)[keyof typeof ExportBudgetScalarFieldEnum]
 
 
 export const SentEmailScalarFieldEnum = {

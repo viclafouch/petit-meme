@@ -82,7 +82,8 @@ export const ActivityEventType = {
   AI_SEARCH: 'AI_SEARCH',
   BOOKMARK_ADDED: 'BOOKMARK_ADDED',
   SIGNUP: 'SIGNUP',
-  SUBSCRIPTION: 'SUBSCRIPTION'
+  SUBSCRIPTION: 'SUBSCRIPTION',
+  EXPORT_BLOCKED: 'EXPORT_BLOCKED'
 } as const
 
 export type ActivityEventType = (typeof ActivityEventType)[keyof typeof ActivityEventType]

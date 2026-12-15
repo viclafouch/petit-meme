@@ -8,6 +8,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import { TanStackNitroPWAPlugin } from '@vite-pwa/tanstack/vite/nitro'
 import react from '@vitejs/plugin-react'
+import { MEME_EXPORT_FILE_SERVER_FN } from './src/constants/export-budget.ts'
 import {
   IMMUTABLE_CACHE_CONTROL,
   REVALIDATE_CACHE_CONTROL,
@@ -123,6 +124,7 @@ const PACKAGES_SHARING_PG_INSTANCE = ['@prisma/adapter-pg']
 const WITHOUT_PREFIX_FILTER = ''
 
 const SERVER_ONLY_PACKAGES = [
+  'botid/server',
   '@algolia/client-search',
   '@algolia/recommend',
   '@better-auth/prisma-adapter',
@@ -251,6 +253,14 @@ export default defineConfig(async ({ command, mode }) => {
       scrollDrivenCssGuard(),
       nativeUrlPattern(),
       tanstackStart({
+        serverFns: {
+          generateFunctionId: ({ functionName }) => {
+            return functionName ===
+              `${MEME_EXPORT_FILE_SERVER_FN.name}_createServerFn_handler`
+              ? MEME_EXPORT_FILE_SERVER_FN.id
+              : undefined
+          }
+        },
         importProtection: {
           client: {
             specifiers: SERVER_ONLY_PACKAGES

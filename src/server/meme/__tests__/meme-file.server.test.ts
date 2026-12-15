@@ -277,27 +277,16 @@ describe('serveMemeExport', () => {
     expect(await response.text()).toBe('watermarked-bytes')
   })
 
-  it('should fall back to the original video when Bunny Storage misses the watermarked MP4', async () => {
-    const fetchMock = vi
-      .fn<typeof fetch>()
-      .mockResolvedValueOnce(
-        new Response(null, { status: HTTP_STATUS.NOT_FOUND })
-      )
-      .mockResolvedValueOnce(new Response('original-bytes'))
-    vi.stubGlobal('fetch', fetchMock)
+  it('should refuse a non-Premium caller rather than serve the original when Bunny Storage misses the watermarked MP4', async () => {
+    const fetchMock = stubBunny({ [MP4_URL]: HTTP_STATUS.NOT_FOUND })
 
-    const response = await serveMemeExport({
-      bunnyId: BUNNY_ID,
-      format: 'mp4',
-      isPremium: false
-    })
-
-    expect(fetchMock).toHaveBeenNthCalledWith(1, MP4_URL, expect.anything())
-    expect(fetchMock).toHaveBeenNthCalledWith(
-      2,
-      expect.stringContaining(`${ORIGINAL_URL}?token=`),
+    await expect(
+      serveMemeExport({ bunnyId: BUNNY_ID, format: 'mp4', isPremium: false })
+    ).rejects.toThrow('Watermarked MP4 missing')
+    expect(setResponseStatus).toHaveBeenCalledWith(HTTP_STATUS.BAD_GATEWAY)
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      MP4_URL,
       expect.anything()
     )
-    expect(await response.text()).toBe('original-bytes')
   })
 })

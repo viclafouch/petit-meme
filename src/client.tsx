@@ -1,8 +1,11 @@
 // oxlint-disable-next-line import/no-unassigned-import -- the document locale, and the URLPattern polyfill it awaits where the browser lacks it, must be ready before any module reads them
 import '~/lib/document-locale'
+import { initBotId } from 'botid/client/core'
 import { hydrateRoot } from 'react-dom/client'
 import { z } from 'zod'
 import { StartClient } from '@tanstack/react-start/client'
+import { MEME_EXPORT_FILE_SERVER_FN } from '~/constants/export-budget'
+import { clientEnv } from '~/env/client'
 import { captureInstallPrompt } from '~/lib/install-app'
 import { runInBackground } from '~/lib/main-thread'
 import {
@@ -16,6 +19,13 @@ import { preloadHls } from '~/lib/video'
 import { getLocale, type Locale } from '~/paraglide/runtime'
 
 keepEarlyErrors()
+
+if (clientEnv.VITE_VERCEL_ENV !== 'development') {
+  initBotId({
+    protect: [{ path: MEME_EXPORT_FILE_SERVER_FN.path, method: 'GET' }]
+  })
+}
+
 reloadOnStaleChunk()
 runInBackground(preloadHls)
 registerServiceWorker()

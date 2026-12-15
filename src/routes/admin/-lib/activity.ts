@@ -4,6 +4,7 @@ import {
   Download,
   Eye,
   Share2,
+  ShieldBan,
   Sparkles,
   UserPlus,
   WandSparkles
@@ -61,6 +62,11 @@ export const ACTIVITY_TYPE_DISPLAY = {
     label: 'Abonnement',
     pluralLabel: 'Abonnements',
     icon: Crown
+  },
+  [ActivityEventType.EXPORT_BLOCKED]: {
+    label: 'Export bloqué',
+    pluralLabel: 'Exports bloqués',
+    icon: ShieldBan
   }
 } as const satisfies Record<ActivityEventType, ActivityTypeDisplay>
 

@@ -23,7 +23,9 @@ The rule that settles it: protect the export and the stream, never the page. A V
 
 - Playback links are signed and expire.
 - Only Petit Meme's own server reaches the original files.
-- A free export never serves the original, only the watermarked copy.
+- A free export never serves the original, only the watermarked copy. When that copy is missing, the export fails rather than hand out the original.
+- Each requester has a daily export budget: a User's follows the account, a Visitor's follows the connection. Draining it in a burst, or again and again, blocks the next exports for longer each time. Browsing never spends the budget.
+- Only a person's browser exports. A bot, an AI agent included, may browse every page, and exports only through a channel the Creator approves.
 - Thumbnails and animated previews stay public, so Google can index them.
 - Media is served from Petit Meme's own domain, so its links survive a change of provider.
 

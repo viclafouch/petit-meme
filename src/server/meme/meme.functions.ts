@@ -12,7 +12,6 @@ import {
   type MemeVideoIntent
 } from '~/constants/meme'
 import {
-  RATE_LIMIT_DOWNLOAD,
   RATE_LIMIT_PLAYBACK,
   RATE_LIMIT_TRACK,
   RATE_LIMIT_VIEW
@@ -40,6 +39,7 @@ import { logger } from '~/lib/logger'
 import { getLocale } from '~/paraglide/runtime'
 import { recordActivityEvent } from '~/server/activity/activity.server'
 import { findCachedSession } from '~/server/auth/auth.server'
+import { exportGuardMiddleware } from '~/server/export-budget/export-budget.middleware'
 import { serveMemeExport } from '~/server/meme/meme-file.server'
 import { buildVisibleMemeWhere } from '~/server/meme/published-meme.server'
 import {
@@ -49,7 +49,6 @@ import {
 } from '~/server/platforms/algolia.server'
 import { buildSignedStreamUrl } from '~/server/platforms/bunny.server'
 import { createRateLimitMiddleware } from '~/server/rate-limit/rate-limit.middleware'
-import { matchIsUserPremium } from '~/server/subscription/subscription.server'
 
 const ISO_DAY_LENGTH = 'YYYY-MM-DD'.length
 
@@ -193,18 +192,16 @@ export const getMemeExportFile = createServerFn({ method: 'GET' })
   .validator((data) => {
     return MEME_EXPORT_FILE_SCHEMA.parse(data)
   })
-  .middleware([createRateLimitMiddleware(RATE_LIMIT_DOWNLOAD)])
-  .handler(async ({ data }) => {
+  .middleware([exportGuardMiddleware])
+  .handler(async ({ data, context }) => {
     const { memeId, mode, format } = data
+    const { session, isPremium } = context
     const { headers } = getRequest()
 
-    const [meme, session] = await Promise.all([
-      prismaClient.meme.findUnique({
-        where: { id: memeId },
-        select: { status: true, ...MEME_BUNNY_ID_SELECT }
-      }),
-      findCachedSession(headers)
-    ])
+    const meme = await prismaClient.meme.findUnique({
+      where: { id: memeId },
+      select: { status: true, ...MEME_BUNNY_ID_SELECT }
+    })
 
     if (
       !meme ||
@@ -212,8 +209,6 @@ export const getMemeExportFile = createServerFn({ method: 'GET' })
     ) {
       throw notFound()
     }
-
-    const isPremium = session ? await matchIsUserPremium(session.user) : false
 
     const response = await serveMemeExport({
       bunnyId: meme.video.bunnyId,

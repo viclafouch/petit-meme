@@ -185,7 +185,7 @@ const Metric = ({
 }
 
 export const WeeklyRecapEmail = ({ recap }: WeeklyRecapEmailProps) => {
-  const { subscribers, payments, activity, algolia } = recap
+  const { subscribers, payments, activity, scraping, algolia } = recap
   const periodLabel = getWeeklyRecapPeriodLabel(recap.window)
 
   return (
@@ -278,6 +278,25 @@ export const WeeklyRecapEmail = ({ recap }: WeeklyRecapEmailProps) => {
         />
       </EmailSection>
       <EmailSection
+        title="Scraping"
+        caption="Exports refusés à un robot ou à un budget épuisé. Le détail de chacun est dans Sentry."
+      >
+        <Metric
+          name="Budgets épuisés"
+          detail="Un compte ou une connexion bloqué"
+          previousLabel={WEEK_PREVIOUS_LABEL}
+          count={scraping.spentBudgets}
+          isIncreaseBad
+        />
+        <Metric
+          name="Robots refusés"
+          detail="Une connexion refusée par BotID, une fois par jour"
+          previousLabel={WEEK_PREVIOUS_LABEL}
+          count={scraping.refusedBots}
+          isIncreaseBad
+        />
+      </EmailSection>
+      <EmailSection
         title="Algolia"
         caption="Recherches facturées, période de facturation en cours en détail."
       >
@@ -340,6 +359,10 @@ WeeklyRecapEmail.PreviewProps = {
       views: { current: 500, previous: 443 },
       downloads: { current: 524, previous: 561 },
       shares: { current: 143, previous: 120 }
+    },
+    scraping: {
+      spentBudgets: { current: 3, previous: 1 },
+      refusedBots: { current: 12, previous: 4 }
     },
     algolia: {
       searchRequests: { current: 6100, previous: 7400 },

@@ -103,7 +103,10 @@ export const findActivitySummary = createServerOnlyFn(
         ActivityEventType.BOOKMARK_ADDED
       ),
       [ActivityEventType.SIGNUP]: countOf(ActivityEventType.SIGNUP),
-      [ActivityEventType.SUBSCRIPTION]: countOf(ActivityEventType.SUBSCRIPTION)
+      [ActivityEventType.SUBSCRIPTION]: countOf(ActivityEventType.SUBSCRIPTION),
+      [ActivityEventType.EXPORT_BLOCKED]: countOf(
+        ActivityEventType.EXPORT_BLOCKED
+      )
     }
 
     return {

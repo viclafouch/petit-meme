@@ -101,13 +101,16 @@ const fetchVideoExport = async (bunnyId: string, isPremium: boolean) => {
   try {
     return await fetchMemeFile(bunnyId, 'mp4')
   } catch (error) {
-    captureWithFeature(error, 'watermark-fallback')
-    bunnyLogger.warn(
+    captureWithFeature(error, 'watermark-missing')
+    bunnyLogger.error(
       { bunnyId, error },
-      'Watermark fallback: serving original video'
+      'Watermarked MP4 missing: free export refused'
     )
 
-    return fetchOriginalForExport(bunnyId)
+    return throwWithStatus(
+      HTTP_STATUS.BAD_GATEWAY,
+      new Error('Watermarked MP4 missing', { cause: error })
+    )
   }
 }
 

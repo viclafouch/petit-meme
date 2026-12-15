@@ -1,7 +1,7 @@
 import React from 'react'
 import { useDebouncedValue } from '@tanstack/react-pacer'
 import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
-import { getAppErrorCode } from '~/constants/error'
+import { AppError, getAppErrorCode } from '~/constants/error'
 import {
   STUDIO_RENDER_DEBOUNCE_MS,
   type Caption,
@@ -31,6 +31,19 @@ import { getStudioSourceQueryOpts } from '~/queries/studio'
 const SOURCE_PHASE_WEIGHT = 0.35
 const RATE_LIMITED_PAUSE_MS = 60_000
 const FAILED_SOURCE_PAUSE_MS = 15_000
+
+const buildPausedUntil = (error: unknown) => {
+  if (error instanceof AppError && error.retryAt !== undefined) {
+    return error.retryAt.getTime()
+  }
+
+  return (
+    Date.now() +
+    (getAppErrorCode(error) === 'RATE_LIMITED'
+      ? RATE_LIMITED_PAUSE_MS
+      : FAILED_SOURCE_PAUSE_MS)
+  )
+}
 const KEPT_FILE_COUNT = 3
 
 export type RenderedFile = {
@@ -125,11 +138,7 @@ export const useCaptionRender = ({
         try {
           return await queryClient.query(getStudioSourceQueryOpts(memeId, plan))
         } catch (error) {
-          backgroundPausedUntilRef.current =
-            Date.now() +
-            (getAppErrorCode(error) === 'RATE_LIMITED'
-              ? RATE_LIMITED_PAUSE_MS
-              : FAILED_SOURCE_PAUSE_MS)
+          backgroundPausedUntilRef.current = buildPausedUntil(error)
 
           throw error
         }

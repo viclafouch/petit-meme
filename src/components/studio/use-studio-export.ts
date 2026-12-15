@@ -6,9 +6,10 @@ import type {
   CaptionRender,
   RenderedFile
 } from '~/components/studio/use-caption-render'
-import { getAppErrorCode } from '~/constants/error'
+import { type AppErrorCode, getAppErrorCode } from '~/constants/error'
 import type { MemeExportMode } from '~/constants/meme'
 import { STUDIO_CELEBRATION_MS } from '~/constants/studio'
+import { getErrorMessage } from '~/helpers/error'
 import { useChangeEffect } from '~/hooks/use-change-effect'
 import { useTimeout } from '~/hooks/use-timeout'
 import { deliverMemeBlob } from '~/lib/meme-export'
@@ -31,6 +32,26 @@ export type ExportCompletion = {
 
 const matchIsActivationError = (error: unknown) => {
   return error instanceof DOMException && error.name === 'NotAllowedError'
+}
+
+const EXPORT_GUARD_ERROR_CODES = new Set<AppErrorCode>([
+  'EXPORT_BUDGET_SPENT',
+  'EXPORT_SIGN_IN_REQUIRED',
+  'EXPORT_UNVERIFIED'
+])
+
+const buildRenderFailureMessage = (error: unknown) => {
+  const code = getAppErrorCode(error)
+
+  if (code === 'RATE_LIMITED') {
+    return m.studio_rate_limited()
+  }
+
+  if (code !== undefined && EXPORT_GUARD_ERROR_CODES.has(code)) {
+    return getErrorMessage(error)
+  }
+
+  return m.studio_render_failed()
 }
 
 const wait = (milliseconds: number) => {
@@ -70,11 +91,7 @@ const renderThenDeliver = async ({
       onShareAwaitingTap(rendered.key)
     }
   } catch (error) {
-    toast.error(
-      getAppErrorCode(error) === 'RATE_LIMITED'
-        ? m.studio_rate_limited()
-        : m.studio_render_failed()
-    )
+    toast.error(buildRenderFailureMessage(error))
   }
 }
 

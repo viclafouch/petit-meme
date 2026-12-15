@@ -47,6 +47,7 @@ const FILES_RUN_BY_NODE = [
   'pwa-assets.config.ts',
   'src/constants/pwa.ts',
   'src/constants/env.ts',
+  'src/constants/export-budget.ts',
   'src/constants/http.ts',
   'src/constants/meme-fill.ts',
   'src/constants/sentry.ts',

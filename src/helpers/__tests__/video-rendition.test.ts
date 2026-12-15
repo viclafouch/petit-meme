@@ -33,8 +33,29 @@ const UNSORTED_LEVEL_RESOLUTIONS = [
 ]
 const UNSORTED_LEVEL_OF_360P = 1
 
-const PORTRAIT_1080P = { width: 1080, height: 1920 }
-const LANDSCAPE_720P = { width: 1280, height: 720 }
+const SIGNED_STREAM_PATH =
+  'https://videos.example/bcdn_token=abc&token_path=%2Fguid%2F&expires=1/guid'
+
+const BUNNY_PORTRAIT_720P = {
+  uri: `${SIGNED_STREAM_PATH}/720p/video.m3u8`,
+  width: 1082,
+  height: 1280
+}
+const BUNNY_WIDE_480P = {
+  uri: `${SIGNED_STREAM_PATH}/480p/video.m3u8`,
+  width: 1116,
+  height: 480
+}
+const UNNAMED_PORTRAIT_1080P = {
+  uri: `${SIGNED_STREAM_PATH}/high/video.m3u8`,
+  width: 1080,
+  height: 1920
+}
+const UNNAMED_LANDSCAPE_720P = {
+  uri: `${SIGNED_STREAM_PATH}/medium/video.m3u8`,
+  width: 1280,
+  height: 720
+}
 
 describe('pickRenditionLevel', () => {
   it('should open on the level of the chosen resolution', () => {
@@ -57,11 +78,22 @@ describe('pickRenditionLevel', () => {
 })
 
 describe('resolveRenditionResolution', () => {
-  it('should name a portrait rendition after its width', () => {
-    expect(resolveRenditionResolution(PORTRAIT_1080P)).toBe(RESOLUTION_1080P)
+  it('should name a Bunny rendition after the resolution Bunny gives it', () => {
+    expect(resolveRenditionResolution(BUNNY_PORTRAIT_720P)).toBe(
+      RESOLUTION_720P
+    )
+    expect(resolveRenditionResolution(BUNNY_WIDE_480P)).toBe(RESOLUTION_480P)
   })
 
-  it('should name a landscape rendition after its height', () => {
-    expect(resolveRenditionResolution(LANDSCAPE_720P)).toBe(RESOLUTION_720P)
+  it('should name an unnamed portrait rendition after its width', () => {
+    expect(resolveRenditionResolution(UNNAMED_PORTRAIT_1080P)).toBe(
+      RESOLUTION_1080P
+    )
+  })
+
+  it('should name an unnamed landscape rendition after its height', () => {
+    expect(resolveRenditionResolution(UNNAMED_LANDSCAPE_720P)).toBe(
+      RESOLUTION_720P
+    )
   })
 })

@@ -1,13 +1,24 @@
+const NAMED_RESOLUTION_FOLDER = /\/(?<resolution>\d+)p\/[^/]+$/u
+
 type ResolveRenditionResolutionParams = {
+  uri: string
   width: number
   height: number
 }
 
+const readNamedResolution = (uri: string) => {
+  const resolution = NAMED_RESOLUTION_FOLDER.exec(new URL(uri).pathname)?.groups
+    ?.resolution
+
+  return resolution === undefined ? null : Number(resolution)
+}
+
 export const resolveRenditionResolution = ({
+  uri,
   width,
   height
 }: ResolveRenditionResolutionParams) => {
-  return Math.min(width, height)
+  return readNamedResolution(uri) ?? Math.min(width, height)
 }
 
 export const pickRenditionLevel = (

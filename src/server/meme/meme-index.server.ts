@@ -116,7 +116,7 @@ const parseMemeHit = (hit: unknown) => {
 }
 
 export const RELATED_MEMES_SCHEMA = z.array(
-  MEME_HIT_SCHEMA.omit({ objectID: true }).extend({
+  MEME_HIT_SCHEMA.omit({ objectID: true, keywords: true }).extend({
     contentLocale: z.enum(MemeContentLocale),
     createdAt: z.coerce.date(),
     updatedAt: z.coerce.date(),

@@ -1,14 +1,8 @@
 import { createServerOnlyFn } from '@tanstack/react-start'
-import {
-  MEME_ALGOLIA_INCLUDE,
-  RELATED_MEMES_CACHE_TTL,
-  RELATED_MEMES_COUNT
-} from '~/constants/meme'
+import { RELATED_MEMES_CACHE_TTL, RELATED_MEMES_COUNT } from '~/constants/meme'
 import { prismaClient } from '~/db/client.server'
-import { orderByIds } from '~/helpers/array'
 import {
-  localizeMeme,
-  resolveCategoryTranslation,
+  findTranslationByLocale,
   VISIBLE_CONTENT_LOCALES
 } from '~/helpers/i18n-content'
 import { algoliaLogger } from '~/lib/logger'
@@ -17,42 +11,78 @@ import {
   recommendRelatedMemeIds,
   RELATED_MEMES_SCHEMA
 } from '~/server/meme/meme-index.server'
-import { buildVisibleMemeWhere } from '~/server/meme/published-meme.server'
+import { findMemePageData } from '~/server/meme/meme-page.server'
 import { findThroughRecommendCache } from '~/server/meme/recommend-cache.server'
-import { findTrendingFirstPageIds } from '~/server/meme/trending.server'
+import {
+  findMemesInOrder,
+  findTrendingFirstPageIds
+} from '~/server/meme/trending.server'
+
+type MemeCategoriesRow = {
+  memeId: string
+  categories: {
+    slug: string
+    title: string
+    translations: { locale: string; title: string }[]
+  }[]
+}
+
+const findMemeCategories = (memeIds: string[]) => {
+  return prismaClient.$queryRaw<MemeCategoriesRow[]>`
+    SELECT
+      mc.meme_id AS "memeId",
+      json_agg(json_build_object(
+        'slug', c.slug,
+        'title', c.title,
+        'translations', COALESCE((
+          SELECT json_agg(json_build_object(
+            'locale', ct.locale,
+            'title', ct.title
+          ))
+          FROM category_translation ct
+          WHERE ct.category_id = c.id
+        ), '[]')
+      ) ORDER BY mc.ctid) AS categories
+    FROM meme_category mc
+    JOIN category c ON c.id = mc.category_id
+    WHERE mc.meme_id = ANY(${memeIds}::text[])
+    GROUP BY mc.meme_id
+  `
+}
 
 const findRailMemes = async (memeIds: string[], locale: Locale) => {
   if (memeIds.length === 0) {
     return []
   }
 
-  const memes = await prismaClient.meme.findMany({
-    where: {
-      ...buildVisibleMemeWhere(VISIBLE_CONTENT_LOCALES[locale]),
-      id: { in: memeIds }
-    },
-    include: MEME_ALGOLIA_INCLUDE
-  })
-
-  const railMemes = orderByIds(memes, memeIds).map(
-    ({ categories, ...meme }) => {
-      return {
-        ...localizeMeme(meme, locale),
-        categoryTitles: categories.map(({ category }) => {
-          return resolveCategoryTranslation({
-            translations: category.translations,
-            requestedLocale: locale,
-            fallback: category
-          }).title
-        }),
-        categorySlugs: categories.map(({ category }) => {
-          return category.slug
-        })
-      }
-    }
+  const [memes, categoriesRows] = await Promise.all([
+    findMemesInOrder(memeIds, locale),
+    findMemeCategories(memeIds)
+  ])
+  const categoriesByMemeId = new Map(
+    categoriesRows.map(({ memeId, categories }) => {
+      return [memeId, categories] as const
+    })
   )
 
-  return RELATED_MEMES_SCHEMA.parse(railMemes)
+  return RELATED_MEMES_SCHEMA.parse(
+    memes.map((meme) => {
+      const categories = categoriesByMemeId.get(meme.id) ?? []
+
+      return {
+        ...meme,
+        categoryTitles: categories.map((category) => {
+          return (
+            findTranslationByLocale(category.translations, locale)?.title ??
+            category.title
+          )
+        }),
+        categorySlugs: categories.map(({ slug }) => {
+          return slug
+        })
+      }
+    })
+  )
 }
 
 type FindRelatedMemesParams = {
@@ -64,10 +94,7 @@ const findRecommendedMemes = async ({
   memeId,
   locale
 }: FindRelatedMemesParams) => {
-  const meme = await prismaClient.meme.findUnique({
-    where: { id: memeId },
-    include: MEME_ALGOLIA_INCLUDE
-  })
+  const meme = await findMemePageData(memeId)
 
   if (!meme) {
     return []

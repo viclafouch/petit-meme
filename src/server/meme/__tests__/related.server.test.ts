@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { z } from 'zod'
 import { type MemeAlgoliaData, RELATED_MEMES_COUNT } from '~/constants/meme'
 import { prismaClient } from '~/db/client.server'
 import type { Prisma } from '~/db/generated/prisma/client'
+import { localizeMemes } from '~/helpers/i18n-content'
+import { findMemePageData } from '~/server/meme/meme-page.server'
 import { findRelatedMemes } from '~/server/meme/related.server'
+import { findMemesInOrder } from '~/server/meme/trending.server'
 import {
   buildAlgoliaPublishedFilter,
   getAlgoliaRecommendClient,
@@ -61,6 +63,12 @@ const buildUniversalMeme = (id: string): MemeAlgoliaData => {
   }
 }
 
+vi.mock(import('~/server/meme/meme-page.server'), () => {
+  return { findMemePageData: vi.fn() }
+})
+vi.mock(import('~/server/meme/trending.server'), async (importOriginal) => {
+  return { ...(await importOriginal()), findMemesInOrder: vi.fn() }
+})
 vi.stubEnv('VITE_ALGOLIA_APP_ID', 'app-id')
 vi.stubEnv('ALGOLIA_SEARCH_KEY', 'search-key')
 
@@ -89,12 +97,6 @@ const stubCache = (cachedByKeyPrefix: Record<string, Prisma.JsonValue>) => {
   )
 }
 
-const MEME_IDS_WHERE_SCHEMA = z
-  .object({ id: z.object({ in: z.array(z.string()) }) })
-  .transform(({ id }) => {
-    return { ids: id.in }
-  })
-
 const TRENDING_IDS = Array.from({ length: 30 }, (_, index) => {
   return `trending-${index}`
 })
@@ -113,15 +115,14 @@ describe('findRelatedMemes', () => {
       expiresAt: CACHE_EXPIRES_AT,
       createdAt: PUBLISHED_AT
     })
-    vi.spyOn(prismaClient.meme, 'findUnique').mockResolvedValue(FRENCH_MEME)
-    vi.spyOn(prismaClient.meme, 'findMany').mockImplementation(
-      // @ts-expect-error -- the rows stand in for Prisma's fluent client
-      async (args) => {
-        const { ids } = MEME_IDS_WHERE_SCHEMA.parse(args?.where)
-
-        return ids.map(buildUniversalMeme)
-      }
-    )
+    vi.spyOn(prismaClient, '$queryRaw').mockResolvedValue([])
+    vi.mocked(findMemePageData).mockResolvedValue({
+      ...FRENCH_MEME,
+      _count: { bookmarkedBy: 0 }
+    })
+    vi.mocked(findMemesInOrder).mockImplementation(async (memeIds, locale) => {
+      return localizeMemes(memeIds.map(buildUniversalMeme), locale)
+    })
     stubCache({ 'trending-category': TRENDING_IDS })
   })
 
@@ -189,7 +190,7 @@ describe('findRelatedMemes', () => {
   })
 
   it('should not pay for a call about a Meme that does not exist', async () => {
-    vi.spyOn(prismaClient.meme, 'findUnique').mockResolvedValue(null)
+    vi.mocked(findMemePageData).mockResolvedValue(null)
 
     await findRelatedMemes({ memeId: 'unknown', locale: 'fr' })
 

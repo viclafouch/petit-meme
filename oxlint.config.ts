@@ -39,6 +39,7 @@ const FILES_RUN_IN_TERMINAL = [
 ]
 
 const FILES_RUN_BY_NODE = [
+  'perf/report.ts',
   'scripts/check-env.ts',
   'scripts/bundle-size.ts',
   'scripts/lib/bundle-size-comment.ts',
@@ -49,7 +50,7 @@ const FILES_RUN_BY_NODE = [
   'pwa-assets.config.ts',
   'src/constants/pwa.ts',
   'src/constants/env.ts',
-  'src/constants/export-budget.ts',
+  'src/constants/export-guard.ts',
   'src/constants/http.ts',
   'src/constants/meme-fill.ts',
   'src/constants/sentry.ts',

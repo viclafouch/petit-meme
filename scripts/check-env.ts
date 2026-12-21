@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import dotenv from 'dotenv'
 import { z } from 'zod'
@@ -74,14 +74,13 @@ const fromVercelTarget = ({ target, schema }: VercelTarget): EnvSource => {
 // oxlint-disable-next-line node/no-process-env -- the env check reads the CI flag that GitHub Actions sets, CI holds no local env file and no Vercel access
 const isCi = Boolean(process.env.CI)
 
+const isVercelCliMissing =
+  !isCi && spawnSync('vercel', ['--version']).error !== undefined
+
 const sources = [
   fromEnvFile('.env.example'),
-  ...(isCi
-    ? []
-    : [
-        ...LOCAL_ENV_FILES.map(fromEnvFile),
-        ...VERCEL_TARGETS.map(fromVercelTarget)
-      ])
+  ...(isCi ? [] : LOCAL_ENV_FILES.map(fromEnvFile)),
+  ...(isCi || isVercelCliMissing ? [] : VERCEL_TARGETS.map(fromVercelTarget))
 ]
 
 const reports = sources.map((source) => {
@@ -110,7 +109,14 @@ for (const { name, missing, extra, isAligned } of reports) {
   }
 }
 
+if (isVercelCliMissing) {
+  console.log(
+    '✗ Vercel production and preview: the Vercel CLI is missing, install it with `npm i -g vercel`'
+  )
+}
+
 if (
+  isVercelCliMissing ||
   !reports.every(({ isAligned }) => {
     return isAligned
   })

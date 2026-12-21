@@ -88,7 +88,7 @@ const sumMemeActions = async (
 }
 
 const countBlockedExports = (
-  reason: 'budget' | 'bot',
+  reason: 'rate' | 'bot',
   { start, end }: RecapWindow
 ) => {
   return prismaClient.activityEvent.count({
@@ -101,16 +101,16 @@ const countBlockedExports = (
 }
 
 const findScraping = async (windows: RecapWindows) => {
-  const [spentBudgets, refusedBots] = await Promise.all([
+  const [blockedRequesters, refusedBots] = await Promise.all([
     compareWindows((window) => {
-      return countBlockedExports('budget', window)
+      return countBlockedExports('rate', window)
     }, windows),
     compareWindows((window) => {
       return countBlockedExports('bot', window)
     }, windows)
   ])
 
-  return { spentBudgets, refusedBots }
+  return { blockedRequesters, refusedBots }
 }
 
 const findActivity = async (windows: RecapWindows) => {

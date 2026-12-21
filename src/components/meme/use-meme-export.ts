@@ -3,7 +3,6 @@ import { useRouteContext } from '@tanstack/react-router'
 import { useExportFollowUp } from '~/components/meme/use-export-follow-up'
 import { useIsPremium } from '~/components/premium/use-is-premium'
 import type { MemeDerivedFormat } from '~/constants/bunny'
-import { getAppErrorCode } from '~/constants/error'
 import type { MemeExportMode } from '~/constants/meme'
 import { matchIsFormatLocked } from '~/helpers/premium'
 import type { InsightsTracking } from '~/lib/algolia-insights'
@@ -55,12 +54,6 @@ const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
       }
     },
     onError: (error) => {
-      if (getAppErrorCode(error) === 'EXPORT_SIGN_IN_REQUIRED') {
-        dialogStore.actions.showDialog('auth')
-
-        return
-      }
-
       captureWithFeature(error, mode)
     }
   })

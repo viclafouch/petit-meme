@@ -10,6 +10,8 @@ Petit Meme has one developer, the Creator, and no staging environment. A change 
 4. **The checks run again.** The same checks, plus the end-to-end tests in a real browser, with no network.
 5. **Production follows.** Vercel builds every change, but holds production on the previous version until every check is green. A red check leaves production untouched.
 
+These checks stay short, because the Creator waits for them: a few minutes, not more. A check that needs longer, like the speed comparison with the version before, runs once the change is live and never holds it back.
+
 The end-to-end tests never reach the outside. Each run brings its own empty database and a stand-in for every outside service, so two runs never get in each other's way, and a slow service never slows them down.
 
 ## What the Creator does by hand
@@ -30,4 +32,6 @@ The Creator signs in to a preview with an email and a password. A test payment t
 - **Each week**: the weekly recap by email. It holds tables only, with this week's figures and the change from the week before. The rows cover accounts, views, exports, subscriptions, money and searches.
 - **Regularly**: a reminder of the Meme proposals waiting for a decision.
 - **Search costs**: an email when searches near the [search limit](glossary.md#the-creators-tools), another when the library leaves Algolia for its own search, and another when the search count cannot be read.
+- **Unusual exports**: an email when one person takes far more Memes in a day than anyone does.
+- **Speed**: an email from GitHub when a change makes Petit Meme slower.
 - **Errors**: Sentry. The Creator asks for a review of the latest errors from time to time.

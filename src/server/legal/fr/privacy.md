@@ -1,6 +1,6 @@
 # Politique de confidentialité - Petit Meme
 
-Dernière mise à jour : **Novembre 2026**
+Dernière mise à jour : **Décembre 2026**
 
 La présente Politique de confidentialité décrit la manière dont **Petit Meme**
 (accessible à l'adresse [https://petit-meme.io](https://petit-meme.io))
@@ -104,7 +104,8 @@ Pour mesurer l'audience du site, en assurer la sécurité et prévenir les abus
 enregistrons côté serveur chaque action effectuée sur le service :
 
 - Le type d'action : vue, téléchargement, partage, génération, recherche IA,
-  ajout en favori, inscription, souscription d'un abonnement
+  ajout en favori, inscription, souscription d'un abonnement, téléchargement
+  ou partage refusé
 - La date et l'heure
 - Votre adresse IP et votre user-agent (navigateur et système d'exploitation)
 - Le pays déduit de votre adresse IP, sous la forme d'un code à deux lettres.
@@ -204,10 +205,10 @@ service :
 | **Bunny CDN** | Hébergement et diffusion des vidéos | Union européenne |
 | **Algolia** | Moteur de recherche | Union européenne / États-Unis (clauses contractuelles types) |
 | **Twitter/X** | Authentification sociale (OAuth) | États-Unis (clauses contractuelles types) |
-| **Sentry** | Suivi des erreurs et monitoring de la stabilité | Allemagne (Union européenne) |
+| **Sentry** | Suivi des erreurs, monitoring de la stabilité et sécurité (adresse IP, user-agent, identifiant de compte) | Allemagne (Union européenne) |
 | **Google Fonts** | Chargement des polices d'affichage (adresse IP transmise) | États-Unis (clauses contractuelles types) |
 | **Neon** | Hébergement de la base de données | États-Unis (clauses contractuelles types) |
-| **Vercel** | Hébergement et exécution de l'application, mesure d'audience (Vercel Web Analytics) | États-Unis (clauses contractuelles types) |
+| **Vercel** | Hébergement et exécution de l'application, mesure d'audience (Vercel Web Analytics), sécurité | États-Unis (clauses contractuelles types) |
 | **Anthropic** | Recherche IA par langage naturel | États-Unis (clauses contractuelles types) |
 
 Pour les transferts de données hors de l'Union européenne, des garanties
@@ -234,6 +235,7 @@ européenne).
 | Données de recherche IA | 365 jours, puis supprimées automatiquement |
 | Journal d'activité — adresse IP et pays déduit | 30 jours, puis effacés définitivement |
 | Journal d'activité — enregistrement complet | 90 jours, puis supprimé automatiquement |
+| Rythme des téléchargements et des partages — adresse IP ou identifiant de compte, et leur nombre | 7 jours après le dernier, puis supprimé automatiquement |
 | Empreinte de visiteur Vercel Web Analytics | 24 heures, puis effacée par Vercel |
 | Statistiques Vercel Web Analytics | Selon la politique de rétention de Vercel (12 mois de consultation) |
 | Date de dernière activité | Effacée à la suppression ou à l'anonymisation du compte |

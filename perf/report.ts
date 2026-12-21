@@ -1,31 +1,34 @@
 import { appendFile, readdir, readFile } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
 import { z } from 'zod'
+import {
+  type Comparison,
+  judgeRuns,
+  RUN_SUMMARY_SCHEMA,
+  type RunSummary,
+  SLOWDOWN_MINIMUM_MS,
+  SLOWDOWN_MINIMUM_SHARE,
+  type Verdict
+} from './verdict.ts'
 
 const RUN_DIRECTORY = 'perf/.run'
-const MINIMUM_REGRESSION_SHARE = 0.05
 const PERCENT = 100
-const COLUMN = { label: 10, endpoint: 24, count: 6, number: 7, change: 8 }
+const COLUMN = {
+  label: 10,
+  endpoint: 24,
+  count: 6,
+  number: 7,
+  range: 14,
+  change: 8
+}
 const DECIMALS = 1
 const ERROR_DECIMALS = 2
 const PRINTED_PERCENTILES = ['p50', 'p95', 'p99'] as const
-const GATED_PERCENTILES = ['p95', 'p99'] as const
-
-const ENDPOINT_SUMMARY_SCHEMA = z.object({
-  count: z.number(),
-  p50: z.number().optional(),
-  p95: z.number().optional(),
-  p99: z.number().optional(),
-  max: z.number().optional(),
-  errorRate: z.number()
-})
 
 const SUMMARY_FILE_SCHEMA = z.object({
   mode: z.string(),
-  endpoints: z.record(z.string(), ENDPOINT_SUMMARY_SCHEMA)
+  endpoints: RUN_SUMMARY_SCHEMA
 })
-
-type Summary = z.infer<typeof SUMMARY_FILE_SCHEMA>['endpoints']
 
 const readSummaries = async (label: string) => {
   const ownFile = new RegExp(`^summary-${label}-([a-zA-Z]+)\\.json$`, 'u')
@@ -55,7 +58,7 @@ const formatMs = (value: number | undefined) => {
 const formatSummaryLine = (
   mode: string,
   endpoint: string,
-  summary: Summary[string]
+  summary: RunSummary[string]
 ) => {
   const run = mode === 'mixed' ? 'together' : 'alone'
   const percentiles = PRINTED_PERCENTILES.map((percentile) => {
@@ -66,7 +69,7 @@ const formatSummaryLine = (
   return `${run.padEnd(COLUMN.label)} ${endpoint.padEnd(COLUMN.endpoint)} ${String(summary.count).padStart(COLUMN.count)} ${percentiles}  ${errors}`
 }
 
-const printLabel = (label: string, summaries: Map<string, Summary>) => {
+const printLabel = (label: string, summaries: Map<string, RunSummary>) => {
   console.log(`\n${label}`)
 
   for (const [mode, endpoints] of summaries) {
@@ -78,166 +81,107 @@ const printLabel = (label: string, summaries: Map<string, Summary>) => {
   }
 }
 
-const mean = (values: number[]) => {
-  return (
-    values.reduce((sum, value) => {
-      return sum + value
-    }, 0) / values.length
-  )
-}
-
-type CompareParams = {
-  bases: Summary[]
-  heads: Summary[]
-  endpoint: string
-  percentile: (typeof GATED_PERCENTILES)[number]
-}
-
-const compareEndpoint = ({
-  bases,
-  heads,
-  endpoint,
-  percentile
-}: CompareParams) => {
-  const baseValues = bases.map((run) => {
-    return run[endpoint]?.[percentile] ?? 0
-  })
-  const base = mean(baseValues)
-  const head = mean(
-    heads.map((run) => {
-      return run[endpoint]?.[percentile] ?? 0
-    })
-  )
-  const noise = Math.max(...baseValues) - Math.min(...baseValues)
-
-  return {
-    endpoint,
-    percentile,
-    base,
-    noise,
-    head,
-    change: `${(((head - base) / base) * PERCENT).toFixed(DECIMALS)}%`,
-    isRegression: head - base > Math.max(noise, base * MINIMUM_REGRESSION_SHARE)
-  }
-}
-
-type Comparison = ReturnType<typeof compareEndpoint>
-
 const readMixedRuns = (labels: string[]) => {
   return Promise.all(
     labels.map(async (label) => {
       const summaries = await readSummaries(label)
+      const mixedRun = summaries.get('mixed')
 
-      return summaries.get('mixed') ?? {}
+      if (!mixedRun) {
+        throw new Error(`No mixed run named ${label} in ${RUN_DIRECTORY}`)
+      }
+
+      return mixedRun
     })
   )
 }
 
-const listErrors = (heads: Summary[], endpoint: string) => {
-  const headErrors = mean(
-    heads.map((run) => {
-      return run[endpoint]?.errorRate ?? 0
-    })
-  )
-
-  return headErrors > 0
-    ? [`${endpoint} errors ${(headErrors * PERCENT).toFixed(ERROR_DECIMALS)}%`]
-    : []
+const formatRange = ({ fastest, slowest }: Comparison['before']) => {
+  return `${fastest.toFixed(DECIMALS)}–${slowest.toFixed(DECIMALS)}`
 }
 
-const printComparisons = (comparisons: readonly Comparison[]) => {
+const formatChange = ({ changeShare }: Comparison) => {
+  return `${(changeShare * PERCENT).toFixed(DECIMALS)}%`
+}
+
+const listRedReasons = ({ comparisons, slowdowns, errors }: Verdict) => {
+  return comparisons.length === 0 && errors.length === 0
+    ? 'nothing to compare'
+    : [...slowdowns, ...errors].join(', ')
+}
+
+const printVerdict = (verdict: Verdict) => {
   console.log(
-    `${'endpoint'.padEnd(COLUMN.endpoint)} pct ${'base'.padStart(COLUMN.number)} ${'noise'.padStart(COLUMN.number)} ${'head'.padStart(COLUMN.number)} ${'change'.padStart(COLUMN.change)}`
+    `${'endpoint'.padEnd(COLUMN.endpoint)} pct ${'before'.padStart(COLUMN.number)} ${'range'.padStart(COLUMN.range)} ${'after'.padStart(COLUMN.number)} ${'range'.padStart(COLUMN.range)} ${'change'.padStart(COLUMN.change)}`
   )
 
-  for (const row of comparisons) {
-    const verdict = row.isRegression ? '  ✗ regression' : ''
+  for (const row of verdict.comparisons) {
+    const mark = row.isSlowdown ? '  ✗ slower' : ''
 
     console.log(
-      `${row.endpoint.padEnd(COLUMN.endpoint)} ${row.percentile} ${formatMs(row.base)} ${formatMs(row.noise)} ${formatMs(row.head)} ${row.change.padStart(COLUMN.change)}${verdict}`
+      `${row.endpoint.padEnd(COLUMN.endpoint)} ${row.percentile} ${formatMs(row.before.median)} ${formatRange(row.before).padStart(COLUMN.range)} ${formatMs(row.after.median)} ${formatRange(row.after).padStart(COLUMN.range)} ${formatChange(row).padStart(COLUMN.change)}${mark}`
     )
+  }
+
+  for (const endpoint of verdict.notComparable) {
+    console.log(`${endpoint.padEnd(COLUMN.endpoint)} not comparable`)
+  }
+
+  if (!verdict.isGreen) {
+    console.log(`\nRed: ${listRedReasons(verdict)}`)
   }
 }
 
-const toMarkdownMs = (value: number) => {
-  return value.toFixed(DECIMALS)
-}
+const toMarkdownSummary = (verdict: Verdict) => {
+  const title = verdict.isGreen
+    ? '### ⚡ Hot endpoints · ✅ No slowdown'
+    : `### ⚡ Hot endpoints · ❌ ${listRedReasons(verdict)}`
+  const rows = verdict.comparisons.map((row) => {
+    const mark = row.isSlowdown ? ' ❌' : ''
 
-type MarkdownSummaryParams = {
-  comparisons: readonly Comparison[]
-  regressions: readonly string[]
-}
-
-const toMarkdownSummary = ({
-  comparisons,
-  regressions
-}: MarkdownSummaryParams) => {
-  const title =
-    regressions.length === 0
-      ? '### ⚡ Hot endpoints · ✅ No regression'
-      : `### ⚡ Hot endpoints · ❌ ${regressions.join(', ')}`
-  const rows = comparisons.map((row) => {
-    const verdict = row.isRegression ? '❌' : ''
-
-    return `| \`${row.endpoint}\` | ${row.percentile} | ${toMarkdownMs(row.base)} | ${toMarkdownMs(row.noise)} | ${toMarkdownMs(row.head)} | ${row.change} ${verdict} |`
+    return `| \`${row.endpoint}\` | ${row.percentile} | ${row.before.median.toFixed(DECIMALS)} | ${formatRange(row.before)} | ${row.after.median.toFixed(DECIMALS)} | ${formatRange(row.after)} | ${formatChange(row)}${mark} |`
+  })
+  const notComparableRows = verdict.notComparable.map((endpoint) => {
+    return `| \`${endpoint}\` | | | | | | not comparable |`
   })
 
   return [
     title,
     '',
-    "Milliseconds, all endpoints together at production's mix, mean of the runs before and after. A regression rises past the spread of the runs before and past 5%.",
+    `Milliseconds, all endpoints together at production's mix: the median run, then the fastest and the slowest. An endpoint is slower when every run after is slower than every run before, by more than ${SLOWDOWN_MINIMUM_SHARE * PERCENT}% and ${SLOWDOWN_MINIMUM_MS} ms. An endpoint that fails, or that one build does not serve, is not comparable.`,
     '',
-    '| Endpoint | | Before | Noise | After | Change |',
-    '| --- | --- | ---: | ---: | ---: | ---: |',
+    '| Endpoint | | Before | Range | After | Range | Change |',
+    '| --- | --- | ---: | ---: | ---: | ---: | ---: |',
     ...rows,
+    ...notComparableRows,
     ''
   ].join('\n')
 }
 
 type CompareRunsParams = {
-  baseLabels: string[]
-  headLabels: string[]
+  beforeLabels: string[]
+  afterLabels: string[]
   summaryPath: string | undefined
 }
 
 const compare = async ({
-  baseLabels,
-  headLabels,
+  beforeLabels,
+  afterLabels,
   summaryPath
 }: CompareRunsParams) => {
-  const [bases, heads] = await Promise.all([
-    readMixedRuns(baseLabels),
-    readMixedRuns(headLabels)
+  const [before, after] = await Promise.all([
+    readMixedRuns(beforeLabels),
+    readMixedRuns(afterLabels)
   ])
-  const endpoints = Object.keys(bases[0] ?? {})
-  const comparisons = endpoints.flatMap((endpoint) => {
-    return GATED_PERCENTILES.map((percentile) => {
-      return compareEndpoint({ bases, heads, endpoint, percentile })
-    })
-  })
-  const regressions = [
-    ...comparisons.flatMap((row) => {
-      return row.isRegression ? [`${row.endpoint} ${row.percentile}`] : []
-    }),
-    ...endpoints.flatMap((endpoint) => {
-      return listErrors(heads, endpoint)
-    })
-  ]
+  const verdict = judgeRuns({ before, after })
 
-  printComparisons(comparisons)
-
-  if (regressions.length > 0) {
-    console.log(`\nRegressions: ${regressions.join(', ')}`)
-  }
+  printVerdict(verdict)
 
   if (summaryPath) {
-    await appendFile(
-      summaryPath,
-      toMarkdownSummary({ comparisons, regressions })
-    )
+    await appendFile(summaryPath, toMarkdownSummary(verdict))
   }
 
-  return regressions.length === 0
+  return verdict.isGreen
 }
 
 const { values: options, positionals } = parseArgs({
@@ -251,8 +195,8 @@ const { values: options, positionals } = parseArgs({
 if (options.compare) {
   const half = positionals.length / 2
   const isOk = await compare({
-    baseLabels: positionals.slice(0, half),
-    headLabels: positionals.slice(half),
+    beforeLabels: positionals.slice(0, half),
+    afterLabels: positionals.slice(half),
     summaryPath: options.summary
   })
   process.exit(isOk ? 0 : 1)
@@ -261,5 +205,5 @@ if (options.compare) {
 const summariesByLabel = await Promise.all(positionals.map(readSummaries))
 
 for (const [index, label] of positionals.entries()) {
-  printLabel(label, summariesByLabel[index] ?? new Map<string, Summary>())
+  printLabel(label, summariesByLabel[index] ?? new Map<string, RunSummary>())
 }

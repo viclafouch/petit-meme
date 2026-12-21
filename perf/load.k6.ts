@@ -1,6 +1,7 @@
-import { check } from 'k6'
+import { check, randomSeed, sleep } from 'k6'
+import { scenario } from 'k6/execution'
 import http from 'k6/http'
-import { Counter } from 'k6/metrics'
+import { Rate } from 'k6/metrics'
 import type { Options } from 'k6/options'
 
 type PerfRequest = {
@@ -48,6 +49,9 @@ const MAX_VUS = 200
 const ADDRESS_BYTE_MAX = 254
 const HTTP_SUCCESS_MIN = 200
 const HTTP_SUCCESS_END = 300
+const SERVER_FN_PATH = '/_serverFn/'
+const SERVER_FN_BODY_KEYS = /^\{"t":\d+,"i":\d+,"p":\{"k":\[(?<keys>[^\]]*)\]/u
+const WARM_UP_FIRST_SEED = 1_000_000
 
 const PRODUCTION_MIX_PER_SECOND = {
   getMemeWithPlaybackUrl: 12,
@@ -66,7 +70,7 @@ const readMixRate = (endpoint: string) => {
   })?.[1]
 }
 
-const failedResponses = new Counter('failed_responses')
+const failedRequests = new Rate('failed_requests')
 
 const requestsByEndpoint = Map.groupBy(catalogue, (request) => {
   return request.endpoint
@@ -116,7 +120,7 @@ export const options: Options = {
     endpoints.flatMap((endpoint) => {
       return [
         [`http_req_duration{endpoint:${endpoint}}`, ['max>=0']],
-        [`http_req_failed{endpoint:${endpoint}}`, ['rate>=0']]
+        [`failed_requests{endpoint:${endpoint}}`, ['rate>=0']]
       ]
     })
   )
@@ -130,30 +134,63 @@ const pickVisitorAddress = () => {
   return `10.${pickAddressByte()}.${pickAddressByte()}.${pickAddressByte()}`
 }
 
+const drawSameSequenceOnEveryBuild = (endpoint: string) => {
+  const firstSeed = LABEL.endsWith('-warmup') ? WARM_UP_FIRST_SEED : 0
+
+  randomSeed(
+    firstSeed +
+      scenario.iterationInTest * endpoints.length +
+      endpoints.indexOf(endpoint)
+  )
+}
+
+const desynchronizeFromOtherEndpoints = (endpoint: string) => {
+  const secondsBetweenRequests = 1 / (readMixRate(endpoint) ?? 1)
+
+  sleep(Math.random() * secondsBetweenRequests)
+}
+
+const matchHoldsServerFnResult = (body: unknown) => {
+  return (
+    typeof body === 'string' &&
+    SERVER_FN_BODY_KEYS.exec(body)?.groups?.keys?.includes('"result"') === true
+  )
+}
+
 export const hit = () => {
-  const requests = requestsByEndpoint.get(__ENV.ENDPOINT ?? '') ?? []
+  const endpoint = __ENV.ENDPOINT ?? ''
+  const requests = requestsByEndpoint.get(endpoint) ?? []
+  drawSameSequenceOnEveryBuild(endpoint)
   const request = requests[Math.floor(Math.random() * requests.length)]
 
   if (!request) {
     return
   }
 
+  if (MODE === 'mixed') {
+    desynchronizeFromOtherEndpoints(endpoint)
+  }
+
+  const isServerFn = request.url.includes(SERVER_FN_PATH)
   const response = http.get(request.url, {
     headers: { ...request.headers, 'x-real-ip': pickVisitorAddress() },
     redirects: 0,
+    responseType: isServerFn ? 'text' : 'none',
     tags: { name: request.endpoint }
   })
   const isSuccess =
-    response.status >= HTTP_SUCCESS_MIN && response.status < HTTP_SUCCESS_END
+    response.status >= HTTP_SUCCESS_MIN &&
+    response.status < HTTP_SUCCESS_END &&
+    (!isServerFn || matchHoldsServerFnResult(response.body))
 
   check(response, {
-    'answers 2xx': () => {
+    'answers without an error': () => {
       return isSuccess
     }
   })
+  failedRequests.add(!isSuccess)
 
   if (!isSuccess) {
-    failedResponses.add(1)
     console.error(
       `Failed ${request.endpoint} ${response.status} ${response.error} ${request.name}`
     )
@@ -163,7 +200,7 @@ export const hit = () => {
 const summarizeEndpoint = (data: SummaryData, endpoint: string) => {
   const filter = endpoint === 'all' ? '' : `{endpoint:${endpoint}}`
   const duration = data.metrics[`http_req_duration${filter}`]?.values ?? {}
-  const failed = data.metrics[`http_req_failed${filter}`]?.values ?? {}
+  const failed = data.metrics[`failed_requests${filter}`]?.values ?? {}
 
   return {
     count: duration.count ?? 0,

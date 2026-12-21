@@ -8,7 +8,7 @@ import {
   LAST_ACTIVE_AT_TRACKING_START,
   UNVERIFIED_RETENTION_DAYS
 } from '~/constants/auth'
-import { EXPORT_BUDGET_RETENTION_MS } from '~/constants/export-budget'
+import { STRIKE_MEMORY_MS } from '~/constants/export-guard'
 import { DAY, DAYS_PER_YEAR } from '~/constants/time'
 import { prismaClient } from '~/db/client.server'
 import { cronLogger } from '~/lib/logger'
@@ -135,20 +135,17 @@ const runRetentionCleanup = async () => {
     'Deleted old sent email keys (35d)'
   )
 
-  const exportBudgetCutoff = new Date(
-    now.getTime() - EXPORT_BUDGET_RETENTION_MS
-  )
+  const exportRateCutoff = new Date(now.getTime() - STRIKE_MEMORY_MS)
 
-  const deletedExportBudgets = await prismaClient.exportBudget.deleteMany({
+  const deletedExportRates = await prismaClient.exportRate.deleteMany({
     where: {
-      updatedAt: { lt: exportBudgetCutoff },
-      OR: [{ blockedUntil: null }, { blockedUntil: { lt: now } }]
+      updatedAt: { lt: exportRateCutoff }
     }
   })
 
   log.info(
-    { count: deletedExportBudgets.count },
-    'Deleted quiet export budgets (7d)'
+    { count: deletedExportRates.count },
+    'Deleted quiet export rates (7d)'
   )
 
   const auditLogCutoff = new Date(

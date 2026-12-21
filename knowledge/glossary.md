@@ -31,7 +31,7 @@ One word, one meaning, across the product, the administration and these document
 - **View**: one opening of a Meme's page.
 - **Export**: taking a Meme away, as a download or through the share sheet.
 - **Download** and **share**: the two kinds of export. Copying a Meme's link counts as a share.
-- **Export budget**: the exports one account, or one Visitor's connection, may take in a day. See [content rules](content-rules.md#protecting-the-files).
+- **Pace limit**: how fast one account, or one Visitor's connection, may export before it is taken for a script. See [content rules](content-rules.md#protecting-the-files).
 - **Video**: the exported video file. **Sound**: the exported audio file.
 - **Watermark**: the mark on the free video.
 - **Bookmark**: a Meme a User saved to find again, with the star on the Meme. The screens call them favourites.

@@ -1,69 +1,28 @@
 import { createMiddleware } from '@tanstack/react-start'
-import { getRequest, setResponseHeader } from '@tanstack/react-start/server'
+import { getRequest } from '@tanstack/react-start/server'
 import { AppError } from '~/constants/error'
-import {
-  EXPORT_BOT_ALLOWLIST,
-  EXPORT_BUDGET_RULES,
-  type ExportBudgetRuleName
-} from '~/constants/export-budget'
+import { EXPORT_BOT_ALLOWLIST } from '~/constants/export-guard'
 import { HTTP_STATUS } from '~/constants/http'
-import { SECOND } from '~/constants/time'
-import type { Prisma } from '~/db/generated/prisma/client'
 import { ActivityEventType } from '~/db/generated/prisma/enums'
 import { extractClientAgent } from '~/helpers/client-agent'
 import { truncateToUtcDay } from '~/helpers/date'
 import { matchIsExportBotRefused } from '~/helpers/export-bot'
-import { EXPORT_BUDGET_KEYS } from '~/helpers/export-budget'
+import { EXPORT_RATE_KEYS } from '~/helpers/export-rate'
 import { extractClientCountry, extractClientIp } from '~/helpers/request'
 import { logger } from '~/lib/logger'
 import { captureException, wrapMiddlewareWithSentry } from '~/lib/sentry'
 import { recordActivityEvent } from '~/server/activity/activity.server'
 import { findCachedSession } from '~/server/auth/auth.server'
-import {
-  type ConsumeExportBudgetParams,
-  consumeExportBudget
-} from '~/server/export-budget/export-budget.server'
+import { alertCreatorOfUnusualDay } from '~/server/export-guard/export-alert.server'
+import { consumeExportRate } from '~/server/export-guard/export-rate.server'
 import { throwWithStatus } from '~/server/http/http.server'
 import { fetchBotVerdict } from '~/server/platforms/botid.server'
-import { matchIsUserPremium } from '~/server/subscription/subscription.server'
 
 const exportGuardLogger = logger.child({ module: 'export-guard' })
 
 const NOT_SENT = 'none'
 
 type Session = NonNullable<Awaited<ReturnType<typeof findCachedSession>>>
-
-type NamedRequesterBudget = ConsumeExportBudgetParams & {
-  ruleName: ExportBudgetRuleName
-}
-
-type BuildRequesterBudgetParams = {
-  session: Session | null
-  isPremium: boolean
-  headers: Headers
-}
-
-const buildRequesterBudget = ({
-  session,
-  isPremium,
-  headers
-}: BuildRequesterBudgetParams): NamedRequesterBudget => {
-  if (!session) {
-    return {
-      key: EXPORT_BUDGET_KEYS.visitor(extractClientIp(headers)),
-      ruleName: 'visitor',
-      rule: EXPORT_BUDGET_RULES.visitor
-    }
-  }
-
-  const ruleName = isPremium ? 'premium' : 'user'
-
-  return {
-    key: EXPORT_BUDGET_KEYS.account(session.user.id),
-    ruleName,
-    rule: EXPORT_BUDGET_RULES[ruleName]
-  }
-}
 
 const buildRequestSignals = (headers: Headers) => {
   const userAgent = headers.get('user-agent')
@@ -85,18 +44,18 @@ const buildRequestSignals = (headers: Headers) => {
   }
 }
 
-type ExportBudgetDecision = Awaited<ReturnType<typeof consumeExportBudget>>
+type ExportRateDecision = Awaited<ReturnType<typeof consumeExportRate>>
 
-const buildBudgetFigures = (decision: ExportBudgetDecision) => {
+const buildRateFigures = (decision: ExportRateDecision) => {
   if (!('entry' in decision)) {
-    return { budgetSource: 'memory' }
+    return { rateSource: 'memory' }
   }
 
   return {
-    budgetSource: 'database',
-    budgetCount: decision.entry.count,
-    budgetBurstCount: decision.entry.burstCount,
-    budgetStrikes: decision.entry.strikes
+    rateSource: 'database',
+    rateWindowsLeft: decision.entry.windowsLeft.join('/'),
+    rateDayCount: decision.entry.dayCount,
+    rateStrikes: decision.entry.strikes
   }
 }
 
@@ -113,30 +72,11 @@ const buildBotFigures = (verdict: BotVerdict) => {
   }
 }
 
-type RefuseSpentBudgetParams = {
-  retryAfterMs: number
-  isSignedIn: boolean
-}
-
-const refuseSpentBudget = ({
-  retryAfterMs,
-  isSignedIn
-}: RefuseSpentBudgetParams) => {
-  setResponseHeader('Retry-After', String(Math.ceil(retryAfterMs / SECOND)))
-  throwWithStatus(
-    HTTP_STATUS.TOO_MANY_REQUESTS,
-    new AppError('export_budget_spent', {
-      code: isSignedIn ? 'EXPORT_BUDGET_SPENT' : 'EXPORT_SIGN_IN_REQUIRED',
-      retryAt: new Date(Date.now() + retryAfterMs)
-    })
-  )
-}
-
 type ReportBlockedExportParams = {
-  reason: 'budget' | 'bot'
+  reason: 'rate' | 'bot'
   session: Session | null
   headers: Headers
-  signals: ReturnType<typeof buildRequestSignals> & Prisma.InputJsonObject
+  signals: ReturnType<typeof buildRequestSignals>
   dedupKey?: string
 }
 
@@ -163,8 +103,15 @@ const reportBlockedExport = ({
     actor: session?.user,
     headers,
     dedupKey,
-    metadata: { reason, ...signals }
+    metadata: { reason }
   })
+}
+
+const refuseWithoutReason = () => {
+  return throwWithStatus(
+    HTTP_STATUS.FORBIDDEN,
+    new AppError('export_refused', { code: 'EXPORT_REFUSED' })
+  )
 }
 
 export const exportGuardMiddleware = wrapMiddlewareWithSentry(
@@ -172,47 +119,36 @@ export const exportGuardMiddleware = wrapMiddlewareWithSentry(
   createMiddleware({ type: 'function' }).server(async ({ next }) => {
     const { headers } = getRequest()
     const session = await findCachedSession(headers)
-    const isPremium = session ? await matchIsUserPremium(session.user) : false
-    const budget = buildRequesterBudget({ session, isPremium, headers })
-    const requestSignals = {
+    const requester = session
+      ? EXPORT_RATE_KEYS.account(session.user.id)
+      : EXPORT_RATE_KEYS.visitor(extractClientIp(headers))
+    const rateDecision = await consumeExportRate(requester)
+    const rateSignals = {
       ...buildRequestSignals(headers),
-      requester: budget.key,
-      ruleName: budget.ruleName
+      requester,
+      ...buildRateFigures(rateDecision)
     }
 
-    const budgetDecision = await consumeExportBudget(budget)
-    const budgetSignals = {
-      ...requestSignals,
-      ...buildBudgetFigures(budgetDecision)
-    }
-
-    if (!budgetDecision.isAllowed) {
+    if (!rateDecision.isAllowed) {
       exportGuardLogger.warn(
-        {
-          ...budgetSignals,
-          outcome: 'budget_spent',
-          retryAfterMs: budgetDecision.retryAfterMs
-        },
-        'Export refused: budget spent'
+        { ...rateSignals, outcome: 'too_fast' },
+        'Export refused: too fast'
       )
 
-      if (budgetDecision.isNewlyBlocked) {
+      if (rateDecision.isNewlyBlocked) {
         reportBlockedExport({
-          reason: 'budget',
+          reason: 'rate',
           session,
           headers,
-          signals: budgetSignals
+          signals: rateSignals
         })
       }
 
-      refuseSpentBudget({
-        retryAfterMs: budgetDecision.retryAfterMs,
-        isSignedIn: session !== null
-      })
+      return refuseWithoutReason()
     }
 
     const verdict = await fetchBotVerdict()
-    const exportSignals = { ...budgetSignals, ...buildBotFigures(verdict) }
+    const exportSignals = { ...rateSignals, ...buildBotFigures(verdict) }
 
     if (
       matchIsExportBotRefused({
@@ -229,12 +165,9 @@ export const exportGuardMiddleware = wrapMiddlewareWithSentry(
         session,
         headers,
         signals: exportSignals,
-        dedupKey: `EXPORT_BLOCKED:bot:${budget.key}:${truncateToUtcDay(new Date()).toISOString()}`
+        dedupKey: `EXPORT_BLOCKED:bot:${requester}:${truncateToUtcDay(new Date()).toISOString()}`
       })
-      throwWithStatus(
-        HTTP_STATUS.FORBIDDEN,
-        new AppError('export_unverified', { code: 'EXPORT_UNVERIFIED' })
-      )
+      return refuseWithoutReason()
     }
 
     exportGuardLogger.info(
@@ -242,6 +175,16 @@ export const exportGuardMiddleware = wrapMiddlewareWithSentry(
       'Export allowed'
     )
 
-    return next({ context: { session, isPremium } })
+    if (rateDecision.isUnusualDay) {
+      alertCreatorOfUnusualDay({
+        user: session?.user,
+        ip: extractClientIp(headers),
+        requester,
+        dayStartedAt: rateDecision.entry.dayStartedAt,
+        dayCount: rateDecision.entry.dayCount
+      })
+    }
+
+    return next({ context: { session } })
   })
 )

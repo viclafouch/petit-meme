@@ -38,7 +38,7 @@ import { logger } from '~/lib/logger'
 import { getLocale } from '~/paraglide/runtime'
 import { recordActivityEvent } from '~/server/activity/activity.server'
 import { findCachedSession } from '~/server/auth/auth.server'
-import { exportGuardMiddleware } from '~/server/export-budget/export-budget.middleware'
+import { exportGuardMiddleware } from '~/server/export-guard/export-guard.middleware'
 import { serveMemeExport } from '~/server/meme/meme-file.server'
 import { findMemePageData } from '~/server/meme/meme-page.server'
 import { buildVisibleMemeWhere } from '~/server/meme/published-meme.server'
@@ -49,6 +49,7 @@ import {
 } from '~/server/platforms/algolia.server'
 import { buildSignedStreamUrl } from '~/server/platforms/bunny.server'
 import { createRateLimitMiddleware } from '~/server/rate-limit/rate-limit.middleware'
+import { matchIsUserPremium } from '~/server/subscription/subscription.server'
 
 const ISO_DAY_LENGTH = 'YYYY-MM-DD'.length
 
@@ -192,7 +193,7 @@ export const getMemeExportFile = createServerFn({ method: 'GET' })
   .middleware([exportGuardMiddleware])
   .handler(async ({ data, context }) => {
     const { memeId, mode, format } = data
-    const { session, isPremium } = context
+    const { session } = context
     const { headers } = getRequest()
 
     const meme = await prismaClient.meme.findUnique({
@@ -206,6 +207,8 @@ export const getMemeExportFile = createServerFn({ method: 'GET' })
     ) {
       throw notFound()
     }
+
+    const isPremium = session ? await matchIsUserPremium(session.user) : false
 
     const response = await serveMemeExport({
       bunnyId: meme.video.bunnyId,

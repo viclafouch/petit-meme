@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { nitro } from 'nitro/vite'
-import { defineConfig, loadEnv, type UserConfig } from 'vite'
+import { defineConfig, loadEnv, type Rolldown, type UserConfig } from 'vite'
 import { paraglideVitePlugin } from '@inlang/paraglide-js'
 import { sentryTanstackStart } from '@sentry/tanstackstart-react/vite'
 import tailwindcss from '@tailwindcss/vite'
@@ -176,7 +176,16 @@ const DEV_TOOLBAR_ALIASES = [
 
 const ADMIN_ROUTE_ID_PREFIX = '/admin'
 
-const GENERIC_HOOKS_PATH = /[\\/]src[\\/]hooks[\\/]/u
+const BACKGROUND_LOADED_PACKAGE = String.raw`@sentry[\\/]`
+const APP_IMPORTING_PACKAGE = String.raw`@tanstack[\\/](?:react-start|start-)`
+const STARTUP_VENDOR_CHUNK = {
+  name: 'vendor',
+  test: new RegExp(
+    String.raw`node_modules[\\/](?!\.pnpm[\\/]|${BACKGROUND_LOADED_PACKAGE}|${APP_IMPORTING_PACKAGE})`,
+    'u'
+  ),
+  tags: ['$initial']
+} satisfies Rolldown.CodeSplittingGroup
 
 const BUILD_ANALYSIS_DEVTOOLS = {
   apply: 'build',
@@ -224,12 +233,7 @@ export default defineConfig(async ({ command, mode }) => {
           rolldownOptions: {
             output: {
               codeSplitting: {
-                groups: [
-                  {
-                    name: 'app-hooks',
-                    test: GENERIC_HOOKS_PATH
-                  }
-                ]
+                groups: [STARTUP_VENDOR_CHUNK]
               }
             }
           }

@@ -8,11 +8,12 @@ import {
   DialogHeader,
   DialogTitle
 } from '~/components/animate-ui/base/dialog'
+import { PremiumPrice } from '~/components/premium/premium-price'
 import { PremiumUpgradeLink } from '~/components/premium/premium-upgrade-link'
+import { useTrackInvitationShown } from '~/components/premium/use-track-invitation-shown'
+import { useWelcomeOffer } from '~/components/premium/use-welcome-offer'
 import { Button } from '~/components/ui/button'
-import { formatMonthlyPremiumPrice } from '~/helpers/premium'
 import { m } from '~/paraglide/messages'
-import { getLocale } from '~/paraglide/runtime'
 
 type PremiumReminderDialogProps = WithDialog
 
@@ -21,7 +22,9 @@ export const PremiumReminderDialog = ({
   onOpenChange
 }: PremiumReminderDialogProps) => {
   const ctaRef = React.useRef<HTMLAnchorElement>(null)
-  const monthlyPrice = formatMonthlyPremiumPrice(getLocale())
+  const hasWelcomeOffer = useWelcomeOffer()
+
+  useTrackInvitationShown(open, 'after-export')
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -51,14 +54,18 @@ export const PremiumReminderDialog = ({
                 {m.premium_reminder_title()}
               </DialogTitle>
               <DialogDescription className="text-sm text-center text-balance">
-                {m.premium_reminder_description({ price: monthlyPrice })}
+                {m.premium_reminder_description()}
               </DialogDescription>
             </DialogHeader>
           </div>
+          <PremiumPrice
+            hasWelcomeOffer={hasWelcomeOffer}
+            className="relative items-center text-center text-3xl *:justify-center"
+          />
           <div className="relative flex flex-col gap-2 w-full pt-1">
             <PremiumUpgradeLink
               ref={ctaRef}
-              icon={Crown}
+              surface="after-export"
               onNavigate={() => {
                 onOpenChange(false)
               }}

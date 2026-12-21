@@ -1,6 +1,6 @@
 # Terms of Use - Petit Meme
 
-Last updated: **November 2026**
+Last updated: **December 2026**
 
 Welcome to **Petit Meme**.
 By using our website ([https://petit-meme.io](https://petit-meme.io)) and our services, you accept
@@ -50,6 +50,9 @@ in fraudulent activities.
 -   The distributed content is presented solely for the purposes of
     **indexing, discovery and entertainment**.
 -   Free downloads may contain a watermark.
+-   Without a subscription, the number of memes downloaded or shared
+    each day is limited. That number is shown on the
+    [Pricing](/pricing) page.
 -   Premium features provide access to watermark-free downloads and to
     the sound of every meme as MP3, with no restrictions on resale or
     redistribution.
@@ -73,6 +76,9 @@ of non-compliance with these terms.
     offered via **Stripe**.
 -   Prices and conditions are indicated on the
     [Pricing](/pricing) page.
+-   A person who never paid for a subscription can get a first month at
+    a reduced price on the monthly subscription. The usual price applies
+    from the second month.
 -   Any subscription is **personal and non-transferable**.
 -   You can manage or cancel your subscription via the billing portal.
 

@@ -85,7 +85,7 @@ export const MemeListItem = React.memo(({ meme }: MemeListItemProps) => {
             >
               <Link
                 to="/admin/library/$memeId"
-                className="size-full cursor-pointer place-items-center text-white/80 transition-all delay-75 md:opacity-0 grid group-hover:opacity-100 group-focus-within:opacity-100"
+                className="size-full place-items-center text-white/80 transition-all delay-75 md:opacity-0 grid group-hover:opacity-100 group-focus-within:opacity-100"
                 params={{ memeId: meme.id }}
                 aria-label={`Voir ${meme.title}`}
               />

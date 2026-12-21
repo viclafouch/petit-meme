@@ -4,20 +4,27 @@ Petit Meme has two plans: Free and Premium. Premium lifts the caps and adds comf
 
 ## What Free keeps
 
-Every Meme, for every [audience](audiences.md). The downloaded video carries a watermark. With an account, bookmarks, Studio captions and AI searches come with a cap. A cap only stops the next one: a free User keeps every bookmark already saved, even past the cap after Premium ends, and the bookmarks page says when the cap is reached.
+Every Meme, to watch, for every [audience](audiences.md). Each day, a free person takes a set number of Memes away, downloads and shares together: enough to send a few to friends, not to build a collection. The count follows the Memes, not the clicks: a Meme taken again the same day costs nothing more, and copying a link takes no file, so it never counts. The day ends at midnight where the person is, and the next day starts a fresh count. A Visitor counts by connection, a User by account, and the Studio keeps its own cap. The downloaded video carries a watermark. With an account, bookmarks, Studio captions and AI searches come with a cap. A cap only stops the next one: a free User keeps every bookmark already saved, even past the cap after Premium ends, and the bookmarks page says when the cap is reached.
 
 ## What Premium adds
 
 - **The video without the watermark**, straight from the original file.
 - **The sound of every Meme.** Some Memes work as sound alone, like a voice message: the person who receives it hears the joke with no picture to give it away. Others need the picture. Sending the sound is a fun surprise, and that is why it is Premium only. The sound came after the video, and was not part of the first idea.
+- **No daily limit** on downloads and shares.
 - **No personal caps** on bookmarks, the Studio and the AI search.
 - **No invitations to subscribe.**
 
 ## How Premium is sold
 
-Premium is pushed in the right place and at the right moment, and never blocks. A free person keeps one quiet way in on every page, a link that waits to be chosen and never interrupts. Everything else waits for a reason. An invitation appears when a free person reaches for a Premium feature, and its secondary choice still gives them what Free allows: asking for the sound offers the video instead. Premium never interrupts on its own: a free person who downloads or shares the video gets it straight away, watermark included, and only then may hear about Premium. It speaks once every few days at most, never over a dialog already open, and takes no for an answer. The very first export offers the app instead.
+Premium is pushed in the right place and at the right moment. A free person keeps one quiet way in on every page, a link that waits to be chosen and never interrupts. Everything else waits for a reason. An invitation appears when a free person reaches for a Premium feature, and its secondary choice still gives them what Free allows: asking for the sound offers the video instead. The daily limit is the one place Premium stands in the way: past it, the next Meme waits for the next day, or for Premium. Before that, the count left shows where people take Memes. Premium never interrupts on its own: a free person who downloads or shares the video gets it straight away, watermark included, and only then may hear about Premium. It speaks once every few days at most, never over a dialog already open, and takes no for an answer. On a phone, the app is offered once Premium has spoken. A computer never gets the app offer after an export.
+
+The welcome offer has its own banner at the top of the site, for the people who can take it. It closes for good, and comes back only with a new offer.
 
 Every screenshot and video that shows Petit Meme, on the site, in the browser's install dialog or in a pull request, is taken as a Premium persona: no watermark, no Premium badge, the whole product at its best.
+
+## The welcome offer
+
+A person who never paid for Premium gets the first month of the monthly plan at a reduced price, then the usual price. The server decides who can take it, so a former subscriber never reads a price they would not pay. The offer runs with no end date: no screen invents an urgency, a countdown or a sale. The crossed-out price is always the one people really pay from the second month, because showing a price never charged would mislead, and the law forbids it.
 
 ## The subscription
 

@@ -22,6 +22,7 @@ export type SentryFeature =
   | 'stripe-billing-portal'
   | 'stripe-customer-locale'
   | 'stripe-webhook'
+  | 'welcome-offer'
   | 'bunny-webhook'
   | 'bunny-cleanup'
   | 'resend-email'

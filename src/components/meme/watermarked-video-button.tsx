@@ -2,6 +2,7 @@ import React from 'react'
 import { Download, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useMutation } from '@tanstack/react-query'
+import { useExportCap } from '~/components/meme/use-export-cap'
 import { Button } from '~/components/ui/button'
 import { LoadingSpinner } from '~/components/ui/spinner'
 import type { MemeExportMode } from '~/constants/meme'
@@ -31,6 +32,7 @@ export const WatermarkedVideoButton = ({
   label,
   onExported
 }: WatermarkedVideoButtonProps) => {
+  const { refreshExportCap, inviteWhenCapReached } = useExportCap()
   const exportMutation = useMutation({
     mutationFn: () => {
       return exportMeme({ meme, mode, format: 'mp4', tracking })
@@ -41,9 +43,14 @@ export const WatermarkedVideoButton = ({
       }
     },
     onError: (error) => {
+      if (inviteWhenCapReached(error)) {
+        return
+      }
+
       toast.error(getErrorMessage(error))
       captureWithFeature(error, mode)
-    }
+    },
+    onSettled: refreshExportCap
   })
 
   const ModeIcon = MODE_ICONS[mode]

@@ -20,6 +20,7 @@ import {
   refuseUnhandledParams
 } from './form'
 import {
+  findCoupon,
   findCustomer,
   findPrice,
   findProductName,
@@ -35,6 +36,7 @@ const CHECKOUT_SESSION_FIELDS = [
   'success_url',
   'cancel_url',
   'line_items',
+  'discounts',
   'client_reference_id',
   'subscription_data',
   'metadata'
@@ -47,6 +49,17 @@ const retrievePrice = (state: StripeState) => {
       refuseUnhandledParams(fields, [], 'GET /v1/prices/:id')
 
       return findPrice(state, readPathParam(params, 'priceId'))
+    })
+  )
+}
+
+const retrieveCoupon = (state: StripeState) => {
+  return http.get(
+    '/v1/coupons/:couponId',
+    answerStripeCall(state, ({ fields, params }) => {
+      refuseUnhandledParams(fields, [], 'GET /v1/coupons/:id')
+
+      return findCoupon(state, readPathParam(params, 'couponId'))
     })
   )
 }
@@ -150,6 +163,30 @@ const readCheckoutLineItems = (state: StripeState, fields: FormFields) => {
   return lineItems
 }
 
+const readCheckoutCoupon = (state: StripeState, fields: FormFields) => {
+  const [discount, ...otherDiscounts] = readFieldsList(fields, 'discounts')
+
+  if (discount === undefined) {
+    return null
+  }
+
+  if (otherDiscounts.length > 0) {
+    throw invalidRequest('You may only specify one discount.', 'discounts')
+  }
+
+  refuseUnhandledParams(
+    discount,
+    ['coupon'],
+    'the discounts of POST /v1/checkout/sessions'
+  )
+
+  return findCoupon(
+    state,
+    readRequiredString(discount, 'coupon'),
+    'discounts[0][coupon]'
+  )
+}
+
 const createCheckoutSession = (state: StripeState) => {
   return http.post(
     '/v1/checkout/sessions',
@@ -185,6 +222,7 @@ const createCheckoutSession = (state: StripeState) => {
         metadata: mergeMetadata({}, fields),
         successUrl: readString(fields, 'success_url') ?? null,
         cancelUrl: readString(fields, 'cancel_url') ?? null,
+        coupon: readCheckoutCoupon(state, fields),
         lineItems
       })
       state.checkoutSessions.set(session.id, {
@@ -256,6 +294,7 @@ const createPortalSession = (state: StripeState) => {
 export const buildCheckoutHandlers = (state: StripeState) => {
   return [
     retrievePrice(state),
+    retrieveCoupon(state),
     attachPaymentMethod(state),
     createCheckoutSession(state),
     retrieveCheckoutSession(state),

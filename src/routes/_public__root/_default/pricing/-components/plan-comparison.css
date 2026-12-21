@@ -1,0 +1,125 @@
+@reference '../../../../../styles.css';
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .plan-comparison {
+    --presenter-image-ratio: calc(494 / 505);
+    --presenter-fingertip: 0.826;
+    --presenter-heel: 0.17;
+    --presenter-raised-sole: calc(470 / 505);
+    --presenter-reach: --spacing(3);
+    --presenter-height: --spacing(56);
+    --presenter-width: calc(
+      var(--presenter-height) * var(--presenter-image-ratio)
+    );
+    --plan-card-padding: --spacing(3);
+    --plan-row-height: calc(
+      1px + --spacing(7) + var(--text-base) * var(--text-base--line-height) +
+        var(--text-xs) * var(--text-xs--line-height)
+    );
+    --plan-floor-depth: calc(
+      var(--plan-row-height) * 2 + var(--plan-card-padding)
+    );
+    --plan-floor-extension: round(
+      var(--presenter-width) *
+        (var(--presenter-fingertip) - var(--presenter-heel)) -
+        var(--presenter-reach) + --spacing(6),
+      1px
+    );
+
+    margin-inline: auto;
+
+    @variant xl {
+      --presenter-height: --spacing(64);
+    }
+  }
+
+  .plan-card {
+    background-color: --alpha(var(--color-background) / 70%);
+    box-shadow: var(--shadow-raised);
+    backdrop-filter: blur(var(--blur-md));
+  }
+
+  .plan-detail-off-floor {
+    display: block;
+  }
+
+  .plan-detail-on-floor,
+  .plan-floor,
+  .plan-presenter {
+    display: none;
+  }
+
+  .plan-floor-layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .plan-floor {
+    position: absolute;
+    inset: 0 0 0 calc(var(--plan-floor-extension) * -1);
+    pointer-events: none;
+  }
+
+  .plan-floor-shadow {
+    position: absolute;
+    inset: 0;
+    filter: blur(--spacing(5));
+  }
+
+  .plan-floor-seam {
+    position: absolute;
+    top: calc(100% - var(--plan-card-padding) - var(--plan-row-height));
+    left: var(--plan-card-padding);
+    width: var(--plan-floor-extension);
+    height: 1px;
+  }
+
+  .plan-presenter {
+    position: absolute;
+    top: calc(100% - var(--plan-floor-depth));
+    left: calc(
+      var(--presenter-reach) - var(--presenter-width) *
+        var(--presenter-fingertip)
+    );
+    z-index: var(--z-raised);
+    width: var(--presenter-width);
+    height: var(--presenter-height);
+    translate: 0 calc(var(--presenter-raised-sole) * -100%);
+    pointer-events: none;
+    mask-image: linear-gradient(
+      to right,
+      oklch(0 0 0 / 45%) 20%,
+      oklch(0 0 0) 65%
+    );
+  }
+
+  .plan-comparison {
+    @variant lg {
+      @supports (clip-path: shape(from 0 0, line to 100% 100%)) {
+        & :is(.plan-floor, .plan-presenter, .plan-detail-on-floor) {
+          display: block;
+        }
+
+        & .plan-card {
+          background-color: transparent;
+          box-shadow: none;
+          backdrop-filter: none;
+        }
+
+        & .plan-detail-off-floor {
+          display: none;
+        }
+
+        @variant max-xl {
+          left: calc(var(--plan-floor-extension) / 2);
+        }
+
+        & .plan-label-on-floor {
+          margin-left: calc(var(--plan-floor-extension) * -1);
+        }
+      }
+    }
+  }
+}

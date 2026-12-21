@@ -36,8 +36,12 @@ import { ensureAlgoliaUserToken } from '~/lib/algolia-user-token'
 import { matchIsAnalyticsConsentGiven } from '~/lib/cookie-consent'
 import { logger } from '~/lib/logger'
 import { getLocale } from '~/paraglide/runtime'
-import { recordActivityEvent } from '~/server/activity/activity.server'
+import {
+  recordActivityEvent,
+  recordActivityEventNow
+} from '~/server/activity/activity.server'
 import { findCachedSession } from '~/server/auth/auth.server'
+import { findExportCapState, throwCapReached } from '~/server/cap/cap.server'
 import { exportGuardMiddleware } from '~/server/export-guard/export-guard.middleware'
 import { serveMemeExport } from '~/server/meme/meme-file.server'
 import { findMemePageData } from '~/server/meme/meme-page.server'
@@ -49,7 +53,6 @@ import {
 } from '~/server/platforms/algolia.server'
 import { buildSignedStreamUrl } from '~/server/platforms/bunny.server'
 import { createRateLimitMiddleware } from '~/server/rate-limit/rate-limit.middleware'
-import { matchIsUserPremium } from '~/server/subscription/subscription.server'
 
 const ISO_DAY_LENGTH = 'YYYY-MM-DD'.length
 
@@ -208,7 +211,17 @@ export const getMemeExportFile = createServerFn({ method: 'GET' })
       throw notFound()
     }
 
-    const isPremium = session ? await matchIsUserPremium(session.user) : false
+    const activityEventType = ACTIVITY_EVENT_TYPE_BY_VIDEO_INTENT[mode]
+    const { isPremium, isReached, takenMemeIds } = await findExportCapState({
+      user: session?.user,
+      headers
+    })
+
+    const isOverCap = isReached && !takenMemeIds.includes(memeId)
+
+    if (activityEventType !== null && isOverCap) {
+      return throwCapReached('export')
+    }
 
     const response = await serveMemeExport({
       bunnyId: meme.video.bunnyId,
@@ -228,10 +241,8 @@ export const getMemeExportFile = createServerFn({ method: 'GET' })
       'Meme shared/downloaded'
     )
 
-    const activityEventType = ACTIVITY_EVENT_TYPE_BY_VIDEO_INTENT[mode]
-
     if (activityEventType !== null) {
-      recordActivityEvent({
+      await recordActivityEventNow({
         type: activityEventType,
         actor: session?.user,
         headers,

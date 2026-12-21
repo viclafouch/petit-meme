@@ -85,7 +85,7 @@ const CookieSettingsContent = () => {
                 <div className="flex items-center gap-2">
                   <Label
                     htmlFor={`cookie-${category.key}`}
-                    className="text-sm font-medium cursor-pointer"
+                    className="text-sm font-medium"
                   >
                     {category.label}
                   </Label>

@@ -12,7 +12,7 @@ export const AiSearchUpsellDialog = ({
     <PremiumUpsellDialog
       open={open}
       onOpenChange={onOpenChange}
-      imageUrl="/images/premium-upsell.webp"
+      surface="ai-search"
       title={m.ai_search_upsell_title()}
       description={m.ai_search_upsell_description()}
     />

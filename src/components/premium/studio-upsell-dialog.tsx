@@ -12,7 +12,7 @@ export const StudioUpsellDialog = ({
     <PremiumUpsellDialog
       open={open}
       onOpenChange={onOpenChange}
-      imageUrl="/images/premium-upsell.webp"
+      surface="studio"
       title={m.studio_upsell_title()}
       description={m.studio_upsell_description()}
     />

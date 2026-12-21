@@ -29,6 +29,11 @@ const PAYMENT_FAILING_PREMIUM_SUBSCRIPTION = {
   status: 'past_due'
 } as const satisfies E2eSubscription
 
+const ENDED_PREMIUM_SUBSCRIPTION = {
+  ...MONTHLY_PREMIUM_SUBSCRIPTION,
+  status: 'canceled'
+} as const satisfies E2eSubscription
+
 const LEGACY_ANNUAL_PREMIUM_SUBSCRIPTION = {
   plan: 'premium-annual',
   billingInterval: 'year'
@@ -61,6 +66,25 @@ export const E2E_ROLES = {
     id: 'e2e-user-checkout-annual',
     name: 'E2E Checkout Annual',
     email: `e2e-checkout-annual+location_fr@${E2E_EMAIL_DOMAIN}`,
+    emailVerified: true
+  },
+  checkoutReturning: {
+    id: 'e2e-user-checkout-returning',
+    name: 'E2E Checkout Returning',
+    email: `e2e-checkout-returning+location_fr@${E2E_EMAIL_DOMAIN}`,
+    emailVerified: true,
+    subscription: ENDED_PREMIUM_SUBSCRIPTION
+  },
+  checkoutAfterSignIn: {
+    id: 'e2e-user-checkout-after-sign-in',
+    name: 'E2E Checkout After Sign In',
+    email: `e2e-checkout-after-sign-in+location_fr@${E2E_EMAIL_DOMAIN}`,
+    emailVerified: true
+  },
+  exportCapped: {
+    id: 'e2e-user-export-capped',
+    name: 'E2E Export Capped',
+    email: `e2e-export-capped@${E2E_EMAIL_DOMAIN}`,
     emailVerified: true
   },
   checkoutEnglish: {

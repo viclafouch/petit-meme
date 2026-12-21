@@ -9,6 +9,7 @@ type ExportFollowUp = 'install' | 'premium' | null
 type ResolveExportFollowUpParams = {
   isPremium: boolean
   isInstallable: boolean
+  isOnPhone: boolean
   canShowInstallOfferHere: boolean
   wasInstallOffered: boolean
   premiumSnoozedAt: number | null
@@ -18,22 +19,22 @@ type ResolveExportFollowUpParams = {
 export const resolveExportFollowUp = ({
   isPremium,
   isInstallable,
+  isOnPhone,
   canShowInstallOfferHere,
   wasInstallOffered,
   premiumSnoozedAt,
   now
 }: ResolveExportFollowUpParams): ExportFollowUp => {
-  if (isInstallable && !wasInstallOffered) {
-    return canShowInstallOfferHere ? 'install' : null
-  }
-
-  if (isPremium) {
-    return null
-  }
-
   const isPremiumQuiet =
     premiumSnoozedAt !== null &&
     now - premiumSnoozedAt < PREMIUM_INVITATION_QUIET_PERIOD_MS
 
-  return isPremiumQuiet ? null : 'premium'
+  if (!isPremium && !isPremiumQuiet) {
+    return 'premium'
+  }
+
+  const canOfferInstall =
+    isInstallable && isOnPhone && canShowInstallOfferHere && !wasInstallOffered
+
+  return canOfferInstall ? 'install' : null
 }

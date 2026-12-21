@@ -1,5 +1,9 @@
 import type { MemeDerivedFormat } from '~/constants/bunny'
-import { PREMIUM_PLAN_PRICING, type BillingPeriod } from '~/constants/plan'
+import {
+  type BillingPeriod,
+  PREMIUM_PLAN_PRICING,
+  WELCOME_OFFER
+} from '~/constants/plan'
 import { formatCentsToEuros } from '~/helpers/number'
 import { matchIsUserAdmin, type UserRoleHolder } from '~/helpers/role'
 import {
@@ -18,12 +22,6 @@ export const matchIsFormatLocked = (
   isPremium: boolean
 ) => {
   return format === 'mp3' && !isPremium
-}
-
-export const formatMonthlyPremiumPrice = (locale: Locale) => {
-  return formatCentsToEuros(PREMIUM_PLAN_PRICING.monthly.priceInCents, {
-    locale
-  })
 }
 
 export const PREMIUM_PLAN_LABELS = {
@@ -130,4 +128,16 @@ export function getPremiumStatus({
   }
 
   return { source: 'none' }
+}
+
+export const formatPremiumPrice = (cents: number, locale: Locale) => {
+  return formatCentsToEuros(cents, { locale, minimumFractionDigits: 2 })
+}
+
+export const formatFullMonthlyPrice = (locale: Locale) => {
+  return formatPremiumPrice(PREMIUM_PLAN_PRICING.monthly.priceInCents, locale)
+}
+
+export const formatWelcomePrice = (locale: Locale) => {
+  return formatPremiumPrice(WELCOME_OFFER.firstMonthPriceInCents, locale)
 }

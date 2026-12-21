@@ -7,7 +7,10 @@ import {
   matchIsUserAdmin,
   type SessionUser
 } from '~/helpers/role'
-import { PREMIUM_SUBSCRIPTION_STATUSES } from '~/helpers/subscription'
+import {
+  NEVER_PAID_STATUSES,
+  PREMIUM_SUBSCRIPTION_STATUSES
+} from '~/helpers/subscription'
 
 export const PREMIUM_SUBSCRIPTION_WHERE = {
   status: { in: [...PREMIUM_SUBSCRIPTION_STATUSES] }
@@ -39,5 +42,30 @@ export const matchIsUserPremium = createServerOnlyFn(
     }
 
     return Boolean(await findPremiumSubscription(user.id))
+  }
+)
+
+const matchHasEverPaid = async (userId: User['id']) => {
+  const paidSubscription = await prismaClient.subscription.findFirst({
+    where: { referenceId: userId, status: { notIn: [...NEVER_PAID_STATUSES] } },
+    select: { id: true }
+  })
+
+  return paidSubscription !== null
+}
+
+export type WelcomeOfferCandidate = {
+  id: string
+  role?: string | null
+  premiumGrantedAt?: Date | null
+}
+
+export const matchCanTakeWelcomeOffer = createServerOnlyFn(
+  async (user: WelcomeOfferCandidate): Promise<boolean> => {
+    if (matchIsUserAdmin(user) || matchIsPremiumGranted(user)) {
+      return false
+    }
+
+    return !(await matchHasEverPaid(user.id))
   }
 )

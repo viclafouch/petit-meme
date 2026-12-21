@@ -459,7 +459,8 @@ test.describe('the English journey', () => {
       const checkoutSession = await startCheckout(page, E2E_ENGLISH_LOCALE)
       await expectCheckoutSession(checkoutSession, {
         referenceId: E2E_ROLES.checkoutEnglish.id,
-        priceId: E2E_STRIPE_PRICE_IDS.yearly
+        priceId: E2E_STRIPE_PRICE_IDS.yearly,
+        couponId: null
       })
       await completeCheckout(page, checkoutSession)
 
@@ -475,9 +476,7 @@ test.describe('the English journey', () => {
       await page.goto(ENGLISH_PRICING_PATHNAME)
 
       await expect(
-        page.getByRole('button', {
-          name: m.pricing_active_plan_sr({}, IN_ENGLISH)
-        })
+        page.getByText(m.pricing_active_plan_sr({}, IN_ENGLISH))
       ).toBeVisible()
     })
   })

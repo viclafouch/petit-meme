@@ -23,7 +23,7 @@ export const DATE_WITH_TIME_OPTIONS: Intl.DateTimeFormatOptions = {
   minute: '2-digit'
 }
 
-const SITE_TIME_ZONE = 'Europe/Paris'
+export const SITE_TIME_ZONE = 'Europe/Paris'
 
 export function formatDate(
   date: Date,
@@ -68,6 +68,56 @@ export function formatRelativeTime(date: Date, locale: Locale, now: number) {
   return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(
     value,
     threshold.unit
+  )
+}
+
+const CLOCK_FORMAT_OPTIONS = {
+  hourCycle: 'h23',
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: 'numeric',
+  second: 'numeric'
+} as const satisfies Intl.DateTimeFormatOptions
+
+const readLocalClockAsUtc = (time: number, timeZone: string) => {
+  const parts = new Intl.DateTimeFormat('en', {
+    ...CLOCK_FORMAT_OPTIONS,
+    timeZone
+  }).formatToParts(time)
+  const read = (type: Intl.DateTimeFormatPartTypes) => {
+    return Number(
+      parts.find((part) => {
+        return part.type === type
+      })?.value
+    )
+  }
+
+  return Date.UTC(
+    read('year'),
+    read('month') - 1,
+    read('day'),
+    read('hour'),
+    read('minute'),
+    read('second')
+  )
+}
+
+const getUtcOffset = (time: number, timeZone: string) => {
+  return (
+    readLocalClockAsUtc(time, timeZone) - Math.floor(time / SECOND) * SECOND
+  )
+}
+
+export const getDayStart = (date: Date, timeZone: string) => {
+  const localClock = new Date(readLocalClockAsUtc(date.getTime(), timeZone))
+  const localMidnight = truncateToUtcDay(localClock).getTime()
+  const midnightWithCurrentOffset =
+    localMidnight - getUtcOffset(date.getTime(), timeZone)
+
+  return new Date(
+    localMidnight - getUtcOffset(midnightWithCurrentOffset, timeZone)
   )
 }
 

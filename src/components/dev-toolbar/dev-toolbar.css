@@ -42,7 +42,6 @@
 }
 
 .dev-toolbar-segment {
-  cursor: pointer;
   user-select: none;
   transition:
     color 150ms,
@@ -73,7 +72,6 @@
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 9999px;
-  cursor: pointer;
   background: repeating-linear-gradient(
     135deg,
     oklch(82.8% 0.189 84.429) 0 3px,

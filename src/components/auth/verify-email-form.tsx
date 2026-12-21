@@ -10,6 +10,7 @@ import { useAppForm } from '~/components/form/use-app-form'
 import { LoadingButton } from '~/components/ui/loading-button'
 import { getErrorMessage, matchIsRateLimitError } from '~/helpers/error'
 import { toAuthErrorMessage } from '~/lib/auth-errors'
+import { matchHasCheckoutIntent } from '~/lib/checkout-intent'
 import { focusFirstInvalidField } from '~/lib/form'
 import { captureWithFeature } from '~/lib/sentry'
 import { m } from '~/paraglide/messages'
@@ -46,7 +47,9 @@ export const VerifyEmailForm = ({ token }: VerifyEmailFormProps) => {
     onSuccess: async () => {
       toast.success(m.auth_verify_email_success_toast())
       await resetAccountData()
-      await router.navigate({ to: '/' })
+      await router.navigate({
+        to: matchHasCheckoutIntent() ? '/pricing' : '/'
+      })
     }
   })
 

@@ -43,7 +43,7 @@ export const PREMIUM_SUBSCRIPTION_STATUSES = [
   'past_due'
 ] as const satisfies readonly Subscription['status'][]
 
-const NEVER_PAID_STATUSES = [
+export const NEVER_PAID_STATUSES = [
   'incomplete',
   'incomplete_expired'
 ] as const satisfies readonly Subscription['status'][]

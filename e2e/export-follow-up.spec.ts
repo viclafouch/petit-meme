@@ -70,7 +70,7 @@ test.describe('after an export', () => {
     await expect(premiumDialog).toBeHidden()
   })
 
-  test('offers the app on the first export, Premium on the next', async ({
+  test('offers Premium first, and never the app on a computer', async ({
     page
   }) => {
     await forgetFollowUps(page, [
@@ -81,11 +81,16 @@ test.describe('after an export', () => {
 
     await downloadVideo(page)
 
-    await expect(page.getByText(m.install_offer_title())).toBeVisible()
-    await expect(getPremiumDialog(page)).toBeHidden()
+    const premiumDialog = getPremiumDialog(page)
 
+    await expect(premiumDialog).toBeVisible()
+    await expect(page.getByText(m.install_offer_title())).toBeHidden()
+
+    await premiumDialog
+      .getByRole('button', { name: m.common_not_now() })
+      .click()
     await downloadVideo(page)
 
-    await expect(getPremiumDialog(page)).toBeVisible()
+    await expect(page.getByText(m.install_offer_title())).toBeHidden()
   })
 })

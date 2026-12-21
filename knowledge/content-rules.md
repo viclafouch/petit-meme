@@ -24,7 +24,7 @@ The rule that settles it: protect the export and the stream, never the page. A V
 - Playback links are signed and expire.
 - Only Petit Meme's own server reaches the original files.
 - A free export never serves the original, only the watermarked copy. When that copy is missing, the export fails rather than hand out the original.
-- Exports have a pace limit, there for scripts and never for people. It judges speed, not quantity: someone who takes one Meme after another all day long never meets it, paying or not.
+- Exports have a pace limit, there for scripts and never for people. It judges speed, not quantity: someone who takes one Meme after another all day long never meets it, paying or not. The daily limit of Free is a separate thing, part of [the offer](offer.md#what-free-keeps), and says its name.
 - A refused export never says why, on screen or in its answer: a script learns nothing from it. The settings of the protection live outside the public code.
 - Only a person's browser exports. A bot, an AI agent included, may browse every page, and exports only through a channel the Creator approves.
 - Thumbnails and animated previews stay public, so Google can index them.

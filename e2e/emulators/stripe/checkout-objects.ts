@@ -40,6 +40,7 @@ type ToCheckoutSessionParams = {
   metadata: Stripe.Metadata
   successUrl: string | null
   cancelUrl: string | null
+  coupon: Stripe.Coupon | null
   lineItems: readonly Stripe.LineItem[]
 }
 
@@ -63,6 +64,7 @@ export const toCheckoutSession = ({
   metadata,
   successUrl,
   cancelUrl,
+  coupon,
   lineItems
 }: ToCheckoutSessionParams) => {
   const id = `cs_test_${buildRandomToken(ID_LENGTH.checkoutSession)}`
@@ -70,6 +72,7 @@ export const toCheckoutSession = ({
   const amount = lineItems.reduce((total, lineItem) => {
     return total + lineItem.amount_total
   }, 0)
+  const discountAmount = Math.min(amount, coupon?.amount_off ?? 0)
 
   return {
     id,
@@ -79,7 +82,7 @@ export const toCheckoutSession = ({
     allow_promotion_codes: null,
     allowed_payment_method_types: null,
     amount_subtotal: amount,
-    amount_total: amount,
+    amount_total: amount - discountAmount,
     automatic_tax: {
       enabled: false,
       liability: null,
@@ -108,7 +111,8 @@ export const toCheckoutSession = ({
     customer_creation: customer === null ? 'always' : null,
     customer_details: null,
     customer_email: customerEmail,
-    discounts: [],
+    discounts:
+      coupon === null ? [] : [{ coupon: coupon.id, promotion_code: null }],
     expires_at: created + DAY_IN_SECONDS,
     integration_identifier: null,
     invoice: null,
@@ -137,7 +141,11 @@ export const toCheckoutSession = ({
     submit_type: null,
     subscription: null,
     success_url: successUrl,
-    total_details: { amount_discount: 0, amount_shipping: 0, amount_tax: 0 },
+    total_details: {
+      amount_discount: discountAmount,
+      amount_shipping: 0,
+      amount_tax: 0
+    },
     ui_mode: 'hosted_page',
     url: `${STRIPE_ORIGIN}/c/pay/${id}`,
     wallet_options: null

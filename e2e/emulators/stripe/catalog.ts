@@ -26,6 +26,24 @@ const PREMIUM_PRODUCT = {
 const PREMIUM_MONTHLY_CENTS = 399
 const PREMIUM_YEARLY_CENTS = 2999
 
+const WELCOME_COUPON = {
+  id: 'premium-welcome-month',
+  object: 'coupon',
+  amount_off: 200,
+  created: PREMIUM_PRODUCT.created,
+  currency: ACCOUNT_CURRENCY,
+  duration: 'once',
+  duration_in_months: null,
+  livemode: false,
+  max_redemptions: null,
+  metadata: {},
+  name: 'Premier mois à 1,99 €',
+  percent_off: null,
+  redeem_by: null,
+  times_redeemed: 0,
+  valid: true
+} as const satisfies Stripe.Coupon
+
 const SEEDED_PRICES = [
   {
     id: E2E_ENV.STRIPE_MONTHLY_PRICE_ID,
@@ -102,6 +120,9 @@ export const buildCatalog = () => {
   return {
     products: new Map<string, Stripe.Product>([
       [PREMIUM_PRODUCT.id, toProduct(PREMIUM_PRODUCT)]
+    ]),
+    coupons: new Map<string, Stripe.Coupon>([
+      [WELCOME_COUPON.id, WELCOME_COUPON]
     ]),
     prices: new Map<string, Stripe.Price>(
       SEEDED_PRICES.map((seed) => {

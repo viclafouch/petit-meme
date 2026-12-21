@@ -52,10 +52,6 @@
       --meme-edit-row-height: --spacing(13);
     }
 
-    & :is(button, [role='button'], summary):not(:disabled) {
-      cursor: pointer;
-    }
-
     @variant lg {
       padding: --spacing(6) clamp(--spacing(6), 3vw, --spacing(12))
         --spacing(12);

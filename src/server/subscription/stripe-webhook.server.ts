@@ -51,7 +51,12 @@ type CheckoutCompletedEvent = {
   data: {
     object: Pick<
       Stripe.Checkout.Session,
-      'id' | 'mode' | 'subscription' | 'payment_status'
+      | 'id'
+      | 'mode'
+      | 'subscription'
+      | 'payment_status'
+      | 'amount_total'
+      | 'total_details'
     >
   }
 }
@@ -157,6 +162,20 @@ const notifyPaymentFailed = async (event: PaymentFailedEvent) => {
   })
 }
 
+const buildFirstMonthAmount = (
+  {
+    amount_total: amountTotal,
+    total_details: totalDetails
+  }: CheckoutCompletedEvent['data']['object'],
+  locale: UserLocale
+) => {
+  const hasDiscount = (totalDetails?.amount_discount ?? 0) > 0
+
+  return hasDiscount && amountTotal !== null
+    ? formatCentsToEuros(amountTotal, { locale, minimumFractionDigits: 2 })
+    : null
+}
+
 const notifySubscriptionConfirmed = async (event: CheckoutCompletedEvent) => {
   const checkoutSession = event.data.object
 
@@ -205,6 +224,7 @@ const notifySubscriptionConfirmed = async (event: CheckoutCompletedEvent) => {
       amount: formatCentsToEuros(getSubscriptionPriceCents(billingInterval), {
         locale
       }),
+      firstMonthAmount: buildFirstMonthAmount(checkoutSession, locale),
       isAnnual: matchIsYearlyInterval(billingInterval),
       locale
     }),

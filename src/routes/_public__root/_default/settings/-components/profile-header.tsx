@@ -30,7 +30,7 @@ export const ProfileHeader = ({ user }: ProfileHeaderProps) => {
                 type="button"
                 aria-label={m.settings_avatar_change()}
                 className={cn(
-                  'group relative cursor-pointer rounded-full',
+                  'group relative rounded-full',
                   FOCUS_VISIBLE_RING_CLASS_NAME
                 )}
               >

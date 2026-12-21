@@ -182,6 +182,7 @@ vous acceptiez ou refusiez les cookies.
 | `theme` | Préférence de thème (clair/sombre) | 1 an | Non (strictement nécessaire) |
 | `PARAGLIDE_LOCALE` | Mémoriser la langue choisie (fr/en) | 1 an | Non (strictement nécessaire) |
 | `localeBannerDismissed` | Mémoriser la fermeture de la bannière de suggestion de langue | 1 an | Non (strictement nécessaire) |
+| `offerBannerDismissed` | Mémoriser la fermeture du bandeau de l'offre Premium | 1 an | Non (strictement nécessaire) |
 | `anonId` | Ancien identifiant de comptage des vues. N'est plus déposé, seulement lu chez les visiteurs qui le possèdent déjà, pour la continuité des recommandations Algolia | 1 an | Oui |
 | `algoliaUserToken` | Liaison des événements de recherche (vues, clics) pour Algolia | 1 an | Oui |
 

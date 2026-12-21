@@ -9,8 +9,10 @@ import {
 import { getErrorMessage } from '~/helpers/error'
 import { createLatch, type LatchEnd } from '~/helpers/promise'
 import { useEventListener } from '~/hooks/use-event-listener'
+import { rememberCheckoutIntent } from '~/lib/checkout-intent'
 import { loadAuthClient } from '~/lib/load-auth-client'
 import { yieldToMain } from '~/lib/main-thread'
+import { trackPremiumCheckoutStarted } from '~/lib/premium-analytics'
 import { captureWithFeature } from '~/lib/sentry'
 import { toastPromise } from '~/lib/toast'
 import { m } from '~/paraglide/messages'
@@ -49,6 +51,8 @@ const startCheckout = async (
   if (premiumSubscription) {
     return showAlreadySubscribed()
   }
+
+  trackPremiumCheckoutStarted(billingPeriod)
 
   const authClient = await loadAuthClient()
   const { error } = await authClient.subscription.upgrade({
@@ -109,6 +113,7 @@ export const useStripeCheckout = () => {
 
   const checkoutPremium = async (billingPeriod: BillingPeriod) => {
     if (!user) {
+      rememberCheckoutIntent(billingPeriod)
       dialogStore.actions.showDialog('auth')
 
       return

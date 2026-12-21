@@ -9,7 +9,7 @@ The heart: on a phone, a Meme reaches a friend's chat in one gesture, video or s
 For the people who come:
 
 1. **The path to the video stays the shortest one.** The consent banner is the only interruption that earns its place, and it earns it legally. An ad, a popup or an account asked before watching competes with the video. Each one has to win that comparison out loud before it ships.
-2. **Premium sells itself, and never blocks.** Saying no to Premium leaves people with everything they had: see [the offer](offer.md).
+2. **Premium sells itself.** Saying no to Premium leaves people with everything they had, within the daily limit of Free: see [the offer](offer.md#what-free-keeps).
 3. **Two languages, from the start.** See [languages](languages.md).
 4. **The phone first, as an app.** Design starts on the phone. People want an app, not a site to type into a browser, so on the phone Petit Meme feels installed. Safari on an iPhone counts as much as Chrome on a desktop.
 5. **The phone's bytes.** Video is heavy, so it loads only when someone watches it.
@@ -64,5 +64,5 @@ Every picture of Petit Meme, link previews and screenshots alike, shows this sky
 - **Keep people watching.** There is always a new Meme to watch next.
 - **More Memes, with less effort.** The Creator adds a Meme and walks away: see [the life of a Meme](meme-lifecycle.md#where-it-goes).
 - **Found on Google.** Many sites compete for the same memes, and video search brings people in.
-- **More subscribers.** Premium grows by being worth it, never by taking from Free.
+- **More subscribers.** Premium grows by being worth it. Free keeps the whole library to watch, and a daily share of it to take away.
 - **Still simple.** Growth adds Memes and comfort, never friction on the way to the video.

@@ -156,7 +156,7 @@ export const AiAssistPreview = ({
                     }}
                     aria-label={`Supprimer le mot-clé "${keyword}"`}
                     type="button"
-                    className="-m-1 flex cursor-pointer items-center rounded p-1.5 hover:bg-muted"
+                    className="-m-1 flex items-center rounded p-1.5 hover:bg-muted"
                   >
                     <X className="size-3" />
                   </button>

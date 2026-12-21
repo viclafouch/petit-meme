@@ -25,7 +25,7 @@ const Footer = lazyComponent(async () => {
 })
 
 export const PublicLayout = () => {
-  const { _suggestedLocale, _announcementDismissed } =
+  const { _suggestedLocale, _isOfferBannerShown } =
     publicRouteApi.useLoaderData()
   const matchRoute = useMatchRoute()
   const isHomePage = matchRoute({ to: '/' }) !== false
@@ -58,7 +58,7 @@ export const PublicLayout = () => {
         </a>
         <SiteBanners
           suggestedLocale={_suggestedLocale}
-          isAnnouncementInitiallyDismissed={_announcementDismissed}
+          isOfferShown={_isOfferBannerShown}
         />
         <div
           data-public-navbar

@@ -1,7 +1,7 @@
 import type { BrowserContext } from '@playwright/test'
 import {
-  ANNOUNCEMENT_BANNER_DISMISSAL,
-  LOCALE_BANNER_DISMISSAL
+  LOCALE_BANNER_DISMISSAL,
+  OFFER_BANNER_DISMISSAL
 } from '~/constants/banner'
 import { CONSENT_COOKIE_KEY, CONSENT_VERSION } from '~/constants/cookie'
 import { PREMIUM_REMINDER_STORAGE_KEY } from '~/constants/plan'
@@ -34,9 +34,7 @@ export const getCleanVisitor = ({
     consentVersion: CONSENT_VERSION,
     lastUpdated: null
   } satisfies ConsentState
-  const dismissals = ANNOUNCEMENT_BANNER_DISMISSAL
-    ? [LOCALE_BANNER_DISMISSAL, ANNOUNCEMENT_BANNER_DISMISSAL]
-    : [LOCALE_BANNER_DISMISSAL]
+  const dismissals = [LOCALE_BANNER_DISMISSAL, OFFER_BANNER_DISMISSAL]
 
   return {
     cookies: [

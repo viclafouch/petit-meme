@@ -87,10 +87,6 @@ html:has(.studio[open]) {
       touch-action: manipulation;
     }
 
-    & :is(button:not(:disabled), [role='radio']) {
-      cursor: pointer;
-    }
-
     @variant motion-reduce {
       & * {
         transition-duration: 0ms !important;

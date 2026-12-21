@@ -3,6 +3,7 @@ import { createIsomorphicFn } from '@tanstack/react-start'
 import { SITE_NAME } from '~/constants/branding'
 import { CURRENCY } from '~/constants/number'
 import { getFreePlan, getPremiumPlan, type Plan } from '~/constants/plan'
+import { FREE_CAPS } from '~/helpers/cap'
 import { convertCentsToEuros } from '~/helpers/number'
 import {
   buildBreadcrumbNode,
@@ -87,7 +88,7 @@ const buildSubscriptionProductNode = (plans: readonly Plan[]): Product => {
     '@id': `${pricingUrl}#product`,
     name: m.seo_pricing_subscription_name(),
     image: SITE_LOGO_URL,
-    description: m.seo_pricing_description(),
+    description: m.seo_pricing_description({ cap: FREE_CAPS.export }),
     brand: { '@type': 'Brand', name: SITE_NAME },
     offers: {
       '@type': 'AggregateOffer',

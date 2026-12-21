@@ -1,6 +1,11 @@
 import type { Stripe } from 'stripe'
+import { type BillingPeriod, WELCOME_OFFER } from '~/constants/plan'
 import { stripeLogger } from '~/lib/logger'
 import { captureWithFeature } from '~/lib/sentry'
+import {
+  matchCanTakeWelcomeOffer,
+  type WelcomeOfferCandidate
+} from '~/server/subscription/subscription.server'
 
 const MAX_OPEN_CHECKOUT_SESSIONS = 100
 
@@ -32,4 +37,19 @@ export const expireOpenCheckoutSessions = async ({
     )
     captureWithFeature(error, 'stripe-checkout')
   }
+}
+
+type BuildWelcomeOfferParams = {
+  user: WelcomeOfferCandidate
+  billingPeriod: BillingPeriod
+}
+
+export const buildWelcomeOfferParams = async ({
+  user,
+  billingPeriod
+}: BuildWelcomeOfferParams): Promise<Stripe.Checkout.SessionCreateParams> => {
+  const isOfferDue =
+    billingPeriod === 'monthly' && (await matchCanTakeWelcomeOffer(user))
+
+  return isOfferDue ? { discounts: [{ coupon: WELCOME_OFFER.couponId }] } : {}
 }

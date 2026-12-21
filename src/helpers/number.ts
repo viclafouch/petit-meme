@@ -71,3 +71,10 @@ export const pickFrenchPlural = (
 ) => {
   return count > 1 ? plural : singular
 }
+
+export const formatDiscount = (share: number, locale: Locale) => {
+  return new Intl.NumberFormat(locale, {
+    style: 'percent',
+    signDisplay: 'negative'
+  }).format(-share)
+}

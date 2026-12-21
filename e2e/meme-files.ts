@@ -7,6 +7,7 @@ import { FIVE_MINUTES_IN_SECONDS, SECOND } from '~/constants/time'
 import { signVideoFileUrl } from '~/server/platforms/bunny-token.server'
 import {
   E2E_BUNNY_ORIGIN,
+  E2E_ENV,
   E2E_BUNNY_ORIGINAL_ACCESS_KEY,
   E2E_BUNNY_TOKEN_AUTH_KEY,
   E2E_VIDEO_BUNNY_ID
@@ -54,4 +55,36 @@ export const readDownloadedFile = async (download: Download) => {
     sha256: hashBytes(bytes),
     isEmpty: bytes.length === 0
   }
+}
+
+const buildWatermarkedVideoUrl = (bunnyId: string) => {
+  return `${E2E_ENV.BUNNY_STORAGE_API_ORIGIN}/${E2E_ENV.BUNNY_STORAGE_ZONE_NAME}/${bunnyId}.mp4`
+}
+
+const STORAGE_HEADERS = { AccessKey: E2E_ENV.BUNNY_STORAGE_API_KEY }
+
+export const copyWatermarkedVideoTo = async (bunnyIds: string[]) => {
+  const response = await fetch(buildWatermarkedVideoUrl(E2E_VIDEO_BUNNY_ID), {
+    headers: STORAGE_HEADERS
+  })
+
+  if (!response.ok) {
+    throw new Error(`The watermarked video answered ${response.status}`)
+  }
+
+  const bytes = await response.arrayBuffer()
+
+  await Promise.all(
+    bunnyIds.map(async (bunnyId) => {
+      const upload = await fetch(buildWatermarkedVideoUrl(bunnyId), {
+        method: 'PUT',
+        headers: STORAGE_HEADERS,
+        body: bytes
+      })
+
+      if (!upload.ok) {
+        throw new Error(`Storing ${bunnyId}.mp4 answered ${upload.status}`)
+      }
+    })
+  )
 }

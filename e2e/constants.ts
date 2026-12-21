@@ -87,6 +87,12 @@ export const E2E_ROLES = {
     email: `e2e-export-capped@${E2E_EMAIL_DOMAIN}`,
     emailVerified: true
   },
+  exportJourney: {
+    id: 'e2e-user-export-journey',
+    name: 'E2E Export Journey',
+    email: `e2e-export-journey@${E2E_EMAIL_DOMAIN}`,
+    emailVerified: true
+  },
   checkoutEnglish: {
     id: 'e2e-user-checkout-english',
     name: 'E2E Checkout English',

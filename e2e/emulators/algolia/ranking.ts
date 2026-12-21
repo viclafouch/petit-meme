@@ -46,12 +46,18 @@ const compareWordMatches = (first: WordMatch, second: WordMatch) => {
   )
 }
 
-const matchRecordWords = (
+type RecordToken = { normalized: string; rank: number; position: number }
+
+const tokensBySettingsAndRecord = new WeakMap<
+  IndexSettings,
+  WeakMap<AlgoliaRecord, RecordToken[]>
+>()
+
+const tokenizeRecord = (
   record: AlgoliaRecord,
-  settings: IndexSettings,
-  queryWords: QueryWord[]
-) => {
-  const tokens = readSearchableAttributes(settings, record).flatMap(
+  settings: IndexSettings
+): RecordToken[] => {
+  return readSearchableAttributes(settings, record).flatMap(
     ({ name, rank, isOrdered }) => {
       return readStrings(record[name]).flatMap((value, valueIndex) => {
         return tokenize(value, valueIndex * POSITIONS_PER_VALUE).map(
@@ -66,15 +72,69 @@ const matchRecordWords = (
       })
     }
   )
+}
+
+const readRecordTokens = (record: AlgoliaRecord, settings: IndexSettings) => {
+  const tokensByRecord =
+    tokensBySettingsAndRecord.get(settings) ??
+    new WeakMap<AlgoliaRecord, RecordToken[]>()
+  const cached = tokensByRecord.get(record)
+
+  if (cached) {
+    return cached
+  }
+
+  const tokens = tokenizeRecord(record, settings)
+  tokensByRecord.set(record, tokens)
+  tokensBySettingsAndRecord.set(settings, tokensByRecord)
+
+  return tokens
+}
+
+type RecordWordMatch = WordMatch | null
+
+const bestMatchByRecordAndWord = new WeakMap<
+  RecordToken[],
+  Map<string, RecordWordMatch>
+>()
+
+const findBestMatch = (
+  tokens: RecordToken[],
+  queryWord: QueryWord
+): RecordWordMatch => {
+  const [best] = tokens
+    .flatMap(({ normalized, rank, position }) => {
+      const match = matchToken(queryWord, normalized)
+
+      return match ? [{ ...match, rank, position }] : []
+    })
+    .toSorted(compareWordMatches)
+
+  return best ?? null
+}
+
+const readRecordBestMatch = (tokens: RecordToken[], queryWord: QueryWord) => {
+  const key = `${queryWord.isPrefix ? 'prefix' : 'word'}:${queryWord.word}`
+  const matchByWord =
+    bestMatchByRecordAndWord.get(tokens) ?? new Map<string, RecordWordMatch>()
+
+  if (!matchByWord.has(key)) {
+    matchByWord.set(key, findBestMatch(tokens, queryWord))
+    bestMatchByRecordAndWord.set(tokens, matchByWord)
+  }
+
+  return matchByWord.get(key) ?? null
+}
+
+const matchRecordWords = (
+  record: AlgoliaRecord,
+  settings: IndexSettings,
+  queryWords: QueryWord[]
+) => {
+  const tokens = readRecordTokens(record, settings)
 
   return queryWords.flatMap((queryWord) => {
-    const [best] = tokens
-      .flatMap(({ normalized, rank, position }) => {
-        const match = matchToken(queryWord, normalized)
-
-        return match ? [{ ...match, rank, position }] : []
-      })
-      .toSorted(compareWordMatches)
+    const best = readRecordBestMatch(tokens, queryWord)
 
     return best ? [best] : []
   })

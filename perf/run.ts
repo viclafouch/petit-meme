@@ -1,5 +1,6 @@
 import { type ChildProcess, spawn } from 'node:child_process'
 import { once } from 'node:events'
+import { createWriteStream } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
@@ -68,11 +69,14 @@ const oneWayDelayMs = Number(options['db-delay'])
 
 const children: ChildProcess[] = []
 
-const startInOwnGroup = (program: string, args: string[]) => {
+const startInOwnGroup = (program: string, args: string[], logName: string) => {
   const child = spawn(program, args, {
     stdio: ['ignore', 'pipe', 'pipe'],
     detached: true
   })
+  const log = createWriteStream(`${RUN_DIRECTORY}/${logName}.log`)
+  child.stdout.pipe(log)
+  child.stderr.pipe(log)
   children.push(child)
 
   return child
@@ -163,10 +167,12 @@ const writeAppEnvBehindProxy = async () => {
 }
 
 const startStack = async () => {
-  const emulators = startInOwnGroup('pnpm', [
-    ...VITE_NODE,
-    'e2e/emulators/index.ts'
-  ])
+  await mkdir(RUN_DIRECTORY, { recursive: true })
+  const emulators = startInOwnGroup(
+    'pnpm',
+    [...VITE_NODE, 'e2e/emulators/index.ts'],
+    'emulators'
+  )
   await waitForLine(emulators, OUTSIDE_SERVICES_READY)
   await seedPerfDatabase()
 
@@ -178,20 +184,24 @@ const startStack = async () => {
   })
 
   await writeAppEnvBehindProxy()
-  startInOwnGroup('pnpm', [
-    'exec',
-    'dotenv',
-    'run',
-    '--quiet',
-    '--override',
-    '-f',
-    APP_ENV_FILE,
-    '--',
-    'node',
-    '--import',
-    './e2e/network-guard.ts',
-    `${buildDirectory}/server/index.mjs`
-  ])
+  startInOwnGroup(
+    'pnpm',
+    [
+      'exec',
+      'dotenv',
+      'run',
+      '--quiet',
+      '--override',
+      '-f',
+      APP_ENV_FILE,
+      '--',
+      'node',
+      '--import',
+      './e2e/network-guard.ts',
+      `${buildDirectory}/server/index.mjs`
+    ],
+    'app'
+  )
   await waitForApp()
   await syncAlgolia()
 

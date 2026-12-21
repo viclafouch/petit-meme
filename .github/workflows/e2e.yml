@@ -80,12 +80,15 @@ jobs:
 
       - run: pnpm perf verify
 
-      # The bodies of the paths that broke, to diff against the lock
+      # The bodies of the paths that broke, to diff against the lock, and the
+      # logs of the app and the emulators that answered them
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: contract-run
-          path: perf/.run/contract/
+          path: |
+            perf/.run/contract/
+            perf/.run/*.log
           retention-days: 3
 
       # A broken contract gets one comment on the pull request, edited on each

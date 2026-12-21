@@ -523,8 +523,8 @@
   --color-bookmark-spark: oklch(0.88 0.16 90);
 
   --text-label: 0.8125rem;
+  --text-dialog-title: clamp(0.95rem, 4.9vw, 1.25rem);
   --breakpoint-xs: 24rem;
-  --text-struck: 0.5em;
   --blur-swap: 2px;
   --text-display: clamp(2.75rem, 0.5rem + 6.5vw, 6.875rem);
 

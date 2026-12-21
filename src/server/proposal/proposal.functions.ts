@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
-import { AppError } from '~/constants/error'
+import { AppError, matchIsAppError } from '~/constants/error'
 import { HTTP_STATUS } from '~/constants/http'
 import {
   MEME_PROPOSAL_SCHEMA,
@@ -107,7 +107,7 @@ export const createProposal = createServerFn({ method: 'POST' })
 
       return proposal
     } catch (error) {
-      if (error instanceof AppError) {
+      if (matchIsAppError(error)) {
         throw error
       }
 

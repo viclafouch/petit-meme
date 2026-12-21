@@ -26,6 +26,10 @@ export class AppError extends Error {
   }
 }
 
+export const matchIsAppError = (error: unknown): error is AppError => {
+  return error instanceof Error && error.name === 'AppError'
+}
+
 export const getAppErrorCode = (error: unknown) => {
-  return error instanceof AppError ? error.code : undefined
+  return matchIsAppError(error) ? error.code : undefined
 }

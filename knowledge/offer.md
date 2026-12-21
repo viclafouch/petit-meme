@@ -16,7 +16,7 @@ Every Meme, to watch, for every [audience](audiences.md). Each day, a free perso
 
 ## How Premium is sold
 
-Premium is pushed in the right place and at the right moment. A free person keeps one quiet way in on every page, a link that waits to be chosen and never interrupts. Everything else waits for a reason. An invitation appears when a free person reaches for a Premium feature, and its secondary choice still gives them what Free allows: asking for the sound offers the video instead. The daily limit is the one place Premium stands in the way: past it, the next Meme waits for the next day, or for Premium. Before that, the count left shows where people take Memes. Premium never interrupts on its own: a free person who downloads or shares the video gets it straight away, watermark included, and only then may hear about Premium. It speaks once every few days at most, never over a dialog already open, and takes no for an answer. On a phone, the app is offered once Premium has spoken. A computer never gets the app offer after an export.
+Premium is pushed in the right place and at the right moment. A free person keeps one quiet way in on every page, a link that waits to be chosen and never interrupts. Everything else waits for a reason. An invitation appears when a free person reaches for a Premium feature, and its secondary choice still gives them what Free allows: asking for the sound offers the video instead. The daily limit is the one place Premium stands in the way: past it, the next Meme waits for the next day, or for Premium. No count leads up to it: the pricing page gives the number, and the screens where people take Memes stay quiet. Premium never interrupts on its own: a free person who downloads or shares the video gets it straight away, watermark included, and only then may hear about Premium. It speaks once every few days at most, never over a dialog already open, and takes no for an answer. On a phone, the app is offered once Premium has spoken. A computer never gets the app offer after an export.
 
 The welcome offer has its own banner at the top of the site, for the people who can take it. It closes for good, and comes back only with a new offer.
 
@@ -24,7 +24,7 @@ Every screenshot and video that shows Petit Meme, on the site, in the browser's 
 
 ## The welcome offer
 
-A person who never paid for Premium gets the first month of the monthly plan at a reduced price, then the usual price. The server decides who can take it, so a former subscriber never reads a price they would not pay. The offer runs with no end date: no screen invents an urgency, a countdown or a sale. The crossed-out price is always the one people really pay from the second month, because showing a price never charged would mislead, and the law forbids it.
+A person who never paid for Premium gets the first month of the monthly plan at a reduced price, then the usual price. The server decides who can take it, so a former subscriber never reads a price they would not pay. The offer runs with no end date: no screen invents an urgency, a countdown or a sale. The discount is always measured against the price people really pay from the second month, and that price is written next to the reduced one, because a discount on a price never charged would mislead, and the law forbids it.
 
 ## The subscription
 

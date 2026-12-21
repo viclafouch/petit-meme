@@ -4,7 +4,7 @@ const PREMIUM_INVITATION_QUIET_DAYS = 3
 
 const PREMIUM_INVITATION_QUIET_PERIOD_MS = PREMIUM_INVITATION_QUIET_DAYS * DAY
 
-type ExportFollowUp = 'install' | 'premium' | null
+export type ExportFollowUp = 'install' | 'premium'
 
 type ResolveExportFollowUpParams = {
   isPremium: boolean
@@ -24,7 +24,7 @@ export const resolveExportFollowUp = ({
   wasInstallOffered,
   premiumSnoozedAt,
   now
-}: ResolveExportFollowUpParams): ExportFollowUp => {
+}: ResolveExportFollowUpParams): ExportFollowUp | null => {
   const isPremiumQuiet =
     premiumSnoozedAt !== null &&
     now - premiumSnoozedAt < PREMIUM_INVITATION_QUIET_PERIOD_MS

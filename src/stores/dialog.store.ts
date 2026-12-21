@@ -32,6 +32,12 @@ const DIALOGS = {
 
     return InstallAppDialog
   }),
+  'install-offer': lazyDialog(async () => {
+    const { InstallOfferDialog } =
+      await import('~/components/install/install-offer-dialog')
+
+    return InstallOfferDialog
+  }),
   'audio-upsell': lazyDialog(async () => {
     const { AudioUpsellDialog } =
       await import('~/components/premium/audio-upsell-dialog')

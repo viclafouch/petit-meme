@@ -1,4 +1,5 @@
 import type { WithDialog } from '~/@types/dialog'
+import { MEME_FORMAT_EXPORT_LABELS } from '~/components/meme/meme-sheet'
 import { useExportFollowUp } from '~/components/meme/use-export-follow-up'
 import { WatermarkedVideoButton } from '~/components/meme/watermarked-video-button'
 import { PremiumUpsellDialog } from '~/components/premium/premium-upsell-dialog'
@@ -12,16 +13,6 @@ type AudioUpsellDialogProps = WithDialog<{
   mode: MemeExportMode
   tracking: InsightsTracking
 }>
-
-const TITLES = {
-  download: m.audio_upsell_title_download,
-  share: m.audio_upsell_title_share
-} as const satisfies Record<MemeExportMode, () => string>
-
-const VIDEO_LABELS = {
-  download: m.audio_upsell_download_video,
-  share: m.audio_upsell_share_video
-} as const satisfies Record<MemeExportMode, () => string>
 
 export const AudioUpsellDialog = ({
   open,
@@ -37,14 +28,14 @@ export const AudioUpsellDialog = ({
       open={open}
       onOpenChange={onOpenChange}
       surface="sound"
-      title={TITLES[mode]()}
+      title={m.audio_upsell_title()}
       description={m.audio_upsell_description()}
       secondaryAction={
         <WatermarkedVideoButton
           meme={meme}
           mode={mode}
           tracking={tracking}
-          label={VIDEO_LABELS[mode]()}
+          label={MEME_FORMAT_EXPORT_LABELS[mode].mp4()}
           onExported={() => {
             onOpenChange(false)
             followUp()

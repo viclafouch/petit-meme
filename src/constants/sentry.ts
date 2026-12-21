@@ -29,9 +29,9 @@ export const SENTRY_TRACES_SAMPLE_RATE = 0.2
 export const SENTRY_IGNORE_ERRORS = [/Unreachable hosts/u]
 
 export const BROWSER_NETWORK_ERRORS = [
-  /^Failed to fetch$/u,
-  /^Load failed$/u,
-  /^NetworkError when attempting to fetch resource\.$/u
+  /^Failed to fetch(?: \([^)]+\))?$/u,
+  /^Load failed(?: \([^)]+\))?$/u,
+  /^NetworkError when attempting to fetch resource\.(?: \([^)]+\))?$/u
 ]
 
 export const BROWSER_NOISE_ERRORS = [

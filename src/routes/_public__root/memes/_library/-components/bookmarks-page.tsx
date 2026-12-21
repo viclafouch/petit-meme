@@ -65,7 +65,7 @@ const CapReachedNotice = () => {
           {m.bookmark_cap_reached_description()}
         </p>
       </div>
-      <Link to="/pricing" className="pill pill-sm pill-brand">
+      <Link to="/pricing" className="pill pill-sm pill-premium">
         {m.nav_upgrade_premium()}
       </Link>
     </aside>

@@ -15,25 +15,6 @@ import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 import { getLocale } from '~/paraglide/runtime'
 
-type StruckPriceProps = {
-  className?: string
-}
-
-export const StruckPrice = ({ className }: StruckPriceProps) => {
-  const fullPrice = formatFullMonthlyPrice(getLocale())
-
-  return (
-    <>
-      <span className="sr-only">
-        {m.welcome_offer_instead_of({ price: fullPrice })}
-      </span>
-      <s aria-hidden="true" className={className}>
-        {fullPrice}
-      </s>
-    </>
-  )
-}
-
 type DiscountBadgeProps = {
   className?: string
 }
@@ -66,13 +47,15 @@ export const PremiumPrice = ({
 
   if (hasWelcomeOffer && billingPeriod === 'monthly') {
     return (
-      <div className={cn('flex flex-col gap-2', className)}>
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <strong className="order-2 font-bricolage leading-none font-bold text-sale">
+      <div className={cn('flex flex-col gap-1.5', className)}>
+        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1.5">
+          <strong className="font-bricolage leading-none font-bold text-sale">
             {formatWelcomePrice(getLocale())}
           </strong>
-          <StruckPrice className="order-1 text-struck font-semibold text-muted-foreground" />
-          <DiscountBadge className="order-3 px-2.5 py-1 text-sm" />
+          <span className="text-base font-medium text-muted-foreground">
+            {m.welcome_offer_first_month()}
+          </span>
+          <DiscountBadge className="self-center px-2.5 py-1 text-sm" />
         </p>
         <p className="max-w-xs text-sm text-pretty text-muted-foreground">
           {m.welcome_offer_then({ price: formatFullMonthlyPrice(getLocale()) })}

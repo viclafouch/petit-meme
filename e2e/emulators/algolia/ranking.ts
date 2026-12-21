@@ -263,6 +263,7 @@ type RankParams = {
   settings: IndexSettings
   query?: string | undefined
   filters?: string | undefined
+  optionalWords?: string[] | undefined
   removeWordsIfNoResults?: RemoveWordsIfNoResults | undefined
 }
 
@@ -284,9 +285,20 @@ export const rankRecords = ({
   settings,
   query = '',
   filters,
+  optionalWords = [],
   removeWordsIfNoResults
 }: RankParams) => {
   const queryWords = toQueryWords(query)
+  const optional = new Set(
+    toQueryWords(optionalWords.join(' ')).map(({ word }) => {
+      return word
+    })
+  )
+  const isQueryOptional =
+    queryWords.length > 0 &&
+    queryWords.every(({ word }) => {
+      return optional.has(word)
+    })
   const candidates = records
     .filter(buildFilterPredicate(filters, settings))
     .map((record) => {
@@ -296,9 +308,10 @@ export const rankRecords = ({
     return matches.length === queryWords.length
   })
   const isEveryWordOptional =
-    everyWordMatched.length === 0 &&
-    removeWordsIfNoResults === 'allOptional' &&
-    queryWords.length > 1
+    isQueryOptional ||
+    (everyWordMatched.length === 0 &&
+      removeWordsIfNoResults === 'allOptional' &&
+      queryWords.length > 1)
   const matched = isEveryWordOptional
     ? candidates.filter(({ matches }) => {
         return matches.length > 0

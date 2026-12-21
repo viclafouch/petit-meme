@@ -3,29 +3,22 @@ import { createServerFn } from '@tanstack/react-start'
 import {
   MEMES_FILTERS_SCHEMA,
   MEMES_PER_PAGE,
-  RECOMMEND_RELATED_CACHE_TTL,
-  RECOMMEND_TRENDING_CACHE_TTL,
-  RELATED_MEMES_COUNT,
   TRENDING_MEMES_COUNT,
   type MemesSort
 } from '~/constants/meme'
 import { VISIBLE_CONTENT_LOCALES } from '~/helpers/i18n-content'
 import { resolveMemesSort } from '~/helpers/memes-sort'
-import { algoliaLogger } from '~/lib/logger'
 import { getLocale, type Locale } from '~/paraglide/runtime'
 import {
   type ListLibraryMemesParams,
   findLibraryMemes
 } from '~/server/meme/meme-database-search.server'
-import {
-  countMemes,
-  recommendMemes,
-  searchMemes
-} from '~/server/meme/meme-index.server'
+import { countMemes, searchMemes } from '~/server/meme/meme-index.server'
+import { findRelatedMemes } from '~/server/meme/related.server'
 import {
   findMemesInOrder,
-  findMostViewedMemes,
-  findTrendingFirstPageIds
+  findTrendingFirstPageIds,
+  findTrendingMemes
 } from '~/server/meme/trending.server'
 import { matchIsAlgoliaSearchCapped } from '~/server/platforms/algolia-search-cap.server'
 import {
@@ -152,134 +145,15 @@ export const listMemes = createServerFn({ method: 'GET' })
       : listMemesFromAlgolia(params)
   })
 
-type FetchTrendingMemesParams = {
-  locale: Locale
-  count: number
-}
-
-const fetchTrendingMemes = async ({
-  locale,
-  count
-}: FetchTrendingMemesParams) => {
-  const visibleLocales = VISIBLE_CONTENT_LOCALES[locale]
-
-  try {
-    const memes = await recommendMemes({
-      cacheKey: `trending:${locale}:${count}`,
-      ttl: RECOMMEND_TRENDING_CACHE_TTL,
-      indexName: resolveAlgoliaIndexName(locale),
-      model: 'trending-items',
-      maxRecommendations: count,
-      filters: buildAlgoliaPublishedFilter(visibleLocales)
-    })
-
-    if (memes.length > 0) {
-      return memes
-    }
-  } catch {
-    algoliaLogger.warn('Trending-items recommendation unavailable')
-  }
-
-  return findMostViewedMemes({ locale, visibleLocales, count })
-}
-
-type FetchRelatedMemesParams = {
-  locale: Locale
-  memeId: string
-  title: string
-}
-
-const fetchRelatedMemes = async ({
-  locale,
-  memeId,
-  title
-}: FetchRelatedMemesParams) => {
-  try {
-    return await recommendMemes({
-      cacheKey: `related:${locale}:${memeId}:${RELATED_MEMES_COUNT}`,
-      ttl: RECOMMEND_RELATED_CACHE_TTL,
-      indexName: resolveAlgoliaIndexName(locale),
-      model: 'related-products',
-      objectID: memeId,
-      fallbackQuery: title,
-      maxRecommendations: RELATED_MEMES_COUNT,
-      filters: buildAlgoliaPublishedFilter(VISIBLE_CONTENT_LOCALES[locale])
-    })
-  } catch (error) {
-    algoliaLogger.warn(
-      { reason: String(error) },
-      'Related-products recommendation unavailable'
-    )
-
-    return []
-  }
-}
-
-const readStrings = (value: unknown) => {
-  return Array.isArray(value)
-    ? value.filter((item): item is string => {
-        return typeof item === 'string'
-      })
-    : []
-}
-
-const readMemeCategories = (meme: object) => {
-  return {
-    categoryTitles: readStrings(
-      'categoryTitles' in meme ? meme.categoryTitles : undefined
-    ),
-    categorySlugs: readStrings(
-      'categorySlugs' in meme ? meme.categorySlugs : undefined
-    )
-  }
-}
-
-const fetchTrendingTopUp = async (locale: Locale) => {
-  try {
-    const trendingMemes = await fetchTrendingMemes({
-      locale,
-      count: RELATED_MEMES_COUNT
-    })
-
-    return trendingMemes.map((meme) => {
-      return { ...meme, ...readMemeCategories(meme) }
-    })
-  } catch {
-    algoliaLogger.warn('Trending top-up of related Memes unavailable')
-
-    return []
-  }
-}
-
 export const listRelatedMemes = createServerFn({ method: 'GET' })
-  .validator(z.object({ memeId: z.string(), title: z.string() }))
-  .handler(async ({ data }) => {
-    const locale = getLocale()
-    const relatedMemes = await fetchRelatedMemes({ locale, ...data })
-
-    if (relatedMemes.length >= RELATED_MEMES_COUNT) {
-      return relatedMemes
-    }
-
-    const takenIds = new Set([
-      data.memeId,
-      ...relatedMemes.map((meme) => {
-        return meme.id
-      })
-    ])
-    const topUpMemes = await fetchTrendingTopUp(locale)
-
-    return [
-      ...relatedMemes,
-      ...topUpMemes.filter((meme) => {
-        return !takenIds.has(meme.id)
-      })
-    ].slice(0, RELATED_MEMES_COUNT)
+  .validator(z.object({ memeId: z.string() }))
+  .handler(({ data }) => {
+    return findRelatedMemes({ memeId: data.memeId, locale: getLocale() })
   })
 
 export const listTrendingMemes = createServerFn({ method: 'GET' }).handler(
-  async () => {
-    return fetchTrendingMemes({
+  () => {
+    return findTrendingMemes({
       locale: getLocale(),
       count: TRENDING_MEMES_COUNT
     })

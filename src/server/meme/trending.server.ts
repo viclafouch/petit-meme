@@ -5,7 +5,6 @@ import {
   TRENDING_CATEGORY_CACHE_TTL,
   TRENDING_CATEGORY_DAYS,
   TRENDING_CATEGORY_LIMIT,
-  TRENDING_MEMES_COUNT,
   TRENDING_WEIGHTS
 } from '~/constants/meme'
 import { MEME_FILL_OMIT } from '~/constants/meme-fill'
@@ -14,7 +13,7 @@ import { prismaClient } from '~/db/client.server'
 import { Prisma } from '~/db/generated/prisma/client'
 import { type MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
 import { orderByIds } from '~/helpers/array'
-import { localizeMemes } from '~/helpers/i18n-content'
+import { localizeMemes, VISIBLE_CONTENT_LOCALES } from '~/helpers/i18n-content'
 import type { Locale } from '~/paraglide/runtime'
 import { buildVisibleMemeWhere } from '~/server/meme/published-meme.server'
 import {
@@ -24,12 +23,6 @@ import {
 
 type TrendingMemeRow = {
   memeId: string
-}
-
-type FindMostViewedMemesParams = {
-  locale: Locale
-  visibleLocales: MemeContentLocale[]
-  count?: number
 }
 
 export const buildTrendingSignalsSql = (since: Date) => {
@@ -194,19 +187,17 @@ export const findMemesInOrder = createServerOnlyFn(
   }
 )
 
-export const findMostViewedMemes = createServerOnlyFn(
-  async ({
-    locale,
-    visibleLocales,
-    count = TRENDING_MEMES_COUNT
-  }: FindMostViewedMemesParams) => {
-    const memes = await prismaClient.meme.findMany({
-      take: count,
-      include: MEME_LOCALIZABLE_INCLUDE,
-      orderBy: { viewCount: 'desc' },
-      where: buildVisibleMemeWhere(visibleLocales)
-    })
+type FindTrendingMemesParams = {
+  locale: Locale
+  count: number
+}
 
-    return localizeMemes(memes, locale)
+export const findTrendingMemes = createServerOnlyFn(
+  async ({ locale, count }: FindTrendingMemesParams) => {
+    const trendingIds = await findTrendingFirstPageIds(
+      VISIBLE_CONTENT_LOCALES[locale]
+    )
+
+    return findMemesInOrder(trendingIds.slice(0, count), locale)
   }
 )

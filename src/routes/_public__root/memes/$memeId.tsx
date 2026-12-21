@@ -93,9 +93,7 @@ export const Route = createFileRoute('/_public__root/memes/$memeId')({
 
     if (!preload) {
       void Promise.allSettled([
-        context.queryClient.query(
-          listRelatedMemesQueryOpts({ memeId: meme.id, title: meme.title })
-        )
+        context.queryClient.query(listRelatedMemesQueryOpts(meme.id))
       ])
     }
 

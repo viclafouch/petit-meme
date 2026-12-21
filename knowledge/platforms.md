@@ -30,7 +30,7 @@ Runs the checkout, the subscriptions, the invoices and the customer portal where
 
 ### Algolia: search
 
-Powers the search, the trending Memes and the related Memes. It also counts what people export, to learn which results lead somewhere.
+Powers the search and the related Memes. It also counts what people export, to learn which results lead somewhere. Petit Meme ranks the trending Memes itself, from what people watched and took away during the past week.
 
 As of December 2026, Petit Meme is on Algolia's Grow plan, which bills searches past a free monthly allowance. Browsing the library costs searches, not only typing in the search field. The billing period starts in the middle of the month. Local development and [the preview of each change](shipping.md#previews) search inside the same Algolia account as production, so their searches land on the same bill.
 

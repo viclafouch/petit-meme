@@ -95,17 +95,6 @@ const pickVisibleMemes = (locale: Locale) => {
   })
 }
 
-const toLocalizedTitle = (
-  meme: (typeof PERF_MEMES)[number],
-  locale: Locale
-) => {
-  return (
-    meme.translations.find((translation) => {
-      return translation.locale === locale
-    })?.title ?? meme.title
-  )
-}
-
 type ServerFnCallParams = {
   ids: ServerFnIds
   endpoint: HotServerFunction
@@ -224,7 +213,7 @@ const buildMemeRequests = (ids: ServerFnIds, locale: Locale) => {
       buildServerFnCall({
         ids,
         endpoint: 'listRelatedMemes',
-        data: { memeId: meme.id, title: toLocalizedTitle(meme, locale) },
+        data: { memeId: meme.id },
         locale,
         name
       }),
@@ -364,9 +353,9 @@ export const buildEdgeCases = async ({
   })
   const relatedCases = (
     [
-      ['unknown meme', { memeId: 'perf-does-not-exist', title: 'x' }],
-      ['missing title', { memeId: published[0]?.id }],
-      ['pending', { memeId: pending?.id, title: pending?.title }]
+      ['unknown meme', { memeId: 'perf-does-not-exist' }],
+      ['missing id', {}],
+      ['pending', { memeId: pending?.id }]
     ] as const
   ).map(([label, data]): ServerFnCase => {
     return {

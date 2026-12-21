@@ -71,7 +71,7 @@ They change responses, so each waits for a decision.
 
 - `getMeme` returns every Category translation, though the page shows one language.
 - `getMemeWithPlaybackUrl` and `getMemePlaybackUrl` overlap: the page asks for the playback link twice.
-- `listRelatedMemes` takes the title for Algolia's fallback query, so it waits for the Meme to load. Taking the id only would let the page ask for both at once.
+- `listRelatedMemes` takes the Meme's id only, and still waits for the Meme to load. The page could ask for both at once.
 - Library pages carry every field of a Meme for a card that shows a title, a duration and a view count.
 - The language in each request instead of the cookie, which the CDN cache needs.
 

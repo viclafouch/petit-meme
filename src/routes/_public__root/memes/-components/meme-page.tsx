@@ -275,7 +275,7 @@ export const MemePage = () => {
             <MemeDetails meme={meme} />
           </div>
         </div>
-        <RelatedMemesRail memeId={meme.id} title={meme.title} />
+        <RelatedMemesRail memeId={meme.id} />
       </div>
       <Outlet />
     </div>

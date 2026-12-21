@@ -22,11 +22,6 @@ import {
 } from '~/server/meme/meme.functions'
 import { listReels } from '~/server/meme/reels.functions'
 
-type GetRelatedMemesQueryOptsParams = {
-  memeId: Meme['id']
-  title: string
-}
-
 export const listMemesQueryOpts = (filters: MemesFilters) => {
   return queryOptions({
     queryKey: [...listMemesQueryOpts.all, filters],
@@ -148,14 +143,11 @@ export const listReelsQueryOpts = () => {
 
 listReelsQueryOpts.all = ['reels'] as const
 
-export const listRelatedMemesQueryOpts = ({
-  memeId,
-  title
-}: GetRelatedMemesQueryOptsParams) => {
+export const listRelatedMemesQueryOpts = (memeId: Meme['id']) => {
   return queryOptions({
-    queryKey: [...listRelatedMemesQueryOpts.all, memeId, title],
+    queryKey: [...listRelatedMemesQueryOpts.all, memeId],
     queryFn: () => {
-      return listRelatedMemes({ data: { memeId, title } })
+      return listRelatedMemes({ data: { memeId } })
     },
     staleTime: TEN_MINUTES_MS
   })

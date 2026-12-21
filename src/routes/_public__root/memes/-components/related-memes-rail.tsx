@@ -165,13 +165,10 @@ const RelatedMemeItem = ({
 
 type RelatedMemesListProps = {
   memeId: string
-  title: string
 }
 
-const RelatedMemesList = ({ memeId, title }: RelatedMemesListProps) => {
-  const relatedMemesQuery = useSuspenseQuery(
-    listRelatedMemesQueryOpts({ memeId, title })
-  )
+const RelatedMemesList = ({ memeId }: RelatedMemesListProps) => {
+  const relatedMemesQuery = useSuspenseQuery(listRelatedMemesQueryOpts(memeId))
   const seenMemeIds = memeRouteApi.useLoaderData({
     select: (loaderData) => {
       return loaderData.seenMemeIds
@@ -278,10 +275,9 @@ const RandomMemeButton = ({ memeId }: RandomMemeButtonProps) => {
 
 type RelatedMemesRailProps = {
   memeId: string
-  title: string
 }
 
-export const RelatedMemesRail = ({ memeId, title }: RelatedMemesRailProps) => {
+export const RelatedMemesRail = ({ memeId }: RelatedMemesRailProps) => {
   return (
     <aside
       aria-labelledby="meme-related-heading"
@@ -294,7 +290,7 @@ export const RelatedMemesRail = ({ memeId, title }: RelatedMemesRailProps) => {
         <RandomMemeButton memeId={memeId} />
       </div>
       <React.Suspense fallback={<RelatedMemesSkeleton />}>
-        <RelatedMemesList memeId={memeId} title={title} />
+        <RelatedMemesList memeId={memeId} />
       </React.Suspense>
     </aside>
   )

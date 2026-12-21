@@ -86,8 +86,25 @@ export const RELATED_MEMES_COUNT = 20
 
 export const TRENDING_MEMES_COUNT = 12
 
-export const RECOMMEND_TRENDING_CACHE_TTL = DAY
-export const RECOMMEND_RELATED_CACHE_TTL = DAYS_PER_WEEK * DAY
+export const RELATED_MEMES_CACHE_TTL = DAYS_PER_WEEK * DAY
+
+export const GENERIC_MEME_WORDS: ReadonlySet<string> = new Set([
+  'blague',
+  'culte',
+  'drole',
+  'expression',
+  'funny',
+  'humor',
+  'humour',
+  'joke',
+  'meme',
+  'populaire',
+  'popular',
+  'reaction',
+  'video',
+  'viral',
+  'virale'
+])
 
 export const TRENDING_CATEGORY_CACHE_TTL = DAY / 2
 export const TRENDING_CATEGORY_LIMIT = 30

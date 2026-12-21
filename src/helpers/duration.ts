@@ -12,14 +12,29 @@ const splitMinutesAndSeconds = (totalSeconds: number): MinutesAndSeconds => {
   }
 }
 
+const clockFormatterByLocale = new Map<string, Intl.DurationFormat>()
+
+const getClockFormatter = (locale: string) => {
+  const cached = clockFormatterByLocale.get(locale)
+
+  if (cached) {
+    return cached
+  }
+
+  const formatter = new Intl.DurationFormat(locale, {
+    minutes: 'numeric',
+    seconds: '2-digit'
+  })
+  clockFormatterByLocale.set(locale, formatter)
+
+  return formatter
+}
+
 export const formatClockDuration = (totalSeconds: number, locale: string) => {
   const duration = splitMinutesAndSeconds(totalSeconds)
 
   if ('DurationFormat' in Intl) {
-    return new Intl.DurationFormat(locale, {
-      minutes: 'numeric',
-      seconds: '2-digit'
-    }).format(duration)
+    return getClockFormatter(locale).format(duration)
   }
 
   return `${duration.minutes}:${String(duration.seconds).padStart(2, '0')}`

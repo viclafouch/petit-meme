@@ -8,6 +8,7 @@ import {
   TRENDING_MEMES_COUNT,
   TRENDING_WEIGHTS
 } from '~/constants/meme'
+import { MEME_FILL_OMIT } from '~/constants/meme-fill'
 import { DAY } from '~/constants/time'
 import { prismaClient } from '~/db/client.server'
 import { Prisma } from '~/db/generated/prisma/client'
@@ -140,12 +141,54 @@ export const findTrendingFirstPageIds = createServerOnlyFn(
   }
 )
 
+type LocalizableMeme = Prisma.MemeGetPayload<{
+  include: typeof MEME_LOCALIZABLE_INCLUDE
+  omit: typeof MEME_FILL_OMIT
+}>
+
+const findLocalizableMemes = (memeIds: string[]) => {
+  return prismaClient.$queryRaw<LocalizableMeme[]>`
+    SELECT
+      m.id,
+      m.title,
+      m.video_id AS "videoId",
+      m.view_count AS "viewCount",
+      m.share_count AS "shareCount",
+      m.download_count AS "downloadCount",
+      m.tweet_url AS "tweetUrl",
+      m.description,
+      m.keywords,
+      m.content_locale::text AS "contentLocale",
+      m.created_at AS "createdAt",
+      m.updated_at AS "updatedAt",
+      m.published_at AS "publishedAt",
+      m.status::text AS status,
+      json_build_object(
+        'id', v.id,
+        'bunnyId', v.bunny_id,
+        'duration', v.duration,
+        'width', v.width,
+        'height', v.height,
+        'bunnyStatus', v.bunny_status
+      ) AS video,
+      COALESCE((
+        SELECT json_agg(json_build_object(
+          'locale', mt.locale,
+          'title', mt.title,
+          'description', mt.description
+        ))
+        FROM meme_translation mt
+        WHERE mt.meme_id = m.id
+      ), '[]') AS translations
+    FROM meme m
+    JOIN video v ON v.id = m.video_id
+    WHERE m.id = ANY(${memeIds}::text[])
+  `
+}
+
 export const findMemesInOrder = createServerOnlyFn(
   async (memeIds: string[], locale: Locale) => {
-    const memes = await prismaClient.meme.findMany({
-      where: { id: { in: memeIds } },
-      include: MEME_LOCALIZABLE_INCLUDE
-    })
+    const memes = await findLocalizableMemes(memeIds)
 
     return localizeMemes(orderByIds(memes, memeIds), locale)
   }

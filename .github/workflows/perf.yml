@@ -1,0 +1,73 @@
+name: perf
+
+# After each push to main, the new commit races the one before it. A
+# regression turns this run red and GitHub emails it; Vercel only waits for
+# the e2e check, so a slow run never holds production.
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: perf-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  # Both commits build side by side, then one runner measures both: two
+  # runners would compare two machines, not two commits.
+  build:
+    name: build ${{ matrix.side }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        side: [before, after]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.side == 'before' && github.event.before || github.sha }}
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          cache: true
+      - run: pnpm run build:e2e
+      - uses: actions/upload-artifact@v4
+        with:
+          name: perf-build-${{ matrix.side }}
+          path: .output/
+          include-hidden-files: true
+          retention-days: 1
+
+  # Fails when a p95 or p99 of the new commit rises past the spread of the
+  # three runs of the commit before it, and past 5%, or when a request fails.
+  load:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          cache: true
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+      - uses: actions/download-artifact@v4
+        with:
+          name: perf-build-before
+          path: .output-before/
+      - uses: actions/download-artifact@v4
+        with:
+          name: perf-build-after
+          path: .output/
+
+      # The commits take turns, so a slow minute of the runner hits both.
+      - name: Load the commit before and the new one in turn
+        run: |
+          for run in 1 2 3; do
+            pnpm perf mixed "before$run" --build=.output-before
+            pnpm perf mixed "after$run"
+          done
+
+      - name: Compare the new commit with the one before
+        run: pnpm perf:report --compare before1 before2 before3 after1 after2 after3

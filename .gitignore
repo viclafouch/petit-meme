@@ -12,6 +12,8 @@
 e2e/.auth/
 e2e/.results/
 e2e/.logs/
+perf/.run/
+.output-*/
 playwright-report/
 
 # production

@@ -38,12 +38,30 @@ export function formatCentsToEuros(
   return formatEuros(euros, params)
 }
 
+type CountNotation = 'standard' | 'compact'
+
+const countFormatterByLocaleAndNotation = new Map<string, Intl.NumberFormat>()
+
+const getCountFormatter = (locale: Locale, notation: CountNotation) => {
+  const key = `${locale}:${notation}`
+  const cached = countFormatterByLocaleAndNotation.get(key)
+
+  if (cached) {
+    return cached
+  }
+
+  const formatter = new Intl.NumberFormat(locale, { notation })
+  countFormatterByLocaleAndNotation.set(key, formatter)
+
+  return formatter
+}
+
 export const formatCount = (
   count: number,
   locale: Locale,
-  notation: 'standard' | 'compact'
+  notation: CountNotation
 ) => {
-  return new Intl.NumberFormat(locale, { notation }).format(count)
+  return getCountFormatter(locale, notation).format(count)
 }
 
 export const pickFrenchPlural = (

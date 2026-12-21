@@ -5,6 +5,7 @@ export default defineConfig({
   ...oxfmtConfig,
   ignorePatterns: [
     'src/routeTree.gen.ts',
+    'perf/contract.lock.json',
     '**/db/generated/**',
     '**/paraglide/**',
     'messages/**',

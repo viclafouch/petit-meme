@@ -53,12 +53,42 @@ jobs:
           include-hidden-files: true
           retention-days: 3
 
+  # Every hot public endpoint must answer what perf/contract.lock.json holds,
+  # status, key headers and body, quietly and under load. Its own Postgres and
+  # emulators, beside the shards.
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          cache: true
+
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+
+      - run: pnpm run build:e2e
+
+      - run: pnpm perf verify
+
+      # The bodies of the paths that broke, to diff against the lock
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: contract-run
+          path: perf/.run/contract/
+          retention-days: 3
+
   # The one check branch protection and Vercel wait for, whatever the number
   # of shards.
   e2e:
     if: always()
-    needs: e2e-shard
+    needs: [e2e-shard, contract]
     runs-on: ubuntu-latest
     steps:
-      - if: needs.e2e-shard.result != 'success'
+      - if: needs.e2e-shard.result != 'success' || needs.contract.result != 'success'
         run: exit 1

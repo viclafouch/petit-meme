@@ -41,6 +41,15 @@ const runRetentionCleanup = async () => {
 
   log.info({ count: deletedSessions.count }, 'Deleted expired sessions')
 
+  const deletedRecommendations = await prismaClient.recommendCache.deleteMany({
+    where: { expiresAt: { lt: now } }
+  })
+
+  log.info(
+    { count: deletedRecommendations.count },
+    'Deleted expired recommendations'
+  )
+
   const verificationCutoff = new Date(
     now.getTime() - VERIFICATION_GRACE_PERIOD_MS
   )
@@ -216,6 +225,7 @@ const runRetentionCleanup = async () => {
 
   return {
     deletedSessions: deletedSessions.count,
+    deletedRecommendations: deletedRecommendations.count,
     deletedVerifications: deletedVerifications.count,
     viewsAggregated: prunedViews.memesAggregated,
     deletedGenerations: deletedGenerations.count,

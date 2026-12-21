@@ -7,7 +7,6 @@ import { MEME_DERIVED_FORMATS } from '~/constants/bunny'
 import {
   MEME_BUNNY_ID_SELECT,
   MEME_EXPORT_MODES,
-  MEME_FULL_INCLUDE,
   MEME_VIDEO_INTENTS,
   type MemeVideoIntent
 } from '~/constants/meme'
@@ -41,6 +40,7 @@ import { getLocale } from '~/paraglide/runtime'
 import { recordActivityEvent } from '~/server/activity/activity.server'
 import { findCachedSession } from '~/server/auth/auth.server'
 import { serveMemeExport } from '~/server/meme/meme-file.server'
+import { findMemePageData } from '~/server/meme/meme-page.server'
 import { buildVisibleMemeWhere } from '~/server/meme/published-meme.server'
 import {
   getAlgoliaInsightsClient,
@@ -96,10 +96,7 @@ const matchCanRequestViewMeme = createServerOnlyFn(
 )
 
 const findViewableMeme = createServerOnlyFn(async (memeId: string) => {
-  const meme = await prismaClient.meme.findUnique({
-    where: { id: memeId },
-    include: MEME_FULL_INCLUDE
-  })
+  const meme = await findMemePageData(memeId)
 
   if (!meme || !(await matchCanRequestViewMeme(meme.status))) {
     throw notFound()

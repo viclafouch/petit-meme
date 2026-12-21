@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["cdg1"],
+  "regions": ["fra1"],
   "buildCommand": "sh vercel.sh",
   "headers": [
     {

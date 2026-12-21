@@ -25,16 +25,6 @@ const readRecommendCache = async (key: string) => {
   return cached.data
 }
 
-const deleteExpiredRecommendCache = async () => {
-  try {
-    await prismaClient.recommendCache.deleteMany({
-      where: { expiresAt: { lt: new Date() } }
-    })
-  } catch (error) {
-    algoliaLogger.warn({ error }, 'Failed to delete expired recommend cache')
-  }
-}
-
 const writeRecommendCache = async ({
   key,
   data,
@@ -48,8 +38,6 @@ const writeRecommendCache = async ({
       update: { data, expiresAt },
       create: { key, data, expiresAt }
     })
-
-    void deleteExpiredRecommendCache()
   } catch (error) {
     algoliaLogger.warn({ error, key }, 'Failed to write recommend cache')
   }

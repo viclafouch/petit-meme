@@ -16,6 +16,7 @@ const TAKUMI_TAILWIND_PROP = 'tw'
 
 const FILES_OUTSIDE_SOURCE_ALIAS = [
   'e2e/**',
+  'perf/**',
   'prisma/**',
   'scripts/**',
   'vite-plugins/**'
@@ -30,6 +31,7 @@ const FILES_LOADED_BY_VITE_CONFIG = [
 
 const FILES_RUN_IN_TERMINAL = [
   'scripts/**',
+  'perf/**',
   'prisma/seed.ts',
   'prisma/seed/**',
   'e2e/emulators/**',

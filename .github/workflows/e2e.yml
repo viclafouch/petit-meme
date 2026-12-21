@@ -59,6 +59,11 @@ jobs:
   contract:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
 
@@ -82,6 +87,24 @@ jobs:
           name: contract-run
           path: perf/.run/contract/
           retention-days: 3
+
+      # A broken contract gets one comment on the pull request, edited on each
+      # run, so it turns back to green once the answers match again. A green
+      # run on a pull request that never broke writes nothing. Fork pull
+      # requests get no token to comment with.
+      - name: Comment the contract on the pull request
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && hashFiles('perf/.run/contract-report.md') != '' }}
+        env:
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          comment_id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PULL_REQUEST/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- contract-report -->"))) | .id' | head -n 1)
+          if [ -n "$comment_id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" -F body=@perf/.run/contract-report.md > /dev/null
+          elif [ "$JOB_STATUS" != "success" ]; then
+            gh pr comment "$PULL_REQUEST" --body-file perf/.run/contract-report.md
+          fi
 
   # The one check branch protection and Vercel wait for, whatever the number
   # of shards.

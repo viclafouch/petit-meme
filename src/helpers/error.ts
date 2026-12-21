@@ -1,27 +1,5 @@
-import { AppError, type AppErrorCode, getAppErrorCode } from '~/constants/error'
-import { HOUR, MINUTE } from '~/constants/time'
+import { type AppErrorCode, getAppErrorCode } from '~/constants/error'
 import { m } from '~/paraglide/messages'
-import { getLocale } from '~/paraglide/runtime'
-
-const formatRetryDelay = (retryAt: Date) => {
-  const delayMs = Math.max(retryAt.getTime() - Date.now(), MINUTE)
-  const relativeTime = new Intl.RelativeTimeFormat(getLocale(), {
-    numeric: 'auto'
-  })
-
-  return delayMs < HOUR
-    ? relativeTime.format(Math.ceil(delayMs / MINUTE), 'minute')
-    : relativeTime.format(Math.ceil(delayMs / HOUR), 'hour')
-}
-
-const buildExportBudgetMessage = (
-  error: AppError,
-  toMessage: (inputs: { delay: string }) => string
-) => {
-  return error.retryAt === undefined
-    ? m.error_rate_limited()
-    : toMessage({ delay: formatRetryDelay(error.retryAt) })
-}
 
 const APP_ERROR_MESSAGES = {
   PREMIUM_REQUIRED: () => {
@@ -57,20 +35,16 @@ const APP_ERROR_MESSAGES = {
   EMAIL_VERIFICATION_REFUSED: () => {
     return m.auth_error_unknown()
   },
-  EXPORT_BUDGET_SPENT: (error) => {
-    return buildExportBudgetMessage(error, m.error_export_budget_spent)
-  },
-  EXPORT_SIGN_IN_REQUIRED: (error) => {
-    return buildExportBudgetMessage(error, m.error_export_sign_in_required)
-  },
-  EXPORT_UNVERIFIED: () => {
-    return m.error_export_unverified()
+  EXPORT_REFUSED: () => {
+    return m.error_export_refused()
   }
-} as const satisfies Record<AppErrorCode, (error: AppError) => string>
+} as const satisfies Record<AppErrorCode, () => string>
 
 export const getErrorMessage = (error: unknown) => {
-  if (error instanceof AppError) {
-    return APP_ERROR_MESSAGES[error.code](error)
+  const code = getAppErrorCode(error)
+
+  if (code !== undefined) {
+    return APP_ERROR_MESSAGES[code]()
   }
 
   if (error instanceof Error && error.message !== '') {

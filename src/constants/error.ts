@@ -10,27 +10,18 @@ export type AppErrorCode =
   | 'AI_SEARCH_QUOTA_EXCEEDED'
   | 'AI_SEARCH_UNAVAILABLE'
   | 'EMAIL_VERIFICATION_REFUSED'
-  | 'EXPORT_BUDGET_SPENT'
-  | 'EXPORT_SIGN_IN_REQUIRED'
-  | 'EXPORT_UNVERIFIED'
-
-type AppErrorOptions = {
-  code: AppErrorCode
-  retryAt?: Date
-}
+  | 'EXPORT_REFUSED'
 
 export class AppError extends Error {
   code: AppErrorCode
-  retryAt: Date | undefined
 
-  constructor(message: string, options: AppErrorOptions) {
+  constructor(message: string, options: { code: AppErrorCode }) {
     super(message)
 
     Object.setPrototypeOf(this, new.target.prototype)
 
     this.name = 'AppError'
     this.code = options.code
-    this.retryAt = options.retryAt
   }
 }
 

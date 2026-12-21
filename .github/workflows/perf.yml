@@ -1,8 +1,8 @@
 name: perf
 
 # After each push to main, the new commit races the one before it. A
-# regression turns this run red and GitHub emails it; Vercel only waits for
-# the e2e check, so a slow run never holds production.
+# slowdown turns this run red and GitHub emails it; Vercel only waits for
+# the e2e check, so this run never holds production, nor a pull request.
 on:
   push:
     branches: [main]
@@ -30,6 +30,10 @@ jobs:
           runtime: node@24
           cache: true
       - run: pnpm run build:e2e
+      # The build leaves with the requests its own commit sends, so a changed
+      # input never sends a build requests it refuses. A commit older than
+      # this command gets the requests of the new one.
+      - run: if grep -q saveLoadRequestsInBuild perf/run.ts; then pnpm perf requests; fi
       - uses: actions/upload-artifact@v4
         with:
           name: perf-build-${{ matrix.side }}
@@ -37,8 +41,8 @@ jobs:
           include-hidden-files: true
           retention-days: 1
 
-  # Fails when a p95 or p99 of the new commit rises past the spread of the
-  # three runs of the commit before it, and past 5%, or when a request fails.
+  # Fails when every run of the new commit is slower than every run of the
+  # commit before it, or when a request of either one fails.
   load:
     needs: build
     runs-on: ubuntu-latest
@@ -61,15 +65,23 @@ jobs:
           name: perf-build-after
           path: .output/
 
-      # The commits take turns, so a slow minute of the runner hits both.
+      # The commits take turns, and swap who goes first, so a slow minute of
+      # the runner hits both.
       - name: Load the commit before and the new one in turn
         run: |
-          for run in 1 2 3; do
-            pnpm perf mixed "before$run" --build=.output-before
-            pnpm perf mixed "after$run"
+          before() { pnpm perf mixed "before$1" --build=.output-before --against=.output; }
+          after() { pnpm perf mixed "after$1" --against=.output-before; }
+          for round in 1 2 3 4 5; do
+            if ((round % 2)); then
+              before "$round"
+              after "$round"
+            else
+              after "$round"
+              before "$round"
+            fi
           done
 
       - name: Compare the new commit with the one before
         run: >-
           pnpm perf:report --compare --summary "$GITHUB_STEP_SUMMARY"
-          before1 before2 before3 after1 after2 after3
+          before{1..5} after{1..5}

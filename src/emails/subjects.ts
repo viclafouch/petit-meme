@@ -34,3 +34,6 @@ export const emailSubjects = {
     proposalRejected: 'Your meme proposal was not accepted'
   }
 } as const satisfies Record<Locale, Record<string, string>>
+
+export const UNUSUAL_EXPORTS_HEADING =
+  'Quelqu’un télécharge beaucoup plus que les autres'

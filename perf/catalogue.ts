@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { toJSONAsync } from 'seroval'
+import { z } from 'zod'
 import { MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
 import {
   PERF_CATEGORIES,
@@ -29,12 +30,14 @@ type PerfEndpoint =
   | 'ssrCategoryPage'
   | 'ssrHome'
 
-export type PerfRequest = {
-  endpoint: PerfEndpoint
-  name: string
-  url: string
-  headers: Record<string, string>
-}
+export const PERF_REQUEST_SCHEMA = z.object({
+  endpoint: z.string(),
+  name: z.string(),
+  url: z.string(),
+  headers: z.record(z.string(), z.string())
+})
+
+export type PerfRequest = z.infer<typeof PERF_REQUEST_SCHEMA>
 
 type Locale = 'fr' | 'en'
 

@@ -21,7 +21,7 @@ const prismaClientSingleton = () => {
   attachDatabasePool(pool)
 
   return new PrismaClient({
-    adapter: new PrismaPg(pool),
+    adapter: new PrismaPg(pool, { disposeExternalPool: true }),
     omit: { meme: MEME_FILL_OMIT }
   })
 }

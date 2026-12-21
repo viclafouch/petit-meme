@@ -8,6 +8,7 @@ export default defineConfig({
     include: [
       'src/**/*.test.ts',
       'scripts/**/*.test.ts',
+      'perf/**/*.test.ts',
       'vite-plugins/**/*.test.ts'
     ],
     env: {

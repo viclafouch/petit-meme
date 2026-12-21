@@ -279,13 +279,13 @@ export const WeeklyRecapEmail = ({ recap }: WeeklyRecapEmailProps) => {
       </EmailSection>
       <EmailSection
         title="Scraping"
-        caption="Exports refusés à un robot ou à un budget épuisé. Le détail de chacun est dans Sentry."
+        caption="Exports refusés à un robot ou à un rythme trop rapide. Le détail de chacun est dans Sentry."
       >
         <Metric
-          name="Budgets épuisés"
-          detail="Un compte ou une connexion bloqué"
+          name="Rythmes trop rapides"
+          detail="Un compte ou une connexion bloqués"
           previousLabel={WEEK_PREVIOUS_LABEL}
-          count={scraping.spentBudgets}
+          count={scraping.blockedRequesters}
           isIncreaseBad
         />
         <Metric
@@ -361,7 +361,7 @@ WeeklyRecapEmail.PreviewProps = {
       shares: { current: 143, previous: 120 }
     },
     scraping: {
-      spentBudgets: { current: 3, previous: 1 },
+      blockedRequesters: { current: 3, previous: 1 },
       refusedBots: { current: 12, previous: 4 }
     },
     algolia: {

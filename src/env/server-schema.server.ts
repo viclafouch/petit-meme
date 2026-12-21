@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { clientEnvSchema } from './client-schema.ts'
+import { exportGuardRulesEnvSchema } from './export-guard-rules.ts'
 
 const SECRET_MIN_LENGTH = 32
 const TOKEN_MIN_LENGTH = 16
@@ -44,6 +45,7 @@ export const serverEnvSchema = {
   STRIPE_WEBHOOK_SECRET: z.string().startsWith('whsec_'),
   STRIPE_MONTHLY_PRICE_ID: z.string().startsWith('price_'),
   STRIPE_ANNUAL_PRICE_ID: z.string().startsWith('price_'),
+  EXPORT_GUARD_RULES: exportGuardRulesEnvSchema,
   CRON_SECRET: z.string().min(TOKEN_MIN_LENGTH).optional(),
   BLOB_READ_WRITE_TOKEN: z.string().optional(),
   BLOB_STORE_ID: z.string().optional(),

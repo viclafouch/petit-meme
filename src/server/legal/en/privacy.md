@@ -1,6 +1,6 @@
 # Privacy Policy - Petit Meme
 
-Last updated: **November 2026**
+Last updated: **December 2026**
 
 This Privacy Policy describes how **Petit Meme**
 (accessible at [https://petit-meme.io](https://petit-meme.io))
@@ -98,7 +98,7 @@ scraping of videos, quota circumvention), we record server-side every action
 performed on the service:
 
 - The action type: view, download, share, generation, AI search, bookmark
-  added, sign-up, subscription
+  added, sign-up, subscription, refused download or share
 - The date and time
 - Your IP address and your user-agent (browser and operating system)
 - The country inferred from your IP address, as a two-letter code. We infer
@@ -195,10 +195,10 @@ We use the following sub-processors for the operation of the service:
 | **Bunny CDN** | Video hosting and delivery | European Union |
 | **Algolia** | Search engine | European Union / United States (standard contractual clauses) |
 | **Twitter/X** | Social authentication (OAuth) | United States (standard contractual clauses) |
-| **Sentry** | Error tracking and stability monitoring | Germany (European Union) |
+| **Sentry** | Error tracking, stability monitoring and security (IP address, user-agent, account identifier) | Germany (European Union) |
 | **Google Fonts** | Loading display fonts (IP address transmitted) | United States (standard contractual clauses) |
 | **Neon** | Database hosting | United States (standard contractual clauses) |
-| **Vercel** | Application hosting and execution, audience measurement (Vercel Web Analytics) | United States (standard contractual clauses) |
+| **Vercel** | Application hosting and execution, audience measurement (Vercel Web Analytics), security | United States (standard contractual clauses) |
 | **Anthropic** | AI search by natural language | United States (standard contractual clauses) |
 
 For data transfers outside the European Union, appropriate safeguards are in
@@ -224,6 +224,7 @@ place (European Commission standard contractual clauses).
 | AI search data | 365 days, then automatically deleted |
 | Activity log — IP address and inferred country | 30 days, then permanently erased |
 | Activity log — full record | 90 days, then automatically deleted |
+| Pace of downloads and shares — IP address or account identifier, and their number | 7 days after the last one, then automatically deleted |
 | Vercel Web Analytics visitor fingerprint | 24 hours, then discarded by Vercel |
 | Vercel Web Analytics statistics | Per Vercel's retention policy (12-month reporting window) |
 | Last activity date | Cleared upon account deletion or anonymization |

@@ -8,7 +8,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import { TanStackNitroPWAPlugin } from '@vite-pwa/tanstack/vite/nitro'
 import react from '@vitejs/plugin-react'
-import { MEME_EXPORT_FILE_SERVER_FN } from './src/constants/export-budget.ts'
+import { MEME_EXPORT_FILE_SERVER_FN } from './src/constants/export-guard.ts'
 import {
   IMMUTABLE_CACHE_CONTROL,
   REVALIDATE_CACHE_CONTROL,

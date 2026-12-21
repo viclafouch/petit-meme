@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { createWriteStream } from 'node:fs'
+import { createWriteStream, existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
@@ -9,6 +9,7 @@ import { OUTSIDE_SERVICES_READY } from '../e2e/emulators/emulator'
 import { E2E_ENV } from '../e2e/env'
 import {
   PERF_BASE_URL,
+  PERF_REQUEST_SCHEMA,
   type PerfRequest,
   buildCatalogue,
   buildEdgeCases,
@@ -35,8 +36,8 @@ const HTTP_SUCCESS_MIN = 200
 const HTTP_SUCCESS_END = 300
 
 const DURATIONS = {
-  warmUp: '10s',
-  mixed: '60s',
+  warmUp: '8s',
+  mixed: '30s',
   alone: '30s',
   contractUnderLoad: '45s',
   quiet: '165s'
@@ -57,6 +58,7 @@ const { values: options, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     build: { type: 'string', default: '.output' },
+    against: { type: 'string' },
     'db-delay': {
       type: 'string',
       default: String(FRA1_TO_NEON_ONE_WAY_DELAY_MS)
@@ -246,17 +248,72 @@ const keepPathsAnsweringSuccess = async (catalogue: PerfRequest[]) => {
   })
 }
 
-const buildRequests = async () => {
+const toLoadRequestsPath = (directory: string) => {
+  return `${directory}/perf-requests.json`
+}
+
+const buildLoadRequests = async (directory: string) => {
+  return keepPathsAnsweringSuccess(await buildCatalogue(directory))
+}
+
+const saveLoadRequestsInBuild = async () => {
+  const requests = await buildLoadRequests(buildDirectory)
+  await writeFile(toLoadRequestsPath(buildDirectory), JSON.stringify(requests))
+  console.log(`Saved ${requests.length} requests in ${buildDirectory}`)
+
+  return true
+}
+
+const readLoadRequests = async (directory: string) => {
+  const path = toLoadRequestsPath(directory)
+
+  return existsSync(path)
+    ? z
+        .array(PERF_REQUEST_SCHEMA)
+        .parse(JSON.parse(await readFile(path, 'utf8')))
+    : buildLoadRequests(directory)
+}
+
+const keepPathsOfBothBuilds = (
+  requests: PerfRequest[],
+  otherRequests: PerfRequest[]
+) => {
+  const requestByKey = new Map(
+    requests.map((request) => {
+      return [toContractKey(request), request]
+    })
+  )
+
+  return otherRequests
+    .map(toContractKey)
+    .toSorted()
+    .flatMap((key) => {
+      return requestByKey.get(key) ?? []
+    })
+}
+
+const writeLoadCatalogue = async () => {
+  const requests = await readLoadRequests(buildDirectory)
+
+  await writeFile(
+    `${RUN_DIRECTORY}/catalogue.json`,
+    JSON.stringify(
+      options.against
+        ? keepPathsOfBothBuilds(
+            requests,
+            await readLoadRequests(options.against)
+          )
+        : requests
+    )
+  )
+}
+
+const buildContractRequests = async () => {
   const sessionCookies = await signInPerfUsers(SIGNED_IN_USER_COUNT)
   const [catalogue, edgeCases] = await Promise.all([
     buildCatalogue(buildDirectory),
     buildEdgeCases({ buildDirectory, sessionCookies })
   ])
-
-  await writeFile(
-    `${RUN_DIRECTORY}/catalogue.json`,
-    JSON.stringify(await keepPathsAnsweringSuccess(catalogue))
-  )
 
   return [...catalogue, ...edgeCases]
 }
@@ -340,7 +397,9 @@ const writeContractReport = async (passes: readonly ContractPass[]) => {
   )
 }
 
-const verifyQuietThenUnderLoad = async (requests: PerfRequest[]) => {
+const verifyQuietThenUnderLoad = async () => {
+  const requests = await buildContractRequests()
+  await writeLoadCatalogue()
   const seedDay = readTodayUtcMidnight()
   const quiet = await verifyContract({ requests, seedDay, label: 'quiet' })
   const isQuietOk = reportContract(quiet)
@@ -366,24 +425,29 @@ const runEachEndpointAlone = async () => {
   }, Promise.resolve())
 }
 
-const runCommand = async (requests: PerfRequest[]) => {
+const runCommand = async () => {
   switch (command) {
     case 'record': {
-      const recorded = await recordContract(requests, readTodayUtcMidnight())
+      const recorded = await recordContract(
+        await buildContractRequests(),
+        readTodayUtcMidnight()
+      )
       console.log(`Recorded ${recorded} paths`)
 
       return true
     }
     case 'verify': {
-      return verifyQuietThenUnderLoad(requests)
+      return verifyQuietThenUnderLoad()
     }
     case 'quiet': {
+      await writeLoadCatalogue()
       await runK6('quiet', label, DURATIONS.quiet)
 
       return true
     }
     case 'mixed':
     case 'load': {
+      await writeLoadCatalogue()
       await runK6('mixed', `${label}-warmup`, DURATIONS.warmUp)
 
       if (command === 'load') {
@@ -407,13 +471,16 @@ const runCommand = async (requests: PerfRequest[]) => {
 }
 
 const main = async () => {
+  if (command === 'requests') {
+    return saveLoadRequestsInBuild()
+  }
+
   const proxy = await startStack()
 
   try {
-    const requests = await buildRequests()
-    console.log(`Stack ready, ${requests.length} contract paths`)
+    console.log('Stack ready')
 
-    return await runCommand(requests)
+    return await runCommand()
   } finally {
     proxy.close()
     await stopStack()

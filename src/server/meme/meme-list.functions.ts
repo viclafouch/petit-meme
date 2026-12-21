@@ -205,8 +205,8 @@ const fetchRelatedMemes = async ({
       maxRecommendations: RELATED_MEMES_COUNT,
       filters: buildAlgoliaPublishedFilter(VISIBLE_CONTENT_LOCALES[locale])
     })
-  } catch {
-    algoliaLogger.warn('Related-products recommendation unavailable')
+  } catch (error) {
+    algoliaLogger.warn({ error }, 'Related-products recommendation unavailable')
 
     return []
   }

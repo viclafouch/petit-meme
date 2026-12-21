@@ -111,7 +111,7 @@ test.describe('a free User', () => {
     await audioItem.press('Enter')
 
     await expect(
-      page.getByRole('dialog', { name: m.audio_upsell_title_download() })
+      page.getByRole('dialog', { name: m.audio_upsell_title() })
     ).toBeVisible()
   })
 
@@ -123,13 +123,13 @@ test.describe('a free User', () => {
     await pickDownloadFormat(page, 'mp3')
 
     const upsellDialog = page.getByRole('dialog', {
-      name: m.audio_upsell_title_download()
+      name: m.audio_upsell_title()
     })
 
     const downloadPromise = page.waitForEvent('download')
 
     await upsellDialog
-      .getByRole('button', { name: m.audio_upsell_download_video() })
+      .getByRole('button', { name: m.meme_download_video() })
       .click()
 
     await expectMemeFileDownloaded({
@@ -149,7 +149,7 @@ test.describe('a Visitor', () => {
     await pickDownloadFormat(page, 'mp3')
 
     const audioUpsellDialog = page.getByRole('dialog', {
-      name: m.audio_upsell_title_download()
+      name: m.audio_upsell_title()
     })
 
     await expect(audioUpsellDialog).toBeVisible()

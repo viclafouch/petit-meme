@@ -40,7 +40,7 @@ const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
   const { user } = useRouteContext({ from: '__root__' })
   const isPremium = useIsPremium()
   const { followUp, prepareFollowUp } = useExportFollowUp()
-  const { refreshExportCap, inviteWhenCapReached } = useExportCap()
+  const { inviteWhenCapReached } = useExportCap()
   const tracking = {
     queryID,
     authenticatedUserToken: user?.id
@@ -74,8 +74,7 @@ const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
       }
 
       captureWithFeature(error, mode)
-    },
-    onSettled: refreshExportCap
+    }
   })
 
   const trigger = (meme: ExportableMeme, format: MemeDerivedFormat) => {

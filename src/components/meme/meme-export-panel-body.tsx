@@ -2,7 +2,6 @@ import React from 'react'
 import { Clapperboard, Link2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { MessagingAppIcon } from '~/components/icon/messaging-app-icon'
-import { ExportCapNotice } from '~/components/meme/export-cap-notice'
 import {
   MEME_FORMAT_DISPLAY,
   MEME_FORMAT_EXPORT_LABELS,
@@ -313,10 +312,7 @@ const MemeExportPanelBody = ({
 }: MemeExportPanelBodyProps) => {
   const isCoarsePointer = useIsCoarsePointer()
   const rows = (
-    <div>
-      <FormatRows mode={mode} isPending={isPending} onSelect={onSelectFormat} />
-      <ExportCapNotice memeId={meme.id} onLeave={onDone} />
-    </div>
+    <FormatRows mode={mode} isPending={isPending} onSelect={onSelectFormat} />
   )
 
   if (mode === 'download') {

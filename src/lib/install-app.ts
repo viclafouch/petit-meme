@@ -22,7 +22,7 @@ export type InstallSurface =
   | 'account-drawer'
   | 'home'
   | 'app-page'
-  | 'export-toast'
+  | 'export-dialog'
 
 type NativeInstallOutcome = 'accepted' | 'dismissed' | 'unavailable'
 
@@ -90,7 +90,7 @@ export const matchWasInstallOffered = () => {
 
 export const recordInstallOffer = () => {
   writeStorageTimestamp(localStorage, INSTALL_OFFER_STORAGE_KEY)
-  track(INSTALL_ANALYTICS_EVENTS.offerShown, { surface: 'export-toast' })
+  track(INSTALL_ANALYTICS_EVENTS.offerShown, { surface: 'export-dialog' })
 }
 
 export const subscribeToInstallMethod = (listener: () => void) => {

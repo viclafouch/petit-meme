@@ -8,7 +8,7 @@ import {
   createMiddleware,
   createStart
 } from '@tanstack/react-start'
-import { AppError } from '~/constants/error'
+import { AppError, matchIsAppError } from '~/constants/error'
 import { MEME_FILL_PATH } from '~/constants/meme-fill'
 import { matchIsUnexpectedError } from '~/lib/expected-error'
 import { logger } from '~/lib/logger'
@@ -17,9 +17,7 @@ import { observeCsrfBlock } from '~/server/http/csrf-observer.functions'
 
 const appErrorAdapter = createSerializationAdapter({
   key: 'custom-error',
-  test: (value) => {
-    return value instanceof AppError
-  },
+  test: matchIsAppError,
   toSerializable: ({ message, code }) => {
     return {
       message,

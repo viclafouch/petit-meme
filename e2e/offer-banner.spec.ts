@@ -4,21 +4,23 @@ import {
   COOKIE_OFFER_BANNER_DISMISSED_KEY
 } from '~/constants/cookie'
 import { getLocaleDisplayName } from '~/helpers/locale'
+import { formatFullMonthlyPrice, formatWelcomePrice } from '~/helpers/premium'
 import { m } from '~/paraglide/messages'
 import { baseLocale, type Locale } from '~/paraglide/runtime'
 import { resolveStorageStatePath } from './env'
 import { test } from './fixtures'
 import { repeatUntilHidden } from './hydration'
 import { E2E_ENGLISH_LOCALE } from './locales'
-import { formatPremiumMonthlyPrice } from './offer'
 import { localizePathname } from './urls'
-
-const PHONE_VIEWPORT = { width: 390, height: 844 }
+import { PHONE_VIEWPORT } from './viewports'
 
 const getOffer = (page: Page, locale: Locale) => {
   return page.getByRole('status').filter({
-    hasText: m.welcome_offer_instead_of(
-      { price: formatPremiumMonthlyPrice(locale) },
+    hasText: m.welcome_offer_banner(
+      {
+        price: formatWelcomePrice(locale),
+        fullPrice: formatFullMonthlyPrice(locale)
+      },
       { locale }
     )
   })
@@ -51,7 +53,7 @@ test.describe('the welcome offer banner', () => {
 
     await expect(offer).toBeVisible()
     await expect(
-      offer.getByRole('link', { name: m.welcome_offer_cta() })
+      offer.getByRole('link', { name: m.nav_upgrade_premium() })
     ).toBeHidden()
   })
 
@@ -65,7 +67,7 @@ test.describe('the welcome offer banner', () => {
 
       const offer = getOffer(page, baseLocale)
 
-      await offer.getByRole('link', { name: m.welcome_offer_cta() }).click()
+      await offer.getByRole('link', { name: m.nav_upgrade_premium() }).click()
 
       await expect(page).toHaveURL(/\/pricing$/u)
       await expect(offer).toBeVisible()

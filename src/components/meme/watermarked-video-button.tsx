@@ -3,7 +3,6 @@ import { Download, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useMutation } from '@tanstack/react-query'
 import { useExportCap } from '~/components/meme/use-export-cap'
-import { Button } from '~/components/ui/button'
 import { LoadingSpinner } from '~/components/ui/spinner'
 import type { MemeExportMode } from '~/constants/meme'
 import { getErrorMessage } from '~/helpers/error'
@@ -32,7 +31,7 @@ export const WatermarkedVideoButton = ({
   label,
   onExported
 }: WatermarkedVideoButtonProps) => {
-  const { refreshExportCap, inviteWhenCapReached } = useExportCap()
+  const { inviteWhenCapReached } = useExportCap()
   const exportMutation = useMutation({
     mutationFn: () => {
       return exportMeme({ meme, mode, format: 'mp4', tracking })
@@ -49,18 +48,16 @@ export const WatermarkedVideoButton = ({
 
       toast.error(getErrorMessage(error))
       captureWithFeature(error, mode)
-    },
-    onSettled: refreshExportCap
+    }
   })
 
   const ModeIcon = MODE_ICONS[mode]
 
   return (
     <>
-      <Button
-        variant="secondary"
-        size="lg"
-        className="w-full"
+      <button
+        type="button"
+        className="pill min-h-12 w-full text-base"
         disabled={exportMutation.isPending}
         onClick={() => {
           exportMutation.mutate()
@@ -68,12 +65,12 @@ export const WatermarkedVideoButton = ({
         aria-busy={exportMutation.isPending}
       >
         {exportMutation.isPending ? (
-          <LoadingSpinner className="size-4" aria-hidden="true" />
+          <LoadingSpinner aria-hidden="true" />
         ) : (
-          <ModeIcon className="size-4" aria-hidden="true" />
+          <ModeIcon aria-hidden="true" />
         )}
         {label}
-      </Button>
+      </button>
       {exportMutation.isPending ? (
         <output className="sr-only">{m.common_loading()}</output>
       ) : null}

@@ -3,7 +3,6 @@ import type { BillingPeriod } from '~/constants/plan'
 
 export type PremiumSurface =
   | 'offer-banner'
-  | 'export-panel'
   | 'export-cap'
   | 'after-export'
   | 'sound'

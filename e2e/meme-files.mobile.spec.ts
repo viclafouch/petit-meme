@@ -51,11 +51,6 @@ const PANEL_NAMES = {
   share: m.meme_share_heading
 } as const satisfies Record<MemeExportMode, () => string>
 
-const UPSELL_TITLES = {
-  download: m.audio_upsell_title_download,
-  share: m.audio_upsell_title_share
-} as const satisfies Record<MemeExportMode, () => string>
-
 const MODE_VERBS = {
   download: 'downloads',
   share: 'shares'
@@ -180,7 +175,7 @@ for (const audience of AUDIENCES) {
           await pickFormat(page, mode, 'mp3')
 
           await expect(
-            page.getByRole('dialog', { name: UPSELL_TITLES[mode]() })
+            page.getByRole('dialog', { name: m.audio_upsell_title() })
           ).toBeVisible()
         })
       }

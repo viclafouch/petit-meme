@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { notFound, redirect } from '@tanstack/react-router'
 import { AppError } from '~/constants/error'
 import { dropExpectedError } from '~/lib/expected-error'
@@ -11,6 +11,17 @@ describe('dropExpectedError', () => {
       code: 'BANNED_USER'
     })
 
+    expect(dropExpectedError(EVENT, { originalException })).toBeNull()
+  })
+
+  it('should drop the event of an AppError thrown from another server bundle', async () => {
+    vi.resetModules()
+    const otherBundle = await import('~/constants/error')
+    const originalException = new otherBundle.AppError('export_cap_reached', {
+      code: 'EXPORT_CAP_REACHED'
+    })
+
+    expect(originalException).not.toBeInstanceOf(AppError)
     expect(dropExpectedError(EVENT, { originalException })).toBeNull()
   })
 

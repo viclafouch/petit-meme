@@ -1,5 +1,4 @@
 import { type AppErrorCode, getAppErrorCode } from '~/constants/error'
-import { FREE_CAPS } from '~/helpers/cap'
 import { m } from '~/paraglide/messages'
 
 const APP_ERROR_MESSAGES = {
@@ -40,7 +39,7 @@ const APP_ERROR_MESSAGES = {
     return m.error_export_refused()
   },
   EXPORT_CAP_REACHED: () => {
-    return m.export_upsell_title({ cap: FREE_CAPS.export })
+    return m.export_upsell_title()
   }
 } as const satisfies Record<AppErrorCode, () => string>
 

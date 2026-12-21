@@ -67,36 +67,18 @@ const downloadVideo = async (page: Page, memeId: string) => {
 }
 
 const getInvitation = (page: Page) => {
-  return page.getByRole('dialog', {
-    name: m.export_upsell_title({ cap: FREE_CAPS.export })
-  })
-}
-
-const expectRemaining = async (
-  page: Page,
-  memeId: string,
-  remaining: number
-) => {
-  const panel = await openDownloadPanel(page, memeId)
-
-  await expect(
-    panel.getByText(m.export_cap_remaining({ remaining }))
-  ).toBeVisible()
-  await page.keyboard.press('Escape')
+  return page.getByRole('dialog', { name: m.export_upsell_title() })
 }
 
 const expectRefusedWithInvitation = async (page: Page, memeId: string) => {
   const panel = await openDownloadPanel(page, memeId)
 
-  await expect(
-    panel.getByText(m.export_cap_reached({ cap: FREE_CAPS.export }))
-  ).toBeVisible()
   await panel.getByRole('button', { name: m.meme_download_video() }).click()
 
   const invitation = getInvitation(page)
 
   await expect(invitation).toBeVisible()
-  await invitation.getByRole('button', { name: m.export_upsell_wait() }).click()
+  await invitation.getByRole('button', { name: m.common_not_now() }).click()
   await expect(invitation).toBeHidden()
 }
 
@@ -109,7 +91,6 @@ test.describe('the daily limit', () => {
     await recordExports({ exporter, count: FREE_CAPS.export, daysAgo: 1 })
     await recordExports({ exporter, count: FREE_CAPS.export - 1 })
 
-    await expectRemaining(page, FIRST_MEME.id, 1)
     await downloadVideo(page, FIRST_MEME.id)
     await downloadVideo(page, FIRST_MEME.id)
     await expectRefusedWithInvitation(page, SECOND_MEME.id)
@@ -154,9 +135,8 @@ test.describe('the daily limit', () => {
         })
       )
 
-      await takenMemes.reduce(async (previous, meme, taken) => {
+      await takenMemes.reduce(async (previous, meme) => {
         await previous
-        await expectRemaining(page, meme.id, FREE_CAPS.export - taken)
         await downloadVideo(page, meme.id)
       }, Promise.resolve())
 

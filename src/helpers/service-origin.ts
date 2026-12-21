@@ -16,6 +16,8 @@ export const toStripeHostOptions = (origin: string) => {
   return { protocol, host: hostname, port }
 }
 
+const TRIES_PER_REQUEST_LIKE_ALGOLIA = 2
+
 export const withAlgoliaOrigin = (
   options: AlgoliaClientOptions,
   origin?: string
@@ -25,9 +27,12 @@ export const withAlgoliaOrigin = (
   }
 
   const { protocol, hostname, port } = toServiceHost(origin)
+  const host = { url: hostname, port, protocol, accept: 'readWrite' } as const
 
   return {
     ...options,
-    hosts: [{ url: hostname, port, protocol, accept: 'readWrite' }]
+    hosts: Array.from({ length: TRIES_PER_REQUEST_LIKE_ALGOLIA }, () => {
+      return host
+    })
   }
 }

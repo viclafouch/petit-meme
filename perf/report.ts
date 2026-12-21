@@ -1,4 +1,5 @@
-import { readdir, readFile } from 'node:fs/promises'
+import { appendFile, readdir, readFile } from 'node:fs/promises'
+import { parseArgs } from 'node:util'
 import { z } from 'zod'
 
 const RUN_DIRECTORY = 'perf/.run'
@@ -108,17 +109,19 @@ const compareEndpoint = ({
     })
   )
   const noise = Math.max(...baseValues) - Math.min(...baseValues)
-  const isRegression =
-    head - base > Math.max(noise, base * MINIMUM_REGRESSION_SHARE)
-  const change = `${(((head - base) / base) * PERCENT).toFixed(DECIMALS)}%`
-  const verdict = isRegression ? '  ✗ regression' : ''
 
-  console.log(
-    `${endpoint.padEnd(COLUMN.endpoint)} ${percentile} ${formatMs(base)} ${formatMs(noise)} ${formatMs(head)} ${change.padStart(COLUMN.change)}${verdict}`
-  )
-
-  return isRegression ? [`${endpoint} ${percentile}`] : []
+  return {
+    endpoint,
+    percentile,
+    base,
+    noise,
+    head,
+    change: `${(((head - base) / base) * PERCENT).toFixed(DECIMALS)}%`,
+    isRegression: head - base > Math.max(noise, base * MINIMUM_REGRESSION_SHARE)
+  }
 }
+
+type Comparison = ReturnType<typeof compareEndpoint>
 
 const readMixedRuns = (labels: string[]) => {
   return Promise.all(
@@ -142,43 +145,121 @@ const listErrors = (heads: Summary[], endpoint: string) => {
     : []
 }
 
-const compare = async (baseLabels: string[], headLabels: string[]) => {
-  const [bases, heads] = await Promise.all([
-    readMixedRuns(baseLabels),
-    readMixedRuns(headLabels)
-  ])
-
+const printComparisons = (comparisons: readonly Comparison[]) => {
   console.log(
     `${'endpoint'.padEnd(COLUMN.endpoint)} pct ${'base'.padStart(COLUMN.number)} ${'noise'.padStart(COLUMN.number)} ${'head'.padStart(COLUMN.number)} ${'change'.padStart(COLUMN.change)}`
   )
 
-  const regressions = Object.keys(bases[0] ?? {}).flatMap((endpoint) => {
-    return [
-      ...GATED_PERCENTILES.flatMap((percentile) => {
-        return compareEndpoint({ bases, heads, endpoint, percentile })
-      }),
-      ...listErrors(heads, endpoint)
-    ]
+  for (const row of comparisons) {
+    const verdict = row.isRegression ? '  ✗ regression' : ''
+
+    console.log(
+      `${row.endpoint.padEnd(COLUMN.endpoint)} ${row.percentile} ${formatMs(row.base)} ${formatMs(row.noise)} ${formatMs(row.head)} ${row.change.padStart(COLUMN.change)}${verdict}`
+    )
+  }
+}
+
+const toMarkdownMs = (value: number) => {
+  return value.toFixed(DECIMALS)
+}
+
+type MarkdownSummaryParams = {
+  comparisons: readonly Comparison[]
+  regressions: readonly string[]
+}
+
+const toMarkdownSummary = ({
+  comparisons,
+  regressions
+}: MarkdownSummaryParams) => {
+  const title =
+    regressions.length === 0
+      ? '### ⚡ Hot endpoints · ✅ No regression'
+      : `### ⚡ Hot endpoints · ❌ ${regressions.join(', ')}`
+  const rows = comparisons.map((row) => {
+    const verdict = row.isRegression ? '❌' : ''
+
+    return `| \`${row.endpoint}\` | ${row.percentile} | ${toMarkdownMs(row.base)} | ${toMarkdownMs(row.noise)} | ${toMarkdownMs(row.head)} | ${row.change} ${verdict} |`
   })
+
+  return [
+    title,
+    '',
+    "Milliseconds, all endpoints together at production's mix, mean of the runs before and after. A regression rises past the spread of the runs before and past 5%.",
+    '',
+    '| Endpoint | | Before | Noise | After | Change |',
+    '| --- | --- | ---: | ---: | ---: | ---: |',
+    ...rows,
+    ''
+  ].join('\n')
+}
+
+type CompareRunsParams = {
+  baseLabels: string[]
+  headLabels: string[]
+  summaryPath: string | undefined
+}
+
+const compare = async ({
+  baseLabels,
+  headLabels,
+  summaryPath
+}: CompareRunsParams) => {
+  const [bases, heads] = await Promise.all([
+    readMixedRuns(baseLabels),
+    readMixedRuns(headLabels)
+  ])
+  const endpoints = Object.keys(bases[0] ?? {})
+  const comparisons = endpoints.flatMap((endpoint) => {
+    return GATED_PERCENTILES.map((percentile) => {
+      return compareEndpoint({ bases, heads, endpoint, percentile })
+    })
+  })
+  const regressions = [
+    ...comparisons.flatMap((row) => {
+      return row.isRegression ? [`${row.endpoint} ${row.percentile}`] : []
+    }),
+    ...endpoints.flatMap((endpoint) => {
+      return listErrors(heads, endpoint)
+    })
+  ]
+
+  printComparisons(comparisons)
 
   if (regressions.length > 0) {
     console.log(`\nRegressions: ${regressions.join(', ')}`)
   }
 
+  if (summaryPath) {
+    await appendFile(
+      summaryPath,
+      toMarkdownSummary({ comparisons, regressions })
+    )
+  }
+
   return regressions.length === 0
 }
 
-const [first, ...rest] = process.argv.slice(2)
+const { values: options, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    compare: { type: 'boolean', default: false },
+    summary: { type: 'string' }
+  }
+})
 
-if (first === '--compare') {
-  const half = rest.length / 2
-  const isOk = await compare(rest.slice(0, half), rest.slice(half))
+if (options.compare) {
+  const half = positionals.length / 2
+  const isOk = await compare({
+    baseLabels: positionals.slice(0, half),
+    headLabels: positionals.slice(half),
+    summaryPath: options.summary
+  })
   process.exit(isOk ? 0 : 1)
 }
 
-const labels = first === undefined ? [] : [first, ...rest]
-const summariesByLabel = await Promise.all(labels.map(readSummaries))
+const summariesByLabel = await Promise.all(positionals.map(readSummaries))
 
-for (const [index, label] of labels.entries()) {
+for (const [index, label] of positionals.entries()) {
   printLabel(label, summariesByLabel[index] ?? new Map<string, Summary>())
 }

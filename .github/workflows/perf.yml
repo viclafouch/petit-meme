@@ -70,4 +70,6 @@ jobs:
           done
 
       - name: Compare the new commit with the one before
-        run: pnpm perf:report --compare before1 before2 before3 after1 after2 after3
+        run: >-
+          pnpm perf:report --compare --summary "$GITHUB_STEP_SUMMARY"
+          before1 before2 before3 after1 after2 after3

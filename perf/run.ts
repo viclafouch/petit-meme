@@ -285,17 +285,66 @@ const reportContract = ({
   return failures.length === 0
 }
 
+const CONTRACT_REPORT_PATH = `${RUN_DIRECTORY}/contract-report.md`
+const CONTRACT_REPORT_MARKER = '<!-- contract-report -->'
+
+type ContractPass = {
+  name: string
+  result: Awaited<ReturnType<typeof verifyContract>>
+}
+
+const toReportRow = (failure: string) => {
+  const [path = failure, reason = ''] = failure.split(/: (.*)/su)
+
+  return `| \`${path}\` | ${reason.replaceAll('|', '\\|')} |`
+}
+
+const writeContractReport = async (passes: readonly ContractPass[]) => {
+  const failures = passes.flatMap(({ result }) => {
+    return result.failures
+  })
+  const checked = passes[0]?.result.checked ?? 0
+  const title =
+    failures.length === 0
+      ? `### 🔒 Contract · ✅ ${checked} paths answer as locked`
+      : `### 🔒 Contract · ❌ ${failures.length} answers differ from the lock`
+  const counts = passes
+    .map(({ name, result }) => {
+      return `${name}: ${result.failures.length} broken`
+    })
+    .join(' · ')
+  const details =
+    failures.length === 0
+      ? []
+      : [
+          '| Path | What differs |',
+          '| --- | --- |',
+          ...failures.slice(0, PRINTED_FAILURES).map(toReportRow),
+          '',
+          'The bodies of these paths are in the `contract-run` artifact of the run. A change meant to answer differently records the lock again: `pnpm perf record`.'
+        ]
+
+  await writeFile(
+    CONTRACT_REPORT_PATH,
+    [CONTRACT_REPORT_MARKER, title, '', counts, '', ...details, ''].join('\n')
+  )
+}
+
 const verifyQuietThenUnderLoad = async (requests: PerfRequest[]) => {
   const seedDay = readTodayUtcMidnight()
-  const isQuietOk = reportContract(
-    await verifyContract({ requests, seedDay, label: 'quiet' })
-  )
+  const quiet = await verifyContract({ requests, seedDay, label: 'quiet' })
+  const isQuietOk = reportContract(quiet)
   const [underLoad] = await Promise.all([
     verifyContract({ requests, seedDay, label: 'under-load' }),
     runK6('mixed', `${label}-contract`, DURATIONS.contractUnderLoad)
   ])
   console.log('Under load:')
   const isUnderLoadOk = reportContract(underLoad)
+
+  await writeContractReport([
+    { name: 'Quiet', result: quiet },
+    { name: 'Under load', result: underLoad }
+  ])
 
   return isQuietOk && isUnderLoadOk
 }

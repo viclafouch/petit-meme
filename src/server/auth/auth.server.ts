@@ -1,6 +1,7 @@
 import { betterAuth, type BetterAuthOptions } from 'better-auth'
 import { admin, lastLoginMethod } from 'better-auth/plugins'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
+import { z } from 'zod'
 import { prismaAdapter } from '@better-auth/prisma-adapter'
 import { stripe } from '@better-auth/stripe'
 import { createServerOnlyFn } from '@tanstack/react-start'
@@ -11,7 +12,7 @@ import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH
 } from '~/constants/auth'
-import { PREMIUM_PLAN_NAME } from '~/constants/plan'
+import { type BillingPeriod, PREMIUM_PLAN_NAME } from '~/constants/plan'
 import {
   FIVE_MINUTES_IN_SECONDS,
   ONE_HOUR_IN_SECONDS,
@@ -49,7 +50,10 @@ import {
   sendEmailInBackground
 } from '~/server/platforms/resend.server'
 import { getStripeClient } from '~/server/platforms/stripe.server'
-import { expireOpenCheckoutSessions } from '~/server/subscription/stripe-checkout.server'
+import {
+  buildWelcomeOfferParams,
+  expireOpenCheckoutSessions
+} from '~/server/subscription/stripe-checkout.server'
 import {
   buildStripeCustomerCreateParams,
   giveUserLocaleToCheckoutStripeCustomer,
@@ -134,6 +138,14 @@ const buildUserCreateData = <
     privacyAcceptedAt: now,
     locale: getLocale()
   }
+}
+
+const CHECKOUT_BODY_SCHEMA = z.object({ annual: z.boolean().optional() })
+
+const toCheckoutBillingPeriod = (body: unknown): BillingPeriod => {
+  const result = CHECKOUT_BODY_SCHEMA.safeParse(body)
+
+  return result.success && result.data.annual ? 'yearly' : 'monthly'
 }
 
 const getAuthConfig = createServerOnlyFn(() => {
@@ -313,7 +325,11 @@ const getAuthConfig = createServerOnlyFn(() => {
               annualDiscountPriceId: serverEnv.STRIPE_ANNUAL_PRICE_ID
             }
           ],
-          getCheckoutSessionParams: async ({ subscription }) => {
+          getCheckoutSessionParams: async (
+            { user, subscription },
+            _request,
+            endpointContext
+          ) => {
             if (subscription.stripeCustomerId) {
               await expireOpenCheckoutSessions({
                 stripeClient: getStripeClient(),
@@ -321,7 +337,12 @@ const getAuthConfig = createServerOnlyFn(() => {
               })
             }
 
-            return {}
+            return {
+              params: await buildWelcomeOfferParams({
+                user,
+                billingPeriod: toCheckoutBillingPeriod(endpointContext.body)
+              })
+            }
           },
           onSubscriptionComplete: async (
             { subscription, stripeSubscription },

@@ -58,11 +58,12 @@ export const startCheckout = async (
 type ExpectedCheckoutSession = {
   referenceId: string
   priceId: string
+  couponId: string | null
 }
 
 export const expectCheckoutSession = async (
   checkoutSession: Stripe.Checkout.Session,
-  { referenceId, priceId }: ExpectedCheckoutSession
+  { referenceId, priceId, couponId }: ExpectedCheckoutSession
 ) => {
   const { stripeCustomerId } = await prismaClient.user.findUniqueOrThrow({
     where: { id: referenceId },
@@ -74,7 +75,9 @@ export const expectCheckoutSession = async (
     status: 'open',
     client_reference_id: referenceId,
     customer: stripeCustomerId,
-    line_items: { data: [{ price: { id: priceId }, quantity: 1 }] }
+    line_items: { data: [{ price: { id: priceId }, quantity: 1 }] },
+    discounts:
+      couponId === null ? [] : [{ coupon: couponId, promotion_code: null }]
   })
 }
 

@@ -76,7 +76,7 @@ export const MemesSortControl = () => {
           <Radio.Root
             key={option}
             value={option}
-            className="relative inline-flex h-8 shrink-0 cursor-pointer touch-manipulation items-center rounded-full px-3 text-label font-medium whitespace-nowrap text-foreground/65 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-color) active:scale-(--scale-press) pointer-coarse:h-9 data-checked:text-foreground mouse:hover:text-foreground"
+            className="relative inline-flex h-8 shrink-0 touch-manipulation items-center rounded-full px-3 text-label font-medium whitespace-nowrap text-foreground/65 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-color) active:scale-(--scale-press) pointer-coarse:h-9 data-checked:text-foreground mouse:hover:text-foreground"
           >
             {option === sort ? (
               <motion.span

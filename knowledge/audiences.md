@@ -4,7 +4,7 @@ Four audiences use Petit Meme. Each one keeps everything the audience before it 
 
 ## Visitor
 
-Anyone, with no account. A Visitor browses the whole library and watches every Meme. A Visitor also downloads or shares the video, and searches the library.
+Anyone, with no account. A Visitor browses the whole library and watches every Meme. A Visitor also downloads or shares the video, within [the daily limit of Free](offer.md#what-free-keeps), and searches the library.
 
 Some features need an account: bookmarks, the Studio, the AI search, proposals. When a Visitor reaches for one, Petit Meme asks them to sign in. Saying no leaves them where they were. A Visitor who opens the bookmarks learns what they are for before being asked to sign in.
 

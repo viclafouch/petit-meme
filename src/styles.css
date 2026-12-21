@@ -118,6 +118,9 @@
   --color-success-foreground: var(--success-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-sale: var(--sale);
+  --color-sale-strong: var(--sale-strong);
+  --color-premium-tint: var(--premium-tint);
 }
 
 :root {
@@ -299,6 +302,9 @@
   --info-foreground: oklch(1 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(1 0 0);
+  --sale: oklch(0.55 0.22 27);
+  --premium-tint: oklch(0.8 0.15 78 / 14%);
+  --sale-strong: oklch(0.51 0.21 27);
   --success: oklch(0.694 0.201 142.15);
   --success-foreground: oklch(0.203 0.045 142.33);
 
@@ -363,6 +369,7 @@
   --warning-foreground: oklch(0.99 0.02 95);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(1 0 0);
+  --sale: oklch(0.7 0.2 25);
   --info: oklch(0.618 0.089 203.75);
   --info-foreground: oklch(1 0 0);
 
@@ -377,6 +384,7 @@
     @apply border-border outline-ring/50 min-w-0;
   }
   html {
+    scrollbar-gutter: stable;
     overscroll-behavior-y: none;
 
     @media (any-pointer: coarse) {
@@ -391,6 +399,27 @@
   }
   :where(h1, h2, h3) {
     text-wrap: balance;
+  }
+  :where(
+    button,
+    summary,
+    select,
+    label[for],
+    [role='button'],
+    [role='tab'],
+    [role='radio'],
+    [role='checkbox'],
+    [role='switch'],
+    [role='option'],
+    [role='menuitem'],
+    [role='menuitemradio'],
+    [role='menuitemcheckbox'],
+    input:is([type='checkbox'], [type='radio'], [type='file'], [type='range'])
+  ) {
+    cursor: pointer;
+  }
+  :where(:disabled, [aria-disabled='true'], [data-disabled]) {
+    cursor: not-allowed;
   }
   :root[data-theme-switching] *,
   :root[data-theme-switching] *::before,
@@ -494,6 +523,9 @@
   --color-bookmark-spark: oklch(0.88 0.16 90);
 
   --text-label: 0.8125rem;
+  --breakpoint-xs: 24rem;
+  --text-struck: 0.5em;
+  --blur-swap: 2px;
   --text-display: clamp(2.75rem, 0.5rem + 6.5vw, 6.875rem);
 
   --radius-pill: calc(infinity * 1px);

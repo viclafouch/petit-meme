@@ -3,6 +3,7 @@ import { useMatchRoute } from '@tanstack/react-router'
 import { useInstallApp } from '~/components/install/use-install-app'
 import { useIsPremium } from '~/components/premium/use-is-premium'
 import { resolveExportFollowUp } from '~/helpers/export-follow-up'
+import { useIsCoarsePointer } from '~/hooks/use-is-coarse-pointer'
 import { recordInstallOffer, matchWasInstallOffered } from '~/lib/install-app'
 import {
   readPremiumReminderSnoozedAt,
@@ -18,6 +19,7 @@ export const useExportFollowUp = () => {
   const isPremium = useIsPremium()
   const matchRoute = useMatchRoute()
   const { method: installMethod, install, preloadGuide } = useInstallApp()
+  const isOnPhone = useIsCoarsePointer()
   const isOverFullScreenPlayer = Boolean(matchRoute({ to: '/reels' }))
   const isInstallable = installMethod !== null && installMethod !== 'installed'
 
@@ -45,6 +47,7 @@ export const useExportFollowUp = () => {
     return resolveExportFollowUp({
       isPremium,
       isInstallable,
+      isOnPhone,
       canShowInstallOfferHere: !isOverFullScreenPlayer,
       wasInstallOffered: matchWasInstallOffered(),
       premiumSnoozedAt: readPremiumReminderSnoozedAt(),

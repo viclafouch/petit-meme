@@ -1,4 +1,4 @@
-export type IntentHandlers = {
+type IntentHandlers = {
   onPointerEnter: () => void
   onPointerDown: () => void
   onFocus: () => void

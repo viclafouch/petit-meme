@@ -1,4 +1,5 @@
-import { CircleCheck, Sparkles } from 'lucide-react'
+import type React from 'react'
+import { CircleCheck } from 'lucide-react'
 import type { WithDialog } from '~/@types/dialog'
 import {
   Dialog,
@@ -7,83 +8,76 @@ import {
   DialogHeader,
   DialogTitle
 } from '~/components/animate-ui/base/dialog'
+import { PremiumPrice } from '~/components/premium/premium-price'
 import { PremiumUpgradeLink } from '~/components/premium/premium-upgrade-link'
-import { getPremiumPlan } from '~/constants/plan'
-import { formatMonthlyPremiumPrice } from '~/helpers/premium'
+import { useTrackInvitationShown } from '~/components/premium/use-track-invitation-shown'
+import { useWelcomeOffer } from '~/components/premium/use-welcome-offer'
+import { getPremiumBenefits } from '~/constants/plan'
+import type { PremiumSurface } from '~/lib/premium-analytics'
 import { m } from '~/paraglide/messages'
-import { getLocale } from '~/paraglide/runtime'
+
+const UPSELL_IMAGE_PATHNAME = '/images/premium-upsell.webp'
 
 type PremiumUpsellDialogProps = WithDialog<{
+  surface: PremiumSurface
   title: string
   description: string
-  imageUrl: string
   secondaryAction?: React.ReactNode
 }>
 
 export const PremiumUpsellDialog = ({
   open,
   onOpenChange,
+  surface,
   title,
   description,
-  imageUrl,
   secondaryAction
 }: PremiumUpsellDialogProps) => {
-  const premiumPlan = getPremiumPlan()
-  const monthlyPrice = formatMonthlyPremiumPrice(getLocale())
+  const hasWelcomeOffer = useWelcomeOffer()
+
+  useTrackInvitationShown(open, surface)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md overflow-hidden p-0">
+      <DialogContent className="max-h-dialog max-w-md overflow-x-hidden overflow-y-auto overscroll-contain p-0">
         <img
-          src={imageUrl}
+          src={UPSELL_IMAGE_PATHNAME}
           alt=""
           aria-hidden="true"
-          className="h-60 w-full object-cover object-top"
+          className="h-48 w-full object-cover object-top"
         />
-        <div className="flex flex-col gap-4 px-6 pb-6 pt-4">
+        <div className="flex flex-col gap-5 px-6 pt-5 pb-6">
           <DialogHeader className="gap-1.5 text-left">
-            <DialogTitle className="flex items-center gap-2.5 text-xl font-bold tracking-tight">
-              <Sparkles
-                className="size-6 text-amber-500 shrink-0"
-                aria-hidden="true"
-              />
+            <DialogTitle className="font-bricolage text-2xl leading-heading font-bold tracking-tight text-balance">
               {title}
             </DialogTitle>
-            <DialogDescription className="text-sm">
+            <DialogDescription className="text-sm text-pretty">
               {description}
             </DialogDescription>
           </DialogHeader>
           <ul
-            className="flex flex-col gap-2.5"
-            aria-label={m.watermark_upsell_features_label()}
+            className="flex flex-col gap-2"
+            aria-label={m.premium_benefits_label()}
           >
-            {premiumPlan.features.map((feature) => {
+            {getPremiumBenefits().map((benefit) => {
               return (
-                <li key={feature.label} className="flex items-center gap-2.5">
+                <li key={benefit} className="flex items-start gap-2.5 text-sm">
                   <CircleCheck
-                    size={16}
-                    className="text-success-foreground shrink-0"
+                    className="mt-0.5 size-4 shrink-0 text-amber-500"
                     aria-hidden="true"
                   />
-                  <span className="text-sm text-foreground">
-                    {feature.label}
-                    {feature.note ? (
-                      <span className="text-muted-foreground">
-                        {' '}
-                        ({feature.note})
-                      </span>
-                    ) : null}
-                  </span>
+                  {benefit}
                 </li>
               )
             })}
           </ul>
-          <p className="text-xs text-muted-foreground">
-            {m.watermark_upsell_price_from({ price: monthlyPrice })}
-          </p>
+          <PremiumPrice
+            hasWelcomeOffer={hasWelcomeOffer}
+            className="text-4xl"
+          />
           <div className="flex flex-col gap-2">
             <PremiumUpgradeLink
-              icon={Sparkles}
+              surface={surface}
               onNavigate={() => {
                 onOpenChange(false)
               }}

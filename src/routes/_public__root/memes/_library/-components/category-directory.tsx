@@ -173,7 +173,7 @@ const CategoryFamilySection = ({
       {hiddenCount > 0 ? (
         <button
           type="button"
-          className="mt-1 cursor-pointer rounded-md px-2 py-1.5 text-xs font-medium text-muted-foreground focus-visible:focus-ring mouse:hover:text-foreground"
+          className="mt-1 rounded-md px-2 py-1.5 text-xs font-medium text-muted-foreground focus-visible:focus-ring mouse:hover:text-foreground"
           onClick={() => {
             setIsExpanded(true)
           }}

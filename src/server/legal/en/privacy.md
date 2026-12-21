@@ -173,6 +173,7 @@ cookies.
 | `theme` | Theme preference (light/dark) | 1 year | No (strictly necessary) |
 | `PARAGLIDE_LOCALE` | Remember the chosen language (fr/en) | 1 year | No (strictly necessary) |
 | `localeBannerDismissed` | Remember dismissal of the language suggestion banner | 1 year | No (strictly necessary) |
+| `offerBannerDismissed` | Remember dismissal of the Premium offer banner | 1 year | No (strictly necessary) |
 | `anonId` | Former view-counting identifier. No longer set, only read for visitors who already have it, to preserve the continuity of Algolia recommendations | 1 year | Yes |
 | `algoliaUserToken` | Linking search events (views, clicks) for Algolia | 1 year | Yes |
 

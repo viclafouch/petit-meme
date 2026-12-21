@@ -1,17 +1,20 @@
 import type React from 'react'
+import { Crown } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
-import { buttonVariants } from '~/components/ui/button-variants'
-import { cn } from '~/lib/utils'
+import {
+  type PremiumSurface,
+  trackPremiumLinkClicked
+} from '~/lib/premium-analytics'
 import { m } from '~/paraglide/messages'
 
 type PremiumUpgradeLinkProps = {
-  icon: React.ComponentType<{ className: string; 'aria-hidden': 'true' }>
+  surface: PremiumSurface
   onNavigate: () => void
   ref?: React.Ref<HTMLAnchorElement>
 }
 
 export const PremiumUpgradeLink = ({
-  icon: Icon,
+  surface,
   onNavigate,
   ref
 }: PremiumUpgradeLinkProps) => {
@@ -19,10 +22,13 @@ export const PremiumUpgradeLink = ({
     <Link
       ref={ref}
       to="/pricing"
-      className={cn(buttonVariants({ size: 'lg', className: 'w-full' }))}
-      onClick={onNavigate}
+      className="pill pill-premium min-h-12 w-full text-base"
+      onClick={() => {
+        trackPremiumLinkClicked(surface)
+        onNavigate()
+      }}
     >
-      <Icon className="size-4" aria-hidden="true" />
+      <Crown aria-hidden="true" className="size-4.5" />
       {m.nav_upgrade_premium()}
     </Link>
   )

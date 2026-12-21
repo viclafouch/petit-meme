@@ -56,6 +56,12 @@ const DIALOGS = {
 
     return BookmarkUpsellDialog
   }),
+  'export-upsell': lazyDialog(async () => {
+    const { ExportUpsellDialog } =
+      await import('~/components/premium/export-upsell-dialog')
+
+    return ExportUpsellDialog
+  }),
   'premium-reminder': lazyDialog(async () => {
     const { PremiumReminderDialog } =
       await import('~/components/premium/premium-reminder-dialog')

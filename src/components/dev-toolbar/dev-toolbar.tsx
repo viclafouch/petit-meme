@@ -4,10 +4,7 @@ import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { useMatch, useRouteContext } from '@tanstack/react-router'
 import { useIsPremium } from '~/components/premium/use-is-premium'
-import {
-  ANNOUNCEMENT_BANNER_DISMISSAL,
-  type BannerDismissal
-} from '~/constants/banner'
+import { OFFER_BANNER_DISMISSAL } from '~/constants/banner'
 import { dismissBanner, isBannerDismissed } from '~/lib/banner-dismissal'
 import { createClientCookie } from '~/lib/cookie'
 import {
@@ -69,18 +66,14 @@ const PremiumControl = () => {
   )
 }
 
-type BannerControlProps = {
-  dismissal: BannerDismissal
-}
-
-const BannerControl = ({ dismissal }: BannerControlProps) => {
-  const isBannerShown = !isBannerDismissed(dismissal)
+const BannerControl = () => {
+  const isBannerShown = !isBannerDismissed(OFFER_BANNER_DISMISSAL)
 
   const handleClick = () => {
     if (isBannerShown) {
-      dismissBanner(dismissal)
+      dismissBanner(OFFER_BANNER_DISMISSAL)
     } else {
-      createClientCookie(dismissal.cookieKey, '', {
+      createClientCookie(OFFER_BANNER_DISMISSAL.cookieKey, '', {
         maxAge: 0
       })
     }
@@ -186,9 +179,7 @@ export const DevToolbar = () => {
                 <span className="dev-toolbar-visitor">Visiteur</span>
               </div>
             )}
-            {publicLayoutMatch && ANNOUNCEMENT_BANNER_DISMISSAL ? (
-              <BannerControl dismissal={ANNOUNCEMENT_BANNER_DISMISSAL} />
-            ) : null}
+            {publicLayoutMatch ? <BannerControl /> : null}
             {memeMatch ? <DatasetControl /> : null}
           </>
         )}

@@ -1,6 +1,6 @@
 # Conditions d'utilisation - Petit Meme
 
-Dernière mise à jour : **Novembre 2026**
+Dernière mise à jour : **Décembre 2026**
 
 Bienvenue sur **Petit Meme**.
 En utilisant notre site ([https://petit-meme.io](https://petit-meme.io)) et nos services, vous
@@ -51,6 +51,9 @@ informations ou mener des activités frauduleuses.
     **d'indexation, découverte et divertissement**.
 -   Les téléchargements gratuits peuvent contenir un filigrane
     (watermark).
+-   Sans abonnement, le nombre de mèmes téléchargés ou partagés par
+    jour est limité. Ce nombre est indiqué sur la page
+    [Tarifs](/pricing).
 -   Les fonctionnalités premium donnent accès à un téléchargement sans
     watermark et au son de chaque mème en MP3, sans restriction de
     revente ou redistribution.
@@ -74,6 +77,9 @@ de non-respect de ces conditions.
     avancées) sont proposés via **Stripe**.
 -   Les prix et conditions sont indiqués sur la page
     [Tarifs](/pricing).
+-   Une personne qui n'a jamais payé d'abonnement peut bénéficier d'un
+    premier mois à prix réduit sur l'abonnement mensuel. Le prix
+    habituel s'applique dès le deuxième mois.
 -   Toute souscription est **personnelle et non transférable**.
 -   Vous pouvez gérer ou annuler votre abonnement via le portail de
     facturation.

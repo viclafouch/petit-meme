@@ -8,50 +8,52 @@ const PREMIUM_QUIET_DAYS = 3
 const FREE_PERSON_AFTER_AN_EXPORT = {
   isPremium: false,
   isInstallable: true,
+  isOnPhone: true,
   canShowInstallOfferHere: true,
   wasInstallOffered: false,
   premiumSnoozedAt: null,
   now: NOW
 }
 
+const FREE_PERSON_WHO_JUST_SAW_PREMIUM = {
+  ...FREE_PERSON_AFTER_AN_EXPORT,
+  premiumSnoozedAt: NOW - DAY
+}
+
 describe('resolveExportFollowUp', () => {
-  it('should offer the app after the first export', () => {
-    expect(resolveExportFollowUp(FREE_PERSON_AFTER_AN_EXPORT)).toBe('install')
+  it('should offer Premium after the first export', () => {
+    expect(resolveExportFollowUp(FREE_PERSON_AFTER_AN_EXPORT)).toBe('premium')
   })
 
-  it('should offer Premium once the app was already offered', () => {
+  it('should offer the app on a phone while Premium keeps quiet', () => {
+    expect(resolveExportFollowUp(FREE_PERSON_WHO_JUST_SAW_PREMIUM)).toBe(
+      'install'
+    )
+  })
+
+  it('should never offer the app on a computer', () => {
     expect(
       resolveExportFollowUp({
-        ...FREE_PERSON_AFTER_AN_EXPORT,
-        wasInstallOffered: true
+        ...FREE_PERSON_WHO_JUST_SAW_PREMIUM,
+        isOnPhone: false
       })
-    ).toBe('premium')
+    ).toBeNull()
   })
 
-  it('should offer Premium when the app is already installed', () => {
+  it('should keep the app offer for later over a full screen player', () => {
     expect(
       resolveExportFollowUp({
-        ...FREE_PERSON_AFTER_AN_EXPORT,
-        isInstallable: false
-      })
-    ).toBe('premium')
-  })
-
-  it('should keep the app offer for later rather than pass it over to Premium', () => {
-    expect(
-      resolveExportFollowUp({
-        ...FREE_PERSON_AFTER_AN_EXPORT,
+        ...FREE_PERSON_WHO_JUST_SAW_PREMIUM,
         canShowInstallOfferHere: false
       })
     ).toBeNull()
   })
 
-  it('should stay quiet while a Premium invitation was seen in the last days', () => {
+  it('should stay quiet once both were offered', () => {
     expect(
       resolveExportFollowUp({
-        ...FREE_PERSON_AFTER_AN_EXPORT,
-        wasInstallOffered: true,
-        premiumSnoozedAt: NOW - DAY
+        ...FREE_PERSON_WHO_JUST_SAW_PREMIUM,
+        wasInstallOffered: true
       })
     ).toBeNull()
   })
@@ -60,25 +62,24 @@ describe('resolveExportFollowUp', () => {
     expect(
       resolveExportFollowUp({
         ...FREE_PERSON_AFTER_AN_EXPORT,
-        wasInstallOffered: true,
         premiumSnoozedAt: NOW - PREMIUM_QUIET_DAYS * DAY
       })
     ).toBe('premium')
   })
 
-  it('should never offer Premium to a Premium person', () => {
+  it('should offer the app, never Premium, to a Premium person', () => {
+    expect(
+      resolveExportFollowUp({ ...FREE_PERSON_AFTER_AN_EXPORT, isPremium: true })
+    ).toBe('install')
+  })
+
+  it('should leave a Premium person alone once the app is installed', () => {
     expect(
       resolveExportFollowUp({
         ...FREE_PERSON_AFTER_AN_EXPORT,
         isPremium: true,
-        wasInstallOffered: true
+        isInstallable: false
       })
     ).toBeNull()
-  })
-
-  it('should still offer the app to a Premium person', () => {
-    expect(
-      resolveExportFollowUp({ ...FREE_PERSON_AFTER_AN_EXPORT, isPremium: true })
-    ).toBe('install')
   })
 })

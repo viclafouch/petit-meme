@@ -2,6 +2,7 @@ import React from 'react'
 import { Clapperboard, Link2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { MessagingAppIcon } from '~/components/icon/messaging-app-icon'
+import { ExportCapNotice } from '~/components/meme/export-cap-notice'
 import {
   MEME_FORMAT_DISPLAY,
   MEME_FORMAT_EXPORT_LABELS,
@@ -39,7 +40,7 @@ const FORMAT_ROW_HOVER_ICONS = {
 } as const satisfies Record<MemeDerivedFormat, React.ElementType | null>
 
 const FORMAT_ROW_CLASS_NAME =
-  'group/row flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-2xl bg-secondary py-2.5 pr-3 pl-2.5 text-start touch-tap outline-none transition-[background-color,scale] duration-150 ease-out [--format-from:var(--color-violet-400)] [--format-to:var(--color-violet-600)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-50 data-[format=mp3]:[--format-from:var(--color-emerald-400)] data-[format=mp3]:[--format-to:var(--color-emerald-600)] enabled:active:scale-[0.98] mouse:enabled:hover:bg-[color-mix(in_oklab,var(--secondary),var(--format-from)_16%)] mouse:enabled:focus-visible:bg-[color-mix(in_oklab,var(--secondary),var(--format-from)_16%)]'
+  'group/row flex min-h-16 w-full items-center gap-3 rounded-2xl bg-secondary py-2.5 pr-3 pl-2.5 text-start touch-tap outline-none transition-[background-color,scale] duration-150 ease-out [--format-from:var(--color-violet-400)] [--format-to:var(--color-violet-600)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-50 data-[format=mp3]:[--format-from:var(--color-emerald-400)] data-[format=mp3]:[--format-to:var(--color-emerald-600)] enabled:active:scale-[0.98] mouse:enabled:hover:bg-[color-mix(in_oklab,var(--secondary),var(--format-from)_16%)] mouse:enabled:focus-visible:bg-[color-mix(in_oklab,var(--secondary),var(--format-from)_16%)]'
 
 const FORMAT_ROW_ICON_CLASS_NAME =
   'grid size-11 shrink-0 place-items-center rounded-[0.8125rem] bg-linear-150 from-(--format-from) to-(--format-to) text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_6px_16px_-8px_var(--format-to)] [&>svg]:col-start-1 [&>svg]:row-start-1 [&>svg]:size-5.5 [&>svg]:overflow-visible [&>svg]:transition-[opacity,scale] [&>svg]:duration-200 [&>svg]:ease-out'
@@ -162,7 +163,7 @@ const CopyLinkField = ({ meme, onDone }: CopyLinkFieldProps) => {
   return (
     <button
       type="button"
-      className="flex min-h-12 w-full cursor-pointer items-center gap-2 rounded-[0.875rem] bg-secondary py-1.5 pr-1.5 pl-3 text-start text-[0.8125rem] touch-tap outline-none transition-[background-color,scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] mouse:hover:bg-[color-mix(in_oklab,var(--secondary),var(--foreground)_6%)]"
+      className="flex min-h-12 w-full items-center gap-2 rounded-[0.875rem] bg-secondary py-1.5 pr-1.5 pl-3 text-start text-[0.8125rem] touch-tap outline-none transition-[background-color,scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] mouse:hover:bg-[color-mix(in_oklab,var(--secondary),var(--foreground)_6%)]"
       onClick={handleCopyLink}
     >
       <Link2
@@ -312,7 +313,10 @@ const MemeExportPanelBody = ({
 }: MemeExportPanelBodyProps) => {
   const isCoarsePointer = useIsCoarsePointer()
   const rows = (
-    <FormatRows mode={mode} isPending={isPending} onSelect={onSelectFormat} />
+    <div>
+      <FormatRows mode={mode} isPending={isPending} onSelect={onSelectFormat} />
+      <ExportCapNotice memeId={meme.id} onLeave={onDone} />
+    </div>
   )
 
   if (mode === 'download') {

@@ -26,7 +26,6 @@ import { authClient } from '~/lib/auth-client'
 import { getAuthErrorMessage } from '~/lib/auth-errors'
 import { captureWithFeature } from '~/lib/sentry'
 import { m } from '~/paraglide/messages'
-import { localizeHref } from '~/paraglide/runtime'
 
 type AuthType = 'login' | 'signup'
 
@@ -76,7 +75,7 @@ const signInWithSocial = async (
   try {
     await authClient.signIn.social({
       provider: provider.id,
-      callbackURL: localizeHref('/')
+      callbackURL: `${globalThis.location.pathname}${globalThis.location.search}`
     })
 
     return null

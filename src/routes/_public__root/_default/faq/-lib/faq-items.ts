@@ -1,4 +1,5 @@
 import type { FaqItem } from '~/constants/faq'
+import { FREE_CAPS } from '~/helpers/cap'
 import { m } from '~/paraglide/messages'
 import type { Locale } from '~/paraglide/runtime'
 
@@ -11,7 +12,10 @@ export const getFaqItems = (locale: Locale): FaqPageItem[] => {
 
   return [
     { question: m.faq_q_what({}, options), answer: m.faq_a_what({}, options) },
-    { question: m.faq_q_free({}, options), answer: m.faq_a_free({}, options) },
+    {
+      question: m.faq_q_free({}, options),
+      answer: m.faq_a_free({ cap: FREE_CAPS.export }, options)
+    },
     {
       question: m.faq_q_account({}, options),
       answer: m.faq_a_account({}, options)
@@ -22,7 +26,7 @@ export const getFaqItems = (locale: Locale): FaqPageItem[] => {
     },
     {
       question: m.faq_q_download({}, options),
-      answer: m.faq_a_download({}, options)
+      answer: m.faq_a_download({ cap: FREE_CAPS.export }, options)
     },
     {
       question: m.faq_q_studio({}, options),

@@ -1,5 +1,9 @@
 import type { Stripe } from 'stripe'
-import { type BillingPeriod, PREMIUM_PLAN_PRICING } from '~/constants/plan'
+import {
+  type BillingPeriod,
+  PREMIUM_PLAN_PRICING,
+  WELCOME_OFFER
+} from '~/constants/plan'
 
 type StripePriceIds = Record<BillingPeriod, string>
 
@@ -41,4 +45,26 @@ export async function readStripePriceContract(
       }
     })
   )
+}
+
+export const readWelcomeCouponContract = async (stripe: Stripe) => {
+  const coupon = await stripe.coupons.retrieve(WELCOME_OFFER.couponId)
+
+  return {
+    couponId: WELCOME_OFFER.couponId,
+    expected: {
+      amountOff:
+        PREMIUM_PLAN_PRICING.monthly.priceInCents -
+        WELCOME_OFFER.firstMonthPriceInCents,
+      currency: CATALOG_CURRENCY,
+      duration: 'once',
+      valid: true
+    },
+    actual: {
+      amountOff: coupon.amount_off,
+      currency: coupon.currency,
+      duration: coupon.duration,
+      valid: coupon.valid
+    }
+  }
 }

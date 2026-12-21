@@ -32,7 +32,7 @@
     "/mentions-legales": 98,
     "/password/create-new": 134,
     "/password/reset": 132,
-    "/pricing": 113,
+    "/pricing": 107,
     "/privacy": 98,
     "/reels": 69,
     "/settings": 153,
@@ -41,7 +41,7 @@
     "/verify-email": 121
   },
   "firstViewCss": {
-    "/": 39.7,
+    "/": 40,
     "/app": 36,
     "/memes/$memeId": 39,
     "/memes/category/$slug": 37,

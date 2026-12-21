@@ -18,6 +18,7 @@ const translations = {
     perMonth: (amount: string) => {
       return `${amount} par mois`
     },
+    firstMonthLabel: 'Premier mois',
     cta: 'Explorer Petit Meme'
   },
   en: {
@@ -34,6 +35,7 @@ const translations = {
     perMonth: (amount: string) => {
       return `${amount} per month`
     },
+    firstMonthLabel: 'First month',
     cta: 'Explore Petit Meme'
   }
 } as const satisfies Record<Locale, Record<string, unknown>>
@@ -42,6 +44,7 @@ type SubscriptionConfirmedEmailProps = {
   username: string
   planTitle: string
   amount: string
+  firstMonthAmount: string | null
   isAnnual: boolean
   locale: Locale
 }
@@ -50,6 +53,7 @@ export const SubscriptionConfirmedEmail = ({
   username,
   planTitle,
   amount,
+  firstMonthAmount,
   isAnnual,
   locale
 }: SubscriptionConfirmedEmailProps) => {
@@ -65,6 +69,9 @@ export const SubscriptionConfirmedEmail = ({
       <EmailDetails
         details={[
           { label: tr.planLabel, value: planTitle },
+          ...(firstMonthAmount === null
+            ? []
+            : [{ label: tr.firstMonthLabel, value: firstMonthAmount }]),
           {
             label: tr.amountLabel,
             value: isAnnual ? tr.perYear(amount) : tr.perMonth(amount)
@@ -80,6 +87,7 @@ SubscriptionConfirmedEmail.PreviewProps = {
   username: 'Alan',
   planTitle: 'Premium',
   amount: '3,99 €',
+  firstMonthAmount: '1,99 €',
   isAnnual: false,
   locale: 'fr'
 } satisfies SubscriptionConfirmedEmailProps

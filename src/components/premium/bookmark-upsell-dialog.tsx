@@ -12,7 +12,7 @@ export const BookmarkUpsellDialog = ({
     <PremiumUpsellDialog
       open={open}
       onOpenChange={onOpenChange}
-      imageUrl="/images/premium-upsell.webp"
+      surface="bookmarks"
       title={m.bookmark_upsell_title()}
       description={m.bookmark_upsell_description()}
     />

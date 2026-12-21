@@ -58,7 +58,7 @@ export const ThemeSwitcher = ({ id, className }: ThemeSwitcherProps) => {
       }
       data-slot="switch"
       className={cn(
-        'relative flex p-0.75 h-6 w-10 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-disabled:cursor-not-allowed data-disabled:opacity-50 data-checked:bg-primary data-unchecked:bg-input data-checked:justify-end data-unchecked:justify-start',
+        'relative flex p-0.75 h-6 w-10 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-disabled:cursor-not-allowed data-disabled:opacity-50 data-checked:bg-primary data-unchecked:bg-input data-checked:justify-end data-unchecked:justify-start',
         className
       )}
     >

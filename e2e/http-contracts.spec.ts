@@ -6,7 +6,10 @@ import {
   type BunnyZone,
   runZoneProbe
 } from '../scripts/lib/bunny-zone-contract'
-import { readStripePriceContract } from '../scripts/lib/stripe-price-contract'
+import {
+  readStripePriceContract,
+  readWelcomeCouponContract
+} from '../scripts/lib/stripe-price-contract'
 import vercelConfig from '../vercel.json' with { type: 'json' }
 import {
   E2E_BASE_URL,
@@ -152,5 +155,12 @@ test.describe('the Stripe price contract', () => {
     for (const { expected, actual } of results) {
       expect(actual).toStrictEqual(expected)
     }
+  })
+
+  test('the welcome coupon takes the first month down to its price', async () => {
+    const { expected, actual } =
+      await readWelcomeCouponContract(getStripeClient())
+
+    expect(actual).toStrictEqual(expected)
   })
 })

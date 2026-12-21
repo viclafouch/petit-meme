@@ -54,7 +54,7 @@ export const ErrorComponent = ({ error }: ErrorComponentProps) => {
           </Link>
           {!IS_PRODUCTION && error instanceof Error ? (
             <details className="group w-full">
-              <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md py-4 font-medium focus-visible:focus-ring mouse:hover:underline [&::-webkit-details-marker]:hidden">
+              <summary className="flex list-none items-center gap-2 rounded-md py-4 font-medium focus-visible:focus-ring mouse:hover:underline [&::-webkit-details-marker]:hidden">
                 <ChevronDownIcon className="size-4 shrink-0 -rotate-90 text-muted-foreground transition-transform duration-(--duration-fast) ease-out group-open:rotate-0 motion-reduce:transition-none" />
                 {m.error_details_heading()}
               </summary>

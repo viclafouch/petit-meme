@@ -2,11 +2,8 @@ import React from 'react'
 import type { BannerDismissal } from '~/constants/banner'
 import { dismissBanner } from '~/lib/banner-dismissal'
 
-export const useBannerDismissal = (
-  dismissal: BannerDismissal,
-  isInitiallyDismissed: boolean
-) => {
-  const [isDismissed, setIsDismissed] = React.useState(isInitiallyDismissed)
+export const useBannerDismissal = (dismissal: BannerDismissal) => {
+  const [isDismissed, setIsDismissed] = React.useState(false)
 
   const dismiss = () => {
     dismissBanner(dismissal)

@@ -35,28 +35,36 @@ const createActivityEvent = async (
   }
 }
 
-export const recordActivityEvent = createServerOnlyFn(
-  ({
+const toActivityEvent = ({
+  type,
+  actor,
+  headers,
+  memeId,
+  dedupKey,
+  metadata,
+  format
+}: RecordActivityEventParams): Prisma.ActivityEventCreateManyInput => {
+  return {
     type,
-    actor,
-    headers,
+    userId: actor?.id,
     memeId,
     dedupKey,
     metadata,
-    format
-  }: RecordActivityEventParams) => {
-    waitUntil(
-      createActivityEvent({
-        type,
-        userId: actor?.id,
-        memeId,
-        dedupKey,
-        metadata,
-        format,
-        ipAddress: headers ? extractClientIp(headers) : undefined,
-        country: headers ? extractClientCountry(headers) : undefined,
-        userAgent: headers?.get('user-agent') ?? undefined
-      })
-    )
+    format,
+    ipAddress: headers ? extractClientIp(headers) : undefined,
+    country: headers ? extractClientCountry(headers) : undefined,
+    userAgent: headers?.get('user-agent') ?? undefined
+  }
+}
+
+export const recordActivityEvent = createServerOnlyFn(
+  (params: RecordActivityEventParams) => {
+    waitUntil(createActivityEvent(toActivityEvent(params)))
+  }
+)
+
+export const recordActivityEventNow = createServerOnlyFn(
+  (params: RecordActivityEventParams) => {
+    return createActivityEvent(toActivityEvent(params))
   }
 )

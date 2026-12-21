@@ -15,7 +15,7 @@ export const SUGGESTION_HEADING_CLASS_NAMES = {
 } as const satisfies Record<SuggestionLayout, string>
 
 const SUGGESTION_BASE_CLASS_NAME =
-  'flex cursor-pointer touch-manipulation items-center text-start text-sm select-none focus-visible:focus-ring data-[kind=ai]:text-bookmark-foreground'
+  'flex touch-manipulation items-center text-start text-sm select-none focus-visible:focus-ring data-[kind=ai]:text-bookmark-foreground'
 
 export const SUGGESTION_ITEM_CLASS_NAMES = {
   list: cn(

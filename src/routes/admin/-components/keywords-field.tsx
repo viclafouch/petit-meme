@@ -75,7 +75,7 @@ export const KeywordsField = ({
                   <button
                     type="button"
                     aria-label={`Supprimer le mot-clé « ${keyword} »`}
-                    className="-my-1 flex cursor-pointer items-center rounded-sm p-1.5 hover:bg-muted"
+                    className="-my-1 flex items-center rounded-sm p-1.5 hover:bg-muted"
                     onClick={() => {
                       handleRemoveKeyword(index)
                     }}

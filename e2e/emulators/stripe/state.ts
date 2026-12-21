@@ -60,6 +60,20 @@ export const findPrice = (
   return price
 }
 
+export const findCoupon = (
+  state: StripeState,
+  couponId: string,
+  param = 'id'
+) => {
+  const coupon = state.coupons.get(couponId)
+
+  if (coupon === undefined) {
+    throw resourceMissing('coupon', couponId, param)
+  }
+
+  return coupon
+}
+
 export const findSubscription = (
   state: StripeState,
   subscriptionId: string

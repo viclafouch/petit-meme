@@ -36,7 +36,7 @@ export const AudioUpsellDialog = ({
     <PremiumUpsellDialog
       open={open}
       onOpenChange={onOpenChange}
-      imageUrl="/images/premium-upsell.webp"
+      surface="sound"
       title={TITLES[mode]()}
       description={m.audio_upsell_description()}
       secondaryAction={

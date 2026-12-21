@@ -11,6 +11,7 @@ export type AppErrorCode =
   | 'AI_SEARCH_UNAVAILABLE'
   | 'EMAIL_VERIFICATION_REFUSED'
   | 'EXPORT_REFUSED'
+  | 'EXPORT_CAP_REACHED'
 
 export class AppError extends Error {
   code: AppErrorCode

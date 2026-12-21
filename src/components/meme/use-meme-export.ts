@@ -1,9 +1,11 @@
 import { useMutation } from '@tanstack/react-query'
 import { useRouteContext } from '@tanstack/react-router'
+import { useExportCap } from '~/components/meme/use-export-cap'
 import { useExportFollowUp } from '~/components/meme/use-export-follow-up'
 import { useIsPremium } from '~/components/premium/use-is-premium'
 import type { MemeDerivedFormat } from '~/constants/bunny'
 import type { MemeExportMode } from '~/constants/meme'
+import { matchIsExportCapError } from '~/helpers/error'
 import { matchIsFormatLocked } from '~/helpers/premium'
 import type { InsightsTracking } from '~/lib/algolia-insights'
 import { exportMeme, type ExportableMeme } from '~/lib/meme-export'
@@ -23,11 +25,22 @@ type MemeExportRequest = {
   format: MemeDerivedFormat
 }
 
+const settleExportCapRefusal = async (filePromise: Promise<Blob>) => {
+  try {
+    await filePromise
+  } catch (error) {
+    if (!matchIsExportCapError(error)) {
+      throw error
+    }
+  }
+}
+
 const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
   const dialogStore = useDialogStore()
   const { user } = useRouteContext({ from: '__root__' })
   const isPremium = useIsPremium()
   const { followUp, prepareFollowUp } = useExportFollowUp()
+  const { refreshExportCap, inviteWhenCapReached } = useExportCap()
   const tracking = {
     queryID,
     authenticatedUserToken: user?.id
@@ -41,7 +54,9 @@ const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
         format,
         tracking,
         onFileRequested: (filePromise) => {
-          void toastPromise(filePromise, { loading: m.common_loading() })
+          void toastPromise(settleExportCapRefusal(filePromise), {
+            loading: m.common_loading()
+          })
         }
       })
     },
@@ -54,8 +69,13 @@ const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
       }
     },
     onError: (error) => {
+      if (inviteWhenCapReached(error)) {
+        return
+      }
+
       captureWithFeature(error, mode)
-    }
+    },
+    onSettled: refreshExportCap
   })
 
   const trigger = (meme: ExportableMeme, format: MemeDerivedFormat) => {

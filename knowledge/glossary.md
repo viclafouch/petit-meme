@@ -50,13 +50,15 @@ One word, one meaning, across the product, the administration and these document
 - **Starfield**: the small stars that drift behind the aurora.
 - **Showcase page**: a page that presents Petit Meme rather than holding its Memes, such as the home or the app page.
 - **Glow**: a soft halo of colour behind one element of a page, such as a demo.
-- **Announcement banner**: the coloured strip across the top of the site that carries an announcement, switched on only for an occasion.
+- **Offer banner**: the strip across the top of the site that carries the welcome offer.
 
 ## The offer
 
 - **Free**: the plan without payment. The whole library, with caps.
-- **Cap**: the limit Free puts on bookmarks, generations and AI searches.
-- **Invitation** (to subscribe): the dialog shown when a free person reaches for a Premium feature.
+- **Cap**: the limit Free puts on bookmarks, generations, AI searches and the Memes taken each day.
+- **Daily limit**: how many Memes a free person may take away in a day. See [the offer](offer.md#what-free-keeps).
+- **Welcome offer**: the reduced first month of Premium. See [the offer](offer.md#the-welcome-offer).
+- **Invitation** (to subscribe): the dialog shown when a free person reaches for a Premium feature, or for one Meme past the daily limit.
 - **Premium persona**: the Premium account every picture of Petit Meme is taken with.
 - **Reminder**: the prompt that suggests Premium after an export.
 - **Subscription states**: Active, Ending, Payment failing, Ended, Offered. See [the offer](offer.md).

@@ -145,7 +145,7 @@ export const NavbarSearch = () => {
               </Kbd>
             ) : (
               <Autocomplete.Clear
-                className="absolute right-1 grid size-8 cursor-pointer place-items-center rounded-full text-muted-foreground focus-visible:focus-ring mouse:hover:bg-foreground/10 mouse:hover:text-foreground [&_svg]:size-4"
+                className="absolute right-1 grid size-8 place-items-center rounded-full text-muted-foreground focus-visible:focus-ring mouse:hover:bg-foreground/10 mouse:hover:text-foreground [&_svg]:size-4"
                 aria-label={m.search_clear()}
                 onClick={() => {
                   setInputValue('')

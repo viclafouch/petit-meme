@@ -206,7 +206,10 @@ const fetchRelatedMemes = async ({
       filters: buildAlgoliaPublishedFilter(VISIBLE_CONTENT_LOCALES[locale])
     })
   } catch (error) {
-    algoliaLogger.warn({ error }, 'Related-products recommendation unavailable')
+    algoliaLogger.warn(
+      { reason: String(error) },
+      'Related-products recommendation unavailable'
+    )
 
     return []
   }

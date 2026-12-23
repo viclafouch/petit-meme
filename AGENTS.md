@@ -66,7 +66,6 @@ The most common defect here is a change that works on the tested path and is mis
 
 ## Scope and Git
 
-- Asked for the avatar feature, deliver the avatar feature. List what you saw along the way once, ranked, and let Victor pick. A "fais tout" covers everything listed, and nothing past it.
 - Plans live in the conversation and in GitHub issues. Research reports stay out of the repository.
 - Commit and push on Victor's word only. "push" sends one commit straight to `main`. "go pr" opens a pull request, assigned to Victor, with the labels of the issue it closes. Victor merges it, in rebase mode.
 

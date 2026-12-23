@@ -10,7 +10,6 @@ import { expectMemeFileDownloaded } from './downloads'
 import { resolveStorageStatePath } from './env'
 import { test } from './fixtures'
 import { repeatUntilVisible } from './hydration'
-import { copyWatermarkedVideoTo } from './meme-files'
 
 const FIRST_MEME = E2E_NAMED_MEMES.mostViewed
 const SECOND_MEME = E2E_NAMED_MEMES.english
@@ -109,8 +108,8 @@ test.describe('the daily limit', () => {
     })
   })
 
-  test.describe('a free User taking Meme after Meme', () => {
-    test('takes five, is refused the sixth, and stays refused after signing out and back in', async ({
+  test.describe('a free User one Meme away from the limit', () => {
+    test('takes the fifth, is refused the sixth, and stays refused after signing out and back in', async ({
       page,
       baseURL
     }) => {
@@ -119,6 +118,10 @@ test.describe('the daily limit', () => {
       await prismaClient.activityEvent.deleteMany({
         where: { userId: role.id }
       })
+      await recordExports({
+        exporter: { userId: role.id },
+        count: FREE_CAPS.export - 1
+      })
 
       const signIn = await page.request.post('/api/auth/sign-in/email', {
         headers: { origin: baseURL ?? '' },
@@ -126,21 +129,9 @@ test.describe('the daily limit', () => {
       })
 
       expect(signIn.ok()).toBe(true)
-      const takenMemes = E2E_FILLER_MEMES.slice(0, FREE_CAPS.export)
-      const sixthMeme = E2E_NAMED_MEMES.universal
 
-      await copyWatermarkedVideoTo(
-        [...takenMemes, sixthMeme].map((meme) => {
-          return meme.bunnyId
-        })
-      )
-
-      await takenMemes.reduce(async (previous, meme) => {
-        await previous
-        await downloadVideo(page, meme.id)
-      }, Promise.resolve())
-
-      await expectRefusedWithInvitation(page, sixthMeme.id)
+      await downloadVideo(page, FIRST_MEME.id)
+      await expectRefusedWithInvitation(page, SECOND_MEME.id)
 
       const header = page.getByRole('banner')
 
@@ -166,7 +157,7 @@ test.describe('the daily limit', () => {
         header.getByRole('button', { name: role.name })
       ).toBeVisible()
 
-      await expectRefusedWithInvitation(page, sixthMeme.id)
+      await expectRefusedWithInvitation(page, SECOND_MEME.id)
     })
   })
 

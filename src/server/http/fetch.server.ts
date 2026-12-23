@@ -84,7 +84,11 @@ export const buildProxyResponse = (
 ) => {
   const contentLength = upstream.headers.get('Content-Length')
 
-  return new Response(upstream.body, {
+  const bodyOutlivingUpstream = upstream.body?.pipeThrough(
+    new TransformStream()
+  )
+
+  return new Response(bodyOutlivingUpstream, {
     headers: contentLength
       ? { ...headers, 'Content-Length': contentLength }
       : headers

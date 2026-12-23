@@ -239,7 +239,7 @@ The page holds 30 Memes, so the list keeps the French site past two pages, and t
 A migration from a branch that never merges stays on `preview`. Reset the branch to its parent, then reseed:
 
 ```bash
-neonctl branches reset preview --parent
+pnpm dlx neonctl@latest branches reset preview --parent
 ```
 
 ## End-to-end environment

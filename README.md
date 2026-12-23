@@ -50,7 +50,7 @@ Available in **French** and **English**.
 
 ## Prerequisites
 
-- Node.js 24
+- Node.js 26
 - pnpm 12
 - A PostgreSQL database
 - Stripe account (test or live)

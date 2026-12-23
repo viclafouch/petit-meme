@@ -34,7 +34,6 @@ jobs:
 
       - uses: pnpm/setup@v3
         with:
-          runtime: node@24
           cache: true
 
       - run: pnpm run build:e2e
@@ -69,7 +68,6 @@ jobs:
 
       - uses: pnpm/setup@v3
         with:
-          runtime: node@24
           cache: true
 
       - uses: grafana/setup-k6-action@v1

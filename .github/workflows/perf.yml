@@ -27,7 +27,6 @@ jobs:
           ref: ${{ matrix.side == 'before' && github.event.before || github.sha }}
       - uses: pnpm/setup@v3
         with:
-          runtime: node@24
           cache: true
       - run: pnpm run build:e2e
       # The build leaves with the requests its own commit sends, so a changed
@@ -51,7 +50,6 @@ jobs:
       - uses: actions/checkout@v5
       - uses: pnpm/setup@v3
         with:
-          runtime: node@24
           cache: true
       - uses: grafana/setup-k6-action@v1
         with:

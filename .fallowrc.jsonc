@@ -1,0 +1,192 @@
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  "extends": "npm:@viclafouch/fallow-config",
+  // Vite builds the service worker from this path.
+  "entry": ["src/service-worker/sw.ts"],
+  "supportEntry": [
+    // Run by hand, with `vite-node --mode <environment>`.
+    "scripts/*.ts",
+    "e2e/emulators/bunny/fixture/generate.ts",
+    // Run by the agent that loads the skill.
+    ".claude/skills/*/scripts/*.ts"
+  ],
+  "production": {
+    // Tooling that only a config, a test or a script imports.
+    "ignore": ["e2e/**", "scripts/lib/*-contract.ts", "vite-plugins/**"]
+  },
+  "ignorePatterns": [
+    // Fallow skips a hidden folder, and this one holds TypeScript.
+    "!.claude/skills/**",
+    // The video of the e2e library, in HLS: its `.ts` files are MPEG segments.
+    "e2e/emulators/bunny/fixture/files/**"
+  ],
+  // Written by Prisma and by TanStack Router.
+  "ignoreFindings": ["src/db/generated/**", "src/routeTree.gen.ts"],
+  "ignoreExports": [
+    // The preview server of React Email reads the default export, the app the named one.
+    { "file": "src/emails/*.tsx", "exports": ["default"] },
+    // TanStack Start serves the default export.
+    { "file": "src/server.ts", "exports": ["default"] },
+    // k6 reads them by name.
+    {
+      "file": "perf/load.k6.ts",
+      "exports": ["options", "hit", "handleSummary"]
+    }
+  ],
+  // `scripts/check-env.ts` asks for the global install of the Vercel CLI.
+  "ignoreBinaries": ["vercel"],
+  "ignoreDependencies": [
+    // `scripts/generate-avatars.ts` builds the path of the style at runtime.
+    "@dicebear/styles",
+    // Pino loads its transport by name, in development.
+    "pino-pretty",
+    // `AGENTS.md` tells the agents to run its command.
+    "@tanstack/intent",
+    // `email dev` loads it to serve the previews.
+    "@react-email/ui"
+  ],
+  "overrides": [
+    {
+      // Vendored components, kept whole.
+      "files": ["src/components/ui/**", "src/components/animate-ui/**"],
+      "rules": { "unused-export": "off", "unused-type": "off" }
+    },
+    {
+      // The host comes from the environment or a constant, the path from the database.
+      "files": [
+        "src/server/http/fetch.server.ts",
+        "src/server/meme/meme-file.server.ts",
+        "src/server/platforms/algolia-usage.server.ts",
+        "src/server/platforms/bunny.server.ts",
+        "src/server/seo/og-image.server.ts"
+      ],
+      "rules": { "ssrf": "off" }
+    },
+    {
+      // For the admin only. Zod holds the URL to the two media hosts of X.
+      "files": ["src/server/admin/import/import.functions.ts"],
+      "rules": { "ssrf": "off" }
+    },
+    {
+      // The media URLs come from the answer of X to a numeric tweet id, asked by the admin.
+      "files": ["src/server/platforms/twitter.server.ts"],
+      "rules": { "ssrf": "off" }
+    },
+    {
+      // Runs in the browser of the person, which reaches nothing that they could not.
+      "files": [
+        "src/lib/first-frame.ts",
+        "src/lib/server-fn-fetch.ts",
+        "src/lib/stale-chunk-reload.ts",
+        "src/lib/video.ts",
+        "src/routes/admin/library/-components/use-meme-fill.ts",
+        "src/routes/admin/library/-lib/meme-files.ts"
+      ],
+      "rules": { "ssrf": "off" }
+    },
+    {
+      // Development only. It reloads the current page with one of four fixed `data` values.
+      "files": ["src/components/dev-toolbar/dev-toolbar.tsx"],
+      "rules": { "open-redirect": "off" }
+    },
+    {
+      // The maintainer runs them, on paths and hosts from the repository or the environment.
+      "files": ["scripts/**"],
+      "rules": { "path-traversal": "off", "ssrf": "off" }
+    },
+    {
+      // The suite talks to its own emulators, and empties its own throwaway database.
+      "files": ["e2e/**"],
+      "rules": {
+        "path-traversal": "off",
+        "secret-pii-log": "off",
+        "sql-injection": "off",
+        "ssrf": "off"
+      }
+    },
+    {
+      // The benchmark calls the app that it starts on this machine, over HTTP.
+      "files": ["perf/**"],
+      "rules": {
+        "cleartext-transport": "off",
+        "path-traversal": "off",
+        "ssrf": "off"
+      }
+    },
+    {
+      // The maintainer drives their own phone with adb, the Xcode tools and a local port.
+      "files": [".claude/skills/phone/scripts/**"],
+      "rules": {
+        "command-injection": "off",
+        "path-traversal": "off",
+        "ssrf": "off"
+      }
+    }
+  ],
+  "duplication": {
+    // Generated code, and vendored components.
+    "ignore": [
+      "src/db/generated/**",
+      "src/routeTree.gen.ts",
+      "src/components/ui/**"
+    ],
+    "ignoredClones": [
+      // Emails built from the same blocks: each one keeps its own words and its own order.
+      "dup:aa368278a85bd3b0:3",
+      "dup:c93236a5ae1af0d4:2",
+      // The head of two server functions: TanStack Start compiles each `createServerFn` chain where it stands.
+      "dup:971c1de4c99761bb:2"
+    ]
+  },
+  "health": {
+    // Vendored components.
+    "ignore": ["src/components/ui/**"]
+  },
+  "boundaries": {
+    "zones": [
+      {
+        "name": "tests",
+        "patterns": ["src/**/__tests__/**", "src/**/*.test.{ts,tsx}"]
+      },
+      {
+        "name": "server-only",
+        "patterns": [
+          "src/**/*.server.{ts,tsx}",
+          "src/emails/**",
+          "src/db/generated/prisma/client.ts",
+          "src/db/generated/prisma/models.ts",
+          "src/db/generated/prisma/models/**",
+          "src/db/generated/prisma/internal/class.ts",
+          "src/db/generated/prisma/internal/prismaNamespace.ts",
+          "src/db/generated/prisma/commonInputTypes.ts"
+        ]
+      },
+      {
+        "name": "isomorphic",
+        "patterns": ["src/lib/crawler-video.ts", "src/lib/logger.ts"]
+      },
+      {
+        "name": "server-entry",
+        "patterns": [
+          "src/**/*.functions.ts",
+          "src/**/*.middleware.ts",
+          "src/routes/*.ts",
+          "src/routes/api/**",
+          "src/server.ts",
+          "src/start.ts"
+        ]
+      },
+      {
+        "name": "app",
+        "patterns": ["src/**"]
+      }
+    ],
+    "rules": [
+      {
+        "from": "app",
+        "allow": ["server-entry", "isomorphic"],
+        "allowTypeOnly": ["server-only"]
+      }
+    ]
+  }
+}

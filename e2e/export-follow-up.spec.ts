@@ -45,6 +45,12 @@ const getPremiumDialog = (page: Page) => {
   return page.getByRole('dialog', { name: m.premium_reminder_title() })
 }
 
+const declinePremium = (page: Page) => {
+  return getPremiumDialog(page)
+    .getByRole('button', { name: m.common_not_now() })
+    .click()
+}
+
 const getInstallOffer = (page: Page) => {
   return page.getByRole('dialog', { name: m.install_offer_title() })
 }
@@ -64,9 +70,7 @@ test.describe('after an export', () => {
 
     await expect(premiumDialog).toBeVisible()
 
-    await premiumDialog
-      .getByRole('button', { name: m.common_not_now() })
-      .click()
+    await declinePremium(page)
 
     await expect(premiumDialog).toBeHidden()
 
@@ -86,14 +90,10 @@ test.describe('after an export', () => {
 
     await downloadVideo(page)
 
-    const premiumDialog = getPremiumDialog(page)
-
-    await expect(premiumDialog).toBeVisible()
+    await expect(getPremiumDialog(page)).toBeVisible()
     await expect(getInstallOffer(page)).toBeHidden()
 
-    await premiumDialog
-      .getByRole('button', { name: m.common_not_now() })
-      .click()
+    await declinePremium(page)
     await downloadVideo(page)
 
     await expect(getInstallOffer(page)).toBeHidden()

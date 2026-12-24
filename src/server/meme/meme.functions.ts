@@ -118,17 +118,13 @@ const findViewableMeme = createServerOnlyFn(async (memeId: string) => {
 })
 
 export const getMeme = createServerFn({ method: 'GET' })
-  .validator((data) => {
-    return z.string().parse(data)
-  })
+  .validator(z.string())
   .handler(({ data: memeId }) => {
     return findViewableMeme(memeId)
   })
 
 export const getMemeWithPlaybackUrl = createServerFn({ method: 'GET' })
-  .validator((data) => {
-    return z.string().parse(data)
-  })
+  .validator(z.string())
   .middleware([createRateLimitMiddleware(RATE_LIMIT_PLAYBACK)])
   .handler(async ({ data: memeId }) => {
     const meme = await findViewableMeme(memeId)
@@ -140,9 +136,7 @@ export const getMemeWithPlaybackUrl = createServerFn({ method: 'GET' })
   })
 
 export const getMemePlaybackUrl = createServerFn({ method: 'GET' })
-  .validator((data) => {
-    return z.string().parse(data)
-  })
+  .validator(z.string())
   .middleware([createRateLimitMiddleware(RATE_LIMIT_PLAYBACK)])
   .handler(async ({ data: memeId }) => {
     const meme = await prismaClient.meme.findUnique({

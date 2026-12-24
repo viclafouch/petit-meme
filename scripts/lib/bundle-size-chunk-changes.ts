@@ -87,6 +87,58 @@ const pairRenamedChunks = (changes: readonly ChunkChange[]) => {
   })
 }
 
+const listRouteChunkChanges = (
+  report: BundleReport,
+  base: BaseReport,
+  routeName: string
+): ChunkChange[] => {
+  const afterSize = findStartupSize(report, routeName)
+
+  if (afterSize === undefined) {
+    return []
+  }
+
+  const beforeSize = findStartupSize(base.report, routeName)
+  const beforeChunks: JsSize['chunks'] = beforeSize?.chunks ?? {}
+  const isRouteHeavier =
+    afterSize.bytes - (beforeSize?.bytes ?? 0) >= UNCHANGED_DELTA_BYTES
+  const chunkNames = new Set([
+    ...Object.keys(beforeChunks),
+    ...Object.keys(afterSize.chunks)
+  ])
+
+  return [...chunkNames].flatMap((chunk) => {
+    const deltaBytes =
+      (afterSize.chunks[chunk] ?? 0) - (beforeChunks[chunk] ?? 0)
+
+    return Math.abs(deltaBytes) < UNCHANGED_DELTA_BYTES
+      ? []
+      : [
+          {
+            chunk,
+            deltaBytes,
+            loadedBy: [routeName],
+            isRegression: deltaBytes > 0 && isRouteHeavier
+          }
+        ]
+  })
+}
+
+const mergeChunkChanges = (
+  known: ChunkChange,
+  change: ChunkChange
+): ChunkChange => {
+  return {
+    chunk: known.chunk,
+    deltaBytes:
+      Math.abs(change.deltaBytes) > Math.abs(known.deltaBytes)
+        ? change.deltaBytes
+        : known.deltaBytes,
+    loadedBy: [...known.loadedBy, ...change.loadedBy],
+    isRegression: known.isRegression || change.isRegression
+  }
+}
+
 export const listChunkChanges = (
   report: BundleReport,
   base: BaseReport
@@ -95,44 +147,13 @@ export const listChunkChanges = (
   const routeNames = Object.keys(report.routes)
 
   for (const routeName of routeNames) {
-    const afterSize = findStartupSize(report, routeName)
-    const beforeSize = findStartupSize(base.report, routeName)
+    for (const change of listRouteChunkChanges(report, base, routeName)) {
+      const known = changeByChunk.get(change.chunk)
 
-    if (afterSize === undefined) {
-      continue
-    }
-
-    const beforeChunks: JsSize['chunks'] = beforeSize?.chunks ?? {}
-    const isRouteHeavier =
-      afterSize.bytes - (beforeSize?.bytes ?? 0) >= UNCHANGED_DELTA_BYTES
-    const chunkNames = new Set([
-      ...Object.keys(beforeChunks),
-      ...Object.keys(afterSize.chunks)
-    ])
-
-    for (const chunk of chunkNames) {
-      const deltaBytes =
-        (afterSize.chunks[chunk] ?? 0) - (beforeChunks[chunk] ?? 0)
-
-      if (Math.abs(deltaBytes) < UNCHANGED_DELTA_BYTES) {
-        continue
-      }
-
-      const change = changeByChunk.get(chunk) ?? {
-        chunk,
-        deltaBytes,
-        loadedBy: [],
-        isRegression: false
-      }
-
-      change.loadedBy.push(routeName)
-      change.isRegression ||= deltaBytes > 0 && isRouteHeavier
-
-      if (Math.abs(deltaBytes) > Math.abs(change.deltaBytes)) {
-        change.deltaBytes = deltaBytes
-      }
-
-      changeByChunk.set(chunk, change)
+      changeByChunk.set(
+        change.chunk,
+        known === undefined ? change : mergeChunkChanges(known, change)
+      )
     }
   }
 

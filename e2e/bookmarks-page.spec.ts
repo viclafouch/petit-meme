@@ -7,6 +7,7 @@ import { E2E_NAMED_MEMES } from './content'
 import { resolveStorageStatePath } from './env'
 import { test } from './fixtures'
 import { expectVisibleAfterReload, repeatUntilVisible } from './hydration'
+import { bookmarkCurrentMeme } from './library'
 import { requestRedirect } from './urls'
 
 const BOOKMARKS_PATHNAME = '/memes/bookmarks'
@@ -89,18 +90,7 @@ test.describe('a signed in User', () => {
     await expect(memeLink).toBeHidden()
 
     await page.goto(`/memes/${meme.id}`)
-
-    const bookmarkedButton = page.getByRole('button', {
-      name: m.meme_bookmarked(),
-      pressed: true
-    })
-
-    await repeatUntilVisible(() => {
-      return page
-        .getByRole('button', { name: m.meme_bookmark(), pressed: false })
-        .click()
-    }, bookmarkedButton)
-    await expectVisibleAfterReload(page, bookmarkedButton)
+    await bookmarkCurrentMeme(page)
 
     await page.goto(BOOKMARKS_PATHNAME)
     await expect(memeLink).toBeVisible()

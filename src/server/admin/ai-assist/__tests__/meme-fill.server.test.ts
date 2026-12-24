@@ -15,9 +15,10 @@ import {
   ENGLISH_TRANSLATION,
   MEME_ID,
   readDraftPrompts,
+  resetFillTest,
+  startFillTest,
   stubBunnyAndGemini,
-  stubDatabase,
-  stubFillEnv
+  stubDatabase
 } from '~/server/admin/ai-assist/__tests__/meme-fill.fakes'
 import {
   fillMemeDraft,
@@ -87,16 +88,11 @@ const settleBackgroundRun = async () => {
 
 describe('fillMemeDraft', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'], now: CLAIMED_AT })
-    stubFillEnv()
+    startFillTest(CLAIMED_AT)
   })
 
   afterEach(() => {
-    vi.useRealTimers()
-    vi.unstubAllGlobals()
-    vi.unstubAllEnvs()
-    vi.restoreAllMocks()
-    vi.clearAllMocks()
+    resetFillTest()
   })
 
   it('should write the Gemini record into a waiting draft, only while nobody saved the pending draft since the claim', async () => {

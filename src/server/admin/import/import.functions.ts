@@ -36,7 +36,7 @@ import { getTweetByUrl, getTweetMedia } from '~/server/platforms/twitter.server'
 const TWITTER_MEDIA_HOSTNAME = /^(video|pbs)\.twimg\.com$/u
 
 const TWEET_VIDEO_SCHEMA = z.object({
-  videoUrl: z.url({ hostname: TWITTER_MEDIA_HOSTNAME })
+  videoUrl: z.url({ protocol: /^https$/u, hostname: TWITTER_MEDIA_HOSTNAME })
 })
 
 const throwTwitterUnavailable = (

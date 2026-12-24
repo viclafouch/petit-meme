@@ -27,7 +27,7 @@ import {
 import { E2E_STRIPE_PRICE_IDS, resolveStorageStatePath } from './env'
 import { test } from './fixtures'
 import { repeatUntilNavigated, repeatUntilVisible } from './hydration'
-import { getMemeLink, getMemeCardLinks } from './library'
+import { expectMemePage, getMemeLink, getMemeCardLinks } from './library'
 import { E2E_ENGLISH_LOCALE } from './locales'
 import { findStripeCustomerLocales } from './stripe-customer'
 import { buildE2eUrl, localizePathname } from './urls'
@@ -271,16 +271,7 @@ test.describe('the English journey', () => {
     )
 
     expect(response?.status()).toBe(HTTP_STATUS.OK)
-    await expect(
-      page.getByRole('heading', {
-        level: 1,
-        name: UNIVERSAL_MEME_IN_ENGLISH.title,
-        exact: true
-      })
-    ).toBeVisible()
-    await expect(
-      page.getByText(UNIVERSAL_MEME_IN_ENGLISH.description)
-    ).toBeVisible()
+    await expectMemePage(page, UNIVERSAL_MEME_IN_ENGLISH)
   })
 
   for (const englishPage of ENGLISH_PAGES) {

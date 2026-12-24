@@ -218,9 +218,7 @@ export const updateProposalStatus = createServerFn({ method: 'POST' })
   })
 
 export const deleteProposal = createServerFn({ method: 'POST' })
-  .validator((data) => {
-    return z.string().parse(data)
-  })
+  .validator(z.string())
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: proposalId, context }) => {
     const proposal = await prismaClient.memeProposal

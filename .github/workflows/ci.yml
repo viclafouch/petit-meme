@@ -34,7 +34,7 @@ jobs:
         env:
           BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
         run: |
-          if git ls-tree --name-only "$BASE" | grep -qxE '\.fallowrc\.jsonc?|\.?fallow\.toml'; then
+          if grep -qxE '\.fallowrc\.jsonc?' <<< "$(git ls-tree --name-only "$BASE")"; then
             pnpm exec fallow audit --base "$BASE"
           fi
       - run: pnpm run format:check

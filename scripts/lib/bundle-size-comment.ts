@@ -519,6 +519,37 @@ const formatGoal = ({ report, budget }: BudgetedReport) => {
   ])
 }
 
+type SubtitleParams = Pick<FormatCommentParams, 'base' | 'runUrl'> & {
+  routeCount: number
+}
+
+const formatSubtitle = ({ routeCount, base, runUrl }: SubtitleParams) => {
+  const comparison =
+    base === undefined
+      ? 'no main report yet'
+      : `against main at \`${base.label}\``
+  const runLink = runUrl === undefined ? '' : ` · [workflow run](${runUrl})`
+
+  return `<sub>Brotli · ${routeCount} routes · ${comparison}${runLink}</sub>`
+}
+
+const formatLooseBudgets = (looseLines: readonly BudgetLine[]) => {
+  if (looseLines.length === 0) {
+    return []
+  }
+
+  const names = formatTruncatedList(
+    looseLines.map((line) => {
+      return formatName(line)
+    })
+  )
+  const isSingle = looseLines.length === 1
+
+  return toAlert('TIP', [
+    `${names} now ${isSingle ? 'needs' : 'need'} less than ${isSingle ? 'its budget' : 'their budgets'}. Run \`${UPDATE_COMMAND}\` to lock in the savings.`
+  ])
+}
+
 export const formatComment = ({
   report,
   budget,
@@ -574,7 +605,7 @@ export const formatComment = ({
     COMMENT_MARKER,
     `### 📦 Startup JS · ${verdict === 'pass' && (base === undefined || hasHeavierRoute) ? WITHIN_BUDGET_HEADLINE : HEADLINE_BY_VERDICT[verdict]}`,
     '',
-    `<sub>Brotli · ${lines.length - 1} routes · ${base === undefined ? 'no main report yet' : `against main at \`${base.label}\``}${runUrl === undefined ? '' : ` · [workflow run](${runUrl})`}</sub>`,
+    formatSubtitle({ routeCount: lines.length - 1, base, runUrl }),
     '',
     ...(cautions.length > 0 ? toAlert('CAUTION', cautions) : []),
     ...(growingChanges.length > 0 && violations.length === 0
@@ -585,15 +616,7 @@ export const formatComment = ({
           })
         )
       : []),
-    ...(looseLines.length > 0
-      ? toAlert('TIP', [
-          `${formatTruncatedList(
-            looseLines.map((line) => {
-              return formatName(line)
-            })
-          )} now ${looseLines.length === 1 ? 'needs' : 'need'} less than ${looseLines.length === 1 ? 'its budget' : 'their budgets'}. Run \`${UPDATE_COMMAND}\` to lock in the savings.`
-        ])
-      : []),
+    ...formatLooseBudgets(looseLines),
     ...(base === undefined
       ? toAlert('NOTE', [
           'The comparison starts once a push to `main` has uploaded its report.'

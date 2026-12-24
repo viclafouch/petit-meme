@@ -69,6 +69,42 @@ const PanelNote = ({ children }: PanelNoteProps) => {
   return <p className="text-sm text-muted-foreground">{children}</p>
 }
 
+type AccountFactsProps = Pick<AdminUser, 'user' | 'provider'>
+
+const AccountFacts = ({ user, provider }: AccountFactsProps) => {
+  const locale = getLocale()
+
+  return (
+    <dl className="flex flex-col gap-3.5 p-5 text-sm">
+      <AccountFact label="Connexion">
+        <AuthProviderBadge provider={provider} />
+      </AccountFact>
+      <AccountFact label="Rôle">
+        {user.role === 'admin' ? (
+          <Badge size="sm">Admin</Badge>
+        ) : (
+          <Badge variant="secondary" size="sm">
+            User
+          </Badge>
+        )}
+      </AccountFact>
+      <AccountFact label="Inscrit le">
+        {formatDate(new Date(user.createdAt), locale)}
+      </AccountFact>
+      <AccountFact label="Dernière activité">
+        {user.lastActiveAt
+          ? formatDate(
+              new Date(user.lastActiveAt),
+              locale,
+              DATE_WITH_TIME_OPTIONS
+            )
+          : 'Jamais'}
+      </AccountFact>
+      <AccountFact label="Générations">{user.generationCount}</AccountFact>
+    </dl>
+  )
+}
+
 type PremiumSummaryProps = Pick<AdminUser, 'user' | 'subscription'>
 
 const PremiumSummary = ({ user, subscription }: PremiumSummaryProps) => {
@@ -169,7 +205,6 @@ export const UserAccountPanel = ({
 }: UserAccountPanelProps) => {
   const { user: admin } = routeApi.useRouteContext()
   const navigate = useNavigate()
-  const locale = getLocale()
 
   const userActions = useUserActions({
     userId: user.id,
@@ -190,33 +225,7 @@ export const UserAccountPanel = ({
     <aside aria-label="Compte de l'utilisateur">
       <SectionHeading title="Compte" />
       <div className="flex flex-col divide-y divide-border rounded-xl border bg-card">
-        <dl className="flex flex-col gap-3.5 p-5 text-sm">
-          <AccountFact label="Connexion">
-            <AuthProviderBadge provider={provider} />
-          </AccountFact>
-          <AccountFact label="Rôle">
-            {user.role === 'admin' ? (
-              <Badge size="sm">Admin</Badge>
-            ) : (
-              <Badge variant="secondary" size="sm">
-                User
-              </Badge>
-            )}
-          </AccountFact>
-          <AccountFact label="Inscrit le">
-            {formatDate(new Date(user.createdAt), locale)}
-          </AccountFact>
-          <AccountFact label="Dernière activité">
-            {user.lastActiveAt
-              ? formatDate(
-                  new Date(user.lastActiveAt),
-                  locale,
-                  DATE_WITH_TIME_OPTIONS
-                )
-              : 'Jamais'}
-          </AccountFact>
-          <AccountFact label="Générations">{user.generationCount}</AccountFact>
-        </dl>
+        <AccountFacts user={user} provider={provider} />
         <PanelSection title="Premium">
           <PremiumSummary user={user} subscription={subscription} />
           {permissions.isGrantPremiumBlockedByPayment ? (

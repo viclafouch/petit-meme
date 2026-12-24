@@ -8,7 +8,6 @@ export default defineConfig({
     'perf/contract.lock.json',
     '**/db/generated/**',
     'messages/**',
-    '.claude/skills/fallow/**',
     '**/*.md',
     'e2e/emulators/bunny/fixture/files/**'
   ]

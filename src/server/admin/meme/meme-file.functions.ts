@@ -17,9 +17,7 @@ import {
 import { fetchOriginalVideo } from '~/server/platforms/bunny.server'
 
 export const getMissingMemeFiles = createServerFn({ method: 'GET' })
-  .validator((data) => {
-    return z.string().parse(data)
-  })
+  .validator(z.string())
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: memeId }) => {
     const bunnyId = await findMemeBunnyId(memeId)
@@ -29,9 +27,7 @@ export const getMissingMemeFiles = createServerFn({ method: 'GET' })
   })
 
 export const createMemeFileUploads = createServerFn({ method: 'POST' })
-  .validator((data) => {
-    return z.string().parse(data)
-  })
+  .validator(z.string())
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: memeId }) => {
     const bunnyId = await findMemeBunnyId(memeId)
@@ -45,9 +41,7 @@ export const createMemeFileUploads = createServerFn({ method: 'POST' })
   })
 
 export const storeMemeFiles = createServerFn({ method: 'POST' })
-  .validator((data) => {
-    return z.string().parse(data)
-  })
+  .validator(z.string())
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: memeId, context }) => {
     const bunnyId = await findMemeBunnyId(memeId)
@@ -71,9 +65,7 @@ export const storeMemeFiles = createServerFn({ method: 'POST' })
   })
 
 export const getAdminMemeOriginal = createServerFn({ method: 'GET' })
-  .validator((data) => {
-    return z.string().parse(data)
-  })
+  .validator(z.string())
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: memeId }) => {
     const bunnyId = await findMemeBunnyId(memeId)

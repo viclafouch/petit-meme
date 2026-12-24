@@ -4,6 +4,7 @@ import { m } from '~/paraglide/messages'
 import { E2E_CATEGORIES, E2E_NAMED_MEMES } from './content'
 import { E2E_BUNNY_IMAGES_ORIGIN } from './env'
 import { test } from './fixtures'
+import { expectMemePage } from './library'
 import { readVideoCurrentTime } from './video'
 
 const PLAYABLE_MEME = E2E_NAMED_MEMES.mostViewed
@@ -22,14 +23,7 @@ test.describe('a Meme page', () => {
     const response = await page.goto(PLAYABLE_MEME_PATHNAME)
 
     expect(response?.status()).toBe(HTTP_STATUS.OK)
-    await expect(
-      page.getByRole('heading', {
-        level: 1,
-        name: PLAYABLE_MEME.title,
-        exact: true
-      })
-    ).toBeVisible()
-    await expect(page.getByText(PLAYABLE_MEME.description)).toBeVisible()
+    await expectMemePage(page, PLAYABLE_MEME)
     await expect(
       page.getByText(AUDIO_LANGUAGE_LABEL, { exact: true })
     ).toBeVisible()

@@ -1,5 +1,6 @@
 # Read by Vercel CLI deploys only: they upload every file not matched here, gitignored or not.
 .env*
+.mcp.json
 *.pem
 certificates
 backup.*

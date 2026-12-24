@@ -133,9 +133,7 @@ export const updateCategory = createServerFn({ method: 'POST' })
 
 export const deleteCategory = createServerFn({ method: 'POST' })
   .middleware([adminRequiredMiddleware])
-  .validator((data) => {
-    return z.string().parse(data)
-  })
+  .validator(z.string())
   .handler(async ({ data: categoryId, context }) => {
     const category = await prismaClient.category.delete({
       where: { id: categoryId }

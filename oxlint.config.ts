@@ -24,6 +24,7 @@ const FILES_RUN_BY_NODE = [
   'scripts/copy-ffmpeg.ts',
   'scripts/lib/bundle-size*.ts',
   'scripts/lib/env-parity.ts',
+  'scripts/oxlint/*.ts',
   'e2e/network-guard.ts',
   'e2e/loopback.ts',
   'vite.config.ts',

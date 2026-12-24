@@ -61,9 +61,7 @@ export const translateMemeRecord = createServerFn({ method: 'POST' })
   })
 
 export const getAdminMemeFill = createServerFn({ method: 'GET' })
-  .validator((data) => {
-    return z.string().parse(data)
-  })
+  .validator(z.string())
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: memeId }) => {
     const checkedAt = new Date()

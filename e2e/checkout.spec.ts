@@ -16,7 +16,8 @@ import {
   resolveStorageStatePath
 } from './env'
 import { test } from './fixtures'
-import { expectVisibleAfterReload, repeatUntilVisible } from './hydration'
+import { repeatUntilVisible } from './hydration'
+import { bookmarkCurrentMeme } from './library'
 import { formatPremiumMonthlyPrice } from './offer'
 
 const CHECKOUT_TIMEOUT_MS = 90_000
@@ -25,19 +26,7 @@ const CAP_LIFT_MEME_PATHNAME = `/memes/${E2E_NAMED_MEMES.mostViewed.id}`
 
 const bookmarkTheMemeOverTheFreeCap = async (page: Page) => {
   await page.goto(CAP_LIFT_MEME_PATHNAME)
-
-  const removeBookmarkButton = page.getByRole('button', {
-    name: m.meme_bookmarked(),
-    pressed: true
-  })
-
-  await repeatUntilVisible(() => {
-    return page
-      .getByRole('button', { name: m.meme_bookmark(), pressed: false })
-      .click()
-  }, removeBookmarkButton)
-
-  await expectVisibleAfterReload(page, removeBookmarkButton)
+  await bookmarkCurrentMeme(page)
 }
 
 test.describe('a monthly checkout', () => {

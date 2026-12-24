@@ -52,9 +52,7 @@ import {
 } from '~/server/platforms/algolia.server'
 
 export const getAdminMeme = createServerFn({ method: 'GET' })
-  .validator((data) => {
-    return z.string().parse(data)
-  })
+  .validator(z.string())
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: memeId }) => {
     const meme = await prismaClient.meme.findUnique({
@@ -371,9 +369,7 @@ export const updateMemeStatus = createServerFn({ method: 'POST' })
   })
 
 export const deleteMeme = createServerFn({ method: 'POST' })
-  .validator((data) => {
-    return z.string().parse(data)
-  })
+  .validator(z.string())
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: memeId, context }) => {
     const meme = await prismaClient.meme.findUnique({

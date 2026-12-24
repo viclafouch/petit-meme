@@ -7,9 +7,10 @@ import { MemeFillStatus, MemeStatus } from '~/db/generated/prisma/enums'
 import { captureWithFeature } from '~/lib/sentry'
 import {
   DRAFT,
+  resetFillTest,
+  startFillTest,
   stubBunnyAndGemini,
-  stubDatabase,
-  stubFillEnv
+  stubDatabase
 } from '~/server/admin/ai-assist/__tests__/meme-fill.fakes'
 import { runMemeFillNight } from '~/server/admin/ai-assist/meme-fill-night.server'
 import { syncMemeToAllIndices } from '~/server/meme/meme-index.server'
@@ -78,16 +79,11 @@ const readUpdatedMemeIds = (
 
 describe('runMemeFillNight', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'], now: STARTED_AT })
-    stubFillEnv()
+    startFillTest(STARTED_AT)
   })
 
   afterEach(() => {
-    vi.useRealTimers()
-    vi.unstubAllGlobals()
-    vi.unstubAllEnvs()
-    vi.restoreAllMocks()
-    vi.clearAllMocks()
+    resetFillTest()
   })
 
   it('should fill the unfilled drafts one after the other, then email the drafts ready to review', async () => {

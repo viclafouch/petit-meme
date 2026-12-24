@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { expect } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { COOKIE_ALGOLIA_USER_TOKEN_KEY } from '~/constants/cookie'
 import { HTTP_STATUS } from '~/constants/http'
 import { m } from '~/paraglide/messages'
@@ -33,6 +33,19 @@ const ALGOLIA_INSIGHTS_BODY_SCHEMA = z.object({
     z.object({ eventType: z.string(), objectIDs: z.array(z.string()) })
   )
 })
+
+const openSearchDrawer = async (page: Page) => {
+  const searchDrawer = page.getByRole('dialog', { name: m.nav_search() })
+
+  await repeatUntilVisible(() => {
+    return page
+      .getByTestId('tab-bar')
+      .getByRole('button', { name: m.nav_search(), exact: true })
+      .click()
+  }, searchDrawer)
+
+  return searchDrawer
+}
 
 test.describe('the phone journey', () => {
   test('the tab bar is the way to the library on a phone', async ({ page }) => {
@@ -115,14 +128,7 @@ test.describe('the phone journey', () => {
   test('the search tab finds a Meme by its title', async ({ page }) => {
     await page.goto('/')
 
-    const searchDrawer = page.getByRole('dialog', { name: m.nav_search() })
-
-    await repeatUntilVisible(() => {
-      return page
-        .getByTestId('tab-bar')
-        .getByRole('button', { name: m.nav_search(), exact: true })
-        .click()
-    }, searchDrawer)
+    const searchDrawer = await openSearchDrawer(page)
 
     await searchDrawer
       .getByRole('searchbox', { name: m.search_label() })
@@ -142,16 +148,8 @@ test.describe('the phone journey', () => {
   }) => {
     await page.goto('/')
 
-    const searchSheet = page.getByRole('dialog', { name: m.nav_search() })
-
-    await repeatUntilVisible(() => {
-      return page
-        .getByTestId('tab-bar')
-        .getByRole('button', { name: m.nav_search(), exact: true })
-        .click()
-    }, searchSheet)
-
-    const searchField = searchSheet.getByRole('searchbox', {
+    const searchDrawer = await openSearchDrawer(page)
+    const searchField = searchDrawer.getByRole('searchbox', {
       name: m.search_label()
     })
 
@@ -161,7 +159,7 @@ test.describe('the phone journey', () => {
     await expect(page).toHaveURL(
       `/memes/category/all?query=${E2E_UNIQUE_SEARCH_WORD}`
     )
-    await expect(searchSheet).toBeHidden()
+    await expect(searchDrawer).toBeHidden()
     await expect(getMemeLink(page, E2E_NAMED_MEMES.searchTarget)).toBeVisible()
   })
 

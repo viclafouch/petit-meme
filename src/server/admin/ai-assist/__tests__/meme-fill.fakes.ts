@@ -236,10 +236,19 @@ export const countGenerationCalls = (fetchMock: FetchMock) => {
   }).length
 }
 
-export const stubFillEnv = () => {
+export const startFillTest = (now: Date) => {
+  vi.useFakeTimers({ toFake: ['Date'], now })
   vi.stubEnv('GEMINI_API_KEY', 'gemini-key')
   vi.stubEnv('BUNNY_TOKEN_AUTH_KEY', 'token-auth-key-of-at-least-32-chars')
   vi.stubEnv('BUNNY_ORIGINAL_ACCESS_KEY', 'original-access-key')
+}
+
+export const resetFillTest = () => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+  vi.restoreAllMocks()
+  vi.clearAllMocks()
 }
 
 type DatabaseStubParams = {

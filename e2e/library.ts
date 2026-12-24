@@ -1,7 +1,8 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { m } from '~/paraglide/messages'
 import type { Locale } from '~/paraglide/runtime'
 import type { E2eMeme } from './content'
+import { expectVisibleAfterReload, repeatUntilVisible } from './hydration'
 import { E2E_LOCALE } from './locales'
 
 const TITLE_SLOT = '\u0000'
@@ -43,4 +44,29 @@ const getReels = (page: Page) => {
 export const getReelAt = (page: Page, index: number) => {
   // oxlint-disable-next-line playwright/no-nth-methods -- Reels is a feed: the order of its articles is the behaviour under test
   return getReels(page).nth(index)
+}
+
+export const expectMemePage = async (
+  page: Page,
+  { title, description }: Pick<E2eMeme, 'title' | 'description'>
+) => {
+  await expect(
+    page.getByRole('heading', { level: 1, name: title, exact: true })
+  ).toBeVisible()
+  await expect(page.getByText(description)).toBeVisible()
+}
+
+export const bookmarkCurrentMeme = async (page: Page) => {
+  const bookmarkedButton = page.getByRole('button', {
+    name: m.meme_bookmarked(),
+    pressed: true
+  })
+
+  await repeatUntilVisible(() => {
+    return page
+      .getByRole('button', { name: m.meme_bookmark(), pressed: false })
+      .click()
+  }, bookmarkedButton)
+
+  await expectVisibleAfterReload(page, bookmarkedButton)
 }

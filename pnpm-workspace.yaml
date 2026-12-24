@@ -8,6 +8,8 @@ trustPolicyExclude:
   - '@vercel/oidc@4.0.1'
   - 'prisma@7.10.1'
   - 'semver@6.3.1'
+minimumReleaseAgeStrict: true
+minimumReleaseAgeExcludePrune: true
 
 strictPeerDependencies: true
 optimisticRepeatInstall: false
@@ -26,30 +28,12 @@ allowBuilds:
 publicHoistPattern:
   - '@takumi-rs/core-*'
 
-peerDependencyRules:
-  allowedVersions:
-    '@typescript-eslint/utils>typescript': '7'
-    '@typescript-eslint/typescript-estree>typescript': '7'
-    '@typescript-eslint/project-service>typescript': '7'
-    '@typescript-eslint/tsconfig-utils>typescript': '7'
-
 minimumReleaseAgeExclude:
   - '@tanstack/*'
   - '@viclafouch/*'
-permissions:
-  fallow:
-    skills: false
-  '@tanstack/ai':
-    skills: false
-  '@tanstack/charts':
-    skills: false
-  '@tanstack/markdown':
-    skills: false
-  '@tanstack/react-hotkeys':
-    skills: false
-  '@tanstack/react-router':
-    skills: false
-  '@tanstack/react-start':
-    skills: false
-  '@tanstack/react-table':
-    skills: false
+
+skills:
+  dirs: []
+
+overrides:
+  '@typescript-eslint/*>typescript:peer': '>=4.8.4'

@@ -59,7 +59,7 @@ for (const theme of ['light', 'dark'] satisfies Theme[]) {
 - Run `pnpm exec playwright test e2e/evidence.spec.ts --project=chromium --no-deps`, or `--project=mobile-safari` for the phone. A change to how something looks (colour, gradient, blend, mask, filter) runs on both projects, since the two engines render apart. A failed sign-in means the test branch lost its seed, which `--project=seed` restores. Delete the spec after the run.
 - Every run empties `e2e/.results/`: copy each media into `.artifacts/<branch>/` before the next run.
 
-**An email** renders in a `.artifacts/<branch>/email.ts` script run with `pnpm dlx tsx`, which resolves `~/`. The script renders `createElement(<Email>, <Email>.PreviewProps)` with `render` from `react-email`, passes the HTML to `page.setContent` in a `chromium` page, and screenshots it. The Playwright runner is skipped here because it would build the whole app.
+**An email** renders in a `.artifacts/<branch>/email.ts` script run with `pnpm exec tsx`, which resolves `~/`. The script renders `createElement(<Email>, <Email>.PreviewProps)` with `render` from `react-email`, passes the HTML to `page.setContent` in a `chromium` page, and screenshots it. The Playwright runner is skipped here because it would build the whole app.
 
 **Assemble** with ffmpeg. Each clip starts at its first expected state, so both themes play in step, and the video keeps its recorded size, since upscaling only enlarges the blur:
 

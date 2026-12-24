@@ -21,6 +21,7 @@ minimumReleaseAgeExclude:
 
 allowBuilds:
   '@embedded-postgres/darwin-arm64': true
+  '@embedded-postgres/linux-arm64': true
   '@embedded-postgres/linux-x64': true
   '@google/genai': true
   '@prisma/engines': true

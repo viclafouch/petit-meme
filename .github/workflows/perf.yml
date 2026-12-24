@@ -22,7 +22,7 @@ jobs:
       matrix:
         side: [before, after]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ matrix.side == 'before' && github.event.before || github.sha }}
       - uses: pnpm/setup@v3
@@ -33,7 +33,7 @@ jobs:
       # input never sends a build requests it refuses. A commit older than
       # this command gets the requests of the new one.
       - run: if grep -q saveLoadRequestsInBuild perf/run.ts; then pnpm perf requests; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: perf-build-${{ matrix.side }}
           path: .output/
@@ -47,7 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: pnpm/setup@v3
         with:
           cache: true

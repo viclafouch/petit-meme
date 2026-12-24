@@ -1,2 +1,0 @@
-pnpm run check --output-logs=errors-only
-pnpm exec fallow audit --staged

@@ -5,7 +5,7 @@ description: Every Petit Meme pull request starts here, ahead of mattpocock-skil
 
 # Create a pull request
 
-The pull request opens as `AGENTS.md` describes `go pr`, and its body carries **evidence**: the change shown working, not claimed. Everything here lands in `.artifacts/<branch>/`, which Git ignores.
+The body of the pull request carries **evidence**: the change shown working, not claimed. Everything here lands in `.artifacts/<branch>/`, which Git ignores.
 
 ## 1. Check the knowledge
 

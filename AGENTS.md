@@ -64,10 +64,9 @@ The most common defect here is a change that works on the tested path and is mis
 - **Pictures of Petit Meme**: the OG images, the phones on `/app` and the home, the install dialog screenshots and the Studio demo all show the site. A page whose look changes gets every picture of it matched to production, in both locales: redrawn in code (OG images with `OG_VERSION` bumped), or recaptured with `pnpm screens` once the change is live.
 - **Emails**: a flow that changes an account state usually sends one.
 
-## Scope and Git
+## Scope
 
 - Plans live in the conversation and in GitHub issues. Research reports stay out of the repository.
-- Commit and push on Victor's word only. "push" sends one commit straight to `main`. "go pr" opens a pull request, assigned to Victor, with the labels of the issue it closes. Victor merges it, in rebase mode.
 
 ## Docs
 

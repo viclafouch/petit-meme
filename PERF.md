@@ -17,7 +17,7 @@ December 2026, all endpoints together at production's mix, before and after the 
 What did it:
 
 - **The functions run in `fra1`**, beside Neon in `aws-eu-central-1`: a query costs about 2 ms instead of 10 from `cdg1`.
-- **The pool keeps idle connections 60 s**, so a quiet site stops opening a TLS connection to Neon on most requests, and closes them well before Neon suspends an idle compute (5 minutes).
+- **The pool keeps idle connections 1 s**, enough for the queries of one page to share them. It held them 60 s for three days in December 2026, which spared a quiet site most TLS connections to Neon, but `attachDatabasePool` keeps the instance awake for the whole idle timeout and Vercel bills its memory all that time. The "quiet site" figures above were measured with 60 s.
 - **A Meme page loads in one query** (`src/server/meme/meme-page.server.ts`) instead of six over three connections, and the first trending page in one instead of two. The single query returns the same object as the Prisma `include` it replaces, key for key: a Meme's Categories have no `ORDER BY`, so their scan runs alone in a materialized CTE, planned like the include's query, and keeps its order.
 - **Small fixes**: one `Intl` formatter per language instead of one per Meme card, and expired recommendations deleted by the daily `cleanup` cron instead of after every write.
 

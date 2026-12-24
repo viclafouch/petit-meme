@@ -20,7 +20,7 @@ Sentry.init({
   enabled: deploymentEnv === 'production',
   dataCollection: SENTRY_DATA_COLLECTION,
   integrations: [
-    Sentry.serveTunnelIntegration(),
+    Sentry.serveTunnelIntegration({ intercept: false }),
     Sentry.pinoIntegration(),
     Sentry.extraErrorDataIntegration(),
     Sentry.zodErrorsIntegration()

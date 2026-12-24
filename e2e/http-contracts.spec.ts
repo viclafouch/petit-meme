@@ -1,4 +1,5 @@
 import { type APIRequestContext, expect, test } from '@playwright/test'
+import { getTunnelPath } from '@sentry/tanstackstart-react'
 import { HTTP_STATUS } from '~/constants/http'
 import { getStripeClient } from '~/server/platforms/stripe.server'
 import {
@@ -17,6 +18,7 @@ import {
   E2E_BUNNY_ORIGIN,
   E2E_BUNNY_ORIGINAL_ACCESS_KEY,
   E2E_BUNNY_TOKEN_AUTH_KEY,
+  E2E_ENV,
   E2E_STRIPE_PRICE_IDS,
   E2E_VIDEO_BUNNY_ID
 } from './env'
@@ -34,6 +36,16 @@ const E2E_BUNNY_ZONE = {
   tokenAuthKey: E2E_BUNNY_TOKEN_AUTH_KEY,
   originalAccessKey: E2E_BUNNY_ORIGINAL_ACCESS_KEY
 } as const satisfies BunnyZone
+
+const FOREIGN_SENTRY_ENVELOPE = [
+  { dsn: 'https://foreign@o0.ingest.sentry.io/0' },
+  { type: 'client_report' },
+  {}
+]
+  .map((line) => {
+    return JSON.stringify(line)
+  })
+  .join('\n')
 
 const XML_DECLARATION = '<?xml version="1.0" encoding="UTF-8"?>'
 const LOC_PATTERN = /<loc>([^<]+)<\/loc>/gu
@@ -107,6 +119,21 @@ test.describe('the HTTP contracts', () => {
     const response = await request.get('/health')
 
     expect(response.status()).toBe(HTTP_STATUS.OK)
+  })
+
+  test('the Sentry tunnel answers and refuses the events of another project', async ({
+    request
+  }) => {
+    const response = await request.post(
+      getTunnelPath(E2E_ENV.VITE_SENTRY_DSN) ?? '',
+      {
+        data: FOREIGN_SENTRY_ENVELOPE,
+        headers: { 'Content-Type': 'application/x-sentry-envelope' }
+      }
+    )
+
+    expect(response.status()).toBe(HTTP_STATUS.FORBIDDEN)
+    expect(await response.text()).toBe('DSN not allowed')
   })
 
   test('the manifest is JSON and starts on the library', async ({

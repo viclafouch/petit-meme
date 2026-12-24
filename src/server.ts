@@ -22,6 +22,12 @@ type StartHandlerOptions = Parameters<typeof startHandler>[1]
 export default createServerEntry(
   Sentry.wrapFetchWithSentry({
     async fetch(request, options?: StartHandlerOptions) {
+      const tunnelResponse = Sentry.handleTunnelRequestIfMatched(request)
+
+      if (tunnelResponse) {
+        return tunnelResponse
+      }
+
       try {
         return await paraglideMiddleware(request, () => {
           return startHandler(request, options)

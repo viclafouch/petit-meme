@@ -30,7 +30,7 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: pnpm/setup@v3
         with:
@@ -42,7 +42,7 @@ jobs:
 
       # The repository is public: traces carry session cookies, so they only
       # leave the runner when something failed, and not for long.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report-${{ matrix.shard }}
@@ -64,7 +64,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: pnpm/setup@v3
         with:
@@ -80,7 +80,7 @@ jobs:
 
       # The bodies of the paths that broke, to diff against the lock, and the
       # logs of the app and the emulators that answered them
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: contract-run

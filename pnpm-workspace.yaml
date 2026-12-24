@@ -26,9 +26,10 @@ allowBuilds:
   '@google/genai': true
   '@prisma/engines': true
   esbuild: true
+  lefthook: true
+  msw: true
   prisma: true
   protobufjs: true
-  msw: true
   sharp: true
 
 skills:

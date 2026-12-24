@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 10
     steps:
       # The full history gives fallow audit the base of the change.
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: pnpm/setup@v3
@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: pnpm/setup@v3
         with:
           cache: true
@@ -59,7 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: pnpm/setup@v3
         with:
           cache: true
@@ -84,7 +84,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       # The parent commit holds the budgets of main, to flag every one this change raises.
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
       - uses: pnpm/setup@v3
@@ -147,7 +147,7 @@ jobs:
             gh pr comment "$PULL_REQUEST" --body-file .output/bundle-size/comment.md
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && steps.measure.outcome != 'skipped' && github.event_name == 'push' }}
         with:
           name: bundle-size

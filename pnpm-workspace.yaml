@@ -33,6 +33,3 @@ allowBuilds:
 
 skills:
   dirs: []
-
-overrides:
-  '@typescript-eslint/*>typescript:peer': '>=4.8.4'

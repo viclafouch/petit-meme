@@ -9,56 +9,41 @@ import {
   paraglide,
   vitest,
   imports,
-  playwright
+  playwright,
+  createNodeFilesOverride
 } from '@viclafouch/oxc-config'
 
 const TAKUMI_TAILWIND_PROP = 'tw'
 
-const FILES_OUTSIDE_SOURCE_ALIAS = [
-  'e2e/**',
-  'perf/**',
-  'prisma/**',
-  'scripts/**',
-  'vite-plugins/**'
-]
-
-const BUILD_WORKAROUND_FILES = ['vite-plugins/*.ts']
-
-const FILES_LOADED_BY_VITE_CONFIG = [
-  'src/env/server.server.ts',
-  'src/env/base.server.ts'
-]
-
-const FILES_RUN_IN_TERMINAL = [
-  'scripts/**',
-  'perf/**',
-  'prisma/seed.ts',
-  'prisma/seed/**',
-  'e2e/emulators/**',
-  'e2e/network-guard.ts'
-]
-
 const FILES_RUN_BY_NODE = [
+  '.claude/skills/*/scripts/**',
   'perf/report.ts',
-  'scripts/check-env.ts',
+  'perf/verdict.ts',
   'scripts/bundle-size.ts',
-  'scripts/lib/bundle-size-comment.ts',
+  'scripts/check-env.ts',
+  'scripts/copy-ffmpeg.ts',
+  'scripts/lib/bundle-size*.ts',
+  'scripts/lib/env-parity.ts',
   'e2e/network-guard.ts',
   'e2e/loopback.ts',
   'vite.config.ts',
   'vite-plugins/*.ts',
   'pwa-assets.config.ts',
-  'src/constants/pwa.ts',
   'src/constants/env.ts',
   'src/constants/export-guard.ts',
   'src/constants/http.ts',
   'src/constants/meme-fill.ts',
+  'src/constants/pwa.ts',
   'src/constants/sentry.ts',
+  'src/constants/seo.ts',
   'src/constants/time.ts',
   'src/env/base.server.ts',
   'src/env/client-schema.ts',
+  'src/env/deployment-url.ts',
+  'src/env/export-guard-rules.ts',
   'src/env/server-schema.server.ts',
-  'src/env/server.server.ts'
+  'src/env/server.server.ts',
+  'src/helpers/app-icon.ts'
 ]
 
 export default defineConfig({
@@ -76,31 +61,17 @@ export default defineConfig({
   ],
   jsPlugins: ['./scripts/oxlint/plugin.ts'],
   ignorePatterns: [
-    '**/.output/**',
-    '**/.vercel/**',
-    '**/.nitro/**',
-    '**/.tanstack/**',
     '**/db/generated/**',
-    'public/ffmpeg/**',
     'e2e/emulators/bunny/fixture/files/**',
-    '**/paraglide/**',
-    'src/routeTree.gen.ts',
-    '.claude/**'
+    'src/routeTree.gen.ts'
   ],
   rules: {
     'import/no-namespace': [
       'error',
-      {
-        ignore: ['@radix-ui/*', '@sentry/tanstackstart-react', 'motion/react-m']
-      }
+      { ignore: ['@sentry/tanstackstart-react', 'motion/react-m'] }
     ],
     'viclafouch/app-folders': 'off',
-    'viclafouch/env-file': 'off',
-    'viclafouch/server-function-file': 'off',
     'petit-meme/no-link-as-button': 'error',
-    'react/todo': 'error',
-    'react/preserve-manual-memoization': 'error',
-    'react/incompatible-library': 'error',
     'react/forbid-elements': [
       'error',
       {
@@ -113,20 +84,15 @@ export default defineConfig({
     ]
   },
   overrides: [
+    createNodeFilesOverride(FILES_RUN_BY_NODE),
     {
-      files: [...FILES_OUTSIDE_SOURCE_ALIAS, ...FILES_LOADED_BY_VITE_CONFIG],
+      files: [...FILES_RUN_BY_NODE, 'perf/**', 'prisma/**'],
       rules: {
         'import/no-relative-parent-imports': 'off'
       }
     },
     {
-      files: BUILD_WORKAROUND_FILES,
-      rules: {
-        'viclafouch/comment-policy': 'off'
-      }
-    },
-    {
-      files: FILES_RUN_IN_TERMINAL,
+      files: ['perf/**', 'prisma/**', 'e2e/emulators/**'],
       rules: {
         'no-console': 'off'
       }
@@ -134,30 +100,13 @@ export default defineConfig({
     {
       files: ['e2e/emulators/**', 'e2e/network-guard.ts'],
       rules: {
-        'playwright/require-hook': 'off',
-        'playwright/missing-playwright-await': 'off'
+        'playwright/require-hook': 'off'
       }
     },
     {
-      files: FILES_RUN_BY_NODE,
-      rules: {
-        'import/extensions': ['error', 'always', { ignorePackages: true }]
-      }
-    },
-    {
-      files: ['src/emails/**', 'scripts/oxlint/plugin.ts'],
+      files: ['src/emails/*.tsx'],
       rules: {
         'import/no-default-export': 'off'
-      }
-    },
-    {
-      files: ['scripts/oxlint/__tests__/**'],
-      plugins: ['vitest'],
-      rules: {
-        'vitest/require-hook': [
-          'error',
-          { allowedFunctionCalls: ['ruleTester.run'] }
-        ]
       }
     },
     {

@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { cn } from '~/lib/utils'
 
 type TableProps = React.ComponentProps<'table'> & {

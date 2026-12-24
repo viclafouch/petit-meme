@@ -65,6 +65,7 @@ const restoreStubs = () => {
 
 describe('checkMemeFileExists', () => {
   beforeEach(stubBunnyEnv)
+
   afterEach(restoreStubs)
 
   it.each([HTTP_STATUS.OK, HTTP_STATUS.PARTIAL_CONTENT])(
@@ -111,6 +112,7 @@ describe('checkMemeFileExists', () => {
 
 describe('findMissingMemeFiles', () => {
   beforeEach(stubBunnyEnv)
+
   afterEach(restoreStubs)
 
   it('should report the MP3 when Bunny Storage only holds the MP4', async () => {
@@ -148,6 +150,7 @@ describe('findMissingMemeFiles', () => {
 
 describe('deleteMemeFiles', () => {
   beforeEach(stubBunnyEnv)
+
   afterEach(restoreStubs)
 
   it('should delete the Stream video, the MP4, the MP3 and the first frame of a Meme', async () => {
@@ -188,6 +191,7 @@ describe('deleteMemeFiles', () => {
 
 describe('serveMemeExport', () => {
   beforeEach(stubBunnyEnv)
+
   afterEach(restoreStubs)
 
   it('should serve the MP3 from Bunny Storage as audio/mpeg to a Premium caller', async () => {

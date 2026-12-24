@@ -370,6 +370,7 @@ test.describe('the English journey', () => {
     await context.clearCookies({ name: COOKIE_LOCALE_BANNER_DISMISSED_KEY })
     await page.addInitScript(
       ({ name, value }) => {
+        // oxlint-disable-next-line unicorn/no-document-cookie -- the cookie must be there before the page hydrates, and the Cookie Store API writes it asynchronously
         document.cookie = `${name}=${value}; path=/`
       },
       { name: cookieName, value: baseLocale }

@@ -39,20 +39,20 @@ export const ThemeSwitcher = ({ id, className }: ThemeSwitcherProps) => {
       id={id}
       checked={isDark}
       onCheckedChange={(checked) => {
-        return setTheme(checked ? 'dark' : 'light')
+        setTheme(checked ? 'dark' : 'light')
       }}
       nativeButton
       render={
         <motion.button
           initial={false}
           onTapStart={() => {
-            return setIsTapped(true)
+            setIsTapped(true)
           }}
           onTapCancel={() => {
-            return setIsTapped(false)
+            setIsTapped(false)
           }}
           onTap={() => {
-            return setIsTapped(false)
+            setIsTapped(false)
           }}
         />
       }

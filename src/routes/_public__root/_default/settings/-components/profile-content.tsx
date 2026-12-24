@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { CreditCard, Download, Key, Sparkles, Trash } from 'lucide-react'
 import { toast } from 'sonner'
 import { useMutation } from '@tanstack/react-query'

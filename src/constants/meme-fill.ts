@@ -1,4 +1,4 @@
-import type { Prisma } from '~/db/generated/prisma/client'
+import type { Prisma } from '~/db/generated/prisma/client.ts'
 import { SECOND } from './time.ts'
 
 export const MEME_FILL_OMIT = {

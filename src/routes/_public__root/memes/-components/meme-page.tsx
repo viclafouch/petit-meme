@@ -174,12 +174,11 @@ export const MemePage = () => {
   const { memeId } = memeRouteApi.useParams()
   const memeQuery = useSuspenseQuery(getMemeQueryOpts(memeId))
   const meme = applyBreakUiMeme(memeQuery.data, useBreakUiDataset())
-  const isStudioOpen = Boolean(
-    useMatch({
-      from: '/_public__root/memes/$memeId/studio',
-      shouldThrow: false
-    })
-  )
+  const studioMatch = useMatch({
+    from: '/_public__root/memes/$memeId/studio',
+    shouldThrow: false
+  })
+  const isStudioOpen = studioMatch !== undefined
   const [isPlaybackWanted, setIsPlaybackWanted] = React.useState(!isStudioOpen)
   const [memeIdPausedByStudio, setMemeIdPausedByStudio] = React.useState(
     isStudioOpen ? meme.id : null

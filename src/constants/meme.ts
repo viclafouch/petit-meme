@@ -1,7 +1,7 @@
 import type { VariantProps } from 'class-variance-authority'
 import { z } from 'zod'
 import type { badgeVariants } from '~/components/ui/badge-variants'
-import { MEME_FILL_OMIT } from '~/constants/meme-fill'
+import type { MEME_FILL_OMIT } from '~/constants/meme-fill'
 import { BYTES_PER_KILOBYTE } from '~/constants/number'
 import {
   SEARCH_PARAM_MAX_PAGE,

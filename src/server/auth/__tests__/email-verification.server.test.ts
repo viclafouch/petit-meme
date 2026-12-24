@@ -117,6 +117,7 @@ describe('verifyEmailWithPassword', () => {
     })
 
     const owner = await findOwner(auth)
+
     expect(owner?.user.emailVerified).toBe(true)
   })
 
@@ -133,6 +134,7 @@ describe('verifyEmailWithPassword', () => {
     ])
 
     const owner = await findOwner(auth)
+
     expect(owner?.user.emailVerified).toBe(false)
   })
 

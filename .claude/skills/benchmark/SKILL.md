@@ -54,7 +54,7 @@ Run the bench as **A/A**, both sides on main, 10 runs. The spread between two id
 ## 5. A/B
 
 ```sh
-node .claude/skills/benchmark/scripts/bench.mjs --driver iphone \
+node .claude/skills/benchmark/scripts/bench.ts --driver iphone \
   --a <main origin> --label-a main --b <branch origin> --label-b branch \
   --path /app --action scroll --runs 10 --state /tmp/clean-visitor.json
 ```

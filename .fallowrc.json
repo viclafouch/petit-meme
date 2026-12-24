@@ -8,7 +8,7 @@
     "src/**/*.dev.server.ts",
     "scripts/*.ts",
     "e2e/emulators/bunny/fixture/generate.ts",
-    ".claude/skills/*/scripts/*.mjs"
+    ".claude/skills/*/scripts/*.ts"
   ],
   "ignorePatterns": [
     "!.claude/skills/**",

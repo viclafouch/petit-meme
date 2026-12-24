@@ -339,6 +339,7 @@ describe('fillMemeDraft', () => {
     await expect(
       startMemeFill({ memeId: MEME_ID, customPrompt: 'Le chat de Shrek' })
     ).resolves.toBe(true)
+
     await settleBackgroundRun()
 
     expect(updateFillStatus).toHaveBeenNthCalledWith(1, {

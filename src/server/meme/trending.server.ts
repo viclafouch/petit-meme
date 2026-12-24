@@ -1,13 +1,13 @@
 import { createServerOnlyFn } from '@tanstack/react-start'
 import {
-  MEME_LOCALIZABLE_INCLUDE,
+  type MEME_LOCALIZABLE_INCLUDE,
   MEMES_PER_PAGE,
   TRENDING_CATEGORY_CACHE_TTL,
   TRENDING_CATEGORY_DAYS,
   TRENDING_CATEGORY_LIMIT,
   TRENDING_WEIGHTS
 } from '~/constants/meme'
-import { MEME_FILL_OMIT } from '~/constants/meme-fill'
+import type { MEME_FILL_OMIT } from '~/constants/meme-fill'
 import { DAY } from '~/constants/time'
 import { prismaClient } from '~/db/client.server'
 import { Prisma } from '~/db/generated/prisma/client'

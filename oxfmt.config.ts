@@ -7,9 +7,8 @@ export default defineConfig({
     'src/routeTree.gen.ts',
     'perf/contract.lock.json',
     '**/db/generated/**',
-    '**/paraglide/**',
     'messages/**',
-    '.claude/**',
+    '.claude/skills/fallow/**',
     '**/*.md',
     'e2e/emulators/bunny/fixture/files/**'
   ]

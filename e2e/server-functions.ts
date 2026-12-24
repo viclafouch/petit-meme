@@ -48,11 +48,13 @@ export const holdServerFunctionCall = async (
 ) => {
   const { promise, resolve } = Promise.withResolvers<ServerFunctionCall>()
 
-  await page.route(SERVER_FUNCTION_URL_PATTERN, (route) => {
+  await page.route(SERVER_FUNCTION_URL_PATTERN, async (route) => {
     const request = route.request()
 
     if (request.method() !== 'POST') {
-      return route.fallback()
+      await route.fallback()
+
+      return
     }
 
     resolve(readServerFunctionCall(request))

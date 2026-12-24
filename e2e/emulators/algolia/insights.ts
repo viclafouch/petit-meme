@@ -35,7 +35,7 @@ const TIMESTAMP_SCHEMA = z.int().refine(
   (timestamp) => {
     return timestamp >= Date.now() - THIRTY_DAYS_MS
   },
-  { message: 'The timestamp is older than 30 days' }
+  { error: 'The timestamp is older than 30 days' }
 )
 
 const EVENT_SHAPE = {
@@ -58,7 +58,7 @@ const CLICKED_AFTER_SEARCH_SCHEMA = z
     ({ objectIDs, positions }) => {
       return objectIDs.length === positions.length
     },
-    { message: 'Provide one position per objectID' }
+    { error: 'Provide one position per objectID' }
   ) satisfies z.ZodType<ClickedObjectIDsAfterSearch>
 
 const CLICKED_SCHEMA = z.strictObject({

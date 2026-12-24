@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { LoadingSpinner } from '~/components/ui/spinner'
 
 type OverlaySpinnerProps = React.ComponentProps<'div'>

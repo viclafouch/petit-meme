@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { useCreateStore } from '@tanstack/react-store'
 import { useBroadcastChannel } from '~/hooks/use-broadcast-channel'
 import { matchIsTheme, type Theme } from '~/lib/theme'

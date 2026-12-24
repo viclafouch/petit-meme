@@ -291,7 +291,7 @@ export default defineConfig(async ({ command, mode }) => {
           }
         }
       }),
-      react({ compiler: { logDiagnostics: true } }),
+      react({ compiler: { reportDiagnostics: true } }),
       paraglideVitePlugin({
         project: './project.inlang'
       }),

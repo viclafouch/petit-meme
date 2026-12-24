@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { ChevronLeftIcon, ChevronRightIcon, EllipsisIcon } from 'lucide-react'
 import { Link, type LinkProps } from '@tanstack/react-router'
 import type { Button } from '~/components/ui/button'

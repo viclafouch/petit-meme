@@ -1,4 +1,3 @@
-import React from 'react'
 import type { Transition } from 'motion/react'
 import * as motion from 'motion/react-m'
 import { Progress as ProgressPrimitive } from '@base-ui/react/progress'

@@ -31,6 +31,7 @@ describe('buildProxyResponse', () => {
 
     await vi.waitFor(() => {
       collectGarbage()
+
       expect(onCollected).toHaveBeenCalledTimes(1)
     })
 

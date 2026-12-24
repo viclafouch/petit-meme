@@ -1,23 +1,13 @@
-import { z } from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
-import { createServerFn } from '@tanstack/react-start'
 import { buildPageSeo } from '~/lib/seo/meta'
 import {
   getBreadcrumbJsonLd,
   renderJsonLdScripts
 } from '~/lib/seo/page-json-ld'
 import { m } from '~/paraglide/messages'
-import { getLocale, locales } from '~/paraglide/runtime'
+import { getLocale } from '~/paraglide/runtime'
 import { FaqPage } from './-components/faq-page'
-import { getFaqItems } from './-lib/faq-items'
-
-const listFaqItems = createServerFn({ method: 'GET' })
-  .validator((data: unknown) => {
-    return z.object({ locale: z.enum(locales) }).parse(data)
-  })
-  .handler(({ data }) => {
-    return getFaqItems(data.locale)
-  })
+import { listFaqItems } from './-server/faq.functions'
 
 export const Route = createFileRoute('/_public__root/_default/faq/')({
   component: FaqPage,

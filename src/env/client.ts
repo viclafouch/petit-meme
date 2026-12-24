@@ -3,7 +3,7 @@ import { createEnv } from '@t3-oss/env-core'
 import { IS_TEST } from '~/constants/env'
 import { clientEnvSchema } from './client-schema'
 
-// oxlint-disable-next-line node/no-process-env -- outside Vite, such as the email preview, the same VITE_ variables come from the process environment
+// oxlint-disable-next-line node/no-process-env, viclafouch/env-file -- this module checks every client variable. Outside Vite, such as in the email preview, they come from the process environment
 const runtimeEnv: Partial<ImportMetaEnv> = import.meta.env ?? process.env
 
 export const clientEnv = createEnv({

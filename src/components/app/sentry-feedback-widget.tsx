@@ -1,4 +1,3 @@
-import React from 'react'
 import { MessageSquarePlus } from 'lucide-react'
 import * as motion from 'motion/react-m'
 import { ClientOnly } from '@tanstack/react-router'

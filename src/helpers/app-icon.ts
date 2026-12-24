@@ -1,4 +1,4 @@
-import type { AppIconPurpose } from '~/constants/pwa'
+import type { AppIconPurpose } from '~/constants/pwa.ts'
 
 const APP_ICON_FILE_PREFIX = {
   any: 'android-chrome',

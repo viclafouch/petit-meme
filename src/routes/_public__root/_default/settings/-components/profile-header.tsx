@@ -1,4 +1,3 @@
-import React from 'react'
 import { Calendar, Mail, Pencil } from 'lucide-react'
 import { useIsPremium } from '~/components/premium/use-is-premium'
 import { Badge } from '~/components/ui/badge'

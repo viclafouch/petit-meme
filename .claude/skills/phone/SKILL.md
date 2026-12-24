@@ -8,10 +8,10 @@ disable-model-invocation: true
 
 The screen is the truth. A phone's browser can move pixels without the DOM noticing, so a verdict comes from a device screenshot. Desktop DevTools device mode and Playwright mobile emulation have no software keyboard and never shrink the visual viewport: they cannot decide a keyboard, viewport or touch question.
 
-Two drivers, one per platform, with no npm dependency (Node 22+, `ffmpeg`):
+Two drivers, one per platform, run by Node as they are, on the repository's `zod` alone (`ffmpeg`):
 
-- `scripts/android.mjs` drives Chrome over `adb`: `connect`, `devices`, `awake`, `pages`, `open`, `goto`, `clean-state`, `tap`, `eval`, `frames`, `shot`, `record`, `sheet`, `adb <args>`, `clean`. Set `ANDROID_SERIAL` when more than one device is attached.
-- `scripts/iphone.mjs` drives Safari through `pymobiledevice3` and WebDriverAgent: `connect`, `pages`, `open`, `goto`, `clean-state`, `tap`, `swipe`, `eval`, `frames`, `size`, `shot`, `record`, `sheet`, `clean`.
+- `scripts/android.ts` drives Chrome over `adb`: `connect`, `devices`, `awake`, `pages`, `open`, `goto`, `clean-state`, `tap`, `eval`, `frames`, `shot`, `record`, `sheet`, `adb <args>`, `clean`. Set `ANDROID_SERIAL` when more than one device is attached.
+- `scripts/iphone.ts` drives Safari through `pymobiledevice3` and WebDriverAgent: `connect`, `pages`, `open`, `goto`, `clean-state`, `tap`, `swipe`, `eval`, `frames`, `size`, `shot`, `record`, `sheet`, `clean`.
 
 Both `eval` commands settle a promise and print its value. `goto <url-part> <url>` moves the open tab to a new address. `clean-state <url-part> <file>` gives the tab the clean visitor of `pnpm -s clean-visitor`: consent given, banners dismissed, reminders quiet. Apply it first, or the consent banner and its video cover the page.
 
@@ -34,23 +34,23 @@ When the user has not named the phone, ask: Android or iPhone. Then send its lis
 3. Ouvre **Réglages › Apps › Safari › Avancé** et active **Inspecteur web** et **Automatisation à distance**.
 4. Réponds « prêt ».
 
-Then connect: `android.mjs connect <port>`, or `iphone.mjs connect`. The first iPhone run builds WebDriverAgent, a few minutes ([REFERENCE.md › iPhone](REFERENCE.md#iphone)). The emulator suits a loop that runs alone ([REFERENCE.md › Emulator](REFERENCE.md#emulator)).
+Then connect: `android.ts connect <port>`, or `iphone.ts connect`. The first iPhone run builds WebDriverAgent, a few minutes ([REFERENCE.md › iPhone](REFERENCE.md#iphone)). The emulator suits a loop that runs alone ([REFERENCE.md › Emulator](REFERENCE.md#emulator)).
 
-Done when `android.mjs awake` prints `"wakefulness":"Awake"` and `"locked":false`, or `iphone.mjs connect` prints `connected`.
+Done when `android.ts awake` prints `"wakefulness":"Awake"` and `"locked":false`, or `iphone.ts connect` prints `connected`.
 
 ## 2. Open the page in your own tab
 
 Production by its URL. A local server is the user's to start; once it runs:
 
-- **Android**: `android.mjs adb reverse tcp:<port> tcp:<port>`, then `http://localhost:<port>`.
+- **Android**: `android.ts adb reverse tcp:<port> tcp:<port>`, then `http://localhost:<port>`.
 - **iPhone**: `tailscale serve --bg --https=<free port> http://localhost:<port>`, then `https://<the Mac's tailnet name>:<free port>`. Vite answers that host only when started with `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=<the Mac's tailnet name>`.
 
 Add a query string only your runs use, then `open <url>`. The user's other tabs stay untouched. An in-app navigation drops the query string: address the tab by its path afterwards.
 
 ## 3a. Debug
 
-1. Act like a finger. `tap <url-part> <css-selector>` sends a real touch, so focusing an input opens the keyboard. A swipe is `android.mjs adb shell input swipe x1 y1 x2 y2 <ms>`, or `iphone.mjs swipe <fromY> <toY> <ms> [holdMs]` in points.
-2. Read the page every frame with `android.mjs frames <url-part> <ms>`, right after the touch, or sample it with `eval`.
+1. Act like a finger. `tap <url-part> <css-selector>` sends a real touch, so focusing an input opens the keyboard. A swipe is `android.ts adb shell input swipe x1 y1 x2 y2 <ms>`, or `iphone.ts swipe <fromY> <toY> <ms> [holdMs]` in points.
+2. Read the page every frame with `android.ts frames <url-part> <ms>`, right after the touch, or sample it with `eval`.
 3. Read the screen with `shot <png>`, or `record <seconds> <mp4>` and `sheet <mp4> <png>`. Look at every image. When the screen moves and the frames stay still, the browser moved the view natively.
 4. A timing bug gets five runs or more, reported as a rate. A bug seen on one phone gets the same runs on the other.
 5. Bisect against a control page without the suspect code, adding the app's ingredients one at a time. The fix is proven when it stays green on every run where the bug went red.

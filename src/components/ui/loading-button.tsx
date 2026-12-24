@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { useSpinDelay } from 'spin-delay'
 import { Button } from '~/components/ui/button'
 import { LoadingSpinner } from '~/components/ui/spinner'

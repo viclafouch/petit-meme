@@ -86,13 +86,11 @@ const SidebarProvider = ({
   )
 
   const toggleSidebar = React.useCallback(() => {
-    return isMobile
-      ? setIsMobileOpen((wasOpen) => {
-          return !wasOpen
-        })
-      : setOpen((wasOpen) => {
-          return !wasOpen
-        })
+    const toggle = isMobile ? setIsMobileOpen : setOpen
+
+    toggle((wasOpen) => {
+      return !wasOpen
+    })
   }, [isMobile, setOpen, setIsMobileOpen])
 
   useHotkey(SIDEBAR_KEYBOARD_SHORTCUT, toggleSidebar, { requireReset: true })

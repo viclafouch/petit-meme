@@ -1,0 +1,4 @@
+{
+  "extends": "@viclafouch/tsconfig/node.json",
+  "include": ["**/*.ts"]
+}

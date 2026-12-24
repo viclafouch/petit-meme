@@ -1,6 +1,6 @@
 import type { Stripe } from 'stripe'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { waitUntil } from '@vercel/functions'
+import type { waitUntil } from '@vercel/functions'
 import { resolveLikePrisma } from '~/db/__tests__/prisma.fakes'
 import { prismaClient } from '~/db/client.server'
 import type { Prisma, Subscription } from '~/db/generated/prisma/client'
@@ -421,6 +421,7 @@ describe('notifying from a Stripe webhook', () => {
       await expect(
         notifyStripeEvent(buildSubscriptionDeletedEvent('payment_failed'))
       ).rejects.toThrow('sub_test')
+
       await settleBackgroundWork()
 
       expect(sideEffects.deliveredEmails).toStrictEqual([])
@@ -465,6 +466,7 @@ describe('notifying from a Stripe webhook', () => {
         stubSubscriptionRow(status)
 
         await expect(confirmCheckout()).rejects.toThrow('cs_test')
+
         await settleBackgroundWork()
 
         expect(sideEffects.deliveredEmails).toStrictEqual([])

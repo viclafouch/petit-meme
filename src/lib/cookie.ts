@@ -31,6 +31,7 @@ export const createClientCookie = createClientOnlyFn(
       'Secure'
     ]
 
+    // oxlint-disable-next-line unicorn/no-document-cookie -- the browser floor is older than the Cookie Store API (Safari 18.4, Firefox 140)
     document.cookie = parts.join('; ')
   }
 )

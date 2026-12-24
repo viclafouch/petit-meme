@@ -1,5 +1,6 @@
 import type { Plugin } from 'vite'
 
+// oxlint-disable-next-line viclafouch/comment-policy -- a temporary workaround tells why it exists and when to delete it
 /**
  * Why this plugin exists
  *

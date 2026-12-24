@@ -259,6 +259,7 @@ export const Reel = ({
       aria-setsize={-1}
       className="absolute inset-0"
     >
+      {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- a Meme carries no captions, so there is no track to offer */}
       <video
         ref={videoCallbackRef}
         aria-hidden="true"

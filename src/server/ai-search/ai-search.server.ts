@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { chat } from '@tanstack/ai'
 import type { createAnthropicChat } from '@tanstack/ai-anthropic'
-import { AI_SEARCH_MODEL } from '~/constants/ai-search'
+import type { AI_SEARCH_MODEL } from '~/constants/ai-search'
 import type { Locale } from '~/paraglide/runtime'
 
 const AI_SEARCH_MAX_OUTPUT_TOKENS = 256

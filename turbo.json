@@ -4,12 +4,12 @@
   "cacheMaxAge": "7d",
   "tasks": {
     "typecheck": {
-      "description": "Checks the types of the whole repository with tsc",
-      "inputs": ["$TURBO_DEFAULT$", "!**/*.md", "!.claude/**"]
+      "description": "Checks the types of the whole repository with tsrs",
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.md"]
     },
     "lint": {
       "description": "Lints the whole repository with type-aware oxlint",
-      "inputs": ["$TURBO_DEFAULT$", "!**/*.md", "!.claude/**"]
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.md"]
     },
     "test": {
       "description": "Runs the Vitest unit tests",
@@ -21,7 +21,7 @@
     },
     "format:check": {
       "description": "Checks the formatting with oxfmt",
-      "inputs": ["$TURBO_DEFAULT$", "!**/*.md", "!.claude/**"]
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.md"]
     }
   }
 }

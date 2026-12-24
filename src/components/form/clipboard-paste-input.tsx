@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { ClipboardPaste } from 'lucide-react'
 import { IconButtonStars } from '~/components/animate-ui/buttons/icon-button-stars'
 import { useClipboardPaste } from '~/components/form/use-clipboard-paste'

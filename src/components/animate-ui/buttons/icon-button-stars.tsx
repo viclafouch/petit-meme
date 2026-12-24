@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { AnimatePresence } from 'motion/react'
 import * as motion from 'motion/react-m'
 import { Button } from '~/components/ui/button'

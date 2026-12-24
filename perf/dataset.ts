@@ -335,13 +335,12 @@ const createMulberry32Random = (seed: number) => {
   return () => {
     state = Math.imul(state + MULBERRY32.increment, 1)
     let mixed = Math.imul(state ^ (state >>> MULBERRY32.firstShift), 1 | state)
-    mixed =
-      (mixed +
-        Math.imul(
-          mixed ^ (mixed >>> MULBERRY32.secondShift),
-          MULBERRY32.secondMultiplier | mixed
-        )) ^
-      mixed
+    mixed ^=
+      mixed +
+      Math.imul(
+        mixed ^ (mixed >>> MULBERRY32.secondShift),
+        MULBERRY32.secondMultiplier | mixed
+      )
 
     return ((mixed ^ (mixed >>> MULBERRY32.lastShift)) >>> 0) / MULBERRY32.range
   }

@@ -4,6 +4,7 @@ import { passthrough } from 'msw/utils/passthrough'
 import { matchIsLeavingTheMachine } from './loopback.ts'
 
 setupServer(
+  // oxlint-disable-next-line playwright/missing-playwright-await -- all() declares an MSW handler, the rule takes it for the all() of a locator
   http.all('*', ({ request }) => {
     if (!matchIsLeavingTheMachine(new URL(request.url))) {
       return passthrough()

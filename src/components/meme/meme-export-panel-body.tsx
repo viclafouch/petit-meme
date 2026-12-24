@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { Clapperboard, Link2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { MessagingAppIcon } from '~/components/icon/messaging-app-icon'

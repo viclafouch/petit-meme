@@ -128,6 +128,7 @@ const MemeVideoElement = ({
   }
 
   return (
+    // oxlint-disable-next-line jsx-a11y/media-has-caption -- a Meme carries no captions, so there is no track to offer
     <video
       slot="media"
       data-testid="meme-video"

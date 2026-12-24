@@ -1,17 +1,8 @@
 {
-  "include": ["./**/*.ts"],
+  "extends": "@viclafouch/tsconfig/base.json",
   "compilerOptions": {
-    "strict": true,
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "lib": ["WebWorker", "ES2025"],
+    "lib": ["es2023", "webworker"],
     "types": [],
-    "isolatedModules": true,
-    "skipLibCheck": true,
-    "target": "ES2022",
-    "noUncheckedIndexedAccess": true,
-    "forceConsistentCasingInFileNames": true,
-    "noEmit": true,
     "paths": {
       "~/*": ["../*"]
     }

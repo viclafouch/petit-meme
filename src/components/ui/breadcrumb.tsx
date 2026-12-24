@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { ChevronRightIcon, EllipsisIcon } from 'lucide-react'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'

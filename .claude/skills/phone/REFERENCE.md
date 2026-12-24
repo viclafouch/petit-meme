@@ -5,9 +5,9 @@
 The user reaches their phone through Tailscale: the Mac and the phone sit on the same tailnet, which works across networks and Wi-Fi client isolation. The phone is already paired with this Mac.
 
 1. The user sends the port shown on the Wireless debugging screen. It changes each time wireless debugging restarts, and opening the pairing dialog restarts it.
-2. `android.mjs connect <port>` finds the online Android device on the tailnet and runs `adb connect`. A previous port can stay listed as `offline` beside it: `android.mjs adb disconnect <ip>:<old-port>`, or set `ANDROID_SERIAL`.
+2. `android.ts connect <port>` finds the online Android device on the tailnet and runs `adb connect`. A previous port can stay listed as `offline` beside it: `android.ts adb disconnect <ip>:<old-port>`, or set `ANDROID_SERIAL`.
 
-When `adb connect` answers that the device is not paired (new Mac, revoked authorisations): ask the user to open **Associer l'appareil avec un code d'association** and to send the pairing port, the number after the colon in that dialog. Take the six-digit code through `request_secret` with `delivery: "file"`, and run `android.mjs adb pair <tailscale-ip>:<pairing-port> "$(cat <file>)"` while the dialog stays open.
+When `adb connect` answers that the device is not paired (new Mac, revoked authorisations): ask the user to open **Associer l'appareil avec un code d'association** and to send the pairing port, the number after the colon in that dialog. Take the six-digit code through `request_secret` with `delivery: "file"`, and run `android.ts adb pair <tailscale-ip>:<pairing-port> "$(cat <file>)"` while the dialog stays open.
 
 When the phone is missing from `tailscale status`: the Tailscale app on the phone is off or signed out.
 
@@ -34,23 +34,23 @@ For a loop that needs no phone. Google's Android CLI manages it: `brew tap andro
 
 - Set `hw.keyboard=no` in `~/.android/avd/<name>.avd/config.ini`, or the software keyboard never shows.
 - The bundled Chrome lags stable. Updating it through the Play Store needs a Google account once; the update survives restarts. A Chromium build of a given milestone (`commondatastorage.googleapis.com/chromium-browser-snapshots/Android_Arm64/<build>/chrome-android.zip`) installs without an account, beside Chrome.
-- `android layout` and `android input tap` read the accessibility tree there. On a personal phone they install an instrumentation APK: use `android.mjs` instead.
+- `android layout` and `android input tap` read the accessibility tree there. On a personal phone they install an instrumentation APK: use `android.ts` instead.
 
 ## Pitfalls
 
-- A locked or dozing phone freezes its browser: every CDP call hangs. Check `android.mjs awake` first, and keep the iPhone on **Verrouillage automatique › Jamais**.
+- A locked or dozing phone freezes its browser: every CDP call hangs. Check `android.ts awake` first, and keep the iPhone on **Verrouillage automatique › Jamais**.
 - Chrome freezes a tab left in the background, and a CDP call to it hangs: drive the tab on screen.
-- `adb shell` runs a shell on the device: quote URLs, or `&` splits the command. `android.mjs open` quotes them.
-- `adb shell input swipe` lifts the finger while it still moves, which Chrome reads as a fling. To test a swipe let go halfway, hold the finger still before lifting: `input motionevent DOWN`, `MOVE` steps, a pause, then `UP`. `iphone.mjs swipe` takes the hold as its last argument.
+- `adb shell` runs a shell on the device: quote URLs, or `&` splits the command. `android.ts open` quotes them.
+- `adb shell input swipe` lifts the finger while it still moves, which Chrome reads as a fling. To test a swipe let go halfway, hold the finger still before lifting: `input motionevent DOWN`, `MOVE` steps, a pause, then `UP`. `iphone.ts swipe` takes the hold as its last argument.
 - A swipe that starts on an overlay (a title, a rail of buttons) may not scroll the page: start it mid-screen.
-- `uiautomator dump` is killed on recent Android phones; tap through CDP with `android.mjs tap`.
+- `uiautomator dump` is killed on recent Android phones; tap through CDP with `android.ts tap`.
 - An empty `pymobiledevice3 usbmux list` while the cable is in: macOS's CoreDevice holds the iPhone. The driver goes through the native tunnel and the tunnel address, so it does not need usbmux.
 - The Mac app running the agent needs **Réglages Système › Confidentialité et sécurité › Réseau local** to reach the iPhone's Wi-Fi address or browse Bonjour. The CoreDevice tunnel works without it.
 - A Vite dev server keeps a websocket open, so "network idle" never comes; wait for `load`.
 - `screenrecord` stops at 3 minutes; chain recordings for longer takes.
 - A long-running server or bridge started in the background stops at the agent's background time limit: start it with the longest timeout, and restart it when it stops.
 - A page that never shows its video may be the offline page: the service worker serves it while the network drops. Take a `shot` before suspecting the code.
-- Each `iphone.mjs open` opens a new Safari tab: drive one tab with `goto` once it is open.
+- Each `iphone.ts open` opens a new Safari tab: drive one tab with `goto` once it is open.
 - A Mac that reaches the router but not the Android phone points to Wi-Fi client isolation or a VPN on the phone: go through Tailscale.
 
 ## Sources

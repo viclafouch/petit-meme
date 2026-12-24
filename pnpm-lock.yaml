@@ -439,11 +439,11 @@ importers:
         specifier: ^1.0.1
         version: 1.0.1(fallow@4.0.0)
       '@viclafouch/oxc-config':
-        specifier: ^4.0.0
-        version: 4.0.0(@inlang/paraglide-js@2.29.1(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(typescript@6.0.3)(vite@8.4.4))(@tanstack/eslint-plugin-query@5.106.1(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@tanstack/eslint-plugin-router@1.162.0(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint-plugin-playwright@2.12.1(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0)))(oxfmt@0.84.0)(oxlint@1.99.0)(tsrs@7.1.0)
+        specifier: ^4.0.1
+        version: 4.0.1(@inlang/paraglide-js@2.29.1(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(typescript@6.0.3)(vite@8.4.4))(@tanstack/eslint-plugin-query@5.106.1(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@tanstack/eslint-plugin-router@1.162.0(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint-plugin-playwright@2.12.1(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0)))(oxfmt@0.84.0)(oxlint@1.99.0)(tsrs@7.1.0)
       '@viclafouch/tsconfig':
-        specifier: ^1.0.0
-        version: 1.0.0(@types/node@26.6.12)
+        specifier: ^1.1.0
+        version: 1.1.0(@types/node@26.6.12)
       '@vite-pwa/assets-generator':
         specifier: ^2.0.0
         version: 2.0.0(@types/node@26.6.12)
@@ -3827,8 +3827,8 @@ packages:
     peerDependencies:
       fallow: '>= 4'
 
-  '@viclafouch/oxc-config@4.0.0':
-    resolution: {integrity: sha512-BKbkrTyLeLjX7KLSyFk+SYz1/pS1WtIzZEWUkGf+356kXXYhc6bwUct1bbTzXRU2YcqblcEnRJbXZaJb4IHogA==}
+  '@viclafouch/oxc-config@4.0.1':
+    resolution: {integrity: sha512-MaOMUmh9kK3N3v5yup0MTbxQlwYHLoLPJM7+cVayW+rrZAm68whMnWvMsx1eGT7FIQtGnq+6CQ+mnFkaP11DKA==}
     engines: {node: '>=26'}
     peerDependencies:
       '@inlang/paraglide-js': '>= 2.29'
@@ -3862,8 +3862,8 @@ packages:
       oxfmt:
         optional: true
 
-  '@viclafouch/tsconfig@1.0.0':
-    resolution: {integrity: sha512-oeDvKtw7q+0tnpN5sOkmETruzjXOxJRA25pTt54Qo4/uW46wbnL0M7M70D9VYNaehNhlYi75F/vsnXbGqXDvkA==}
+  '@viclafouch/tsconfig@1.1.0':
+    resolution: {integrity: sha512-n3oo4BHtqU2Fu/3UOe/oQurWco+iosfRW2zf9HWpEAEroqUsOKpGrNrzgXBl3FfmqOw8njPHc+2l6a2NKPjniw==}
     engines: {node: '>=26'}
     peerDependencies:
       '@types/node': '>= 26'
@@ -9934,7 +9934,7 @@ snapshots:
     dependencies:
       fallow: 4.0.0
 
-  '@viclafouch/oxc-config@4.0.0(@inlang/paraglide-js@2.29.1(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(typescript@6.0.3)(vite@8.4.4))(@tanstack/eslint-plugin-query@5.106.1(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@tanstack/eslint-plugin-router@1.162.0(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint-plugin-playwright@2.12.1(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0)))(oxfmt@0.84.0)(oxlint@1.99.0)(tsrs@7.1.0)':
+  '@viclafouch/oxc-config@4.0.1(@inlang/paraglide-js@2.29.1(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(typescript@6.0.3)(vite@8.4.4))(@tanstack/eslint-plugin-query@5.106.1(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@tanstack/eslint-plugin-router@1.162.0(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint-plugin-playwright@2.12.1(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0)))(oxfmt@0.84.0)(oxlint@1.99.0)(tsrs@7.1.0)':
     dependencies:
       '@oxlint/plugins': 1.99.0
       oxlint: 1.99.0
@@ -9947,7 +9947,7 @@ snapshots:
       eslint-plugin-playwright: 2.12.1(eslint@9.39.4(jiti@2.7.0)(supports-color@7.2.0))
       oxfmt: 0.84.0
 
-  '@viclafouch/tsconfig@1.0.0(@types/node@26.6.12)':
+  '@viclafouch/tsconfig@1.1.0(@types/node@26.6.12)':
     optionalDependencies:
       '@types/node': 26.6.12
 

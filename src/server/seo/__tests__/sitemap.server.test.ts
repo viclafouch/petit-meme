@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildLocalizedEntries,
+  buildMemeLastmod,
   buildSitemapResponse,
   buildUrlEntry
 } from '~/server/seo/sitemap.server'
@@ -24,6 +25,44 @@ describe('buildUrlEntry', () => {
       `<video:player_loc>${PLAYER_URL}</video:player_loc>`
     )
     expect(entry).not.toContain('<video:content_loc>')
+  })
+})
+
+describe('buildMemeLastmod', () => {
+  const createdAt = new Date('2026-01-01T10:00:00.000Z')
+  const publishedAt = new Date('2026-02-01T10:00:00.000Z')
+
+  it('should date a Meme from its latest translation edit', () => {
+    const lastmod = buildMemeLastmod({
+      createdAt,
+      publishedAt,
+      translations: [
+        { updatedAt: new Date('2026-03-01T10:00:00.000Z') },
+        { updatedAt: new Date('2026-01-15T10:00:00.000Z') }
+      ]
+    })
+
+    expect(lastmod).toBe('2026-03-01T10:00:00.000Z')
+  })
+
+  it('should date a Meme from its publication when its record is older', () => {
+    const lastmod = buildMemeLastmod({
+      createdAt,
+      publishedAt,
+      translations: [{ updatedAt: new Date('2026-01-15T10:00:00.000Z') }]
+    })
+
+    expect(lastmod).toBe('2026-02-01T10:00:00.000Z')
+  })
+
+  it('should fall back to the creation when a Meme has no publication date', () => {
+    const lastmod = buildMemeLastmod({
+      createdAt,
+      publishedAt: null,
+      translations: []
+    })
+
+    expect(lastmod).toBe('2026-01-01T10:00:00.000Z')
   })
 })
 

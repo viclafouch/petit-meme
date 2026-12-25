@@ -1,4 +1,6 @@
 import { CDN_CACHE_CONTROL_HEADER } from '~/constants/http'
+import type { MemeModel } from '~/db/generated/prisma/models/Meme'
+import type { MemeTranslationModel } from '~/db/generated/prisma/models/MemeTranslation'
 import { escapeMarkup } from '~/helpers/markup'
 import { buildUrl } from '~/lib/seo/url'
 import { baseLocale, type Locale, locales } from '~/paraglide/runtime'
@@ -64,6 +66,23 @@ const ISO_DATE_LENGTH = 'YYYY-MM-DD'.length
 
 export const formatIsoDate = (date: Date) => {
   return date.toISOString().slice(0, ISO_DATE_LENGTH)
+}
+
+type MemeLastmodParams = Pick<MemeModel, 'createdAt' | 'publishedAt'> & {
+  translations: Pick<MemeTranslationModel, 'updatedAt'>[]
+}
+
+export const buildMemeLastmod = ({
+  createdAt,
+  publishedAt,
+  translations
+}: MemeLastmodParams) => {
+  const editTimes = translations.map(({ updatedAt }) => {
+    return updatedAt.getTime()
+  })
+  const publicationTime = (publishedAt ?? createdAt).getTime()
+
+  return new Date(Math.max(publicationTime, ...editTimes)).toISOString()
 }
 
 const buildHreflangLinks = (

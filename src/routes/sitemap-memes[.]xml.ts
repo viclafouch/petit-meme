@@ -10,6 +10,7 @@ import { buildMemePathname } from '~/helpers/pathname'
 import { buildVideoImageUrl } from '~/lib/bunny-public-urls'
 import { buildEmbedUrl, buildUrl } from '~/lib/seo/url'
 import {
+  buildMemeLastmod,
   buildSitemapResponse,
   buildUrlEntry,
   VIDEO_SITEMAP_NAMESPACES,
@@ -28,9 +29,10 @@ export const Route = createFileRoute('/sitemap-memes.xml')({
             description: true,
             contentLocale: true,
             translations: {
-              select: MEME_TRANSLATION_SELECT
+              select: { ...MEME_TRANSLATION_SELECT, updatedAt: true }
             },
-            updatedAt: true,
+            createdAt: true,
+            publishedAt: true,
             video: { select: { bunnyId: true, duration: true } }
           },
           orderBy: { publishedAt: 'desc' }
@@ -43,7 +45,7 @@ export const Route = createFileRoute('/sitemap-memes.xml')({
             const { bunnyId } = meme.video
             const thumbnailUrl = buildVideoImageUrl(bunnyId)
             const memePath = buildMemePathname(meme.id)
-            const lastmod = meme.updatedAt.toISOString()
+            const lastmod = buildMemeLastmod(meme)
 
             return targetLocales.map((locale) => {
               const resolved = resolveMemeTranslation({

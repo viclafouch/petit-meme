@@ -26,6 +26,7 @@ import {
 import type { MemeDerivedFormat } from '~/constants/bunny'
 import type { MemeExportMode, MemeWithVideo } from '~/constants/meme'
 import { preloadOnIntent } from '~/helpers/preload-on-intent'
+import { matchIsFormatLocked } from '~/helpers/premium'
 import { useActionAfterClose } from '~/hooks/use-action-after-close'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
@@ -97,12 +98,16 @@ export const MemeActionsSheet = ({
                       meme={meme}
                       isPending={false}
                       onSelectFormat={(format) => {
-                        if (isPremium) {
-                          onExport(mode, format)
-                        } else {
+                        if (!isOpen) {
+                          return
+                        }
+
+                        if (matchIsFormatLocked(format, isPremium)) {
                           runAfterClose(() => {
                             onExport(mode, format)
                           })
+                        } else {
+                          onExport(mode, format)
                         }
 
                         setIsOpen(false)

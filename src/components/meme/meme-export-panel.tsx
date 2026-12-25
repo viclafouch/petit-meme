@@ -13,6 +13,7 @@ import {
 import type { MemeDerivedFormat } from '~/constants/bunny'
 import type { MemeExportMode, MemeWithVideo } from '~/constants/meme'
 import { preloadOnIntent } from '~/helpers/preload-on-intent'
+import { matchIsFormatLocked } from '~/helpers/premium'
 import { useActionAfterClose } from '~/hooks/use-action-after-close'
 import { useIsCoarsePointer } from '~/hooks/use-is-coarse-pointer'
 
@@ -24,12 +25,12 @@ const useMemeExportSelection = (
   const { runAfterClose, handleOpenChangeComplete } = useActionAfterClose()
 
   const handleSelectFormat = (format: MemeDerivedFormat) => {
-    if (isPremium) {
-      onExport(format)
-    } else {
+    if (matchIsFormatLocked(format, isPremium)) {
       runAfterClose(() => {
         onExport(format)
       })
+    } else {
+      onExport(format)
     }
 
     onClose()

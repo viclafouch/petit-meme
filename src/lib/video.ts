@@ -1,3 +1,4 @@
+import { preloadModule } from 'react-dom'
 import hlsWorkerUrl from 'hls.js/dist/hls.worker.js?url'
 import { createClientOnlyFn } from '@tanstack/react-start'
 import { HLS_MIME_TYPE, PLAYABLE_BUNNY_STATUSES } from '~/constants/bunny'
@@ -71,6 +72,12 @@ const loadHls = async () => {
     return null
   }
 }
+
+export const downloadHls = createClientOnlyFn(() => {
+  if (HLS_CHUNK_URL !== '') {
+    preloadModule(HLS_CHUNK_URL)
+  }
+})
 
 export const preloadHls = createClientOnlyFn(() => {
   void loadHls()

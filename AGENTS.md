@@ -40,13 +40,13 @@ Raw video URLs stay out of the DOM, the sitemap, the structured data and every A
 
 Before anything that runs on a schedule, holds a connection or calls a paid API on a hot path, answer out loud: does the database still sleep, and how many calls a month does it cost. Cache before paying per call.
 
-Each route ships the least JS and CSS it can. A budget in `bundle-budget.json` rises by 0.5 kB at most when the change earns it, named in the pull request; a bigger rise waits for Victor's word.
+Each route ships the least JS and CSS it can. A budget in `bundle-budget.json` rises by 0.5 kB at most when the change earns it; a bigger rise waits for Victor's word.
 
 ## Environments
 
 - **A change a person can see is done once `verify` has passed.** The skill opens the real app for each audience, on phone and desktop. You own what it finds, accessibility and Core Web Vitals included: fix it in the same task.
 - **Victor's phone is his.** Never connect to it on your own. When only a real phone can settle a check (software keyboard, viewport, touch, PWA), recommend that Victor runs `/phone`.
-- **Read production freely, write it only when Victor asks.** Production migrations stay Victor's. Before a write, say which environment the command hits: database tooling aims at production by default.
+- **Read production freely, write it only when Victor asks.** Production migrations stay Victor's. A platform setting changes in development first, then in preview, then in production. Before a write, say which environment the command hits: database tooling aims at production by default.
 - **The repository is public.** Issues, PRs and commits carry no account ID, key or threshold.
 - `pnpm build` validates the production env, which lives on Vercel only. Build locally with `pnpm build:e2e`.
 

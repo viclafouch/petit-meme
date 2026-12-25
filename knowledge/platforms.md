@@ -6,7 +6,7 @@ Petit Meme runs on a handful of outside services. Each one has one job.
 
 - **Free tier and comfort.** At Petit Meme's size, most services cost nothing or almost nothing, and they have to be pleasant to build with.
 - **Portable over locked in.** A service that only works on one host gets weighed against that lock. A plain scheduled call beats a host's own workflow engine.
-- **Cost stays visible.** Hosting draws on a monthly credit, then bills. Every other service sits on a free or near free tier, where an overage bills in silence. No page refreshes itself, since that keeps the database awake. One stored answer replaces a call on every page view. Search results stay out of what crawlers follow, and search holds a [search limit](glossary.md#the-creators-tools).
+- **Cost stays visible.** Hosting draws on a monthly credit, then bills. Every other service sits on a free or near free tier, where an overage bills in silence. A page refreshes itself only while it waits for a video or for AI Assist, since each refresh keeps the database awake. One stored answer replaces a call on every page view. Search results stay out of what crawlers follow, and search holds a [search limit](glossary.md#the-creators-tools).
 
 ## The services
 
@@ -46,7 +46,7 @@ Sends every email: account confirmation, password reset, subscription and gift e
 
 Runs AI Assist. It is the one model that takes video and sound together, and it searches Google to confirm where a clip comes from. When Google's service is saturated, AI Assist gives up after a set time instead of hanging.
 
-Gemini 3.8 Flash writes records as good as Gemini 4 Argon, and answers faster, where Argon sometimes never answers. Maximum video settings make the records slower and dearer, not better. A sharper prompt makes them better. Models change from month to month, so a blind comparison on Memes with hand-written records runs every few months, on the newest Gemini model and on the prompt, to keep the best record at the lowest cost.
+Gemini 3.8 Flash writes records as good as Gemini 4 Argon, and answers faster, where Argon sometimes never answers. Maximum video settings make the records slower and dearer, not better. A sharper prompt makes them better. Models change from month to month: the right one gives the best record at the lowest cost.
 
 ### Anthropic Claude: AI search
 

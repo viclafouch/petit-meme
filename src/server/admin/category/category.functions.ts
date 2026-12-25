@@ -10,7 +10,10 @@ import {
   type AuditAction
 } from '~/server/admin/audit/audit.server'
 import { adminRequiredMiddleware } from '~/server/auth/auth.middleware'
-import { invalidateCategoriesCache } from '~/server/category/category.server'
+import {
+  findCategories,
+  invalidateCategoriesCache
+} from '~/server/category/category.server'
 
 type CategoryFormTranslations = z.infer<
   typeof CATEGORY_FORM_SCHEMA
@@ -54,6 +57,12 @@ const recordCategoryChange = ({
     'Category changed'
   )
 }
+
+export const listAdminCategories = createServerFn({ method: 'GET' })
+  .middleware([adminRequiredMiddleware])
+  .handler(() => {
+    return findCategories()
+  })
 
 export const createCategory = createServerFn({ method: 'POST' })
   .middleware([adminRequiredMiddleware])

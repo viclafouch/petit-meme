@@ -14,6 +14,7 @@ import { prismaClient } from '~/db/client.server'
 import { cronLogger } from '~/lib/logger'
 import { auth } from '~/server/auth/auth.server'
 import { buildCronHandler } from '~/server/http/cron-handler.server'
+import { UNCONFIRMED_SIGN_UP_WHERE } from '~/server/user/user.server'
 
 const log = cronLogger.child({ job: 'cleanup' })
 
@@ -234,12 +235,9 @@ const runUnverifiedCleanup = async () => {
 
   const abandonedSignUps = await prismaClient.user.findMany({
     where: {
-      emailVerified: false,
-      isAnonymized: false,
+      ...UNCONFIRMED_SIGN_UP_WHERE,
       createdAt: { lt: cutoffDate },
-      OR: [{ lastActiveAt: null }, { lastActiveAt: { lt: cutoffDate } }],
-      accounts: { every: { providerId: 'credential' } },
-      bookmarks: { none: {} }
+      OR: [{ lastActiveAt: null }, { lastActiveAt: { lt: cutoffDate } }]
     },
     select: { id: true, email: true }
   })

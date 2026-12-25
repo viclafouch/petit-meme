@@ -1,5 +1,6 @@
 import { createServerOnlyFn } from '@tanstack/react-start'
 import { prismaClient } from '~/db/client.server'
+import type { Prisma } from '~/db/generated/prisma/client'
 import { AccountDeletedEmail } from '~/emails/account-deleted-email'
 import { emailSubjects } from '~/emails/subjects'
 import { authLogger } from '~/lib/logger'
@@ -8,6 +9,13 @@ import type { Locale } from '~/paraglide/runtime'
 import { sendEmailInBackground } from '~/server/platforms/resend.server'
 import { getStripeClient } from '~/server/platforms/stripe.server'
 import { updateStripeCustomerLocale } from '~/server/subscription/stripe-customer.server'
+
+export const UNCONFIRMED_SIGN_UP_WHERE = {
+  emailVerified: false,
+  isAnonymized: false,
+  accounts: { every: { providerId: 'credential' } },
+  bookmarks: { none: {} }
+} as const satisfies Prisma.UserWhereInput
 
 type CleanupUserDataParams = {
   userId: string

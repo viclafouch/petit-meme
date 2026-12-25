@@ -1,5 +1,4 @@
 import { useMutation } from '@tanstack/react-query'
-import { useRouteContext } from '@tanstack/react-router'
 import { useExportCap } from '~/components/meme/use-export-cap'
 import { useExportFollowUp } from '~/components/meme/use-export-follow-up'
 import { useIsPremium } from '~/components/premium/use-is-premium'
@@ -7,7 +6,6 @@ import type { MemeDerivedFormat } from '~/constants/bunny'
 import type { MemeExportMode } from '~/constants/meme'
 import { matchIsExportCapError } from '~/helpers/error'
 import { matchIsFormatLocked } from '~/helpers/premium'
-import type { InsightsTracking } from '~/lib/algolia-insights'
 import { exportMeme, type ExportableMeme } from '~/lib/meme-export'
 import { snoozePremiumReminder } from '~/lib/premium-reminder'
 import { captureWithFeature } from '~/lib/sentry'
@@ -37,14 +35,9 @@ const settleExportCapRefusal = async (filePromise: Promise<Blob>) => {
 
 const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
   const dialogStore = useDialogStore()
-  const { user } = useRouteContext({ from: '__root__' })
   const isPremium = useIsPremium()
   const { followUp, prepareFollowUp } = useExportFollowUp()
   const { inviteWhenCapReached } = useExportCap()
-  const tracking = {
-    queryID,
-    authenticatedUserToken: user?.id
-  } satisfies InsightsTracking
 
   const exportMutation = useMutation({
     mutationFn: ({ meme, format }: MemeExportRequest) => {
@@ -52,7 +45,7 @@ const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
         meme,
         mode,
         format,
-        tracking,
+        queryID,
         onFileRequested: (filePromise) => {
           void toastPromise(settleExportCapRefusal(filePromise), {
             loading: m.common_loading()
@@ -65,7 +58,7 @@ const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
     },
     onSuccess: (wasExported) => {
       if (wasExported) {
-        followUp()
+        void followUp()
       }
     },
     onError: (error) => {
@@ -84,7 +77,7 @@ const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
 
     if (matchIsFormatLocked(format, isPremium)) {
       snoozePremiumReminder()
-      dialogStore.actions.showDialog('audio-upsell', { meme, mode, tracking })
+      dialogStore.actions.showDialog('audio-upsell', { meme, mode, queryID })
 
       return
     }

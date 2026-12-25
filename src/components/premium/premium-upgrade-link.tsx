@@ -22,6 +22,7 @@ export const PremiumUpgradeLink = ({
     <Link
       ref={ref}
       to="/pricing"
+      preload={surface === 'after-export' ? false : 'intent'}
       className="pill pill-premium min-h-12 w-full text-base"
       onClick={() => {
         trackPremiumLinkClicked(surface)

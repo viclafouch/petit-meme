@@ -22,3 +22,7 @@ export const serverFnFetch: CustomFetch = async (input, init) => {
 export const lowPriorityServerFnFetch: CustomFetch = (input, init) => {
   return serverFnFetch(input, { ...init, priority: 'low' })
 }
+
+export const keepaliveServerFnFetch: CustomFetch = (input, init) => {
+  return lowPriorityServerFnFetch(input, { ...init, keepalive: true })
+}

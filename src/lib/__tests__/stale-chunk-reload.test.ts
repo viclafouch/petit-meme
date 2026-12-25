@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { HTTP_STATUS } from '~/constants/http'
 import { reloadOnStaleChunk } from '~/lib/stale-chunk-reload'
 
 type NavigationStub = {
@@ -171,6 +172,33 @@ describe('reloadOnStaleChunk', () => {
 
   it('should still reload after a download, which keeps the page', async () => {
     navigate(navigation, { sameDocument: false, downloadRequest: 'meme.mp4' })
+    failChunkImport(page)
+
+    await vi.waitFor(() => {
+      expect(reload).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it('should keep the page while no request leaves the browser, then reload on the next stale chunk', async () => {
+    refetch.mockRejectedValueOnce(new TypeError('Load failed'))
+
+    await vi.waitFor(() => {
+      failChunkImport(page)
+
+      expect(refetch).toHaveBeenCalledTimes(2)
+    })
+
+    expect(reload).not.toHaveBeenCalled()
+
+    await vi.waitFor(() => {
+      expect(reload).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it('should reload when a deployment deleted the chunk', async () => {
+    refetch.mockResolvedValueOnce(
+      new Response(null, { status: HTTP_STATUS.NOT_FOUND })
+    )
     failChunkImport(page)
 
     await vi.waitFor(() => {

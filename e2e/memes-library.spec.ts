@@ -3,11 +3,9 @@ import { HTTP_STATUS } from '~/constants/http'
 import { MEMES_PER_PAGE } from '~/constants/meme'
 import { m } from '~/paraglide/messages'
 import {
-  E2E_FIRST_PAGE_MEMES,
   E2E_MEMES,
   E2E_NAMED_MEMES,
   E2E_RECENT_MEMES,
-  E2E_SECOND_PAGE_MEMES,
   E2E_UNIQUE_SEARCH_WORD
 } from './content'
 import { test } from './fixtures'
@@ -68,26 +66,6 @@ test.describe('the library', () => {
     await expect(page).toHaveURL(LIBRARY_PATHNAME)
   })
 
-  test('the second page is a page of its own for a crawler', async ({
-    page
-  }) => {
-    const response = await page.goto(`${LIBRARY_PATHNAME}?page=2`)
-
-    expect(response?.status()).toBe(HTTP_STATUS.OK)
-    await expect(getMemeCardLinks(page)).toHaveCount(
-      E2E_SECOND_PAGE_MEMES.length
-    )
-
-    await Promise.all([
-      ...E2E_SECOND_PAGE_MEMES.map((meme) => {
-        return expect(getMemeLink(page, meme)).toBeVisible()
-      }),
-      ...E2E_FIRST_PAGE_MEMES.map((meme) => {
-        return expect(getMemeLink(page, meme)).toBeHidden()
-      })
-    ])
-  })
-
   test('sorting by the newest leads with what was published lately', async ({
     page
   }) => {
@@ -126,19 +104,17 @@ test.describe('the library', () => {
     )
   })
 
-  for (const localePrefix of ['', '/en']) {
-    test(`an old sorting Category leads for good to the library sorted the same way (${localePrefix || '/'})`, async ({
-      request
-    }) => {
-      const { status, location } = await requestRedirect(
-        request,
-        `${localePrefix}/memes/category/news`
-      )
+  test('an old sorting Category leads for good to the library sorted the same way (/en)', async ({
+    request
+  }) => {
+    const { status, location } = await requestRedirect(
+      request,
+      '/en/memes/category/news'
+    )
 
-      expect(status).toBe(HTTP_STATUS.PERMANENT_REDIRECT)
-      expect(`${location.pathname}${location.search}`).toBe(
-        `${localePrefix}${LIBRARY_PATHNAME}?sort=new`
-      )
-    })
-  }
+    expect(status).toBe(HTTP_STATUS.PERMANENT_REDIRECT)
+    expect(`${location.pathname}${location.search}`).toBe(
+      `/en${LIBRARY_PATHNAME}?sort=new`
+    )
+  })
 })

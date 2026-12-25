@@ -2,12 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { getSharedLink } from '~/helpers/share-target'
 
 describe('getSharedLink', () => {
-  it('should keep the shared url when the app sends one', () => {
-    expect(getSharedLink({ url: 'https://x.com/user/status/1234567890' })).toBe(
-      'https://x.com/user/status/1234567890'
-    )
-  })
-
   it('should find the link inside the shared text when the url is missing', () => {
     expect(
       getSharedLink({

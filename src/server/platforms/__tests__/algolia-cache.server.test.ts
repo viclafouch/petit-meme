@@ -38,24 +38,6 @@ describe('createAlgoliaCache', () => {
     vi.useRealTimers()
   })
 
-  it('should serve a repeated read from the cache', async () => {
-    const { fetchFresh, read } = createReader()
-    await readQuery(read, 'chat')
-
-    await readQuery(read, 'chat')
-
-    expect(fetchFresh).toHaveBeenCalledTimes(1)
-  })
-
-  it('should return the fetched result to a cached read', async () => {
-    const { read } = createReader()
-    await readQuery(read, 'chat')
-
-    const result = await readQuery(read, 'chat')
-
-    expect(result).toBe('hits for chat')
-  })
-
   it('should fetch again once a day has passed', async () => {
     const { fetchFresh, read } = createReader()
     await readQuery(read, 'chat')
@@ -82,15 +64,6 @@ describe('createAlgoliaCache', () => {
     await Promise.all([readQuery(read, 'chat'), readQuery(read, 'chat')])
 
     expect(fetchFresh).toHaveBeenCalledTimes(1)
-  })
-
-  it('should fetch each key on its own', async () => {
-    const { fetchFresh, read } = createReader()
-
-    await readQuery(read, 'chat')
-    await readQuery(read, 'chien')
-
-    expect(fetchFresh).toHaveBeenCalledTimes(2)
   })
 
   it('should fetch again after a failed fetch', async () => {

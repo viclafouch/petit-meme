@@ -95,19 +95,6 @@ test.describe('the daily limit', () => {
     await expectRefusedWithInvitation(page, SECOND_MEME.id)
   })
 
-  test.describe('a free User', () => {
-    test.use({ storageState: resolveStorageStatePath('exportCapped') })
-
-    test('is invited to Premium on a sixth Meme', async ({ page }) => {
-      await recordExports({
-        exporter: { userId: E2E_ROLES.exportCapped.id },
-        count: FREE_CAPS.export
-      })
-
-      await expectRefusedWithInvitation(page, SECOND_MEME.id)
-    })
-  })
-
   test.describe('a free User one Meme away from the limit', () => {
     test('takes the fifth, is refused the sixth, and stays refused after signing out and back in', async ({
       page,

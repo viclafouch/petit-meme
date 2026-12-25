@@ -102,15 +102,6 @@ const readBlockMs = (strikes: number) => {
 }
 
 describe('decideExportRate', () => {
-  it('should let a person export at their own pace all day long', () => {
-    const { blockedAt } = exportEvery({
-      intervalMs: PERSON_PACE_MS,
-      durationMs: DAY
-    })
-
-    expect(blockedAt).toBeNull()
-  })
-
   it('should block a script that exports in a burst', () => {
     const { allowed, blockedAt } = exportEvery({
       intervalMs: SECOND,

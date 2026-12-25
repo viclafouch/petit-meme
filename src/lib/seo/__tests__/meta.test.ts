@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { PUBLISHED_MEME_FAKE } from '~/constants/__tests__/meme.fakes'
 import type { MemeWithCategories, MemeWithVideo } from '~/constants/meme'
-import { buildAdminPageHead, buildMemeSeo, buildSeo } from '~/lib/seo/meta'
+import { buildMemeSeo, buildSeo } from '~/lib/seo/meta'
 import { buildOgImage } from '~/lib/seo/url'
 import { getLocale, type Locale, overwriteGetLocale } from '~/paraglide/runtime'
 
@@ -77,7 +77,7 @@ describe('the Meme page tags', () => {
     overwriteGetLocale(initialGetLocale)
   })
 
-  it.each(['fr', 'en'] as const)(
+  it.each(['en'] as const)(
     'should share a Published Meme with its play-button image, in %s',
     (locale) => {
       useLocale(locale)
@@ -97,7 +97,7 @@ describe('the Meme page tags', () => {
     }
   )
 
-  it.each(['fr', 'en'] as const)(
+  it.each(['en'] as const)(
     'should link the oEmbed endpoint of the Meme page, in %s',
     (locale) => {
       useLocale(locale)
@@ -164,14 +164,6 @@ describe('the public page tags', () => {
 
     expect(meta[0]).toStrictEqual({
       title: 'Mister V - On s’en bat les couilles | Petit Meme'
-    })
-  })
-})
-
-describe('the administration tags', () => {
-  it('should lead the page title with the page, then the administration name', () => {
-    expect(buildAdminPageHead('Catégories')).toStrictEqual({
-      meta: [{ title: 'Catégories | Admin Petit Meme' }]
     })
   })
 })

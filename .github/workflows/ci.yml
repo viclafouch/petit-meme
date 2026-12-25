@@ -22,6 +22,7 @@ jobs:
       - uses: pnpm/setup@v3
         with:
           cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
       - uses: actions/cache@v6
         with:
           path: .turbo/cache
@@ -48,6 +49,7 @@ jobs:
       - uses: pnpm/setup@v3
         with:
           cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
       - uses: actions/cache@v6
         with:
           path: .turbo/cache
@@ -63,6 +65,7 @@ jobs:
       - uses: pnpm/setup@v3
         with:
           cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
       - uses: actions/cache@v6
         with:
           path: .turbo/cache
@@ -90,6 +93,7 @@ jobs:
       - uses: pnpm/setup@v3
         with:
           cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
 
       - run: pnpm run build:e2e
 

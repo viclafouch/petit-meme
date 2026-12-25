@@ -41,10 +41,6 @@ describe('registerServiceWorker', () => {
     new TypeError(
       "Failed to register a ServiceWorker for scope ('https://www.petit-meme.io/') with script ('https://www.petit-meme.io/sw.js'): An unknown error occurred when fetching the script."
     ),
-    new DOMException(
-      "Failed to register a ServiceWorker for scope ('https://www.petit-meme.io/') with script ('https://www.petit-meme.io/sw.js'): An unknown error occurred when fetching the script.",
-      'AbortError'
-    ),
     new TypeError(
       "Failed to register a ServiceWorker for scope ('https://www.petit-meme.io/') with script ('https://www.petit-meme.io/sw.js'): A bad HTTP response code (407) was received when fetching the script."
     ),

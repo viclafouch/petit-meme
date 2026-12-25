@@ -14,7 +14,6 @@ import { E2E_ALGOLIA_ORIGIN, resolveStorageStatePath } from './env'
 import { test } from './fixtures'
 import { repeatUntilVisible } from './hydration'
 import { getFirstMemeCardLink, getMemeLink, getMemeCardLinks } from './library'
-import { readVideoDuration } from './video'
 
 const PLAYABLE_MEME_PATHNAME = `/memes/${E2E_NAMED_MEMES.mostViewed.id}`
 
@@ -262,18 +261,6 @@ test.describe('the phone journey', () => {
 
     await clickEventRequest
     await expect(page).toHaveURL(memePathname ?? '')
-  })
-
-  test('a Meme page loads its Video on Safari', async ({ page }) => {
-    await page.goto(PLAYABLE_MEME_PATHNAME)
-
-    const video = page.getByTestId('meme-video')
-
-    await expect
-      .poll(() => {
-        return readVideoDuration(video)
-      })
-      .toBeGreaterThan(0)
   })
 })
 

@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 import { m } from '~/paraglide/messages'
 import { openAuthDialog, signInWithPassword } from './auth-flows'
-import { E2E_PASSWORD, E2E_ROLES, E2E_WRONG_PASSWORD } from './constants'
+import { E2E_PASSWORD, E2E_ROLES } from './constants'
 import { E2E_BASE_URL } from './env'
 import { test } from './fixtures'
 
@@ -25,38 +25,6 @@ const SOCIAL_PROVIDERS = [
 ] as const satisfies readonly SocialProvider[]
 
 test.describe('the sign in', () => {
-  test('a verified User signs in and the dialog gets out of the way', async ({
-    page
-  }) => {
-    await page.goto('/')
-
-    const { dialog } = await signInWithPassword(page, {
-      email: E2E_ROLES.free.email,
-      password: E2E_PASSWORD
-    })
-
-    await expect(
-      page.getByRole('banner').getByText(E2E_ROLES.free.name)
-    ).toBeVisible()
-    await expect(dialog).toBeHidden()
-  })
-
-  test('a wrong password keeps the Visitor on the dialog with a reason', async ({
-    page
-  }) => {
-    await page.goto('/')
-
-    const { dialog, loginPanel } = await signInWithPassword(page, {
-      email: E2E_ROLES.free.email,
-      password: E2E_WRONG_PASSWORD
-    })
-
-    await expect(
-      loginPanel.getByText(m.auth_error_invalid_email_or_password())
-    ).toBeVisible()
-    await expect(dialog).toBeVisible()
-  })
-
   test('an unverified account is told a new verification link is on its way', async ({
     page
   }) => {

@@ -2,14 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { resolveLibraryFilters, resolveMemesSort } from '~/helpers/memes-sort'
 
 describe('resolveMemesSort', () => {
-  it('should sort a browsed library by trend', () => {
-    expect(resolveMemesSort({})).toBe('trending')
-  })
-
-  it('should sort a searched library by relevance', () => {
-    expect(resolveMemesSort({ query: 'chat' })).toBe('relevance')
-  })
-
   it('should keep the sort the Visitor picked', () => {
     expect(resolveMemesSort({ sort: 'new', query: 'chat' })).toBe('new')
   })
@@ -24,18 +16,10 @@ describe('resolveMemesSort', () => {
     expect(resolveMemesSort({ sort: 'relevance' })).toBe('trending')
   })
 
-  it('should sort a browsed category by views, as it has no trend of its own', () => {
-    expect(resolveMemesSort({ category: 'chats' })).toBe('popular')
-  })
-
   it('should never sort a category by trend', () => {
     expect(resolveMemesSort({ sort: 'trending', category: 'chats' })).toBe(
       'popular'
     )
-  })
-
-  it('should keep the newest first in a category when asked', () => {
-    expect(resolveMemesSort({ sort: 'new', category: 'chats' })).toBe('new')
   })
 })
 

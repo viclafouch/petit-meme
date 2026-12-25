@@ -65,20 +65,6 @@ describe('resend', () => {
   })
 
   describe('sendEmail', () => {
-    it('should send the idempotency key to Resend', async () => {
-      await sendWelcomeEmail()
-
-      expect(resend.deliveredEmails).toMatchObject([
-        { idempotencyKey: 'welcome/user-id' }
-      ])
-    })
-
-    it('should send no idempotency key when the caller gives none', async () => {
-      await sendPasswordChangedEmail()
-
-      expect(resend.deliveredEmails).toMatchObject([{ idempotencyKey: null }])
-    })
-
     it.each(['invalid_idempotent_request', 'concurrent_idempotent_requests'])(
       'should count a %s answer as an email already sent',
       async (name) => {

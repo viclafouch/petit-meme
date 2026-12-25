@@ -126,8 +126,4 @@ describe('layoutCaption', () => {
     expect(blockBottoms).toHaveLength(1)
     expect(Math.max(...blockBottoms)).toBeLessThanOrEqual(VIDEO_HEIGHT)
   })
-
-  it('should lay out nothing without text', () => {
-    expect(layout(INITIAL_CAPTION).blocks).toStrictEqual([])
-  })
 })

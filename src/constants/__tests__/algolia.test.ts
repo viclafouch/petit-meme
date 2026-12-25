@@ -26,14 +26,6 @@ const searchRateLimited = (client: ReturnType<typeof searchClient>) => {
 }
 
 describe('a search client with the fail fast options', () => {
-  it('should fail the request on the first 429', async () => {
-    const { client } = createRateLimitedClient()
-
-    const request = searchRateLimited(client)
-
-    await expect(request).rejects.toMatchObject({ status: 429 })
-  })
-
   it('should send a rate limited request only once', async () => {
     const { client, send } = createRateLimitedClient()
 

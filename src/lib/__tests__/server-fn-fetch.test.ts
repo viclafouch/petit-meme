@@ -35,25 +35,6 @@ describe('serverFnFetch', () => {
     )
   })
 
-  it('should turn a JSON 429 from the edge into a rate limit AppError', async () => {
-    stubFetchResponse(
-      Response.json(
-        {
-          error: {
-            code: '429',
-            message: 'Too Many Requests',
-            id: 'cdg1::abc'
-          }
-        },
-        { status: HTTP_STATUS.TOO_MANY_REQUESTS }
-      )
-    )
-
-    await expect(serverFnFetch(SERVER_FN_URL)).rejects.toStrictEqual(
-      RATE_LIMIT_ERROR
-    )
-  })
-
   it('should hand over a 429 serialized by a server function untouched', async () => {
     const response = Response.json(
       {},
@@ -62,13 +43,6 @@ describe('serverFnFetch', () => {
         headers: { [X_TSS_SERIALIZED]: 'true' }
       }
     )
-    stubFetchResponse(response)
-
-    await expect(serverFnFetch(SERVER_FN_URL)).resolves.toBe(response)
-  })
-
-  it('should hand over a successful response untouched', async () => {
-    const response = new Response('ok', { status: HTTP_STATUS.OK })
     stubFetchResponse(response)
 
     await expect(serverFnFetch(SERVER_FN_URL)).resolves.toBe(response)

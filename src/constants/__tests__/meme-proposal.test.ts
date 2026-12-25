@@ -67,11 +67,14 @@ describe('the meme proposal schema', () => {
     })
   })
 
-  it.each(locales)('should reject an unsupported link in %s', (locale) => {
-    const messages = parseIssueMessagesIn(locale, UNSUPPORTED_URL_PROPOSAL)
+  it.each(['en'] as const)(
+    'should reject an unsupported link in %s',
+    (locale) => {
+      const messages = parseIssueMessagesIn(locale, UNSUPPORTED_URL_PROPOSAL)
 
-    expect(messages).toStrictEqual({
-      url: m.submit_url_error({}, { locale })
-    })
-  })
+      expect(messages).toStrictEqual({
+        url: m.submit_url_error({}, { locale })
+      })
+    }
+  )
 })

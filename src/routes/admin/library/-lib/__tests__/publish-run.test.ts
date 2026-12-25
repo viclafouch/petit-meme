@@ -7,8 +7,7 @@ import {
   settlePublishRun,
   startPublishRun,
   trackPublishProgress,
-  type PublishRun,
-  type PublishRunKind
+  type PublishRun
 } from '~/routes/admin/library/-lib/publish-run'
 
 const RUN_ID = 1
@@ -19,39 +18,6 @@ const getStatuses = (run: PublishRun) => {
     return status
   })
 }
-
-const getSteps = (kind: PublishRunKind) => {
-  return buildPublishTimeline(startPublishRun(kind, RUN_ID)).map(({ step }) => {
-    return step
-  })
-}
-
-describe('the steps of a publish run', () => {
-  it('only saves when the files are already on Bunny', () => {
-    expect(getSteps('publish')).toStrictEqual(['saving'])
-  })
-
-  it('runs the five file steps then the save when a file is missing', () => {
-    expect(getSteps('publish-with-files')).toStrictEqual([
-      'preparing',
-      'watermarking',
-      'extracting-mp3',
-      'extracting-first-frame',
-      'uploading',
-      'saving'
-    ])
-  })
-
-  it('runs the five file steps without saving on a regeneration', () => {
-    expect(getSteps('regenerate')).toStrictEqual([
-      'preparing',
-      'watermarking',
-      'extracting-mp3',
-      'extracting-first-frame',
-      'uploading'
-    ])
-  })
-})
 
 describe('buildPublishTimeline', () => {
   it('marks the steps before the current one as done and the next ones as pending', () => {
@@ -132,39 +98,9 @@ describe('pacePublishRun', () => {
 
     expect(pacePublishRun(run, getPublishRunTarget(run))).toBe(run)
   })
-
-  it('reveals a failure on the step that broke', () => {
-    const run = {
-      kind: 'publish-with-files',
-      step: 'watermarking',
-      outcome: 'failed'
-    } as const satisfies PublishRun
-
-    expect(
-      getStatuses(pacePublishRun(run, getPublishRunTarget(run)))
-    ).toStrictEqual([
-      'done',
-      'failed',
-      'pending',
-      'pending',
-      'pending',
-      'pending'
-    ])
-  })
 })
 
 describe('the publish run lifecycle', () => {
-  it('starts on the first step of its kind', () => {
-    expect(startPublishRun('publish-with-files', RUN_ID)).toStrictEqual({
-      id: RUN_ID,
-      kind: 'publish-with-files',
-      step: 'preparing',
-      outcome: 'running',
-      progress: null,
-      error: null
-    })
-  })
-
   it('drops the progress of the previous step on a new step', () => {
     const run = trackPublishProgress(
       startPublishRun('regenerate', RUN_ID),

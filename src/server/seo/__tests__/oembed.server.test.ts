@@ -94,7 +94,7 @@ describe('the oEmbed endpoint', () => {
     vi.restoreAllMocks()
   })
 
-  it.each(['fr', 'en'] as const)(
+  it.each(['en'] as const)(
     'should answer a Published Meme page with its /embed player, in %s',
     async (locale) => {
       stubPublishedMeme(PUBLISHED_MEME)

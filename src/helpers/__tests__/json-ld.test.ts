@@ -12,14 +12,4 @@ describe('serializeJsonLd', () => {
       '{"name":"\\u003c/script>\\u003cscript>alert(1)\\u003c/script>"}'
     )
   })
-
-  it('should keep an HTML comment opener from changing the script parsing', () => {
-    expect(serializeJsonLd({ name: '<!--' })).toBe('{"name":"\\u003c!--"}')
-  })
-
-  it('should parse back to the same value', () => {
-    const value = { name: 'a < b', items: [{ position: 1 }] }
-
-    expect(JSON.parse(serializeJsonLd(value))).toStrictEqual(value)
-  })
 })

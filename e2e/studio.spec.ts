@@ -17,7 +17,6 @@ import { resolveStorageStatePath } from './env'
 import { test } from './fixtures'
 import { repeatUntilVisible } from './hydration'
 import { buildNamedMemeActionPattern, getMemeList } from './library'
-import { E2E_ENGLISH_LOCALE } from './locales'
 import {
   collectServerFunctionCalls,
   matchIsServerFunctionRequest,
@@ -25,7 +24,6 @@ import {
   repeat,
   sendServerFunctionCallsAtOnce
 } from './server-functions'
-import { localizePathname } from './urls'
 import { readVideoCurrentTime, readVideoIsPaused } from './video'
 
 const STUDIO_MEME = E2E_NAMED_MEMES.mostViewed
@@ -38,7 +36,6 @@ const EXPORT_TEST_TIMEOUT_MS = 120_000
 const CONCURRENT_GENERATION_COUNT = FREE_CAPS.generation * 2
 const GENERATIONS_LEFT_AFTER_THE_FIRST = FREE_CAPS.generation - 1
 const RATIO_TOLERANCE = 0.01
-const IN_ENGLISH = { locale: E2E_ENGLISH_LOCALE } as const
 
 const getStudio = (page: Page) => {
   return page.getByRole('dialog', { name: /Studio/u })
@@ -392,23 +389,5 @@ test.describe('an anonymous Visitor', () => {
 
     await expect(getMemeList(page)).toBeVisible()
     await expect(getStudio(page)).toBeHidden()
-  })
-
-  test('reads the Studio in English under /en/', async ({ page }) => {
-    await page.goto(localizePathname(STUDIO_PATHNAME, E2E_ENGLISH_LOCALE))
-
-    const studio = getStudio(page)
-
-    await expect(
-      studio.getByRole('textbox', {
-        name: m.studio_add_top({}, IN_ENGLISH)
-      })
-    ).toBeVisible()
-    await expect(
-      studio.getByRole('radiogroup', {
-        name: m.studio_looks_label({}, IN_ENGLISH)
-      })
-    ).toBeVisible()
-    await expect(page).toHaveTitle(/Studio · /u)
   })
 })

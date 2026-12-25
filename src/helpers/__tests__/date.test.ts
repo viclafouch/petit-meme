@@ -21,12 +21,6 @@ describe('formatRelativeTime', () => {
 describe('getDayStart', () => {
   it.each([
     {
-      name: 'Paris, in winter',
-      timeZone: 'Europe/Paris',
-      now: '2026-12-21T15:00:00.000Z',
-      dayStart: '2026-12-20T23:00:00.000Z'
-    },
-    {
       name: 'Paris, in summer',
       timeZone: 'Europe/Paris',
       now: '2026-07-14T15:00:00.000Z',

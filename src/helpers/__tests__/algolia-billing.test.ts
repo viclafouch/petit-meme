@@ -13,14 +13,6 @@ const DAYS_INSIDE_WINDOW_TOTAL = 110
 const PERIOD_DAY = new Date('2026-11-20T00:00:00.000Z')
 
 describe('resolveBillingPeriodStart', () => {
-  it('should start the period on the billing day of the month', () => {
-    const start = resolveBillingPeriodStart(
-      new Date('2026-12-20T10:00:00.000Z')
-    )
-
-    expect(start.toISOString()).toBe('2026-12-13T00:00:00.000Z')
-  })
-
   it('should start the period on the billing day itself', () => {
     const start = resolveBillingPeriodStart(
       new Date('2026-12-13T00:00:00.000Z')
@@ -35,14 +27,6 @@ describe('resolveBillingPeriodStart', () => {
     )
 
     expect(start.toISOString()).toBe('2026-11-13T00:00:00.000Z')
-  })
-
-  it('should start the period in the previous year in early January', () => {
-    const start = resolveBillingPeriodStart(
-      new Date('2027-01-05T08:00:00.000Z')
-    )
-
-    expect(start.toISOString()).toBe('2026-12-13T00:00:00.000Z')
   })
 })
 

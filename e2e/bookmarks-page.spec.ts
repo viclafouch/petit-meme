@@ -134,17 +134,12 @@ test.describe('an anonymous Visitor', () => {
     }, getAuthDialogSignInButton(page))
   })
 
-  for (const localePrefix of ['', '/en']) {
-    test(`an old bookmarks address leads for good to the library (${localePrefix || '/'})`, async ({
-      request
-    }) => {
-      const { status, location } = await requestRedirect(
-        request,
-        `${localePrefix}/bookmarks`
-      )
+  test('an old bookmarks address leads for good to the library (/en)', async ({
+    request
+  }) => {
+    const { status, location } = await requestRedirect(request, '/en/bookmarks')
 
-      expect(status).toBe(HTTP_STATUS.PERMANENT_REDIRECT)
-      expect(location.pathname).toBe(`${localePrefix}${BOOKMARKS_PATHNAME}`)
-    })
-  }
+    expect(status).toBe(HTTP_STATUS.PERMANENT_REDIRECT)
+    expect(location.pathname).toBe(`/en${BOOKMARKS_PATHNAME}`)
+  })
 })

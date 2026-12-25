@@ -168,7 +168,7 @@ for (const audience of AUDIENCES) {
 
           expect(file).toStrictEqual(buildExpectedFile('mp3'))
         })
-      } else {
+      } else if (audience.name === 'a Visitor') {
         test(`is offered Premium when it ${MODE_VERBS[mode]} the sound`, async ({
           page
         }) => {

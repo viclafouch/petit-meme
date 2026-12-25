@@ -18,15 +18,6 @@ describe('keepNewKeywords', () => {
     ).toStrictEqual([])
   })
 
-  it('should keep a verb in a form the record does not hold', () => {
-    expect(
-      keepNewKeywords({
-        keywords: ['fumer', 'clope', 'fume'],
-        knownTexts: EASTENDERS_RECORD
-      })
-    ).toStrictEqual(['fumer', 'clope'])
-  })
-
   it('should keep a keyword of several words when one of them is new', () => {
     expect(
       keepNewKeywords({

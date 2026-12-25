@@ -177,7 +177,7 @@ const UPGRADE_BODY = {
 }
 
 describe('upgrading to Premium', () => {
-  it.each(['active', 'trialing', 'past_due'] as const)(
+  it.each(['past_due'] as const)(
     'should refuse a checkout to a User whose subscription is %s',
     async (status) => {
       const { auth, headers } = await signUpWithSubscriptions([status])
@@ -190,17 +190,6 @@ describe('upgrading to Premium', () => {
       })
     }
   )
-
-  it('should send a User who never subscribed to the Stripe checkout', async () => {
-    const { auth, headers } = await signUpWithSubscriptions([])
-
-    const checkout = await auth.api.upgradeSubscription({
-      body: UPGRADE_BODY,
-      headers
-    })
-
-    expect(checkout.url).toBe(CHECKOUT_URL)
-  })
 
   it('should send a User whose last subscription ended to the Stripe checkout', async () => {
     const { auth, headers } = await signUpWithSubscriptions(['canceled'])

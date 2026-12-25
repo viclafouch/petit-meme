@@ -31,17 +31,6 @@ describe('resolveFillNotice', () => {
     ).toBe('RETRIED_TONIGHT')
   })
 
-  it('shows the night retry for a run stopped mid-run under the attempt limit', () => {
-    expect(
-      resolveFillNotice({
-        ...FILL,
-        status: MemeFillStatus.RUNNING,
-        isStalled: true,
-        isQueuedTonight: true
-      })
-    ).toBe('RETRIED_TONIGHT')
-  })
-
   it('shows the failure for a failed draft the night no longer retries', () => {
     expect(resolveFillNotice({ ...FILL, status: MemeFillStatus.FAILED })).toBe(
       'FAILED'

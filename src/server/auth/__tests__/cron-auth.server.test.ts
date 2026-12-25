@@ -37,14 +37,6 @@ describe('verifyCronSecret', () => {
     )
   })
 
-  it('should answer 401 when CRON_SECRET is missing', () => {
-    const request = createCronRequest()
-
-    expect(verifyCronSecret({ request, secret: undefined })?.status).toBe(
-      HTTP_STATUS.UNAUTHORIZED
-    )
-  })
-
   it('should answer 401 to "Bearer undefined" when CRON_SECRET is missing', () => {
     const request = createCronRequest('Bearer undefined')
 

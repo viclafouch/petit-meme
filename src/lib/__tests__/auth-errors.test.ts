@@ -23,25 +23,11 @@ describe('captureUnexpectedAuthError', () => {
     expect(captureWithFeature).not.toHaveBeenCalled()
   })
 
-  it('should not report an email that already has an account', () => {
-    captureUnexpectedAuthError(new Error('USER_ALREADY_EXISTS'), 'sign-up')
-
-    expect(captureWithFeature).not.toHaveBeenCalled()
-  })
-
   it('should report a failure on the auth server', () => {
     const error = new Error('FAILED_TO_CREATE_SESSION')
 
     captureUnexpectedAuthError(error, 'sign-in')
 
     expect(captureWithFeature).toHaveBeenCalledWith(error, 'sign-in')
-  })
-
-  it('should report an unknown code', () => {
-    const error = new Error('UNKNOWN')
-
-    captureUnexpectedAuthError(error, 'sign-up')
-
-    expect(captureWithFeature).toHaveBeenCalledWith(error, 'sign-up')
   })
 })

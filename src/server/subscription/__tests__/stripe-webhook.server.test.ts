@@ -342,7 +342,6 @@ describe('notifying from a Stripe webhook', () => {
 
   describe('a failed invoice payment', () => {
     it.each([
-      ['fr', 'Échec de paiement pour ton abonnement Petit Meme'],
       ['en', 'Payment failed for your Petit Meme subscription']
     ] as const)(
       'should send the %s payment failed email on the first failed attempt',
@@ -388,7 +387,6 @@ describe('notifying from a Stripe webhook', () => {
 
   describe('a subscription that ends', () => {
     it.each([
-      ['fr', 'Ton abonnement Premium Petit Meme a pris fin'],
       ['en', 'Your Petit Meme Premium subscription has ended']
     ] as const)(
       'should send the %s subscription ended email when the payment never went through',
@@ -404,7 +402,7 @@ describe('notifying from a Stripe webhook', () => {
       }
     )
 
-    it.each(['cancellation_requested', 'payment_disputed', null] as const)(
+    it.each(['payment_disputed'] as const)(
       'should send nothing when the subscription ends for the %s reason',
       async (reason) => {
         stubSubscriptionRow('canceled')

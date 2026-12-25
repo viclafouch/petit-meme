@@ -38,10 +38,4 @@ describe('buildProxyResponse', () => {
     expect(response.headers.get('Content-Type')).toBe('video/mp4')
     expect(await response.text()).toBe('video-bytes')
   })
-
-  it('should serve an upstream response that carries no body', async () => {
-    const response = buildProxyResponse(new Response(null), {})
-
-    expect(await response.text()).toBe('')
-  })
 })

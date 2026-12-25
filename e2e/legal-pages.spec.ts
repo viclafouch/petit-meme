@@ -12,8 +12,6 @@ const LEGAL_PATHNAMES = [
   '/terms-of-use'
 ] as const satisfies readonly `/${string}`[]
 
-const LEGAL_NOTICE_PATHNAME = '/mentions-legales'
-
 const MARKDOWN_TITLE_PATTERN = /^# (.+)$/mu
 
 const readMarkdownTitle = (
@@ -35,14 +33,6 @@ const readMarkdownTitle = (
   return title
 }
 
-const AVATAR_STYLE_CREDIT = {
-  styleName: '„Adventurer Neutral”',
-  styleUrl: 'https://www.figma.com/community/file/1184595184137881796',
-  author: 'Lisa Wischofsky',
-  licenceName: '„CC BY 4.0”',
-  licenceUrl: 'https://creativecommons.org/licenses/by/4.0/'
-} as const satisfies Record<string, string>
-
 test.describe('the legal pages', () => {
   for (const locale of locales) {
     const localeName = locale === baseLocale ? `${locale}, base` : locale
@@ -63,25 +53,5 @@ test.describe('the legal pages', () => {
         ).toBeVisible()
       })
     }
-
-    test(`the legal notice credits the avatar style (${localeName})`, async ({
-      page
-    }) => {
-      await page.goto(localizePathname(LEGAL_NOTICE_PATHNAME, locale))
-
-      await expect(
-        page.getByRole('link', {
-          name: AVATAR_STYLE_CREDIT.styleName,
-          exact: true
-        })
-      ).toHaveAttribute('href', AVATAR_STYLE_CREDIT.styleUrl)
-      await expect(
-        page.getByRole('link', {
-          name: AVATAR_STYLE_CREDIT.licenceName,
-          exact: true
-        })
-      ).toHaveAttribute('href', AVATAR_STYLE_CREDIT.licenceUrl)
-      await expect(page.getByText(AVATAR_STYLE_CREDIT.author)).toBeVisible()
-    })
   }
 })

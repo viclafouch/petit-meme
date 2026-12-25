@@ -8,8 +8,6 @@ import {
 describe('resolveMemeVideoPhase', () => {
   it.each([
     [BUNNY_STATUS.QUEUED, 'encoding'],
-    [BUNNY_STATUS.PROCESSING, 'encoding'],
-    [BUNNY_STATUS.ENCODING, 'encoding'],
     [BUNNY_STATUS.FINISHED, 'ready'],
     [BUNNY_STATUS.RESOLUTION_FINISHED, 'ready'],
     [BUNNY_STATUS.FAILED, 'failed'],

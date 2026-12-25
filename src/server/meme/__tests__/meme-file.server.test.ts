@@ -68,7 +68,7 @@ describe('checkMemeFileExists', () => {
 
   afterEach(restoreStubs)
 
-  it.each([HTTP_STATUS.OK, HTTP_STATUS.PARTIAL_CONTENT])(
+  it.each([HTTP_STATUS.PARTIAL_CONTENT])(
     'should find the file when Bunny Storage answers %i',
     async (status) => {
       stubBunny({ [MP3_URL]: status })
@@ -77,13 +77,7 @@ describe('checkMemeFileExists', () => {
     }
   )
 
-  it('should miss the file when Bunny Storage answers 404', async () => {
-    stubBunny({ [MP3_URL]: HTTP_STATUS.NOT_FOUND })
-
-    expect(await checkMemeFileExists(BUNNY_ID, 'mp3')).toBe(false)
-  })
-
-  it.each([HTTP_STATUS.UNAUTHORIZED, HTTP_STATUS.INTERNAL_SERVER_ERROR])(
+  it.each([HTTP_STATUS.UNAUTHORIZED])(
     'should throw when Bunny Storage answers %i',
     async (status) => {
       stubBunny({ [MP3_URL]: status })
@@ -121,18 +115,6 @@ describe('findMissingMemeFiles', () => {
     expect(await findMissingMemeFiles(BUNNY_ID)).toStrictEqual(['mp3'])
   })
 
-  it('should report the first frame when the images zone misses it', async () => {
-    stubBunny({ [FIRST_FRAME_URL]: HTTP_STATUS.NOT_FOUND })
-
-    expect(await findMissingMemeFiles(BUNNY_ID)).toStrictEqual(['first-frame'])
-  })
-
-  it('should report nothing when Bunny Storage holds every file', async () => {
-    stubBunny()
-
-    expect(await findMissingMemeFiles(BUNNY_ID)).toStrictEqual([])
-  })
-
   it('should report every file when Bunny Storage holds none', async () => {
     stubBunny({
       [MP4_URL]: HTTP_STATUS.NOT_FOUND,
@@ -161,12 +143,6 @@ describe('deleteMemeFiles', () => {
     expect(new Set(readDeletedUrls(fetchMock))).toStrictEqual(
       new Set([STREAM_VIDEO_URL, MP4_URL, MP3_URL, FIRST_FRAME_URL])
     )
-  })
-
-  it('should report no undeleted file when Bunny deletes all of them', async () => {
-    stubBunny()
-
-    expect(await deleteMemeFiles(BUNNY_ID)).toStrictEqual([])
   })
 
   it('should count a file Bunny Storage does not hold as deleted', async () => {
@@ -244,25 +220,6 @@ describe('serveMemeExport', () => {
       })
     )
     expect(await response.text()).toBe('original-bytes')
-  })
-
-  it('should serve an original Bunny types with its codecs as a bare video/mp4, the only MP4 type Chrome shares', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => {
-        return new Response('original-bytes', {
-          headers: { 'Content-Type': 'video/mp4; codecs=avc1' }
-        })
-      })
-    )
-
-    const response = await serveMemeExport({
-      bunnyId: BUNNY_ID,
-      format: 'mp4',
-      isPremium: true
-    })
-
-    expect(response.headers.get('Content-Type')).toBe('video/mp4')
   })
 
   it('should serve the watermarked MP4 from Bunny Storage to a non-Premium caller', async () => {

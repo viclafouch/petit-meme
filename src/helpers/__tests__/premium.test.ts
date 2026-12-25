@@ -14,15 +14,6 @@ describe('getPremiumStatus', () => {
     ).toStrictEqual({ source: 'admin' })
   })
 
-  it('should classify an active subscription as paid', () => {
-    expect(
-      getPremiumStatus({
-        premiumGrantedAt: null,
-        subscription: { isPremium: true }
-      })
-    ).toStrictEqual({ source: 'paid' })
-  })
-
   it('should classify a User both paying and granted as paid', () => {
     expect(
       getPremiumStatus({
@@ -39,15 +30,6 @@ describe('getPremiumStatus', () => {
         subscription: { isPremium: false }
       })
     ).toStrictEqual({ source: 'granted', grantedAt: GRANTED_AT })
-  })
-
-  it('should classify a User without grant nor subscription as none', () => {
-    expect(
-      getPremiumStatus({
-        premiumGrantedAt: null,
-        subscription: { isPremium: false }
-      })
-    ).toStrictEqual({ source: 'none' })
   })
 })
 

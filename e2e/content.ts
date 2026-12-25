@@ -252,11 +252,6 @@ const sortByViewCount = (memes: readonly E2eMeme[]) => {
   })
 }
 
-const MEMES_BY_VIEW_COUNT = sortByViewCount(E2E_MEMES)
-
-export const E2E_FIRST_PAGE_MEMES = MEMES_BY_VIEW_COUNT.slice(0, MEMES_PER_PAGE)
-export const E2E_SECOND_PAGE_MEMES = MEMES_BY_VIEW_COUNT.slice(MEMES_PER_PAGE)
-
 export const localizeE2eMeme = (meme: E2eMeme, locale: Locale): E2eMeme => {
   const translation = findTranslationByLocale([...meme.translations], locale)
 

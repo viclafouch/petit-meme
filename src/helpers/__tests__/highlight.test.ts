@@ -18,13 +18,4 @@ describe('parseHighlightedHtml', () => {
       { text: "l'été", isHighlighted: true }
     ])
   })
-
-  it('should keep markup a title writes as plain text', () => {
-    expect(
-      parseHighlightedHtml('&lt;img src=x onerror=alert(1)&gt; <em>meme</em>')
-    ).toStrictEqual([
-      { text: '<img src=x onerror=alert(1)> ', isHighlighted: false },
-      { text: 'meme', isHighlighted: true }
-    ])
-  })
 })

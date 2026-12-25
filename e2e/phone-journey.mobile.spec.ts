@@ -3,12 +3,7 @@ import { expect, type Page } from '@playwright/test'
 import { COOKIE_ALGOLIA_USER_TOKEN_KEY } from '~/constants/cookie'
 import { HTTP_STATUS } from '~/constants/http'
 import { m } from '~/paraglide/messages'
-import {
-  AI_SEARCH_PATH,
-  AI_SEARCH_RESULTS_TIMEOUT_MS,
-  getPromptField,
-  submitPrompt
-} from './ai-search'
+import { AI_SEARCH_PATH, getPromptField, submitPrompt } from './ai-search'
 import { E2E_NAMED_MEMES, E2E_UNIQUE_SEARCH_WORD } from './content'
 import { E2E_ALGOLIA_ORIGIN, resolveStorageStatePath } from './env'
 import { test } from './fixtures'
@@ -300,9 +295,7 @@ test.describe('the phone journey of a Premium on the AI search', () => {
 
     const resultLink = getMemeLink(page, E2E_NAMED_MEMES.searchTarget)
 
-    await expect(resultLink).toBeVisible({
-      timeout: AI_SEARCH_RESULTS_TIMEOUT_MS
-    })
+    await expect(resultLink).toBeVisible()
 
     await getFirstMemeCardLink(page).tap()
 

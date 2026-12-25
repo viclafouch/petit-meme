@@ -1,6 +1,7 @@
 import React from 'react'
+import { preinit } from 'react-dom'
 import { SparklesIcon } from 'lucide-react'
-import { AnimatePresence, useReducedMotion } from 'motion/react'
+import { AnimatePresence, type TargetAndTransition } from 'motion/react'
 import * as motion from 'motion/react-m'
 import { toast } from 'sonner'
 import {
@@ -12,6 +13,7 @@ import {
 } from '@tanstack/react-query'
 import { useRouteContext } from '@tanstack/react-router'
 import { useAppForm } from '~/components/form/use-app-form'
+import memeCardCss from '~/components/meme/meme-card.css?url'
 import { MemesList } from '~/components/meme/memes-list'
 import { Button } from '~/components/ui/button'
 import { Separator } from '~/components/ui/separator'
@@ -26,6 +28,7 @@ import { buildReachedCapState } from '~/helpers/cap'
 import { getErrorMessage } from '~/helpers/error'
 import { snoozePremiumReminder } from '~/lib/premium-reminder'
 import { captureWithFeature } from '~/lib/sentry'
+import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 import { getAiSearchQuotaQueryOpts } from '~/queries/ai-search'
 import {
@@ -35,7 +38,7 @@ import {
   PageHeading
 } from '~/routes/_public__root/-components/page-headers'
 import { AiSearchStages } from '~/routes/_public__root/_default/memes/-components/ai-search-stages'
-import { useAiSearchStages } from '~/routes/_public__root/_default/memes/-components/use-ai-search-stages'
+import { useActiveAiSearchStage } from '~/routes/_public__root/_default/memes/-components/use-active-ai-search-stage'
 import { searchMemesWithAi } from '~/server/ai-search/ai-search.functions'
 import {
   dialogIntent,
@@ -48,6 +51,21 @@ type AiSearchResult = Awaited<ReturnType<typeof searchMemesWithAi>>
 type AiSearchVariables = { prompt: string }
 
 const AI_SEARCH_MUTATION_KEY = ['ai-search'] as const
+
+const FADE_OUT = {
+  opacity: 0,
+  transition: { duration: 0.15 }
+} as const satisfies TargetAndTransition
+
+const insertStylesheetOfResults = () => {
+  preinit(memeCardCss, { as: 'style', precedence: 'default' })
+}
+
+const getResultSummary = (result: AiSearchResult) => {
+  return result.memes.length === 0
+    ? m.ai_search_no_results()
+    : m.ai_search_result_count({ count: result.memes.length })
+}
 
 export const AiSearchPage = () => {
   const dialogStore = useDialogStore()
@@ -65,12 +83,11 @@ export const AiSearchPage = () => {
     mutationFn: (data: AiSearchVariables) => {
       return searchMemesWithAi({ data })
     },
+    onMutate: insertStylesheetOfResults,
     onSuccess: (result) => {
       queryClient.setQueryData(quotaQueryOpts.queryKey, result.quota)
     },
     onError: (error) => {
-      searchStagesResetRef.current()
-
       const errorCode = getAppErrorCode(error)
 
       if (errorCode === 'AI_SEARCH_QUOTA_EXCEEDED') {
@@ -114,11 +131,8 @@ export const AiSearchPage = () => {
     }
   }).at(-1)
 
-  const searchStages = useAiSearchStages(searchMutation.isPending)
-  const searchStagesResetRef = React.useRef(searchStages.reset)
-  React.useEffect(() => {
-    searchStagesResetRef.current = searchStages.reset
-  }, [searchStages.reset])
+  const activeStageIndex = useActiveAiSearchStage(searchMutation.isPending)
+  const hasSearched = !searchMutation.isIdle || latestSearch !== undefined
 
   const blockingDialog = resolveGateDialog({
     isSignedIn: Boolean(user),
@@ -218,23 +232,42 @@ export const AiSearchPage = () => {
               type="submit"
               size="lg"
               disabled={
-                searchStages.isActive || (Boolean(user) && quotaQuery.isPending)
+                searchMutation.isPending ||
+                (Boolean(user) && quotaQuery.isPending)
               }
-              aria-busy={searchStages.isActive}
+              aria-busy={searchMutation.isPending}
             >
               <SparklesIcon aria-hidden="true" />
               {m.ai_search_submit()}
             </Button>
           </div>
         </form>
-        <section aria-label={m.ai_search_title()}>
-          <AnimatePresence mode="wait">
-            {searchStages.isActive ? (
-              <AiSearchStages key="stages" stages={searchStages.stages} />
-            ) : null}
-            {!searchStages.isActive && latestSearch?.data ? (
+        <section
+          aria-label={m.ai_search_title()}
+          className={cn(
+            'grid grid-cols-1 content-start *:col-start-1 *:row-start-1',
+            hasSearched && 'min-h-svh'
+          )}
+        >
+          <output className="sr-only">
+            {activeStageIndex === null ? null : m.ai_search_analyzing()}
+            {searchMutation.data ? getResultSummary(searchMutation.data) : null}
+          </output>
+          <AnimatePresence initial={false}>
+            {activeStageIndex === null ? null : (
+              <motion.div
+                key="stages"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={FADE_OUT}
+                transition={{ duration: 0.3 }}
+              >
+                <AiSearchStages activeStageIndex={activeStageIndex} />
+              </motion.div>
+            )}
+            {activeStageIndex === null && latestSearch?.data ? (
               <AiSearchResultsAnimated
-                key="results"
+                key={latestSearch.submittedAt}
                 result={latestSearch.data}
               />
             ) : null}
@@ -264,7 +297,6 @@ type AiSearchResultsProps = {
 type AiSearchResultsAnimatedProps = AiSearchResultsProps
 
 const AiSearchResultsAnimated = ({ result }: AiSearchResultsAnimatedProps) => {
-  const isReducedMotion = useReducedMotion()
   const resultsRef = React.useRef<HTMLDivElement>(null)
 
   React.useEffect(() => {
@@ -276,9 +308,10 @@ const AiSearchResultsAnimated = ({ result }: AiSearchResultsAnimatedProps) => {
       ref={resultsRef}
       tabIndex={-1}
       className="outline-none"
-      initial={isReducedMotion ? false : { opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: EASE_OUT }}
+      exit={FADE_OUT}
+      transition={{ duration: 0.24, ease: EASE_OUT }}
     >
       <AiSearchResults result={result} />
     </motion.div>
@@ -290,7 +323,7 @@ const AiSearchResults = ({ result }: AiSearchResultsProps) => {
     return (
       <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed p-12">
         <p className="text-muted-foreground text-center text-sm">
-          {m.ai_search_no_results()}
+          {getResultSummary(result)}
         </p>
       </div>
     )
@@ -301,7 +334,7 @@ const AiSearchResults = ({ result }: AiSearchResultsProps) => {
       <div className="flex flex-col gap-y-4">
         <Separator />
         <p className="text-muted-foreground text-sm">
-          {m.ai_search_result_count({ count: result.memes.length })}
+          {getResultSummary(result)}
         </p>
       </div>
       <MemesList memes={result.memes} queryID={result.queryID} titleTag="h2" />

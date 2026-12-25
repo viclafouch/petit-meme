@@ -1,10 +1,13 @@
 import { CheckIcon } from 'lucide-react'
-import { AnimatePresence, useReducedMotion } from 'motion/react'
+import { AnimatePresence } from 'motion/react'
 import * as motion from 'motion/react-m'
 import { LoadingSpinner } from '~/components/ui/spinner'
+import { AI_SEARCH_STAGE_KEYS } from '~/constants/ai-search'
 import { EASE_OUT } from '~/constants/motion'
+import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
-import type { Stage } from '~/routes/_public__root/_default/memes/-components/use-ai-search-stages'
+
+type StageKey = (typeof AI_SEARCH_STAGE_KEYS)[number]
 
 const STAGE_LABELS = {
   context: () => {
@@ -16,95 +19,57 @@ const STAGE_LABELS = {
   search: () => {
     return m.ai_search_stage_search()
   }
-} as const satisfies Record<Stage['key'], () => string>
-
-function getActiveStageKey(stages: readonly Stage[]): Stage['key'] {
-  const active = stages.find((stage) => {
-    return stage.status === 'active'
-  })
-
-  return active?.key ?? stages.at(-1)?.key ?? 'context'
-}
+} as const satisfies Record<StageKey, () => string>
 
 type AiSearchStagesProps = {
-  stages: readonly Stage[]
+  activeStageIndex: number
 }
 
-export const AiSearchStages = ({ stages }: AiSearchStagesProps) => {
-  const isReducedMotion = useReducedMotion()
-
+export const AiSearchStages = ({ activeStageIndex }: AiSearchStagesProps) => {
   return (
-    <motion.div
-      initial={isReducedMotion ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={
-        isReducedMotion
-          ? { opacity: 0 }
-          : { opacity: 0, y: -4, transition: { duration: 0.25 } }
-      }
-      transition={{ duration: 0.3 }}
-      className="flex flex-col items-center gap-y-3"
-    >
-      <output className="sr-only">
-        {STAGE_LABELS[getActiveStageKey(stages)]()}
-      </output>
-      {stages.map((stage) => {
-        const isVisible =
-          stage.status === 'active' || stage.status === 'completed'
-
+    <div aria-hidden="true" className="flex flex-col items-center gap-y-3">
+      {AI_SEARCH_STAGE_KEYS.map((stageKey, index) => {
         return (
-          <AnimatePresence key={stage.key}>
-            {isVisible ? (
-              <StageItem stage={stage} isReducedMotion={isReducedMotion} />
-            ) : null}
-          </AnimatePresence>
+          <StageItem
+            key={stageKey}
+            stageKey={stageKey}
+            isReached={index <= activeStageIndex}
+            isCompleted={index < activeStageIndex}
+          />
         )
       })}
-    </motion.div>
+    </div>
   )
 }
 
 type StageItemProps = {
-  stage: Stage
-  isReducedMotion: ReturnType<typeof useReducedMotion>
+  stageKey: StageKey
+  isReached: boolean
+  isCompleted: boolean
 }
 
-const StageItem = ({ stage, isReducedMotion }: StageItemProps) => {
-  const isCompleted = stage.status === 'completed'
-
+const StageItem = ({ stageKey, isReached, isCompleted }: StageItemProps) => {
   return (
     <motion.div
-      initial={
-        isReducedMotion ? false : { opacity: 0, y: 6, filter: 'blur(4px)' }
-      }
-      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      initial={false}
+      animate={isReached ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
       transition={{ duration: 0.4, ease: EASE_OUT }}
-      className="flex items-center gap-2.5"
+      className={cn('flex items-center gap-2.5', !isReached && 'invisible')}
     >
       <AnimatePresence mode="wait" initial={false}>
         {isCompleted ? (
           <motion.div
             key="check"
-            initial={isReducedMotion ? false : { scale: 0.5, opacity: 0 }}
+            initial={{ scale: 0.5, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 500, damping: 20 }}
           >
-            <CheckIcon
-              className="text-amber-500 size-4"
-              strokeWidth={3}
-              aria-hidden="true"
-            />
+            <CheckIcon className="text-amber-500 size-4" strokeWidth={3} />
           </motion.div>
         ) : (
           <motion.div
             key="spinner"
-            initial={isReducedMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={
-              isReducedMotion
-                ? undefined
-                : { opacity: 0, transition: { duration: 0.1 } }
-            }
+            exit={{ opacity: 0, transition: { duration: 0.1 } }}
           >
             <LoadingSpinner className="text-amber-500 size-4" />
           </motion.div>
@@ -114,7 +79,7 @@ const StageItem = ({ stage, isReducedMotion }: StageItemProps) => {
         className="text-muted-foreground text-sm transition-colors duration-300 data-[completed=true]:text-foreground"
         data-completed={isCompleted ? 'true' : undefined}
       >
-        {STAGE_LABELS[stage.key]()}
+        {STAGE_LABELS[stageKey]()}
       </span>
     </motion.div>
   )

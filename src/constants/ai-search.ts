@@ -14,9 +14,8 @@ export const AI_SEARCH_STAGE_KEYS = [
   'search'
 ] as const satisfies readonly string[]
 
-export const AI_SEARCH_STAGE_MIN_DELAY_MS = 1500
-export const AI_SEARCH_STAGE_MAX_DELAY_MS = 2500
-export const AI_SEARCH_STAGE_LINGER_MS = 600
+export const AI_SEARCH_WAIT_DELAY_MS = 500
+export const AI_SEARCH_STAGE_DURATION_MS = 1000
 
 const CONTROL_CHARACTER_OTHER_THAN_LINE_BREAK_OR_TAB = /(?![\t\n\r])\p{Cc}/u
 

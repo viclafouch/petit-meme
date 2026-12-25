@@ -15,10 +15,7 @@ import {
 import { buildOgImage } from '~/lib/seo/url'
 import { m } from '~/paraglide/messages'
 import { getLocale } from '~/paraglide/runtime'
-import {
-  countLibraryMemesQueryOpts,
-  listCategoriesQueryOpts
-} from '~/queries/category'
+import { listCategoriesQueryOpts } from '~/queries/category'
 import { listLibraryPagesQueryOpts } from '~/queries/meme'
 import { buildLibraryDescription } from '~/routes/_public__root/memes/-lib/library'
 import { MemesLibraryPage } from '~/routes/_public__root/memes/_library/-components/memes-library-page'
@@ -69,18 +66,16 @@ export const Route = createFileRoute(
     }
 
     const firstPageNumber = deps.page ?? 1
-    const [libraryCount, memesPages] = await Promise.all([
-      context.queryClient.query(countLibraryMemesQueryOpts(getLocale())),
-      context.queryClient.infiniteQuery(
-        listLibraryPagesQueryOpts({
-          slug: params.slug,
-          query: deps.query,
-          sort: deps.sort,
-          page: firstPageNumber
-        })
-      )
-    ])
-    const firstPageMemes = memesPages.pages[0]?.memes ?? []
+    const memesPages = await context.queryClient.infiniteQuery(
+      listLibraryPagesQueryOpts({
+        slug: params.slug,
+        query: deps.query,
+        sort: deps.sort,
+        page: firstPageNumber
+      })
+    )
+    const firstPage = memesPages.pages[0]
+    const firstPageMemes = firstPage?.memes ?? []
     const isEmpty = firstPageMemes.length === 0
 
     if (isEmpty && firstPageNumber > 1) {
@@ -93,7 +88,7 @@ export const Route = createFileRoute(
       jsonLd: getBreadcrumbJsonLd([buildCategoryCrumb(category)]),
       description: buildLibraryDescription({
         categoryTitle: category?.title,
-        count: category ? category.memeCount : libraryCount,
+        count: category ? category.memeCount : (firstPage?.total ?? 0),
         exampleTitles: firstPageMemes.map((meme) => {
           return meme.title
         }),

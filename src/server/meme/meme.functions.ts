@@ -56,6 +56,8 @@ import { createRateLimitMiddleware } from '~/server/rate-limit/rate-limit.middle
 
 const ISO_DAY_LENGTH = 'YYYY-MM-DD'.length
 
+const META_CRAWLER_USER_AGENT_PATTERN = /meta-webindexer/u
+
 const ACTIVITY_EVENT_TYPE_BY_VIDEO_INTENT = {
   download: ActivityEventTypeEnum.DOWNLOAD,
   share: ActivityEventTypeEnum.SHARE,
@@ -282,6 +284,11 @@ export const recordMemeView = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const { memeId, watchMs } = data
     const { headers } = getRequest()
+
+    if (META_CRAWLER_USER_AGENT_PATTERN.test(headers.get('user-agent') ?? '')) {
+      return
+    }
+
     const session = await findCachedSession(headers)
 
     if (session && matchIsUserAdmin(session.user)) {

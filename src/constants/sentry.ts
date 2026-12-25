@@ -41,4 +41,5 @@ export const BROWSER_NOISE_ERRORS = [
   /^Invalid call to runtime\.sendMessage\(\)/u
 ]
 
-export const AUTOMATED_BROWSER_USER_AGENT = /HeadlessChrome|GoogleOther/u
+export const AUTOMATED_BROWSER_USER_AGENT =
+  /HeadlessChrome|GoogleOther|meta-webindexer/u

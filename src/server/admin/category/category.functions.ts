@@ -3,6 +3,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { CATEGORY_FORM_SCHEMA } from '~/constants/category-form'
 import { prismaClient } from '~/db/client.server'
 import type { Category } from '~/db/generated/prisma/client'
+import { MemeStatus } from '~/db/generated/prisma/enums'
 import { adminLogger } from '~/lib/logger'
 import { baseLocale, locales } from '~/paraglide/runtime'
 import {
@@ -14,6 +15,7 @@ import {
   findCategories,
   invalidateCategoriesCache
 } from '~/server/category/category.server'
+import { refreshMemesInBackground } from '~/server/meme/cached-meme.server'
 
 type CategoryFormTranslations = z.infer<
   typeof CATEGORY_FORM_SCHEMA
@@ -23,6 +25,7 @@ type RecordCategoryChangeParams = {
   action: AuditAction
   adminId: string
   category: Pick<Category, 'id' | 'title' | 'slug'>
+  publishedMemeIds: string[]
 }
 
 const UPDATE_CATEGORY_SCHEMA = CATEGORY_FORM_SCHEMA.extend({ id: z.string() })
@@ -37,12 +40,28 @@ const buildCategoryTranslations = (translations: CategoryFormTranslations) => {
   })
 }
 
-const recordCategoryChange = ({
+const findPublishedMemeIds = async (categoryId: string) => {
+  const memes = await prismaClient.meme.findMany({
+    where: {
+      status: MemeStatus.PUBLISHED,
+      categories: { some: { categoryId } }
+    },
+    select: { id: true }
+  })
+
+  return memes.map(({ id }) => {
+    return id
+  })
+}
+
+const recordCategoryChange = async ({
   action,
   adminId,
-  category
+  category,
+  publishedMemeIds
 }: RecordCategoryChangeParams) => {
-  invalidateCategoriesCache()
+  await invalidateCategoriesCache()
+  refreshMemesInBackground(publishedMemeIds)
 
   void logAuditAction({
     action,
@@ -85,10 +104,11 @@ export const createCategory = createServerFn({ method: 'POST' })
       }
     })
 
-    recordCategoryChange({
+    await recordCategoryChange({
       action: 'create',
       adminId: context.user.id,
-      category
+      category,
+      publishedMemeIds: []
     })
 
     return category
@@ -131,10 +151,11 @@ export const updateCategory = createServerFn({ method: 'POST' })
       }
     })
 
-    recordCategoryChange({
+    await recordCategoryChange({
       action: 'edit',
       adminId: context.user.id,
-      category
+      category,
+      publishedMemeIds: await findPublishedMemeIds(id)
     })
 
     return category
@@ -144,14 +165,16 @@ export const deleteCategory = createServerFn({ method: 'POST' })
   .middleware([adminRequiredMiddleware])
   .validator(z.string())
   .handler(async ({ data: categoryId, context }) => {
+    const publishedMemeIds = await findPublishedMemeIds(categoryId)
     const category = await prismaClient.category.delete({
       where: { id: categoryId }
     })
 
-    recordCategoryChange({
+    await recordCategoryChange({
       action: 'delete',
       adminId: context.user.id,
-      category
+      category,
+      publishedMemeIds
     })
 
     return category

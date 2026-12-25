@@ -65,7 +65,9 @@ const readGooglebotIpRanges = () => {
     fetchFresh: () => {
       return fetchWithZod(GOOGLEBOT_IP_RANGES_SCHEMA, GOOGLEBOT_IP_RANGES_URL)
     },
-    options: { ttl: ONE_DAY_IN_SECONDS }
+    toOptions: () => {
+      return { ttl: ONE_DAY_IN_SECONDS }
+    }
   })
 }
 

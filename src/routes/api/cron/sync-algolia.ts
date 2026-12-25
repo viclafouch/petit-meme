@@ -2,8 +2,11 @@ import { createFileRoute } from '@tanstack/react-router'
 import { MEME_ALGOLIA_INCLUDE, type MemeAlgoliaData } from '~/constants/meme'
 import { prismaClient } from '~/db/client.server'
 import { cronLogger } from '~/lib/logger'
+import { refreshCategoriesCache } from '~/server/category/category.server'
 import { buildCronHandler } from '~/server/http/cron-handler.server'
+import { refreshMemes } from '~/server/meme/cached-meme.server'
 import { replaceAllIndicesWithMemes } from '~/server/meme/meme-index.server'
+import { refreshTrendingMemes } from '~/server/meme/trending.server'
 import { invalidateAlgoliaCache } from '~/server/platforms/algolia-cache.server'
 
 const log = cronLogger.child({ job: 'sync-algolia' })
@@ -36,6 +39,15 @@ const fetchAllMemes = async ({
   })
 }
 
+const refreshLibraryCache = async (memes: MemeAlgoliaData[]) => {
+  await refreshMemes(
+    memes.map(({ id }) => {
+      return id
+    })
+  )
+  await Promise.all([refreshTrendingMemes(), refreshCategoriesCache()])
+}
+
 export const Route = createFileRoute('/api/cron/sync-algolia')({
   server: {
     handlers: {
@@ -47,6 +59,7 @@ export const Route = createFileRoute('/api/cron/sync-algolia')({
           const results = await replaceAllIndicesWithMemes(allMemes)
 
           await invalidateAlgoliaCache()
+          await refreshLibraryCache(allMemes)
 
           const indices = Object.fromEntries(
             results.map(({ locale, count }) => {

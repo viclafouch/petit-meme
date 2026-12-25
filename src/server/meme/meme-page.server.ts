@@ -3,8 +3,12 @@ import type { MemeFullData } from '~/constants/meme'
 import { prismaClient } from '~/db/client.server'
 import type { CategoryFamily } from '~/db/generated/prisma/enums'
 
+export type MemePageData = MemeFullData & {
+  categoryIdsInFilingOrder: string[]
+}
+
 type MemePageRow = Omit<
-  MemeFullData,
+  MemePageData,
   'video' | 'categories' | 'translations' | '_count'
 > & {
   video: MemeFullData['video']
@@ -117,6 +121,12 @@ const findMemePageRow = (memeId: string) => {
         FROM meme_translation mt
         WHERE mt.meme_id = m.id
       ), '[]') AS translations,
+      ARRAY(
+        SELECT category_id
+        FROM meme_category
+        WHERE meme_id = m.id
+        ORDER BY ctid
+      ) AS "categoryIdsInFilingOrder",
       (
         SELECT count(*)::int FROM user_bookmark b WHERE b.meme_id = m.id
       ) AS "bookmarkCount"
@@ -127,14 +137,21 @@ const findMemePageRow = (memeId: string) => {
 }
 
 export const findMemePageData = createServerOnlyFn(
-  async (memeId: string): Promise<MemeFullData | null> => {
+  async (memeId: string): Promise<MemePageData | null> => {
     const [row] = await findMemePageRow(memeId)
 
     if (!row) {
       return null
     }
 
-    const { video, categories, translations, bookmarkCount, ...meme } = row
+    const {
+      video,
+      categories,
+      translations,
+      categoryIdsInFilingOrder,
+      bookmarkCount,
+      ...meme
+    } = row
 
     return {
       ...meme,
@@ -150,7 +167,8 @@ export const findMemePageData = createServerOnlyFn(
         }
       }),
       translations: translations.map(toDates),
-      _count: { bookmarkedBy: bookmarkCount }
+      _count: { bookmarkedBy: bookmarkCount },
+      categoryIdsInFilingOrder
     }
   }
 )

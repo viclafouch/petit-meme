@@ -1,73 +1,56 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { type MemeAlgoliaData, RELATED_MEMES_COUNT } from '~/constants/meme'
-import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
-import { localizeMemes } from '~/helpers/i18n-content'
-import { findMemePageData } from '~/server/meme/meme-page.server'
+import { RELATED_MEMES_COUNT } from '~/constants/meme'
+import { buildFakeMeme } from '~/server/meme/__tests__/meme.fakes'
+import {
+  findMemePageData,
+  type MemePageData
+} from '~/server/meme/meme-page.server'
 import { findRelatedMemes } from '~/server/meme/related.server'
-import { findMemesInOrder } from '~/server/meme/trending.server'
+import { readTrendingMemes } from '~/server/meme/trending.server'
+import { createFakeRuntimeCache } from '~/server/platforms/__tests__/runtime-cache.fakes'
 import {
   buildAlgoliaPublishedFilter,
   getAlgoliaRecommendClient,
   resolveAlgoliaIndexName
 } from '~/server/platforms/algolia.server'
 
-const PUBLISHED_AT = new Date('2026-11-01T10:00:00.000Z')
-const CACHE_EXPIRES_AT = new Date('2999-01-01T00:00:00.000Z')
-
-const FRENCH_MEME: MemeAlgoliaData = {
+const FRENCH_MEME = buildFakeMeme({
   id: 'meme-french',
   title: 'Des bubulles',
-  description: '',
   keywords: ['Drôle', 'réaction', 'bière', 'coupe de champagne'],
   contentLocale: 'FR',
-  status: 'PUBLISHED',
-  viewCount: 3,
-  shareCount: 0,
-  downloadCount: 0,
-  tweetUrl: null,
-  videoId: 7,
-  createdAt: PUBLISHED_AT,
-  updatedAt: PUBLISHED_AT,
-  publishedAt: PUBLISHED_AT,
-  video: {
-    id: 7,
-    bunnyId: 'bunny-french',
-    duration: 9,
-    width: 1080,
-    height: 1920,
-    bunnyStatus: 4
-  },
   translations: [],
   categories: []
-}
+})
 
-const buildUniversalMeme = (id: string): MemeAlgoliaData => {
-  return {
-    ...FRENCH_MEME,
-    id,
-    title: `${id} en français`,
-    contentLocale: 'UNIVERSAL',
-    translations: [
-      {
-        id: `${id}-en`,
-        memeId: id,
-        locale: 'en',
-        title: `${id} in English`,
-        description: '',
-        keywords: [],
-        createdAt: PUBLISHED_AT,
-        updatedAt: PUBLISHED_AT
+const ARCHIVED_MEME = buildFakeMeme({ id: 'archived', status: 'ARCHIVED' })
+
+const KNOWN_MEMES = new Map([
+  [FRENCH_MEME.id, FRENCH_MEME],
+  [ARCHIVED_MEME.id, ARCHIVED_MEME]
+])
+
+const { cache, reset } = createFakeRuntimeCache()
+
+vi.mock(
+  import('~/server/meme/library-cache.server'),
+  async (importOriginal) => {
+    return {
+      ...(await importOriginal()),
+      getLibraryCache: () => {
+        return cache
       }
-    ]
+    }
   }
-}
-
+)
 vi.mock(import('~/server/meme/meme-page.server'), () => {
-  return { findMemePageData: vi.fn() }
+  return { findMemePageData: vi.fn<typeof findMemePageData>() }
 })
 vi.mock(import('~/server/meme/trending.server'), async (importOriginal) => {
-  return { ...(await importOriginal()), findMemesInOrder: vi.fn() }
+  return {
+    ...(await importOriginal()),
+    readTrendingMemes: vi.fn<typeof readTrendingMemes>()
+  }
 })
 vi.stubEnv('VITE_ALGOLIA_APP_ID', 'app-id')
 vi.stubEnv('ALGOLIA_SEARCH_KEY', 'search-key')
@@ -77,29 +60,28 @@ const getRecommendations = vi.spyOn(
   'getRecommendations'
 )
 
-const stubCache = (cachedByKeyPrefix: Record<string, Prisma.JsonValue>) => {
-  vi.spyOn(prismaClient.recommendCache, 'findUnique').mockImplementation(
-    // @ts-expect-error -- the cache row stands in for Prisma's fluent client
-    async ({ where }) => {
-      const prefix = Object.keys(cachedByKeyPrefix).find((candidate) => {
-        return where.key?.startsWith(candidate)
-      })
-
-      return prefix
-        ? {
-            key: where.key,
-            data: cachedByKeyPrefix[prefix],
-            expiresAt: CACHE_EXPIRES_AT,
-            createdAt: PUBLISHED_AT
-          }
-        : null
-    }
-  )
-}
-
 const TRENDING_IDS = Array.from({ length: 30 }, (_, index) => {
   return `trending-${index}`
 })
+
+const storeInDatabase = (findMeme: (memeId: string) => MemePageData | null) => {
+  vi.mocked(findMemePageData).mockImplementation(async (memeId) => {
+    return KNOWN_MEMES.get(memeId) ?? findMeme(memeId)
+  })
+}
+
+const recommend = (...memeIds: string[]) => {
+  getRecommendations.mockResolvedValue({
+    results: [
+      {
+        hits: memeIds.map((objectID) => {
+          return { objectID }
+        }),
+        processingTimeMS: 1
+      }
+    ]
+  })
+}
 
 const readFirstRequest = () => {
   const [params] = getRecommendations.mock.calls[0] ?? []
@@ -109,31 +91,23 @@ const readFirstRequest = () => {
 
 describe('findRelatedMemes', () => {
   beforeEach(() => {
-    vi.spyOn(prismaClient.recommendCache, 'upsert').mockResolvedValue({
-      key: '',
-      data: [],
-      expiresAt: CACHE_EXPIRES_AT,
-      createdAt: PUBLISHED_AT
+    storeInDatabase((id) => {
+      return buildFakeMeme({ id })
     })
-    vi.spyOn(prismaClient, '$queryRaw').mockResolvedValue([])
-    vi.mocked(findMemePageData).mockResolvedValue({
-      ...FRENCH_MEME,
-      _count: { bookmarkedBy: 0 }
-    })
-    vi.mocked(findMemesInOrder).mockImplementation(async (memeIds, locale) => {
-      return localizeMemes(memeIds.map(buildUniversalMeme), locale)
-    })
-    stubCache({ 'trending-category': TRENDING_IDS })
+    vi.mocked(readTrendingMemes).mockResolvedValue(
+      TRENDING_IDS.map((id) => {
+        return buildFakeMeme({ id })
+      })
+    )
   })
 
   afterEach(() => {
+    reset()
     vi.clearAllMocks()
   })
 
   it('should ask the French index for a French Meme opened in English', async () => {
-    getRecommendations.mockResolvedValue({
-      results: [{ hits: [{ objectID: 'recommended' }], processingTimeMS: 1 }]
-    })
+    recommend('recommended')
 
     const memes = await findRelatedMemes({
       memeId: FRENCH_MEME.id,
@@ -146,7 +120,9 @@ describe('findRelatedMemes', () => {
     })
     expect(memes[0]).toMatchObject({
       id: 'recommended',
-      title: 'recommended in English'
+      title: 'Meme title',
+      categoryTitles: ['Cats'],
+      categorySlugs: ['chats']
     })
   })
 
@@ -163,9 +139,7 @@ describe('findRelatedMemes', () => {
   })
 
   it('should fill a short list with the trending Memes, each one once', async () => {
-    getRecommendations.mockResolvedValue({
-      results: [{ hits: [{ objectID: 'trending-0' }], processingTimeMS: 1 }]
-    })
+    recommend('trending-0')
 
     const memes = await findRelatedMemes({
       memeId: FRENCH_MEME.id,
@@ -190,46 +164,46 @@ describe('findRelatedMemes', () => {
   })
 
   it('should not pay for a call about a Meme that does not exist', async () => {
-    vi.mocked(findMemePageData).mockResolvedValue(null)
+    storeInDatabase(() => {
+      return null
+    })
 
     await findRelatedMemes({ memeId: 'unknown', locale: 'fr' })
 
     expect(getRecommendations).not.toHaveBeenCalled()
   })
 
-  it('should keep a Meme cached before its video dimensions were known', async () => {
-    const { width, height, ...videoWithoutDimensions } = FRENCH_MEME.video
-    const cachedMeme: Prisma.JsonValue = {
-      id: 'cached',
-      title: 'Il a dit quoi ?',
-      description: '',
-      keywords: [],
-      contentLocale: 'FR',
-      status: 'PUBLISHED',
-      viewCount: 3,
-      shareCount: 0,
-      downloadCount: 0,
-      tweetUrl: null,
-      videoId: 7,
-      createdAt: PUBLISHED_AT.toISOString(),
-      updatedAt: PUBLISHED_AT.toISOString(),
-      publishedAt: PUBLISHED_AT.toISOString(),
-      video: videoWithoutDimensions
+  it.each(['fr', 'en'] as const)(
+    'should answer again without the database nor Algolia, in %s',
+    async (locale) => {
+      recommend('recommended')
+      const params = { memeId: FRENCH_MEME.id, locale }
+      const fresh = await findRelatedMemes(params)
+      vi.mocked(findMemePageData).mockClear()
+      getRecommendations.mockClear()
+
+      expect(await findRelatedMemes(params)).toStrictEqual(fresh)
+      expect(findMemePageData).not.toHaveBeenCalled()
+      expect(getRecommendations).not.toHaveBeenCalled()
     }
-    stubCache({
-      'related:': [cachedMeme],
-      'trending-category': TRENDING_IDS
-    })
+  )
+
+  it('should leave out a recommended Meme that is no longer Published', async () => {
+    recommend(ARCHIVED_MEME.id, 'recommended')
 
     const [meme] = await findRelatedMemes({
       memeId: FRENCH_MEME.id,
       locale: 'fr'
     })
 
-    expect(meme).toMatchObject({
-      id: 'cached',
-      video: { width: null, height: null }
-    })
-    expect(getRecommendations).not.toHaveBeenCalled()
+    expect(meme?.id).toBe('recommended')
+  })
+
+  it('should leave a French Meme out of the English list', async () => {
+    recommend(FRENCH_MEME.id, 'recommended')
+
+    const [meme] = await findRelatedMemes({ memeId: 'opened', locale: 'en' })
+
+    expect(meme?.id).toBe('recommended')
   })
 })

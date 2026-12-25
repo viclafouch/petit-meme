@@ -7,7 +7,6 @@ import {
   SEARCH_PARAM_MAX_PAGE,
   SEARCH_QUERY_MAX_LENGTH
 } from '~/constants/search-params'
-import { DAY, DAYS_PER_WEEK } from '~/constants/time'
 import type { Prisma } from '~/db/generated/prisma/client'
 import { MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
 
@@ -86,8 +85,6 @@ export const RELATED_MEMES_COUNT = 20
 
 export const TRENDING_MEMES_COUNT = 12
 
-export const RELATED_MEMES_CACHE_TTL = DAYS_PER_WEEK * DAY
-
 export const GENERIC_MEME_WORDS: ReadonlySet<string> = new Set([
   'blague',
   'culte',
@@ -106,7 +103,6 @@ export const GENERIC_MEME_WORDS: ReadonlySet<string> = new Set([
   'virale'
 ])
 
-export const TRENDING_CATEGORY_CACHE_TTL = DAY / 2
 export const TRENDING_CATEGORY_LIMIT = 30
 export const TRENDING_CATEGORY_DAYS = 7
 

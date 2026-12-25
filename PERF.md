@@ -20,6 +20,7 @@ What did it:
 - **The pool keeps idle connections 1 s**, enough for the queries of one page to share them. It held them 60 s for three days in December 2026, which spared a quiet site most TLS connections to Neon, but `attachDatabasePool` keeps the instance awake for the whole idle timeout and Vercel bills its memory all that time. The "quiet site" figures above were measured with 60 s.
 - **A Meme page loads in one query** (`src/server/meme/meme-page.server.ts`) instead of six over three connections, and the first trending page in one instead of two. The single query returns the same object as the Prisma `include` it replaces, key for key: a Meme's Categories have no `ORDER BY`, so their scan runs alone in a materialized CTE, planned like the include's query, and keeps its order.
 - **Small fixes**: one `Intl` formatter per language instead of one per Meme card, and expired recommendations deleted by the daily `cleanup` cron instead of after every write.
+- **The public reads come from the Runtime Cache** (`src/server/meme/cached-meme.server.ts`), written again every night by the `sync-algolia` cron, so that the database sleeps. The bench keeps that cache in the memory of its process: it shows the queries that go, not the trip to the real cache.
 
 ## The bench
 

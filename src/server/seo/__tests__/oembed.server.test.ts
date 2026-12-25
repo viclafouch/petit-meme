@@ -1,51 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { HTTP_STATUS } from '~/constants/http'
-import { prismaClient } from '~/db/client.server'
-import {
-  MemeContentLocale,
-  MemeFillStatus,
-  MemeStatus
-} from '~/db/generated/prisma/enums'
-import type { MemeModel } from '~/db/generated/prisma/models'
 import type { Locale } from '~/paraglide/runtime'
+import { buildFakeMeme } from '~/server/meme/__tests__/meme.fakes'
+import { readPublishedMeme } from '~/server/meme/cached-meme.server'
 import { respondToOembedRequest } from '~/server/seo/oembed.server'
 
-const PUBLISHED_AT = new Date('2026-01-02T00:00:00Z')
-
-const MEME_RECORD = {
-  id: 'meme-id',
-  title: 'Titre du mème',
-  videoId: 1,
-  viewCount: 10,
-  shareCount: 0,
-  downloadCount: 0,
-  tweetUrl: null,
-  description: '',
-  keywords: [],
-  contentLocale: MemeContentLocale.FR,
-  createdAt: PUBLISHED_AT,
-  updatedAt: PUBLISHED_AT,
-  publishedAt: PUBLISHED_AT,
-  status: MemeStatus.PUBLISHED,
-  fillStatus: MemeFillStatus.NONE,
-  fillAttempts: 0,
-  fillDoubt: '',
-  fillSuggestion: null
-} as const satisfies MemeModel
-
-const buildPublishedMeme = (frenchTitle: string) => {
+vi.mock(import('~/server/meme/cached-meme.server'), async (importOriginal) => {
   return {
-    ...MEME_RECORD,
-    title: frenchTitle,
-    translations: [
-      { locale: 'fr', title: frenchTitle, description: '' },
-      { locale: 'en', title: 'Meme title', description: '' }
-    ]
+    ...(await importOriginal()),
+    readPublishedMeme: vi.fn<typeof readPublishedMeme>()
   }
-}
+})
 
-const PUBLISHED_MEME = buildPublishedMeme('Titre du mème')
+const PUBLISHED_MEME = buildFakeMeme()
 
 const OEMBED_PLAYER_SCHEMA = z.object({ html: z.string() })
 
@@ -76,7 +44,7 @@ const EXPECTED_BY_LOCALE = {
 } as const satisfies Record<Locale, { title: string; embedUrl: string }>
 
 const stubPublishedMeme = (meme: typeof PUBLISHED_MEME | null) => {
-  return vi.spyOn(prismaClient.meme, 'findFirst').mockResolvedValue(meme)
+  return vi.mocked(readPublishedMeme).mockResolvedValue(meme)
 }
 
 const requestOembed = (params: Record<string, string>) => {
@@ -91,7 +59,7 @@ const requestOembed = (params: Record<string, string>) => {
 
 describe('the oEmbed endpoint', () => {
   afterEach(() => {
-    vi.restoreAllMocks()
+    vi.clearAllMocks()
   })
 
   it.each(['en'] as const)(
@@ -160,8 +128,8 @@ describe('the oEmbed endpoint', () => {
     expect(response.status).toBe(HTTP_STATUS.NOT_IMPLEMENTED)
   })
 
-  it('should answer a page that is not a Meme page with a 404, without reading the database', async () => {
-    const findFirst = stubPublishedMeme(PUBLISHED_MEME)
+  it('should answer a page that is not a Meme page with a 404, without looking for a Meme', async () => {
+    const readMeme = stubPublishedMeme(PUBLISHED_MEME)
 
     const responses = await Promise.all(
       NOT_A_MEME_PAGE_URLS.map((url) => {
@@ -178,11 +146,11 @@ describe('the oEmbed endpoint', () => {
         return HTTP_STATUS.NOT_FOUND
       })
     )
-    expect(findFirst).not.toHaveBeenCalled()
+    expect(readMeme).not.toHaveBeenCalled()
   })
 
   it('should escape the Meme title inside the player markup', async () => {
-    stubPublishedMeme(buildPublishedMeme('"><script>alert(1)</script>'))
+    stubPublishedMeme(buildFakeMeme({ title: '"><script>alert(1)</script>' }))
 
     const response = await requestOembed({ url: MEME_PAGE_URL_BY_LOCALE.fr })
     const body: unknown = await response.json()

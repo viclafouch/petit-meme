@@ -8,6 +8,7 @@ import {
   MEME_ALGOLIA_INCLUDE,
   MEME_BUNNY_ID_SELECT,
   MEME_FULL_INCLUDE,
+  type MemeAlgoliaData,
   MEMES_PER_PAGE
 } from '~/constants/meme'
 import {
@@ -16,7 +17,12 @@ import {
   REQUIRED_MEME_TRANSLATION_SCHEMA
 } from '~/constants/meme-form'
 import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
+import type {
+  Meme,
+  MemeTranslation,
+  Prisma,
+  Video
+} from '~/db/generated/prisma/client'
 import { type MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
 import { matchIsPrismaError } from '~/db/prisma-error.server'
 import {
@@ -29,9 +35,17 @@ import { adminLogger } from '~/lib/logger'
 import { baseLocale } from '~/paraglide/runtime'
 import { READY_MEME_DRAFT_WHERE } from '~/server/admin/ai-assist/meme-fill.server'
 import { logAuditAction } from '~/server/admin/audit/audit.server'
-import { throwMemeNotFound } from '~/server/admin/meme/meme.server'
+import {
+  throwMemeNotFound,
+  throwMemeStillCached
+} from '~/server/admin/meme/meme.server'
 import { adminRequiredMiddleware } from '~/server/auth/auth.middleware'
+import { invalidateCategoriesCache } from '~/server/category/category.server'
 import { throwUnprocessable, throwWithStatus } from '~/server/http/http.server'
+import {
+  refreshMemeInBackground,
+  withdrawMeme
+} from '~/server/meme/cached-meme.server'
 import {
   deleteMemeFiles,
   findMissingMemeFiles
@@ -43,7 +57,6 @@ import {
   syncMemeToAllIndices,
   type MemeRecord
 } from '~/server/meme/meme-index.server'
-import { clearRecommendCache } from '~/server/meme/recommend-cache.server'
 import { invalidateAlgoliaCache } from '~/server/platforms/algolia-cache.server'
 import {
   resolveAlgoliaIndexName,
@@ -254,10 +267,14 @@ export const updateMeme = createServerFn({ method: 'POST' })
         throw error
       })
 
+    if (isPublished) {
+      refreshMemeInBackground(memeUpdated.id)
+    }
+
     await safeAlgoliaOp(syncMemeToAllIndices(memeUpdated))
 
     if (isPublished) {
-      await invalidateAlgoliaCache()
+      await Promise.all([invalidateAlgoliaCache(), invalidateCategoriesCache()])
     }
 
     void logAuditAction({
@@ -272,6 +289,53 @@ export const updateMeme = createServerFn({ method: 'POST' })
 
     return { id: memeUpdated.id }
   })
+
+type PublishableMeme = Pick<Meme, 'contentLocale'> & {
+  translations: Pick<MemeTranslation, 'locale' | 'title'>[]
+  video: Pick<Video, 'bunnyId'>
+}
+
+const ensureMemeIsPublishable = async (meme: PublishableMeme) => {
+  const untitledLocales = REQUIRED_TRANSLATION_LOCALES[
+    meme.contentLocale
+  ].filter((locale) => {
+    const translation = findTranslationByLocale(meme.translations, locale)
+
+    return !REQUIRED_MEME_TRANSLATION_SCHEMA.shape.title.safeParse(
+      translation?.title
+    ).success
+  })
+
+  if (untitledLocales.length > 0) {
+    throwUnprocessable(
+      `Impossible de publier : titre manquant (${untitledLocales.join(', ')})`
+    )
+  }
+
+  const missingFiles = await findMissingMemeFiles(meme.video.bunnyId)
+
+  if (missingFiles.length > 0) {
+    throwUnprocessable(
+      `Impossible de publier : fichier manquant (${missingFiles.join(', ')})`
+    )
+  }
+}
+
+const takeMemeOffSite = async (meme: MemeAlgoliaData) => {
+  const [isOffSite] = await Promise.all([
+    withdrawMeme(meme.id),
+    safeAlgoliaOp(syncMemeToAllIndices(meme))
+  ])
+  await Promise.all([invalidateAlgoliaCache(), invalidateCategoriesCache()])
+
+  return isOffSite
+}
+
+const putMemeOnSite = async (meme: MemeAlgoliaData) => {
+  refreshMemeInBackground(meme.id)
+  await safeAlgoliaOp(syncMemeToAllIndices(meme))
+  await Promise.all([invalidateAlgoliaCache(), invalidateCategoriesCache()])
+}
 
 export const updateMemeStatus = createServerFn({ method: 'POST' })
   .validator((data) => {
@@ -297,37 +361,22 @@ export const updateMemeStatus = createServerFn({ method: 'POST' })
       return throwMemeNotFound()
     }
 
+    const isGoingLive = data.status === MemeStatus.PUBLISHED
+
+    const isLeavingSite = !isGoingLive && meme.status === MemeStatus.PUBLISHED
+    const shouldRetryWithdrawal =
+      !isGoingLive && meme.status === MemeStatus.ARCHIVED
+
+    if (shouldRetryWithdrawal && !(await withdrawMeme(data.id))) {
+      return throwMemeStillCached('Rejeter')
+    }
+
     if (meme.status === data.status) {
       return { id: data.id }
     }
 
-    const isGoingLive = data.status === MemeStatus.PUBLISHED
-    const isLeavingSite = meme.status === MemeStatus.PUBLISHED
-
     if (isGoingLive) {
-      const untitledLocales = REQUIRED_TRANSLATION_LOCALES[
-        meme.contentLocale
-      ].filter((locale) => {
-        const translation = findTranslationByLocale(meme.translations, locale)
-
-        return !REQUIRED_MEME_TRANSLATION_SCHEMA.shape.title.safeParse(
-          translation?.title
-        ).success
-      })
-
-      if (untitledLocales.length > 0) {
-        return throwUnprocessable(
-          `Impossible de publier : titre manquant (${untitledLocales.join(', ')})`
-        )
-      }
-
-      const missingFiles = await findMissingMemeFiles(meme.video.bunnyId)
-
-      if (missingFiles.length > 0) {
-        return throwUnprocessable(
-          `Impossible de publier : fichier manquant (${missingFiles.join(', ')})`
-        )
-      }
+      await ensureMemeIsPublishable(meme)
     }
 
     const memeUpdated = await prismaClient.meme.update({
@@ -342,14 +391,12 @@ export const updateMemeStatus = createServerFn({ method: 'POST' })
       include: MEME_ALGOLIA_INCLUDE
     })
 
-    await safeAlgoliaOp(syncMemeToAllIndices(memeUpdated))
+    const isOffSite = !isLeavingSite || (await takeMemeOffSite(memeUpdated))
 
-    if (isGoingLive || isLeavingSite) {
-      await invalidateAlgoliaCache()
-    }
-
-    if (isLeavingSite) {
-      void clearRecommendCache()
+    if (isGoingLive) {
+      await putMemeOnSite(memeUpdated)
+    } else if (!isLeavingSite) {
+      await safeAlgoliaOp(syncMemeToAllIndices(memeUpdated))
     }
 
     void logAuditAction({
@@ -365,6 +412,10 @@ export const updateMemeStatus = createServerFn({ method: 'POST' })
       'Meme status changed'
     )
 
+    if (!isOffSite) {
+      return throwMemeStillCached('Rejeter')
+    }
+
     return { id: memeUpdated.id }
   })
 
@@ -377,6 +428,7 @@ export const deleteMeme = createServerFn({ method: 'POST' })
       select: {
         id: true,
         title: true,
+        status: true,
         videoId: true,
         ...MEME_BUNNY_ID_SELECT
       }
@@ -386,6 +438,30 @@ export const deleteMeme = createServerFn({ method: 'POST' })
       adminLogger.warn({ memeId }, 'Meme not found for deletion')
 
       return throwMemeNotFound()
+    }
+
+    if (meme.status !== MemeStatus.PENDING) {
+      const memeArchived = await prismaClient.meme.update({
+        where: { id: memeId },
+        data: { status: MemeStatus.ARCHIVED, publishedAt: null },
+        include: MEME_ALGOLIA_INCLUDE
+      })
+
+      if (!(await takeMemeOffSite(memeArchived))) {
+        void logAuditAction({
+          action: 'status_change',
+          actingAdminId: context.user.id,
+          targetId: meme.id,
+          targetType: 'meme',
+          metadata: {
+            title: meme.title,
+            from: meme.status,
+            to: MemeStatus.ARCHIVED
+          }
+        })
+
+        return throwMemeStillCached('Supprimer')
+      }
     }
 
     await prismaClient.$transaction([
@@ -398,8 +474,7 @@ export const deleteMeme = createServerFn({ method: 'POST' })
       deleteMemeFiles(meme.video.bunnyId)
     ])
 
-    await invalidateAlgoliaCache()
-    void clearRecommendCache()
+    await Promise.all([invalidateAlgoliaCache(), invalidateCategoriesCache()])
 
     void logAuditAction({
       action: 'delete',

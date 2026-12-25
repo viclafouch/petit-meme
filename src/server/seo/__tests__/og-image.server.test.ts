@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HTTP_STATUS } from '~/constants/http'
 import { THUMBNAIL_RATIOS } from '~/constants/og'
 import { captureWithFeature } from '~/lib/sentry'
-import { findPublishedMeme } from '~/server/meme/published-meme.server'
+import { buildFakeMeme } from '~/server/meme/__tests__/meme.fakes'
+import { readPublishedMeme } from '~/server/meme/cached-meme.server'
 import {
   renderHomeOgImage,
   renderPageOgImage,
@@ -19,15 +20,12 @@ vi.mock(import('~/lib/sentry'), async (importOriginal) => {
   }
 })
 
-vi.mock(
-  import('~/server/meme/published-meme.server'),
-  async (importOriginal) => {
-    return {
-      ...(await importOriginal()),
-      findPublishedMeme: vi.fn<typeof findPublishedMeme>()
-    }
+vi.mock(import('~/server/meme/cached-meme.server'), async (importOriginal) => {
+  return {
+    ...(await importOriginal()),
+    readPublishedMeme: vi.fn<typeof readPublishedMeme>()
   }
-)
+})
 
 const MEME_ID = 'meme-id'
 const BUNNY_THUMBNAIL_URL =
@@ -70,13 +68,7 @@ const renderPortraitThumbnail = () => {
 }
 
 const serveBunnyThumbnail = (thumbnail: Uint8Array) => {
-  vi.mocked(findPublishedMeme).mockResolvedValue({
-    title: 'Meme title',
-    description: 'Meme description',
-    contentLocale: 'FR',
-    translations: [],
-    video: { bunnyId: 'video-guid' }
-  })
+  vi.mocked(readPublishedMeme).mockResolvedValue(buildFakeMeme())
 
   return vi
     .spyOn(globalThis, 'fetch')

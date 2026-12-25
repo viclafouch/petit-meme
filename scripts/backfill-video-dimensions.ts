@@ -20,6 +20,9 @@ const main = async () => {
     console.log(`To process:         ${counts['to-process'] ?? 0}`)
   } else {
     console.log(`Done:               ${counts.done ?? 0}`)
+    console.log(
+      'The site keeps the cached dimensions until the next sync-algolia cron.'
+    )
   }
 
   console.log(`Unknown dimensions: ${counts['unknown-dimensions'] ?? 0}`)

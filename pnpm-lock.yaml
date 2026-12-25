@@ -203,7 +203,7 @@ importers:
         version: 1.9.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@better-auth/stripe':
         specifier: ~1.7.32
-        version: 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(better-auth@1.7.32(3dc28737e0e6f02f714777dba83f1635))(better-call@1.4.6(zod@4.6.7))(stripe@23.0.1(@types/node@26.6.12))
+        version: 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(better-auth@1.7.32(a2460d12e0c0f9a6d310e727c145ed23))(better-call@1.4.6(zod@4.6.7))(stripe@23.0.1(@types/node@26.6.12))
       '@ffmpeg/core':
         specifier: 0.12.10
         version: 0.12.10
@@ -239,7 +239,7 @@ importers:
         version: 11.18.0(react@19.3.1)
       '@t3-oss/env-core':
         specifier: ^0.13.11
-        version: 0.13.11(arktype@2.2.10)(typescript@6.0.3)(valibot@1.4.2(typescript@6.0.3))(zod@4.6.7)
+        version: 0.13.11(typescript@6.0.3)(valibot@1.4.2(typescript@6.0.3))(zod@4.6.7)
       '@tanstack/ai':
         specifier: ^1.3.0
         version: 1.3.0(@opentelemetry/api@1.9.1)(zod@4.6.7)
@@ -294,9 +294,12 @@ importers:
       '@vite-pwa/workbox-swkit':
         specifier: 8.0.15
         version: 8.0.15
+      arktype-3:
+        specifier: npm:arktype@^3.0.11
+        version: arktype@3.0.11
       better-auth:
         specifier: ~1.7.32
-        version: 1.7.32(3dc28737e0e6f02f714777dba83f1635)
+        version: 1.7.32(a2460d12e0c0f9a6d310e727c145ed23)
       botid:
         specifier: ^1.5.15
         version: 1.5.15(next@16.4.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.1)(@playwright/test@1.64.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
@@ -507,7 +510,7 @@ importers:
         version: 13.2.0
       prisma:
         specifier: ^8.0.1
-        version: 8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@26.6.12)(@types/pg@8.20.0)(@types/react@19.3.0)(@vitejs/devtools@0.8.3)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(temporal-polyfill@1.0.9)(tsx@4.23.16)(typescript@6.0.3)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7)
+        version: 8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@26.6.12)(@types/pg@8.20.0)(@types/react@19.3.0)(@vitejs/devtools@0.8.3)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(temporal-polyfill@1.0.9)(tsx@4.23.16)(typescript@6.0.3)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7)
       schema-dts:
         specifier: ^2.1.0
         version: 2.1.0
@@ -4580,6 +4583,10 @@ packages:
   arktype@2.2.10:
     resolution: {integrity: sha512-xfum3++1RGjULFBeeXph3XrejEhAfswZlpH/V5m324j8aZ/53tHUd8OPCXE1v5iU/2UEkn/ZDFUT0Exkjv96xA==}
 
+  arktype@3.0.11:
+    resolution: {integrity: sha512-mkhguHJrbhTv6QOT4uJR4u/kvrSS33kpyU5ams9ZOTIQN6Nnv8OP3OjDFNjMd1PJJHsM+UYNqII0CO6t1TEknQ==}
+    hasBin: true
+
   array-timsort@1.0.3:
     resolution: {integrity: sha512-/+3GRL7dDAGEfM6TseQk/U+mi18TU2Ms9I3UlLdUMhz2hbvGNTKdj9xniwXfUqgYhHxRx0+8UnKkvlNwVU+cWQ==}
 
@@ -8356,17 +8363,17 @@ snapshots:
       '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4)
       '@better-auth/utils': 0.5.3
 
-  '@better-auth/prisma-adapter@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.5.3)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@26.6.12)(@types/pg@8.20.0)(@types/react@19.3.0)(@vitejs/devtools@0.8.3)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(temporal-polyfill@1.0.9)(tsx@4.23.16)(typescript@6.0.3)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7))':
+  '@better-auth/prisma-adapter@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.5.3)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@26.6.12)(@types/pg@8.20.0)(@types/react@19.3.0)(@vitejs/devtools@0.8.3)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(temporal-polyfill@1.0.9)(tsx@4.23.16)(typescript@6.0.3)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7))':
     dependencies:
       '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4)
       '@better-auth/utils': 0.5.3
     optionalDependencies:
-      prisma: 8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@26.6.12)(@types/pg@8.20.0)(@types/react@19.3.0)(@vitejs/devtools@0.8.3)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(temporal-polyfill@1.0.9)(tsx@4.23.16)(typescript@6.0.3)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7)
+      prisma: 8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@26.6.12)(@types/pg@8.20.0)(@types/react@19.3.0)(@vitejs/devtools@0.8.3)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(temporal-polyfill@1.0.9)(tsx@4.23.16)(typescript@6.0.3)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7)
 
-  '@better-auth/stripe@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(better-auth@1.7.32(3dc28737e0e6f02f714777dba83f1635))(better-call@1.4.6(zod@4.6.7))(stripe@23.0.1(@types/node@26.6.12))':
+  '@better-auth/stripe@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(better-auth@1.7.32(a2460d12e0c0f9a6d310e727c145ed23))(better-call@1.4.6(zod@4.6.7))(stripe@23.0.1(@types/node@26.6.12))':
     dependencies:
       '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4)
-      better-auth: 1.7.32(3dc28737e0e6f02f714777dba83f1635)
+      better-auth: 1.7.32(a2460d12e0c0f9a6d310e727c145ed23)
       better-call: 1.4.6(zod@4.6.7)
       defu: 6.1.7
       stripe: 23.0.1(@types/node@26.6.12)
@@ -9645,7 +9652,7 @@ snapshots:
     transitivePeerDependencies:
       - magicast
 
-  '@prisma/composer-cli@0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@types/react@19.3.0)(arktype@2.2.10)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7)':
+  '@prisma/composer-cli@0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@types/react@19.3.0)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7)':
     dependencies:
       '@prisma/cli-engine': 0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5)
       '@prisma/composer': 0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/react@19.3.0)(arktype@2.2.10)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7)
@@ -10281,9 +10288,8 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  '@t3-oss/env-core@0.13.11(arktype@2.2.10)(typescript@6.0.3)(valibot@1.4.2(typescript@6.0.3))(zod@4.6.7)':
+  '@t3-oss/env-core@0.13.11(typescript@6.0.3)(valibot@1.4.2(typescript@6.0.3))(zod@4.6.7)':
     optionalDependencies:
-      arktype: 2.2.10
       typescript: 6.0.3
       valibot: 1.4.2(typescript@6.0.3)
       zod: 4.6.7
@@ -11405,6 +11411,8 @@ snapshots:
       '@ark/util': 0.56.9
       arkregex: 0.0.15
 
+  arktype@3.0.11: {}
+
   array-timsort@1.0.3: {}
 
   assertion-error@2.0.1: {}
@@ -11483,14 +11491,14 @@ snapshots:
 
   baseline-browser-mapping@2.11.27: {}
 
-  better-auth@1.7.32(3dc28737e0e6f02f714777dba83f1635):
+  better-auth@1.7.32(a2460d12e0c0f9a6d310e727c145ed23):
     dependencies:
       '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4)
       '@better-auth/drizzle-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.5.3)
       '@better-auth/kysely-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.5.3)(kysely@0.29.6)
       '@better-auth/memory-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.5.3)
       '@better-auth/mongo-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.5.3)
-      '@better-auth/prisma-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.5.3)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@26.6.12)(@types/pg@8.20.0)(@types/react@19.3.0)(@vitejs/devtools@0.8.3)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(temporal-polyfill@1.0.9)(tsx@4.23.16)(typescript@6.0.3)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7))
+      '@better-auth/prisma-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.5.3)(prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@26.6.12)(@types/pg@8.20.0)(@types/react@19.3.0)(@vitejs/devtools@0.8.3)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(temporal-polyfill@1.0.9)(tsx@4.23.16)(typescript@6.0.3)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7))
       '@better-auth/telemetry': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.12)(kysely@0.29.6)(nanostores@1.5.4))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)
       '@better-auth/utils': 0.5.3
       '@better-fetch/fetch': 1.3.3
@@ -11508,7 +11516,7 @@ snapshots:
       mysql2: 3.26.1(@types/node@26.6.12)
       next: 16.4.1(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.1)(@playwright/test@1.64.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       pg: 8.23.1
-      prisma: 8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@26.6.12)(@types/pg@8.20.0)(@types/react@19.3.0)(@vitejs/devtools@0.8.3)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(temporal-polyfill@1.0.9)(tsx@4.23.16)(typescript@6.0.3)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7)
+      prisma: 8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@26.6.12)(@types/pg@8.20.0)(@types/react@19.3.0)(@vitejs/devtools@0.8.3)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(temporal-polyfill@1.0.9)(tsx@4.23.16)(typescript@6.0.3)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       vitest: 5.0.5(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(msw@3.0.8(@types/node@26.6.12)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.4))(vite@8.4.4)
@@ -13618,12 +13626,12 @@ snapshots:
     dependencies:
       parse-ms: 4.0.0
 
-  prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@26.6.12)(@types/pg@8.20.0)(@types/react@19.3.0)(@vitejs/devtools@0.8.3)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(temporal-polyfill@1.0.9)(tsx@4.23.16)(typescript@6.0.3)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7):
+  prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/node@26.6.12)(@types/pg@8.20.0)(@types/react@19.3.0)(@vitejs/devtools@0.8.3)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(temporal-polyfill@1.0.9)(tsx@4.23.16)(typescript@6.0.3)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7):
     dependencies:
       '@manypkg/tools': 2.1.2
       '@prisma/cli-engine': 0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5)
       '@prisma/composer': 0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@types/react@19.3.0)(arktype@2.2.10)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7)
-      '@prisma/composer-cli': 0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@types/react@19.3.0)(arktype@2.2.10)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7)
+      '@prisma/composer-cli': 0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@opentelemetry/api@1.9.1)))(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@types/react@19.3.0)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7)
       '@prisma/composer-prisma-cloud': 0.47.0(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.1(typescript@6.0.3))(@prisma/orm-postgres@8.0.1(a8216240fadd7a83d950979556c5a702))(@types/pg@8.20.0)(@types/react@19.3.0)(@vitejs/devtools@0.8.3)(bare-buffer@3.7.4)(magicast@0.5.5)(pg@8.23.1)(redis@6.4.0(@opentelemetry/api@1.9.1))(supports-color@7.2.0)(tsx@4.23.16)(typescript@6.0.3)(vite@8.4.4)(ws@8.22.0)(zod@4.6.7)
       '@prisma/compute-sdk': 0.53.0(@prisma/management-api-sdk@1.128.0)(bare-buffer@3.7.4)(supports-color@7.2.0)
       '@prisma/management-api-sdk': 1.128.0

@@ -173,6 +173,10 @@ const DEV_TOOLBAR_ALIASES = [
   }
 ]
 
+const FASTER_COLD_START_ALIASES = [
+  { find: /^arktype$/u, replacement: 'arktype-3' }
+]
+
 const ADMIN_ROUTE_ID_PREFIX = '/admin'
 
 const BACKGROUND_LOADED_PACKAGE = String.raw`@sentry[\\/]`
@@ -221,7 +225,8 @@ export default defineConfig(async ({ command, mode }) => {
   return {
     resolve: {
       tsconfigPaths: true,
-      alias: command === 'serve' ? DEV_TOOLBAR_ALIASES : []
+      alias:
+        command === 'serve' ? DEV_TOOLBAR_ALIASES : FASTER_COLD_START_ALIASES
     },
     build: {
       target: BROWSER_FLOOR_TARGETS

@@ -227,7 +227,7 @@ européenne).
 | Compte inactif | Anonymisé après 3 ans sans activité : nom et adresse e-mail remplacés, avatar retiré |
 | Données de session | Durée de la session active (supprimées automatiquement à expiration) |
 | Tokens de vérification | Supprimés automatiquement 24h après leur expiration |
-| Données de vues détaillées (`MemeViewDaily`) | 90 jours, puis agrégées (compteur global) et supprimées |
+| Données de vues détaillées (`MemeViewDaily`) | 90 jours, puis supprimées ; seul le nombre total de vues est conservé |
 | Cookie `anonId` | 1 an (avec consentement) |
 | Cookie `algoliaUserToken` | 1 an (avec consentement) |
 | Données d'événements Algolia (vues, clics) | Selon la politique de rétention d'Algolia (30 jours par défaut) |
@@ -244,8 +244,8 @@ européenne).
 | E-mails transactionnels | Selon la politique de rétention de Resend |
 
 Un processus automatisé de nettoyage s'exécute chaque jour pour supprimer les
-sessions expirées et les tokens de vérification obsolètes, agréger les données
-de vues au-delà de 90 jours, appliquer les durées du journal d'activité,
+sessions expirées, les tokens de vérification obsolètes et les données de vues
+détaillées de plus de 90 jours, appliquer les durées du journal d'activité,
 supprimer les comptes jamais confirmés et anonymiser les comptes inactifs.
 
 À la suppression de votre compte, vos données personnelles sont supprimées

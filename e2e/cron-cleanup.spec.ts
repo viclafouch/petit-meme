@@ -26,7 +26,9 @@ const PAST_ANONYMIZATION_CUTOFF = daysAgo(
 )
 const LAST_WEEK = daysAgo(DAYS_PER_WEEK)
 const LAST_YEAR = daysAgo(DAYS_PER_YEAR)
-const PRUNED_VIEW_COUNT = 20
+const OLD_VIEW_COUNT = 20
+const RECENT_VIEW_COUNT = 5
+const PUBLIC_VIEW_COUNT = OLD_VIEW_COUNT + RECENT_VIEW_COUNT
 
 type CreateCronUserParams = Pick<User, 'emailVerified' | 'createdAt'> &
   Partial<Pick<User, 'lastActiveAt' | 'stripeCustomerId'>> & {
@@ -71,7 +73,7 @@ const runCleanupCron = async (request: APIRequestContext) => {
   expect(response.status()).toBe(HTTP_STATUS.OK)
 }
 
-const createMemeWithPrunedViews = async () => {
+const createMemeWithCountedViews = async () => {
   const id = `e2e-cron-${randomUUID()}`
 
   await prismaClient.meme.create({
@@ -79,6 +81,7 @@ const createMemeWithPrunedViews = async () => {
       id,
       title: 'E2E Cron',
       status: MemeStatus.PENDING,
+      viewCount: PUBLIC_VIEW_COUNT,
       video: {
         create: {
           bunnyId: id,
@@ -87,8 +90,11 @@ const createMemeWithPrunedViews = async () => {
         }
       },
       viewsDaily: {
-        create: Array.from({ length: PRUNED_VIEW_COUNT }, (_, index) => {
-          return { viewerKey: `${id}-viewer-${index}`, day: LAST_YEAR }
+        create: Array.from({ length: PUBLIC_VIEW_COUNT }, (_, index) => {
+          return {
+            viewerKey: `${id}-viewer-${index}`,
+            day: index < OLD_VIEW_COUNT ? LAST_YEAR : LAST_WEEK
+          }
         })
       }
     }
@@ -196,16 +202,16 @@ test.describe('the cleanup cron', () => {
     })
   })
 
-  test('counts old views once when the same run arrives twice at once', async ({
+  test('deletes old views and keeps the public view count as it was', async ({
     request
   }) => {
-    const memeId = await createMemeWithPrunedViews()
+    const memeId = await createMemeWithCountedViews()
 
-    await Promise.all([runCleanupCron(request), runCleanupCron(request)])
+    await runCleanupCron(request)
 
     expect(await findMemeViews(memeId)).toStrictEqual({
-      viewCount: PRUNED_VIEW_COUNT,
-      _count: { viewsDaily: 0 }
+      viewCount: PUBLIC_VIEW_COUNT,
+      _count: { viewsDaily: RECENT_VIEW_COUNT }
     })
   })
 })

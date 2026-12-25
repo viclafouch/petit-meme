@@ -45,8 +45,7 @@ const CATEGORIES_SCHEMA = z.array(
 ) satisfies z.ZodType<CategoryListItem[]>
 
 const CATEGORY_MEME_COUNTS_SCHEMA = z.object({
-  byCategoryId: z.record(z.string(), z.number()),
-  total: z.number()
+  byCategoryId: z.record(z.string(), z.number())
 })
 
 const CATEGORIES_CACHE_TAG = 'categories'
@@ -56,25 +55,18 @@ const toCategoriesCacheOptions = () => {
 }
 
 const findPublishedMemeCounts = async (locale: Locale) => {
-  const visibleMemeWhere = buildVisibleMemeWhere(
-    VISIBLE_CONTENT_LOCALES[locale]
-  )
-  const [groups, total] = await Promise.all([
-    prismaClient.memeCategory.groupBy({
-      by: ['categoryId'],
-      where: { meme: visibleMemeWhere },
-      _count: { _all: true }
-    }),
-    prismaClient.meme.count({ where: visibleMemeWhere })
-  ])
+  const groups = await prismaClient.memeCategory.groupBy({
+    by: ['categoryId'],
+    where: { meme: buildVisibleMemeWhere(VISIBLE_CONTENT_LOCALES[locale]) },
+    _count: { _all: true }
+  })
 
   return {
     byCategoryId: Object.fromEntries(
       groups.map((group) => {
         return [group.categoryId, group._count._all]
       })
-    ),
-    total
+    )
   }
 }
 

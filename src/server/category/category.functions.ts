@@ -33,13 +33,3 @@ export const listCategories = createServerFn({ method: 'GET' })
       }
     })
   })
-
-export const countLibraryMemes = createServerFn({ method: 'GET' })
-  .validator((data: unknown) => {
-    return LOCALE_SCHEMA.parse(data)
-  })
-  .handler(async ({ data }) => {
-    const memeCounts = await readCachedCategoryMemeCounts(data.locale)
-
-    return memeCounts.total
-  })

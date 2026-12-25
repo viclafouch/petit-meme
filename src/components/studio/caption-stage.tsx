@@ -245,6 +245,7 @@ type CaptionStageProps = {
   meme: StudioMeme
   caption: Caption
   showWatermark: boolean
+  previewUrl?: string
   canStartPlayback?: boolean
   openSlots?: CaptionSlot[]
   field?: CaptionFieldProps
@@ -254,6 +255,7 @@ export const CaptionStage = ({
   meme,
   caption,
   showWatermark,
+  previewUrl,
   canStartPlayback = false,
   openSlots = NO_OPEN_SLOTS,
   field
@@ -357,6 +359,15 @@ export const CaptionStage = ({
               className="studio-video-poster"
               decoding="async"
             />
+            {previewUrl === undefined ? null : (
+              <img
+                loading="lazy"
+                src={previewUrl}
+                alt=""
+                className="studio-video-poster motion-reduce:hidden"
+                decoding="async"
+              />
+            )}
             {watermark}
           </>
         )

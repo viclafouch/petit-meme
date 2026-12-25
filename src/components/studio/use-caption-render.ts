@@ -13,6 +13,7 @@ import {
   matchHasCaptionText,
   roundToEven
 } from '~/helpers/caption'
+import { warmExportCheck } from '~/lib/export-check'
 import { captureWithFeature } from '~/lib/sentry'
 import {
   loadCaptionFonts,
@@ -94,6 +95,12 @@ export const useCaptionRender = ({
     ...getStudioSourceQueryOpts(memeId, plan),
     enabled: isEnabled && canCreateVideo && hasText
   })
+
+  React.useEffect(() => {
+    if (isEnabled && canCreateVideo) {
+      warmExportCheck()
+    }
+  }, [isEnabled, canCreateVideo])
 
   React.useEffect(() => {
     return listenToStudioSourceProgress({

@@ -1,11 +1,10 @@
-import { initBotId } from 'botid/client/core'
 import { hydrateRoot } from 'react-dom/client'
 import { z } from 'zod'
 import { StartClient } from '@tanstack/react-start/client'
-import { MEME_EXPORT_FILE_SERVER_FN } from '~/constants/export-guard'
 import { clientEnv } from '~/env/client'
 import { matchIsMemePathname } from '~/helpers/pathname'
 import { documentLocale } from '~/lib/document-locale'
+import { startExportCheck } from '~/lib/export-check'
 import { captureInstallPrompt } from '~/lib/install-app'
 import { runInBackground } from '~/lib/main-thread'
 import {
@@ -21,9 +20,7 @@ import { setLocale, type Locale } from '~/paraglide/runtime'
 keepEarlyErrors()
 
 if (clientEnv.VITE_VERCEL_ENV !== 'development') {
-  initBotId({
-    protect: [{ path: MEME_EXPORT_FILE_SERVER_FN.path, method: 'GET' }]
-  })
+  startExportCheck()
 }
 
 reloadOnStaleChunk()

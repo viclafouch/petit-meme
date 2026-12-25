@@ -42,6 +42,7 @@ import {
 } from '~/server/activity/activity.server'
 import { findCachedSession } from '~/server/auth/auth.server'
 import { findExportCapState, throwCapReached } from '~/server/cap/cap.server'
+import { exportCheckMiddleware } from '~/server/export-guard/export-check.middleware'
 import { exportGuardMiddleware } from '~/server/export-guard/export-guard.middleware'
 import { readMeme } from '~/server/meme/cached-meme.server'
 import { serveMemeExport } from '~/server/meme/meme-file.server'
@@ -187,7 +188,7 @@ export const getMemeExportFile = createServerFn({ method: 'GET' })
   .validator((data) => {
     return MEME_EXPORT_FILE_SCHEMA.parse(data)
   })
-  .middleware([exportGuardMiddleware])
+  .middleware([exportCheckMiddleware, exportGuardMiddleware])
   .handler(async ({ data, context }) => {
     const { memeId, mode, format } = data
     const { session } = context

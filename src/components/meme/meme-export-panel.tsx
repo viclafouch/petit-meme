@@ -16,6 +16,7 @@ import { preloadOnIntent } from '~/helpers/preload-on-intent'
 import { matchIsFormatLocked } from '~/helpers/premium'
 import { useActionAfterClose } from '~/hooks/use-action-after-close'
 import { useIsCoarsePointer } from '~/hooks/use-is-coarse-pointer'
+import { warmExportCheckOnOpen } from '~/lib/export-check'
 
 const useMemeExportSelection = (
   onExport: (format: MemeDerivedFormat) => void,
@@ -61,6 +62,11 @@ export const MemeExportPanel = ({
   const isCoarsePointer = useIsCoarsePointer()
   const [isOpen, setIsOpen] = React.useState(false)
 
+  const handleOpenChange = (nextIsOpen: boolean) => {
+    setIsOpen(nextIsOpen)
+    warmExportCheckOnOpen(nextIsOpen)
+  }
+
   const handleClose = () => {
     setIsOpen(false)
   }
@@ -80,7 +86,7 @@ export const MemeExportPanel = ({
       <Drawer
         showSwipeHandle
         open={isOpen}
-        onOpenChange={setIsOpen}
+        onOpenChange={handleOpenChange}
         onOpenChangeComplete={handleOpenChangeComplete}
       >
         <DrawerTrigger
@@ -99,7 +105,7 @@ export const MemeExportPanel = ({
   return (
     <Popover
       open={isOpen}
-      onOpenChange={setIsOpen}
+      onOpenChange={handleOpenChange}
       onOpenChangeComplete={handleOpenChangeComplete}
     >
       <PopoverTrigger

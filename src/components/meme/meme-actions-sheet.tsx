@@ -28,6 +28,7 @@ import type { MemeExportMode, MemeWithVideo } from '~/constants/meme'
 import { preloadOnIntent } from '~/helpers/preload-on-intent'
 import { matchIsFormatLocked } from '~/helpers/premium'
 import { useActionAfterClose } from '~/hooks/use-action-after-close'
+import { warmExportCheckOnOpen } from '~/lib/export-check'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 
@@ -83,7 +84,11 @@ export const MemeActionsSheet = ({
               const { icon: ModeIcon, label } = MEME_EXPORT_MODE_DISPLAY[mode]
 
               return (
-                <Drawer key={mode} showSwipeHandle>
+                <Drawer
+                  key={mode}
+                  showSwipeHandle
+                  onOpenChange={warmExportCheckOnOpen}
+                >
                   <DrawerTrigger
                     className={SHEET_ROW_CLASS_NAME}
                     {...preloadOnIntent(LazyMemeExportDrawerBody.preload)}

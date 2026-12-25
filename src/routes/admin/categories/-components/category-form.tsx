@@ -13,7 +13,7 @@ import { focusFirstInvalidField } from '~/lib/form'
 import { captureWithFeature } from '~/lib/sentry'
 import { toastPromise } from '~/lib/toast'
 import { locales } from '~/paraglide/runtime'
-import { invalidateCategories } from '~/queries/category'
+import { invalidateCategories } from '~/queries/admin/category'
 import { KeywordsField } from '~/routes/admin/-components/keywords-field'
 import { useLocaleKeywordsFields } from '~/routes/admin/-components/use-keywords-field'
 import {

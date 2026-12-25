@@ -21,7 +21,7 @@ const CATEGORY_LIST_INCLUDE = {
   }
 } as const satisfies Prisma.CategoryInclude
 
-const findCategories = () => {
+export const findCategories = () => {
   return prismaClient.category.findMany({
     take: 100,
     orderBy: { createdAt: 'desc' },

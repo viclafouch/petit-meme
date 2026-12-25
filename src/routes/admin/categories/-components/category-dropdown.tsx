@@ -9,7 +9,7 @@ import {
 } from '~/components/ui/dropdown-menu'
 import { captureWithFeature } from '~/lib/sentry'
 import { toastPromise } from '~/lib/toast'
-import { invalidateCategories } from '~/queries/category'
+import { invalidateCategories } from '~/queries/admin/category'
 import { ConfirmAlertDialog } from '~/routes/admin/-components/confirm-alert-dialog'
 import { FormDialog } from '~/routes/admin/-components/form-dialog'
 import { RowActionsTrigger } from '~/routes/admin/-components/row-actions-trigger'

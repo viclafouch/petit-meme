@@ -22,10 +22,6 @@ export const buildFakeCategory = ({
     keywords: [],
     family,
     emoji: null,
-    createdAt: CREATED_AT,
-    updatedAt: CREATED_AT,
-    translations: [],
-    _count: { memes: memeCount },
     memeCount
   } satisfies LibraryCategory
 }

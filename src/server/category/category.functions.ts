@@ -17,9 +17,19 @@ export const listCategories = createServerFn({ method: 'GET' })
     ])
 
     return categories.map((category) => {
+      const { id, title, slug, keywords, family, emoji } = localizeCategory(
+        category,
+        data.locale
+      )
+
       return {
-        ...localizeCategory(category, data.locale),
-        memeCount: memeCounts.byCategory.get(category.id) ?? 0
+        id,
+        title,
+        slug,
+        keywords,
+        family,
+        emoji,
+        memeCount: memeCounts.byCategory.get(id) ?? 0
       }
     })
   })

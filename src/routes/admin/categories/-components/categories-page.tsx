@@ -6,8 +6,8 @@ import { Container } from '~/components/ui/container'
 import { INITIAL_PAGINATION } from '~/constants/admin'
 import { CATEGORY_FAMILY_LABELS } from '~/constants/category'
 import { formatDate } from '~/helpers/date'
-import { baseLocale, getLocale } from '~/paraglide/runtime'
-import { listCategoriesQueryOpts } from '~/queries/category'
+import { getLocale } from '~/paraglide/runtime'
+import { listAdminCategoriesQueryOpts } from '~/queries/admin/category'
 import { AdminTable } from '~/routes/admin/-components/admin-table'
 import { PageHeader } from '~/routes/admin/-components/page-header'
 import { createAppColumnHelper, useAppTable } from '~/routes/admin/-lib/table'
@@ -104,9 +104,7 @@ const columns = columnHelper.columns([
 ])
 
 export const CategoriesPage = () => {
-  const categoriesListQuery = useSuspenseQuery(
-    listCategoriesQueryOpts(baseLocale)
-  )
+  const categoriesListQuery = useSuspenseQuery(listAdminCategoriesQueryOpts())
 
   const table = useAppTable({
     data: categoriesListQuery.data,

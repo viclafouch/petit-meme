@@ -15,6 +15,7 @@ export type E2eRole = Pick<User, 'id' | 'name' | 'email' | 'emailVerified'> & {
   bookmarkedMemeIds?: readonly Meme['id'][]
   providerAvatar?: NonNullable<User['providerAvatar']>
   hasStripeCustomer?: boolean
+  role?: 'admin'
   aiSearchCount?: number
   generationCount?: User['generationCount']
 }
@@ -49,6 +50,13 @@ const CAPPED_BOOKMARK_MEME_IDS = E2E_FILLER_MEMES.slice(
 })
 
 export const E2E_ROLES = {
+  creator: {
+    id: 'e2e-user-creator',
+    name: 'E2E Creator',
+    email: `e2e-creator@${E2E_EMAIL_DOMAIN}`,
+    emailVerified: true,
+    role: 'admin'
+  },
   free: {
     id: 'e2e-user-free',
     name: 'E2E Free',

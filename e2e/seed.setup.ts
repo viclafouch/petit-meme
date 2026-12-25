@@ -121,6 +121,7 @@ const createUser = async (role: E2eRole) => {
       name: role.name,
       email: role.email,
       emailVerified: role.emailVerified,
+      role: role.role,
       providerAvatar: role.providerAvatar,
       generationCount: role.generationCount,
       stripeCustomerId,

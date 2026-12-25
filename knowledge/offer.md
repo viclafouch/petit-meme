@@ -9,7 +9,7 @@ Every Meme, to watch, for every [audience](audiences.md). Each day, a free perso
 ## What Premium adds
 
 - **The video without the watermark**, straight from the original file.
-- **The sound of every Meme.** Some Memes work as sound alone, like a voice message: the person who receives it hears the joke with no picture to give it away. Others need the picture. Sending the sound is a fun surprise, and that is why it is Premium only. The sound came after the video, and was not part of the first idea.
+- **The sound of every Meme.** Some Memes work as sound alone, like a voice message: the person who receives it hears the joke with no picture to give it away. Others need the picture. Sending the sound is a fun surprise, and that is why it is Premium only.
 - **No daily limit** on downloads and shares.
 - **No personal caps** on bookmarks, the Studio and the AI search.
 - **No invitations to subscribe.**

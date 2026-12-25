@@ -1,16 +1,13 @@
 import { defineConfig } from 'vitest/config'
 
+const DATABASE_TESTS = 'src/**/*.db.test.ts'
+const TESTS_REPLACING_GLOBALS = 'scripts/oxlint/**/*.test.ts'
+
 export default defineConfig({
   resolve: {
     tsconfigPaths: true
   },
   test: {
-    include: [
-      'src/**/*.test.ts',
-      'scripts/**/*.test.ts',
-      'perf/**/*.test.ts',
-      'vite-plugins/**/*.test.ts'
-    ],
     env: {
       VITE_SITE_URL: 'https://www.petit-meme.io',
       BUNNY_STREAM_API_ORIGIN: 'https://video.bunnycdn.com',
@@ -21,6 +18,40 @@ export default defineConfig({
     setupFiles: ['./vitest.setup.ts'],
     pool: 'threads',
     isolate: false,
-    maxWorkers: 2
+    maxWorkers: 2,
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          include: [
+            'src/**/*.test.ts',
+            'scripts/**/*.test.ts',
+            'perf/**/*.test.ts',
+            'vite-plugins/**/*.test.ts'
+          ],
+          exclude: [DATABASE_TESTS, TESTS_REPLACING_GLOBALS]
+        }
+      },
+      {
+        extends: true,
+        test: {
+          name: 'lint-rules',
+          include: [TESTS_REPLACING_GLOBALS],
+          isolate: true
+        }
+      },
+      {
+        extends: true,
+        test: {
+          name: 'database',
+          include: [DATABASE_TESTS],
+          globalSetup: ['./vitest.database.ts'],
+          setupFiles: ['./vitest.database-setup.ts'],
+          fileParallelism: false,
+          sequence: { groupOrder: 1 }
+        }
+      }
+    ]
   }
 })

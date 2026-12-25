@@ -1,37 +1,39 @@
 import { parseArgs } from 'node:util'
+import { and, not } from '@prisma/orm-postgres/orm-client'
 import { AVATAR_CATALOG, AVATAR_DIRECTORY } from '~/constants/avatar'
-import { prismaClient } from '~/db/client.server'
-import { Prisma } from '~/db/generated/prisma/client'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
+import { toLikeText } from '~/db/like-pattern.server'
 import { getAvatarSlotIdForEmail, resolveAvatarPath } from '~/helpers/avatar'
 import { logEnvironmentInfo } from './lib/env-guard'
 
-const ARCHIVABLE_ROWS_CONDITION = Prisma.sql`
-  "provider_avatar" IS NULL
-  AND "is_anonymized" = false
-  AND "image" IS NOT NULL
-  AND "image" NOT LIKE ${`${AVATAR_DIRECTORY}/%`}`
-
 const archiveProviderAvatars = async (isDryRun: boolean) => {
-  if (isDryRun) {
-    const [{ count }] = await prismaClient.$queryRaw<[{ count: number }]>`
-      SELECT count(*)::int AS "count"
-      FROM "user"
-      WHERE ${ARCHIVABLE_ROWS_CONDITION}`
+  const archivableUsers = db.orm.public.User.where({
+    providerAvatar: null,
+    isAnonymized: false
+  }).where(({ image }) => {
+    return and(
+      image.isNotNull(),
+      not(image.like(`${toLikeText(AVATAR_DIRECTORY)}/%`))
+    )
+  })
 
-    return count
+  if (isDryRun) {
+    return countRows(archivableUsers)
   }
 
-  return prismaClient.$executeRaw`
-    UPDATE "user"
-    SET "provider_avatar" = "image"
-    WHERE ${ARCHIVABLE_ROWS_CONDITION}`
+  return archivableUsers.updateAndCount(({ image }) => {
+    return { providerAvatar: image }
+  })
 }
 
 const assignMissingAvatars = async (isDryRun: boolean) => {
-  const users = await prismaClient.user.findMany({
-    where: { image: null, isAnonymized: false },
-    select: { id: true, email: true }
+  const users = await db.orm.public.User.where({
+    image: null,
+    isAnonymized: false
   })
+    .select('id', 'email')
+    .all()
 
   const usersBySlotId = Object.groupBy(users, ({ email }) => {
     return getAvatarSlotIdForEmail(email)
@@ -48,14 +50,14 @@ const assignMissingAvatars = async (isDryRun: boolean) => {
   })
 
   if (!isDryRun) {
-    await prismaClient.$transaction(
-      slotAssignments.map(({ slotId, userIds }) => {
-        return prismaClient.user.updateMany({
-          where: { id: { in: userIds } },
-          data: { image: resolveAvatarPath(slotId) }
-        })
-      })
-    )
+    await db.transaction(async (transaction) => {
+      for (const { slotId, userIds } of slotAssignments) {
+        // oxlint-disable-next-line no-await-in-loop -- writes in one transaction run one after the other
+        await transaction.orm.public.User.where(({ id }) => {
+          return id.in(userIds)
+        }).updateAndCount({ image: resolveAvatarPath(slotId) })
+      }
+    })
   }
 
   return { assignedCount: users.length, slotAssignments }

@@ -1,4 +1,4 @@
-import { MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
+import { MemeContentLocale, MemeStatus } from '~/db/enums'
 
 type CategoryFamily = 'MOOD' | 'REPLY' | 'THEME' | 'SOURCE'
 

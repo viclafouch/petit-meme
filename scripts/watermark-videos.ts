@@ -8,9 +8,8 @@ import {
   WATERMARK_ASSET_PATH,
   WATERMARK_FFMPEG_FILTER
 } from '~/constants/watermark'
-import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
-import { MemeStatus } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { MemeStatus } from '~/db/enums'
 import { serverEnv } from '~/env/server.server'
 import { toErrorText } from '~/helpers/error'
 import { processWithConcurrency } from '~/helpers/promise'
@@ -33,14 +32,9 @@ const FFMPEG_MAX_BUFFER_MB = 10
 const BYTES_PER_MEGABYTE = BYTES_PER_KILOBYTE * BYTES_PER_KILOBYTE
 const FFMPEG_MAX_BUFFER = FFMPEG_MAX_BUFFER_MB * BYTES_PER_MEGABYTE
 
-const MEME_VIDEO_SELECT = {
-  id: true,
-  video: { select: { bunnyId: true } }
-} as const satisfies Prisma.MemeSelect
-
-type MemeVideo = Prisma.MemeGetPayload<{ select: typeof MEME_VIDEO_SELECT }>
-
 const UPLOAD_CONCURRENCY = 2
+
+type MemeVideo = Awaited<ReturnType<typeof fetchMemes>>[number]
 
 type ParsedOptions = {
   limit: number | undefined
@@ -51,29 +45,26 @@ type ParsedOptions = {
 
 type FetchMemesParams = Pick<ParsedOptions, 'limit' | 'memeId'>
 
-const fetchMemes = async ({
-  limit,
-  memeId
-}: FetchMemesParams): Promise<MemeVideo[]> => {
-  if (memeId) {
-    const meme = await prismaClient.meme.findUnique({
-      where: { id: memeId, status: MemeStatus.PUBLISHED },
-      select: MEME_VIDEO_SELECT
+const fetchMemes = async ({ limit, memeId }: FetchMemesParams) => {
+  const memes = await db.orm.public.Meme.where({ status: MemeStatus.PUBLISHED })
+    .with((rows) => {
+      return memeId && rows.where({ id: memeId })
     })
+    .select('id')
+    .include('video')
+    .orderBy(({ createdAt }) => {
+      return createdAt.asc()
+    })
+    .with((rows) => {
+      return limit !== undefined && limit > 0 && rows.limit(limit)
+    })
+    .all()
 
-    if (!meme) {
-      throw new Error(`Meme ${memeId} not found or not published`)
-    }
-
-    return [meme]
+  if (memeId && memes.length === 0) {
+    throw new Error(`Meme ${memeId} not found or not published`)
   }
 
-  return prismaClient.meme.findMany({
-    where: { status: MemeStatus.PUBLISHED },
-    select: MEME_VIDEO_SELECT,
-    orderBy: { createdAt: 'asc' },
-    ...(limit === undefined || limit === 0 ? {} : { take: limit })
-  })
+  return memes
 }
 
 const runFFmpeg = async (inputPath: string, outputPath: string) => {

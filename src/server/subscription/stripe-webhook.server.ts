@@ -1,7 +1,7 @@
 import type { Stripe } from 'stripe'
-import { USER_EMAIL_RECIPIENT_SELECT } from '~/constants/user'
-import { prismaClient } from '~/db/client.server'
-import { ActivityEventType, type UserLocale } from '~/db/generated/prisma/enums'
+import { USER_EMAIL_RECIPIENT_FIELDS } from '~/constants/user'
+import { db } from '~/db/client.server'
+import { ActivityEventType, type UserLocale } from '~/db/enums'
 import { CONTACT_EMAIL } from '~/emails/constants'
 import { PaymentFailedEmail } from '~/emails/payment-failed-email'
 import { PaymentReceivedEmail } from '~/emails/payment-received-email'
@@ -68,22 +68,15 @@ type SubscriptionDeletedEvent = {
 }
 
 const findSubscriptionRow = (stripeSubscriptionId: string) => {
-  return prismaClient.subscription.findFirst({
-    where: { stripeSubscriptionId },
-    select: {
-      referenceId: true,
-      plan: true,
-      billingInterval: true,
-      status: true
-    }
-  })
+  return db.orm.public.Subscription.where({ stripeSubscriptionId })
+    .select('referenceId', 'plan', 'billingInterval', 'status')
+    .first()
 }
 
 const findEmailRecipient = (userId: string) => {
-  return prismaClient.user.findUnique({
-    where: { id: userId },
-    select: USER_EMAIL_RECIPIENT_SELECT
-  })
+  return db.orm.public.User.whereUnique({ id: userId })
+    .select(...USER_EMAIL_RECIPIENT_FIELDS)
+    .first()
 }
 
 const createBillingPortalUrl = async (
@@ -114,10 +107,9 @@ const notifyPaymentFailed = async (event: PaymentFailedEvent) => {
 
   stripeLogger.warn({ customerId, eventId: event.id }, 'Payment failed')
 
-  const user = await prismaClient.user.findFirst({
-    where: { stripeCustomerId: customerId },
-    select: USER_EMAIL_RECIPIENT_SELECT
-  })
+  const user = await db.orm.public.User.where({ stripeCustomerId: customerId })
+    .select(...USER_EMAIL_RECIPIENT_FIELDS)
+    .first()
 
   if (!user) {
     stripeLogger.warn(
@@ -287,10 +279,9 @@ const notifyPaymentReceived = async (event: PaymentReceivedEvent) => {
   const payment = toBillingInvoice(invoice)
   const [billing, user] = await Promise.all([
     fetchCustomerBilling(customerId),
-    prismaClient.user.findFirst({
-      where: { stripeCustomerId: customerId },
-      select: { id: true, name: true, email: true }
-    })
+    db.orm.public.User.where({ stripeCustomerId: customerId })
+      .select('id', 'name', 'email')
+      .first()
   ])
   const invoices = [
     payment,

@@ -1,8 +1,13 @@
-import type { Prisma } from './generated/prisma/client'
+import type { Transaction } from './types'
 
 export const lockUntilTransactionEnds = async (
-  transaction: Prisma.TransactionClient,
+  transaction: Transaction,
   key: string
 ) => {
-  await transaction.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`
+  await transaction.execute(
+    transaction.raw
+      .sql`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`
+      .affectedCount()
+      .build()
+  )
 }

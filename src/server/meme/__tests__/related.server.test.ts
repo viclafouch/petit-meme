@@ -1,10 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { RELATED_MEMES_COUNT } from '~/constants/meme'
+import { type MemeFullData, RELATED_MEMES_COUNT } from '~/constants/meme'
 import { buildFakeMeme } from '~/server/meme/__tests__/meme.fakes'
-import {
-  findMemePageData,
-  type MemePageData
-} from '~/server/meme/meme-page.server'
+import { findMemePageData } from '~/server/meme/meme-page.server'
 import { findRelatedMemes } from '~/server/meme/related.server'
 import { readTrendingMemes } from '~/server/meme/trending.server'
 import { createFakeRuntimeCache } from '~/server/platforms/__tests__/runtime-cache.fakes'
@@ -64,7 +61,7 @@ const TRENDING_IDS = Array.from({ length: 30 }, (_, index) => {
   return `trending-${index}`
 })
 
-const storeInDatabase = (findMeme: (memeId: string) => MemePageData | null) => {
+const storeInDatabase = (findMeme: (memeId: string) => MemeFullData | null) => {
   vi.mocked(findMemePageData).mockImplementation(async (memeId) => {
     return KNOWN_MEMES.get(memeId) ?? findMeme(memeId)
   })

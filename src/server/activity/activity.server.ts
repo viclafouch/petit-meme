@@ -1,11 +1,8 @@
 import { createServerOnlyFn } from '@tanstack/react-start'
 import { waitUntil } from '@vercel/functions'
-import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
-import type {
-  ActivityEventType,
-  MemeExportFormat
-} from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import type { ActivityEventType, MemeExportFormat } from '~/db/enums'
+import type { NewRow } from '~/db/types'
 import { extractClientCountry, extractClientIp } from '~/helpers/request'
 import type { SessionUser } from '~/helpers/role'
 import { captureWithFeature } from '~/lib/sentry'
@@ -18,17 +15,14 @@ type RecordActivityEventParams = {
   headers?: Headers
   memeId?: string
   dedupKey?: string
-  metadata?: Prisma.InputJsonValue
+  metadata?: NewRow<'ActivityEvent'>['metadata']
   format?: MemeExportFormat
 }
 
-const createActivityEvent = async (
-  activityEvent: Prisma.ActivityEventCreateManyInput
-) => {
+const createActivityEvent = async (activityEvent: NewRow<'ActivityEvent'>) => {
   try {
-    await prismaClient.activityEvent.createMany({
-      data: [activityEvent],
-      skipDuplicates: true
+    await db.orm.public.ActivityEvent.createAndCount([activityEvent], {
+      onConflict: 'skip'
     })
   } catch (error) {
     captureWithFeature(error, 'activity-event')
@@ -43,7 +37,7 @@ const toActivityEvent = ({
   dedupKey,
   metadata,
   format
-}: RecordActivityEventParams): Prisma.ActivityEventCreateManyInput => {
+}: RecordActivityEventParams): NewRow<'ActivityEvent'> => {
   return {
     type,
     userId: actor?.id,

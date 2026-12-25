@@ -2,9 +2,9 @@ import { expect, type Page } from '@playwright/test'
 import { HTTP_STATUS } from '~/constants/http'
 import { MAX_PENDING_PROPOSALS } from '~/constants/meme-proposal'
 import { FIVE_MINUTES_MS } from '~/constants/time'
-import { prismaClient } from '~/db/client.server'
-import type { MemeProposal } from '~/db/generated/prisma/client'
-import { MemeProposalUrlType } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { MemeProposalUrlType } from '~/db/enums'
+import type { MemeProposal } from '~/db/types'
 import { formatDisplayUrl } from '~/helpers/format'
 import { m } from '~/paraglide/messages'
 import { getAuthDialogSignInButton } from './auth-flows'
@@ -158,10 +158,9 @@ test.describe('a User with nothing proposed yet', () => {
     await expect(getTitleField(page)).toHaveValue('')
 
     expect(
-      await prismaClient.memeProposal.findFirst({
-        where: { userId: E2E_ROLES.proposal.id },
-        select: { url: true, urlType: true }
-      })
+      await db.orm.public.MemeProposal.where({ userId: E2E_ROLES.proposal.id })
+        .select('url', 'urlType')
+        .firstOrThrow()
     ).toStrictEqual({
       url: PROPOSED_PROPOSAL.url,
       urlType: MemeProposalUrlType.YOUTUBE

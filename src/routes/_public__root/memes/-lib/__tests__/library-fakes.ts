@@ -1,5 +1,5 @@
 import type { MemeWithVideo } from '~/constants/meme'
-import type { CategoryFamily } from '~/db/generated/prisma/enums'
+import type { CategoryFamily } from '~/db/enums'
 import type { LibraryCategory } from '~/routes/_public__root/memes/-lib/library'
 
 const CREATED_AT = new Date('2026-11-01T00:00:00Z')

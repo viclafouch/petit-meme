@@ -1,17 +1,15 @@
+import type { ResultType } from '@prisma/orm-postgres/components/runtime'
+import { and, or } from '@prisma/orm-postgres/orm-client'
 import { waitUntil } from '@vercel/functions'
 import { PLAYABLE_BUNNY_STATUSES } from '~/constants/bunny'
-import {
-  DEFAULT_MEME_TITLE,
-  MEME_ALGOLIA_INCLUDE,
-  MEME_BUNNY_ID_SELECT
-} from '~/constants/meme'
+import { DEFAULT_MEME_TITLE } from '~/constants/meme'
 import {
   MEME_FILL_MAX_ATTEMPTS,
   MEME_FILL_MAX_DURATION_MS
 } from '~/constants/meme-fill'
-import { prismaClient } from '~/db/client.server'
-import { Prisma } from '~/db/generated/prisma/client'
-import { MemeFillStatus, MemeStatus } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { MemeFillStatus, MemeStatus } from '~/db/enums'
+import type { Filter, FilterFields, Meme } from '~/db/types'
 import { toErrorText } from '~/helpers/error'
 import {
   CONTENT_LOCALE_TO_LOCALE,
@@ -33,6 +31,7 @@ import {
   writeMemeDraft
 } from '~/server/admin/ai-assist/meme-draft.server'
 import { syncMemeToAllIndices } from '~/server/meme/meme-index.server'
+import { toMemeRecordRow, withRecord } from '~/server/meme/meme-rows.server'
 import { safeAlgoliaOp } from '~/server/platforms/algolia.server'
 
 const FILL_RUN_TIMEOUT_MS = 740_000
@@ -64,17 +63,18 @@ const translateDraft = async (draft: MemeDraft) => {
   return { ...translations, ...translated }
 }
 
-const DRAFT_CATEGORY_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  keywords: true,
-  translations: { select: { locale: true, title: true, keywords: true } }
-} as const satisfies Prisma.CategorySelect
+const buildDraftCategories = () => {
+  return db.orm.public.Category.select(
+    'id',
+    'slug',
+    'title',
+    'keywords'
+  ).include('translations', (translations) => {
+    return translations.select('locale', 'title', 'keywords')
+  })
+}
 
-type DraftCategory = Prisma.CategoryGetPayload<{
-  select: typeof DRAFT_CATEGORY_SELECT
-}>
+type DraftCategory = ResultType<ReturnType<typeof buildDraftCategories>>
 
 type KeepNewDraftKeywordsParams = {
   translations: DraftTranslations
@@ -157,51 +157,56 @@ const writeFilledDraft = async ({
     return { locale, ...resolveTranslation(translations, locale) }
   })
 
-  return prismaClient.$transaction(async (transaction) => {
-    const { count } = await transaction.meme.updateMany({
-      where: {
+  return db.transaction(async (transaction) => {
+    const {
+      Meme: memes,
+      MemeCategory,
+      MemeTranslation
+    } = transaction.orm.public
+    const writtenCount = await memes
+      .where({
         id: memeId,
         status: MemeStatus.PENDING,
         title: DEFAULT_MEME_TITLE,
         fillStatus: MemeFillStatus.RUNNING,
         updatedAt: claimedAt
-      },
-      data: {
+      })
+      .updateAndCount({
         ...source,
         contentLocale: draft.contentLocale,
         fillStatus: MemeFillStatus.FILLED,
         fillDoubt: draft.doubt
-      }
-    })
+      })
 
-    if (count === 0) {
+    if (writtenCount === 0) {
       return null
     }
 
-    await transaction.memeTranslation.deleteMany({
-      where: { memeId, locale: { notIn: [...requiredLocales] } }
-    })
+    await MemeTranslation.where({ memeId })
+      .where((translation) => {
+        return translation.locale.notIn(requiredLocales)
+      })
+      .deleteAndCount()
 
     for (const { locale, ...record } of records) {
       // oxlint-disable-next-line no-await-in-loop -- writes in one transaction run one after the other
-      await transaction.memeTranslation.upsert({
-        where: { memeId_locale: { memeId, locale } },
+      await MemeTranslation.upsert({
+        create: { memeId, locale, ...record },
         update: record,
-        create: { memeId, locale, ...record }
+        conflictOn: ['memeId', 'locale']
       })
     }
 
-    await transaction.memeCategory.createMany({
-      data: categoryIds.map((categoryId) => {
+    await MemeCategory.createAndCount(
+      categoryIds.map((categoryId) => {
         return { memeId, categoryId }
       }),
-      skipDuplicates: true
-    })
+      { onConflict: 'skip' }
+    )
 
-    return transaction.meme.findUniqueOrThrow({
-      where: { id: memeId },
-      include: MEME_ALGOLIA_INCLUDE
-    })
+    return toMemeRecordRow(
+      await memes.with(withRecord).where({ id: memeId }).firstOrThrow()
+    )
   })
 }
 
@@ -221,35 +226,39 @@ const storeSuggestion = async ({
       return [locale, resolveTranslation(translations, locale)]
     })
   )
-  const { count } = await prismaClient.meme.updateMany({
-    where: { id: memeId, fillStatus: MemeFillStatus.RUNNING },
-    data: {
-      fillStatus: MemeFillStatus.FILLED,
-      fillDoubt: draft.doubt,
-      fillSuggestion
-    }
+  const storedCount = await db.orm.public.Meme.where({
+    id: memeId,
+    fillStatus: MemeFillStatus.RUNNING
+  }).updateAndCount({
+    fillStatus: MemeFillStatus.FILLED,
+    fillDoubt: draft.doubt,
+    fillSuggestion
   })
 
-  return count === 1
+  return storedCount === 1
 }
 
-export const READY_MEME_DRAFT_WHERE = {
+export const READY_MEME_DRAFT = {
   status: MemeStatus.PENDING,
   fillStatus: MemeFillStatus.FILLED
-} as const satisfies Prisma.MemeWhereInput
+} as const satisfies Partial<Meme>
 
-const UNFILLED_DRAFT_WHERE = {
-  status: MemeStatus.PENDING,
-  title: DEFAULT_MEME_TITLE
-} as const satisfies Prisma.MemeWhereInput
+const unfilledDraftFilter = (meme: FilterFields<'Meme'>) => {
+  return and(
+    meme.status.eq(MemeStatus.PENDING),
+    meme.title.eq(DEFAULT_MEME_TITLE)
+  )
+}
 
-const buildStaleRunWhere = (checkedAt: Date) => {
-  return {
-    fillStatus: MemeFillStatus.RUNNING,
-    updatedAt: {
-      lt: new Date(checkedAt.getTime() - MEME_FILL_MAX_DURATION_MS)
-    }
-  } satisfies Prisma.MemeWhereInput
+const buildStaleRunFilter = (checkedAt: Date): Filter<'Meme'> => {
+  return (meme) => {
+    return and(
+      meme.fillStatus.eq(MemeFillStatus.RUNNING),
+      meme.updatedAt.lt(
+        new Date(checkedAt.getTime() - MEME_FILL_MAX_DURATION_MS)
+      )
+    )
+  }
 }
 
 type MatchIsFillStalledParams = {
@@ -271,32 +280,34 @@ export const matchIsFillStalled = ({
 
 const claimMemeFill = async (
   memeId: string,
-  claimableFillStatus: Prisma.MemeWhereInput['fillStatus'],
-  scope: Prisma.MemeWhereInput = {}
+  claimableFilter: Filter<'Meme'>,
+  scopeFilter?: Filter<'Meme'>
 ) => {
   const claimedAt = new Date()
-  const { count } = await prismaClient.meme.updateMany({
-    where: {
-      id: memeId,
-      ...scope,
-      OR: [{ fillStatus: claimableFillStatus }, buildStaleRunWhere(claimedAt)]
-    },
-    data: {
-      fillStatus: MemeFillStatus.RUNNING,
-      fillAttempts: { increment: 1 },
-      fillSuggestion: Prisma.DbNull,
-      updatedAt: claimedAt
-    }
-  })
+  const claimedCount = await db.orm.public.Meme.where({ id: memeId })
+    .where((meme) => {
+      return or(claimableFilter(meme), buildStaleRunFilter(claimedAt)(meme))
+    })
+    .with((memes) => {
+      return scopeFilter && memes.where(scopeFilter)
+    })
+    .updateAndCount((meme, { fns }) => {
+      return {
+        fillStatus: MemeFillStatus.RUNNING,
+        fillAttempts: fns.add(meme.fillAttempts, 1),
+        fillSuggestion: null,
+        updatedAt: claimedAt
+      }
+    })
 
-  return count === 1 ? claimedAt : null
+  return claimedCount === 1 ? claimedAt : null
 }
 
 const releaseMemeDraft = async (memeId: string, fillStatus: MemeFillStatus) => {
-  await prismaClient.meme.updateMany({
-    where: { id: memeId, fillStatus: MemeFillStatus.RUNNING },
-    data: { fillStatus }
-  })
+  await db.orm.public.Meme.where({
+    id: memeId,
+    fillStatus: MemeFillStatus.RUNNING
+  }).updateAndCount({ fillStatus })
 }
 
 type ClaimedFill = {
@@ -310,10 +321,10 @@ const runClaimedFill = async ({
   claimedAt,
   customPrompt
 }: ClaimedFill) => {
-  const meme = await prismaClient.meme.findUnique({
-    where: { id: memeId },
-    select: MEME_BUNNY_ID_SELECT
-  })
+  const meme = await db.orm.public.Meme.whereUnique({ id: memeId })
+    .select('id')
+    .include('video')
+    .first()
 
   if (!meme) {
     aiLogger.info({ memeId }, 'Meme draft fill ended: the Meme is gone')
@@ -327,9 +338,7 @@ const runClaimedFill = async ({
     throw new Error(`Bunny has no original for the finished video of ${memeId}`)
   }
 
-  const categories = await prismaClient.category.findMany({
-    select: DRAFT_CATEGORY_SELECT
-  })
+  const categories = await buildDraftCategories().all()
   const draft = await writeMemeDraft({
     video,
     customPrompt,
@@ -411,7 +420,9 @@ const settleFill = async (memeId: string, run: () => Promise<void>) => {
 
 export const fillMemeDraft = async (memeId: string) => {
   await settleFill(memeId, async () => {
-    const claimedAt = await claimMemeFill(memeId, MemeFillStatus.WAITING)
+    const claimedAt = await claimMemeFill(memeId, (meme) => {
+      return meme.fillStatus.eq(MemeFillStatus.WAITING)
+    })
 
     if (claimedAt) {
       await runClaimedFillWithinLimit({ memeId, claimedAt, customPrompt: '' })
@@ -419,36 +430,48 @@ export const fillMemeDraft = async (memeId: string) => {
   })
 }
 
-export const buildNightQueueWhere = (checkedAt: Date) => {
-  return {
-    ...UNFILLED_DRAFT_WHERE,
-    fillAttempts: { lt: MEME_FILL_MAX_ATTEMPTS },
-    OR: [
-      {
-        fillStatus: MemeFillStatus.WAITING,
-        video: { bunnyStatus: { in: [...PLAYABLE_BUNNY_STATUSES] } }
-      },
-      { fillStatus: MemeFillStatus.FAILED },
-      buildStaleRunWhere(checkedAt)
-    ]
-  } satisfies Prisma.MemeWhereInput
+const retryableDraftFilter = (meme: FilterFields<'Meme'>) => {
+  return and(
+    unfilledDraftFilter(meme),
+    meme.fillAttempts.lt(MEME_FILL_MAX_ATTEMPTS)
+  )
+}
+
+export const buildNightQueueFilter = (checkedAt: Date): Filter<'Meme'> => {
+  return (meme) => {
+    return and(
+      retryableDraftFilter(meme),
+      or(
+        and(
+          meme.fillStatus.eq(MemeFillStatus.WAITING),
+          meme.video.some((video) => {
+            return video.bunnyStatus.in(PLAYABLE_BUNNY_STATUSES)
+          })
+        ),
+        meme.fillStatus.eq(MemeFillStatus.FAILED),
+        buildStaleRunFilter(checkedAt)(meme)
+      )
+    )
+  }
 }
 
 export const findUnfilledMemeDrafts = (checkedAt: Date) => {
-  return prismaClient.meme.findMany({
-    where: {
-      OR: [
-        buildNightQueueWhere(checkedAt),
-        {
-          ...UNFILLED_DRAFT_WHERE,
-          ...buildStaleRunWhere(checkedAt),
-          fillAttempts: { gte: MEME_FILL_MAX_ATTEMPTS }
-        }
-      ]
-    },
-    select: { id: true, fillStatus: true, fillAttempts: true },
-    orderBy: { createdAt: 'asc' }
+  return db.orm.public.Meme.where((meme) => {
+    return or(
+      buildNightQueueFilter(checkedAt)(meme),
+      and(
+        unfilledDraftFilter(meme),
+        buildStaleRunFilter(checkedAt)(meme),
+        meme.fillAttempts.gte(MEME_FILL_MAX_ATTEMPTS)
+      )
+    )
   })
+    .select('id', 'fillStatus', 'fillAttempts')
+    .orderBy((meme) => {
+      return meme.createdAt.asc()
+    })
+    .all()
+    .toArray()
 }
 
 export type UnfilledMemeDraft = Awaited<
@@ -462,21 +485,22 @@ export type MemeFillFailure = {
 }
 
 const abandonStaleMemeFill = async (memeId: string) => {
-  await prismaClient.meme.updateMany({
-    where: {
-      id: memeId,
-      ...buildStaleRunWhere(new Date())
-    },
-    data: { fillStatus: MemeFillStatus.FAILED }
-  })
+  await db.orm.public.Meme.where({ id: memeId })
+    .where(buildStaleRunFilter(new Date()))
+    .updateAndCount({ fillStatus: MemeFillStatus.FAILED })
 }
 
 const retryMemeFill = async (memeId: string, timeoutMs: number) => {
   return settleFill(memeId, async () => {
     const claimedAt = await claimMemeFill(
       memeId,
-      { in: [MemeFillStatus.WAITING, MemeFillStatus.FAILED] },
-      { ...UNFILLED_DRAFT_WHERE, fillAttempts: { lt: MEME_FILL_MAX_ATTEMPTS } }
+      (meme) => {
+        return meme.fillStatus.in([
+          MemeFillStatus.WAITING,
+          MemeFillStatus.FAILED
+        ])
+      },
+      retryableDraftFilter
     )
 
     if (claimedAt) {
@@ -528,8 +552,8 @@ export const startMemeFill = async ({
   memeId,
   customPrompt
 }: StartMemeFillParams) => {
-  const claimedAt = await claimMemeFill(memeId, {
-    not: MemeFillStatus.RUNNING
+  const claimedAt = await claimMemeFill(memeId, (meme) => {
+    return meme.fillStatus.neq(MemeFillStatus.RUNNING)
   })
 
   if (!claimedAt) {

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { BUNNY_SUCCESS_RESPONSE_SCHEMA } from '~/constants/bunny-api'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
 import { processWithConcurrency } from '~/helpers/promise'
 import { cronLogger } from '~/lib/logger'
 import { buildCronHandler } from '~/server/http/cron-handler.server'
@@ -36,12 +36,16 @@ const syncTitlesFrom = async ({
   totalProcessed,
   cursor
 }: SyncTitlesFromParams): Promise<number> => {
-  const memes = await prismaClient.meme.findMany({
-    take: BATCH_SIZE,
-    ...(cursor === undefined ? {} : { skip: 1, cursor: { id: cursor } }),
-    orderBy: { id: 'asc' },
-    include: { video: true }
-  })
+  const memes = await db.orm.public.Meme.select('id', 'title')
+    .include('video')
+    .orderBy((meme) => {
+      return meme.id.asc()
+    })
+    .with((rows) => {
+      return cursor !== undefined && rows.cursor({ id: cursor })
+    })
+    .limit(BATCH_SIZE)
+    .all()
 
   if (memes.length === 0) {
     return totalProcessed

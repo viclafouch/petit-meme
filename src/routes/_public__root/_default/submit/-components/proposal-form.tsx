@@ -23,7 +23,7 @@ import {
   MEME_PROPOSAL_SCHEMA,
   MAX_PENDING_PROPOSALS
 } from '~/constants/meme-proposal'
-import { MemeContentLocale } from '~/db/generated/prisma/enums'
+import { MemeContentLocale } from '~/db/enums'
 import { getErrorMessage, matchIsRateLimitError } from '~/helpers/error'
 import { getContentLocaleOptions } from '~/helpers/i18n-content'
 import { focusFirstInvalidField, getFieldErrorMessage } from '~/lib/form'

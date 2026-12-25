@@ -1,13 +1,15 @@
+import { and } from '@prisma/orm-postgres/orm-client'
 import { createServerOnlyFn } from '@tanstack/react-start'
 import { AppError, type AppErrorCode } from '~/constants/error'
 import { HTTP_STATUS } from '~/constants/http'
-import { prismaClient } from '~/db/client.server'
-import { ActivityEventType } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
+import { ActivityEventType } from '~/db/enums'
 import { buildCapState, type CapKind } from '~/helpers/cap'
 import { getDayStart, truncateToUtcMonth } from '~/helpers/date'
 import { extractClientIp, extractClientTimeZone } from '~/helpers/request'
 import type { SessionUser } from '~/helpers/role'
-import { buildVisibleBookmarksWhere } from '~/server/bookmark/bookmark.server'
+import { buildVisibleBookmarks } from '~/server/bookmark/bookmark.server'
 import { throwWithStatus } from '~/server/http/http.server'
 import { matchIsUserPremium } from '~/server/subscription/subscription.server'
 
@@ -26,22 +28,23 @@ type CapReachedError = {
 
 const COUNT_CAP_USE = {
   bookmark: (userId) => {
-    return prismaClient.bookmark.count({
-      where: buildVisibleBookmarksWhere(userId)
-    })
+    return countRows(buildVisibleBookmarks(db, userId))
   },
   generation: async (userId) => {
-    const { generationCount } = await prismaClient.user.findUniqueOrThrow({
-      where: { id: userId },
-      select: { generationCount: true }
+    const { generationCount } = await db.orm.public.User.whereUnique({
+      id: userId
     })
+      .select('generationCount')
+      .firstOrThrow()
 
     return generationCount
   },
   aiSearch: (userId) => {
-    return prismaClient.aiSearchLog.count({
-      where: { userId, createdAt: { gte: truncateToUtcMonth(new Date()) } }
-    })
+    return countRows(
+      db.orm.public.AiSearchLog.where({ userId }).where((log) => {
+        return log.createdAt.gte(truncateToUtcMonth(new Date()))
+      })
+    )
   }
 } as const satisfies Record<AccountCapKind, (userId: string) => Promise<number>>
 
@@ -87,16 +90,17 @@ const findMemeIdsTakenToday = async ({ user, headers }: Exporter) => {
     ? { userId: user.id }
     : { userId: null, ipAddress: extractClientIp(headers) }
 
-  const takenMemes = await prismaClient.activityEvent.groupBy({
-    by: ['memeId'],
-    where: {
-      ...exporter,
-      type: { in: [ActivityEventType.DOWNLOAD, ActivityEventType.SHARE] },
-      createdAt: {
-        gte: getDayStart(new Date(), extractClientTimeZone(headers))
-      }
-    }
-  })
+  const dayStart = getDayStart(new Date(), extractClientTimeZone(headers))
+  const takenMemes = await db.orm.public.ActivityEvent.where(exporter)
+    .where((event) => {
+      return and(
+        event.type.in([ActivityEventType.DOWNLOAD, ActivityEventType.SHARE]),
+        event.createdAt.gte(dayStart)
+      )
+    })
+    .select('memeId')
+    .distinct('memeId')
+    .all()
 
   return takenMemes.flatMap(({ memeId }) => {
     return memeId === null ? [] : [memeId]

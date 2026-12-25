@@ -1,5 +1,6 @@
 // oxlint-disable-next-line import/no-unassigned-import -- the network guard installs itself on import, before any emulator can make a request
 import '../network-guard'
+import { E2E_ENV } from '../env'
 import { buildAlgoliaEmulator } from './algolia'
 import { buildAnthropicEmulator } from './anthropic'
 import { buildBunnyEmulators } from './bunny'
@@ -8,7 +9,7 @@ import { OUTSIDE_SERVICES_READY, startEmulator } from './emulator'
 import { buildResendEmulator } from './resend'
 import { buildStripeEmulator } from './stripe'
 
-const database = await startDatabase()
+const database = await startDatabase(E2E_ENV.DATABASE_URL)
 const emulators = [
   ...(await buildBunnyEmulators()),
   buildStripeEmulator(),

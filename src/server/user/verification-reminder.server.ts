@@ -1,7 +1,9 @@
+import { and, not } from '@prisma/orm-postgres/orm-client'
 import { PLACEHOLDER_EMAIL_DOMAIN } from '~/constants/auth'
 import { DAY, HOUR, ONE_DAY_IN_SECONDS } from '~/constants/time'
-import { prismaClient } from '~/db/client.server'
-import type { UserLocale } from '~/db/generated/prisma/client'
+import { db } from '~/db/client.server'
+import type { UserLocale } from '~/db/enums'
+import { toLikeText } from '~/db/like-pattern.server'
 import { emailSubjects } from '~/emails/subjects'
 import { VerificationReminderEmail } from '~/emails/verification-reminder-email'
 import { serverEnv } from '~/env/server.server'
@@ -9,7 +11,7 @@ import { cronLogger } from '~/lib/logger'
 import { buildUrl } from '~/lib/seo/url'
 import { createEmailVerificationPath } from '~/server/auth/email-verification.server'
 import { sendEmail } from '~/server/platforms/resend.server'
-import { UNCONFIRMED_SIGN_UP_WHERE } from '~/server/user/user.server'
+import { unconfirmedSignUpFilter } from '~/server/user/user.server'
 
 const log = cronLogger.child({ job: 'verification-reminder' })
 
@@ -49,9 +51,8 @@ const sendReminderToUser = async (user: UnverifiedUser) => {
     return false
   }
 
-  await prismaClient.user.update({
-    where: { id: user.id },
-    data: { verificationReminderSent: true }
+  await db.orm.public.User.where({ id: user.id }).updateAndCount({
+    verificationReminderSent: true
   })
 
   log.info({ email: user.email }, 'Sent reminder')
@@ -88,18 +89,19 @@ export const runVerificationReminders = async (now: Date) => {
   const oldestCreatedAt = new Date(now.getTime() - REMINDER_MAX_AGE_MS)
   const newestCreatedAt = new Date(now.getTime() - REMINDER_MIN_AGE_MS)
 
-  const users = await prismaClient.user.findMany({
-    where: {
-      ...UNCONFIRMED_SIGN_UP_WHERE,
-      verificationReminderSent: false,
-      email: { not: { endsWith: `.${PLACEHOLDER_EMAIL_DOMAIN}` } },
-      createdAt: {
-        gte: oldestCreatedAt,
-        lte: newestCreatedAt
-      }
-    },
-    select: { id: true, email: true, locale: true }
+  const users = await db.orm.public.User.where({
+    verificationReminderSent: false
   })
+    .where(unconfirmedSignUpFilter)
+    .where(({ createdAt, email }) => {
+      return and(
+        not(email.like(`%${toLikeText(`.${PLACEHOLDER_EMAIL_DOMAIN}`)}`)),
+        createdAt.gte(oldestCreatedAt),
+        createdAt.lte(newestCreatedAt)
+      )
+    })
+    .select('id', 'email', 'locale')
+    .all()
 
   if (users.length === 0) {
     log.info('No users to remind')

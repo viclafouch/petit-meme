@@ -1,4 +1,4 @@
-import type { ActivityEventType } from '~/db/generated/prisma/enums'
+import type { ActivityEventType } from '~/db/enums'
 import { ACTIVITY_TYPE_DISPLAY } from '~/routes/admin/-lib/activity'
 
 type ActivityTypeIconProps = {

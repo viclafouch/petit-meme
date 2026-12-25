@@ -15,7 +15,7 @@ import {
 import { LoadingButton } from '~/components/ui/loading-button'
 import { MEME_STORED_FILES } from '~/constants/bunny'
 import type { MemeFullData } from '~/constants/meme'
-import { MemeStatus } from '~/db/generated/prisma/enums'
+import { MemeStatus } from '~/db/enums'
 import { MemePublishTimeline } from './meme-publish-timeline'
 import { FileBadge } from './meme-status-card'
 import type { MemePublisher } from './use-meme-publisher'

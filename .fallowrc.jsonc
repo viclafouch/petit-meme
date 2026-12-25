@@ -21,12 +21,18 @@
     "e2e/emulators/bunny/fixture/files/**"
   ],
   // Written by Prisma and by TanStack Router.
-  "ignoreFindings": ["src/db/generated/**", "src/routeTree.gen.ts"],
+  "ignoreFindings": [
+    "prisma/migrations/**",
+    "src/db/generated/**",
+    "src/routeTree.gen.ts"
+  ],
   "ignoreExports": [
     // The preview server of React Email reads the default export, the app the named one.
     { "file": "src/emails/*.tsx", "exports": ["default"] },
     // TanStack Start serves the default export.
     { "file": "src/server.ts", "exports": ["default"] },
+    // Vitest runs it by name.
+    { "file": "vitest.database.ts", "exports": ["setup"] },
     // k6 reads them by name.
     {
       "file": "perf/load.k6.ts",
@@ -126,6 +132,7 @@
   "duplication": {
     // Generated code, and vendored components.
     "ignore": [
+      "prisma/migrations/**",
       "src/db/generated/**",
       "src/routeTree.gen.ts",
       "src/components/ui/**"
@@ -153,12 +160,7 @@
         "patterns": [
           "src/**/*.server.{ts,tsx}",
           "src/emails/**",
-          "src/db/generated/prisma/client.ts",
-          "src/db/generated/prisma/models.ts",
-          "src/db/generated/prisma/models/**",
-          "src/db/generated/prisma/internal/class.ts",
-          "src/db/generated/prisma/internal/prismaNamespace.ts",
-          "src/db/generated/prisma/commonInputTypes.ts"
+          "src/db/generated/**"
         ]
       },
       {

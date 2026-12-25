@@ -8,9 +8,9 @@ import {
 import { BUNNY_STATUS } from '~/constants/bunny'
 import { HTTP_STATUS } from '~/constants/http'
 import { DAY, DAYS_PER_WEEK, DAYS_PER_YEAR } from '~/constants/time'
-import { prismaClient } from '~/db/client.server'
-import type { Meme, User } from '~/db/generated/prisma/client'
-import { MemeStatus } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { MemeStatus } from '~/db/enums'
+import type { Meme, User } from '~/db/types'
 import { getStripeClient } from '~/server/platforms/stripe.server'
 import { E2E_EMAIL_DOMAIN } from './constants'
 import { E2E_CRON_SECRET } from './env'
@@ -42,23 +42,21 @@ const createCronUser = async ({
 }: CreateCronUserParams) => {
   const id = `e2e-cron-${randomUUID()}`
 
-  await prismaClient.user.create({
-    data: {
-      id,
-      name: 'E2E Cron',
-      email: `${id}@${E2E_EMAIL_DOMAIN}`,
-      createdAt,
-      updatedAt: createdAt,
-      ...user,
-      accounts: {
-        create: {
-          id: `${id}-account`,
-          accountId: id,
-          providerId,
-          createdAt,
-          updatedAt: createdAt
-        }
-      }
+  await db.orm.public.User.create({
+    id,
+    name: 'E2E Cron',
+    email: `${id}@${E2E_EMAIL_DOMAIN}`,
+    createdAt,
+    updatedAt: createdAt,
+    ...user,
+    accounts: (accounts) => {
+      return accounts.create({
+        id: `${id}-account`,
+        accountId: id,
+        providerId,
+        createdAt,
+        updatedAt: createdAt
+      })
     }
   })
 
@@ -76,27 +74,27 @@ const runCleanupCron = async (request: APIRequestContext) => {
 const createMemeWithCountedViews = async () => {
   const id = `e2e-cron-${randomUUID()}`
 
-  await prismaClient.meme.create({
-    data: {
-      id,
-      title: 'E2E Cron',
-      status: MemeStatus.PENDING,
-      viewCount: PUBLIC_VIEW_COUNT,
-      video: {
-        create: {
-          bunnyId: id,
-          duration: 1,
-          bunnyStatus: BUNNY_STATUS.RESOLUTION_FINISHED
-        }
-      },
-      viewsDaily: {
-        create: Array.from({ length: PUBLIC_VIEW_COUNT }, (_, index) => {
+  await db.orm.public.Meme.create({
+    id,
+    title: 'E2E Cron',
+    status: MemeStatus.PENDING,
+    viewCount: PUBLIC_VIEW_COUNT,
+    video: (video) => {
+      return video.create({
+        bunnyId: id,
+        duration: 1,
+        bunnyStatus: BUNNY_STATUS.RESOLUTION_FINISHED
+      })
+    },
+    viewsDaily: (views) => {
+      return views.create(
+        Array.from({ length: PUBLIC_VIEW_COUNT }, (_, index) => {
           return {
             viewerKey: `${id}-viewer-${index}`,
             day: index < OLD_VIEW_COUNT ? LAST_YEAR : LAST_WEEK
           }
         })
-      }
+      )
     }
   })
 
@@ -104,17 +102,20 @@ const createMemeWithCountedViews = async () => {
 }
 
 const findMemeViews = (id: Meme['id']) => {
-  return prismaClient.meme.findUnique({
-    where: { id },
-    select: { viewCount: true, _count: { select: { viewsDaily: true } } }
-  })
+  return db.orm.public.Meme.whereUnique({ id })
+    .select('viewCount')
+    .include('viewsDaily', (views) => {
+      return views.count()
+    })
+    .firstOrThrow()
 }
 
-const findUser = (id: User['id']) => {
-  return prismaClient.user.findUnique({
-    where: { id },
-    select: { email: true, isAnonymized: true, lastActiveAt: true }
-  })
+const findUser = async (id: User['id']) => {
+  const [user] = await db.orm.public.User.where({ id })
+    .select('email', 'isAnonymized', 'lastActiveAt')
+    .all()
+
+  return user
 }
 
 test.describe('the cleanup cron', () => {
@@ -133,7 +134,7 @@ test.describe('the cleanup cron', () => {
 
     await runCleanupCron(request)
 
-    expect(await findUser(userId)).toBeNull()
+    expect(await findUser(userId)).toBeUndefined()
     expect(
       await getStripeClient().customers.retrieve(stripeCustomer.id)
     ).toMatchObject({ deleted: true })
@@ -150,7 +151,7 @@ test.describe('the cleanup cron', () => {
 
     await runCleanupCron(request)
 
-    expect(await findUser(userId)).not.toBeNull()
+    expect(await findUser(userId)).toBeDefined()
   })
 
   test('keeps an unverified sign up active last week', async ({ request }) => {
@@ -163,7 +164,7 @@ test.describe('the cleanup cron', () => {
 
     await runCleanupCron(request)
 
-    expect(await findUser(userId)).not.toBeNull()
+    expect(await findUser(userId)).toBeDefined()
   })
 
   test('leaves an old account active last week as it is', async ({
@@ -211,7 +212,7 @@ test.describe('the cleanup cron', () => {
 
     expect(await findMemeViews(memeId)).toStrictEqual({
       viewCount: PUBLIC_VIEW_COUNT,
-      _count: { viewsDaily: RECENT_VIEW_COUNT }
+      viewsDaily: RECENT_VIEW_COUNT
     })
   })
 })

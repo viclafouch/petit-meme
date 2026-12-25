@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
 import { m } from '~/paraglide/messages'
 import { signInWithPassword } from './auth-flows'
 import { E2E_ROLES } from './constants'
@@ -13,13 +14,16 @@ const RESET_IDENTIFIER_PREFIX = 'reset-password:'
 test.use({ storageState: resolveStorageStatePath('passwordReset') })
 
 const readResetToken = async () => {
-  const verification = await prismaClient.verification.findFirstOrThrow({
-    where: {
-      identifier: { startsWith: RESET_IDENTIFIER_PREFIX },
-      value: E2E_ROLES.passwordReset.id
-    },
-    orderBy: { createdAt: 'desc' }
+  const verification = await db.orm.public.Verification.where({
+    value: E2E_ROLES.passwordReset.id
   })
+    .where(({ identifier }) => {
+      return identifier.like(`${RESET_IDENTIFIER_PREFIX}%`)
+    })
+    .orderBy(({ createdAt }) => {
+      return createdAt.desc()
+    })
+    .firstOrThrow()
 
   return verification.identifier.slice(RESET_IDENTIFIER_PREFIX.length)
 }
@@ -62,9 +66,9 @@ test.describe('the password reset', () => {
 
     await expect
       .poll(() => {
-        return prismaClient.session.count({
-          where: { userId: E2E_ROLES.passwordReset.id }
-        })
+        return countRows(
+          db.orm.public.Session.where({ userId: E2E_ROLES.passwordReset.id })
+        )
       })
       .toBe(0)
 

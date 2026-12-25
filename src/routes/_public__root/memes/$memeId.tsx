@@ -2,7 +2,7 @@ import { preload as preloadResource } from 'react-dom'
 import type { QueryClient } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { createIsomorphicFn } from '@tanstack/react-start'
-import { MemeStatus } from '~/db/generated/prisma/enums'
+import { MemeStatus } from '~/db/enums'
 import {
   BUNNY_IMAGES_ORIGIN,
   BUNNY_ORIGIN,

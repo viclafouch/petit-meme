@@ -1,17 +1,15 @@
 import { z } from 'zod'
 import { createServerOnlyFn } from '@tanstack/react-start'
 import {
-  type MEME_LOCALIZABLE_INCLUDE,
   MEMES_PER_PAGE,
   TRENDING_CATEGORY_DAYS,
   TRENDING_CATEGORY_LIMIT,
   TRENDING_WEIGHTS
 } from '~/constants/meme'
-import type { MEME_FILL_OMIT } from '~/constants/meme-fill'
 import { DAY, ONE_DAY_IN_SECONDS } from '~/constants/time'
-import { prismaClient } from '~/db/client.server'
-import { Prisma } from '~/db/generated/prisma/client'
-import { type MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import type { MemeContentLocale } from '~/db/enums'
+import { toTimestampParam } from '~/db/timestamp-param.server'
 import { orderByIds } from '~/helpers/array'
 import { localizeMemes, VISIBLE_CONTENT_LOCALES } from '~/helpers/i18n-content'
 import { type Locale, locales } from '~/paraglide/runtime'
@@ -19,82 +17,98 @@ import {
   getLibraryCache,
   MEME_CARD_SCHEMA
 } from '~/server/meme/library-cache.server'
-import { buildVisibleMemeWhere } from '~/server/meme/published-meme.server'
+import { withLocalizedTexts } from '~/server/meme/meme-rows.server'
+import { buildVisibleMemeFilter } from '~/server/meme/published-meme.server'
 import {
   EXPIRABLE_MAX_LOAD_MS,
   fetchThroughRuntimeCache,
   refreshRuntimeCache
 } from '~/server/platforms/vercel-runtime-cache.server'
 
-type TrendingMemeRow = {
-  memeId: string
-}
+export const buildTrendingScores = (since: Date) => {
+  const { meme } = db.sql.public
+  const sinceParam = toTimestampParam(since)
 
-export const buildTrendingSignalsSql = (since: Date) => {
-  return Prisma.sql`
+  return db.raw.sql`
+    SELECT
+      m.id AS "memeId",
+      m.title,
+      m.video_id AS "videoId",
+      COALESCE(v.views, 0) AS views,
+      COALESCE(b.bookmarks, 0) AS bookmarks,
+      COALESCE(ds.downloads, 0) AS downloads,
+      COALESCE(g.generations, 0) AS generations,
+      COALESCE(ds.shares, 0) AS shares,
+      COALESCE(v.views, 0) * ${TRENDING_WEIGHTS.views}
+        + COALESCE(b.bookmarks, 0) * ${TRENDING_WEIGHTS.bookmarks}
+        + COALESCE(ds.downloads, 0) * ${TRENDING_WEIGHTS.downloads}
+        + COALESCE(g.generations, 0) * ${TRENDING_WEIGHTS.generations}
+        + COALESCE(ds.shares, 0) * ${TRENDING_WEIGHTS.shares}
+        AS score
+    FROM meme m
     LEFT JOIN (
-      SELECT "meme_id", COUNT(*)::bigint AS views
-      FROM "meme_view_daily"
-      WHERE day >= ${since}
-      GROUP BY "meme_id"
-    ) v ON v."meme_id" = m.id
+      SELECT meme_id, COUNT(*) AS views
+      FROM meme_view_daily
+      WHERE day >= ${sinceParam}
+      GROUP BY meme_id
+    ) v ON v.meme_id = m.id
     LEFT JOIN (
-      SELECT "meme_id", COUNT(*)::bigint AS bookmarks
-      FROM "user_bookmark"
-      WHERE "created_at" >= ${since}
-      GROUP BY "meme_id"
-    ) b ON b."meme_id" = m.id
+      SELECT meme_id, COUNT(*) AS bookmarks
+      FROM user_bookmark
+      WHERE created_at >= ${sinceParam}
+      GROUP BY meme_id
+    ) b ON b.meme_id = m.id
     LEFT JOIN (
       SELECT
-        "meme_id",
-        SUM(CASE WHEN action = 'download' THEN count ELSE 0 END)::bigint AS downloads,
-        SUM(CASE WHEN action = 'share' THEN count ELSE 0 END)::bigint AS shares
-      FROM "meme_action_daily"
-      WHERE day >= ${since} AND action IN ('download', 'share')
-      GROUP BY "meme_id"
-    ) ds ON ds."meme_id" = m.id
+        meme_id,
+        SUM(CASE WHEN action = 'download' THEN count ELSE 0 END) AS downloads,
+        SUM(CASE WHEN action = 'share' THEN count ELSE 0 END) AS shares
+      FROM meme_action_daily
+      WHERE day >= ${sinceParam} AND action IN ('download', 'share')
+      GROUP BY meme_id
+    ) ds ON ds.meme_id = m.id
     LEFT JOIN (
-      SELECT "meme_id", COUNT(*)::bigint AS generations
-      FROM "studio_generation"
-      WHERE "created_at" >= ${since} AND "meme_id" IS NOT NULL
-      GROUP BY "meme_id"
-    ) g ON g."meme_id" = m.id
-  `
+      SELECT meme_id, COUNT(*) AS generations
+      FROM studio_generation
+      WHERE created_at >= ${sinceParam} AND meme_id IS NOT NULL
+      GROUP BY meme_id
+    ) g ON g.meme_id = m.id
+    WHERE m.status = 'PUBLISHED'
+    AND COALESCE(v.views, b.bookmarks, ds.downloads, ds.shares, g.generations)
+      IS NOT NULL
+  `.returnsRow({
+    memeId: meme.columns.id,
+    title: meme.columns.title,
+    videoId: meme.columns.video_id,
+    views: 'pg/int8number@1',
+    bookmarks: 'pg/int8number@1',
+    downloads: 'pg/int8number@1',
+    generations: 'pg/int8number@1',
+    shares: 'pg/int8number@1',
+    score: 'pg/int8number@1'
+  })
 }
-
-export const TRENDING_ACTIVITY_SQL = Prisma.sql`(
-  COALESCE(v.views, 0)
-  + COALESCE(b.bookmarks, 0)
-  + COALESCE(ds.downloads, 0)
-  + COALESCE(g.generations, 0)
-  + COALESCE(ds.shares, 0)
-)`
-
-export const TRENDING_SCORE_SQL = Prisma.sql`(
-  COALESCE(v.views, 0) * ${TRENDING_WEIGHTS.views}
-  + COALESCE(b.bookmarks, 0) * ${TRENDING_WEIGHTS.bookmarks}
-  + COALESCE(ds.downloads, 0) * ${TRENDING_WEIGHTS.downloads}
-  + COALESCE(g.generations, 0) * ${TRENDING_WEIGHTS.generations}
-  + COALESCE(ds.shares, 0) * ${TRENDING_WEIGHTS.shares}
-)`
 
 export const buildTrendingSince = () => {
   return new Date(Date.now() - TRENDING_CATEGORY_DAYS * DAY)
 }
 
 const findTrendingMemeIds = async (visibleLocales: MemeContentLocale[]) => {
-  const since = buildTrendingSince()
-
-  const rows = await prismaClient.$queryRaw<TrendingMemeRow[]>`
-    SELECT m.id AS "memeId"
-    FROM "meme" m
-    ${buildTrendingSignalsSql(since)}
-    WHERE m.status = ${MemeStatus.PUBLISHED}
-    AND m."content_locale" IN (${Prisma.join(visibleLocales)})
-    AND ${TRENDING_ACTIVITY_SQL} > 0
-    ORDER BY ${TRENDING_SCORE_SQL} DESC
-    LIMIT ${TRENDING_CATEGORY_LIMIT}
-  `
+  const { meme } = db.sql.public
+  const visibleMemeIds = meme.select('id').where((row, fns) => {
+    return fns.in(row.content_locale, visibleLocales)
+  })
+  const rows = await db.query(
+    db.raw.sql`
+      SELECT "memeId"
+      FROM (${buildTrendingScores(buildTrendingSince())}) AS trending
+      WHERE "memeId" IN (${visibleMemeIds})
+      ORDER BY score DESC, "memeId"
+      LIMIT ${TRENDING_CATEGORY_LIMIT}
+    `
+      .returnsRow({ memeId: meme.columns.id })
+      .build()
+  )
 
   return rows.map((row) => {
     return row.memeId
@@ -110,15 +124,23 @@ const findTrendingFirstPageIds = async (
     return trendingIds.slice(0, MEMES_PER_PAGE)
   }
 
-  const complementMemes = await prismaClient.meme.findMany({
-    take: MEMES_PER_PAGE - trendingIds.length,
-    select: { id: true },
-    orderBy: { viewCount: 'desc' },
-    where: {
-      ...buildVisibleMemeWhere(visibleLocales),
-      id: { notIn: trendingIds }
-    }
-  })
+  const complementMemes = await db.orm.public.Meme.where(
+    buildVisibleMemeFilter(visibleLocales)
+  )
+    .where((meme) => {
+      return meme.id.notIn(trendingIds)
+    })
+    .select('id')
+    .orderBy([
+      (meme) => {
+        return meme.viewCount.desc()
+      },
+      (meme) => {
+        return meme.id.asc()
+      }
+    ])
+    .limit(MEMES_PER_PAGE - trendingIds.length)
+    .all()
 
   return [
     ...trendingIds,
@@ -128,49 +150,12 @@ const findTrendingFirstPageIds = async (
   ]
 }
 
-type LocalizableMeme = Prisma.MemeGetPayload<{
-  include: typeof MEME_LOCALIZABLE_INCLUDE
-  omit: typeof MEME_FILL_OMIT
-}>
-
 const findLocalizableMemes = (memeIds: string[]) => {
-  return prismaClient.$queryRaw<LocalizableMeme[]>`
-    SELECT
-      m.id,
-      m.title,
-      m.video_id AS "videoId",
-      m.view_count AS "viewCount",
-      m.share_count AS "shareCount",
-      m.download_count AS "downloadCount",
-      m.tweet_url AS "tweetUrl",
-      m.description,
-      m.keywords,
-      m.content_locale::text AS "contentLocale",
-      m.created_at AS "createdAt",
-      m.updated_at AS "updatedAt",
-      m.published_at AS "publishedAt",
-      m.status::text AS status,
-      json_build_object(
-        'id', v.id,
-        'bunnyId', v.bunny_id,
-        'duration', v.duration,
-        'width', v.width,
-        'height', v.height,
-        'bunnyStatus', v.bunny_status
-      ) AS video,
-      COALESCE((
-        SELECT json_agg(json_build_object(
-          'locale', mt.locale,
-          'title', mt.title,
-          'description', mt.description
-        ))
-        FROM meme_translation mt
-        WHERE mt.meme_id = m.id
-      ), '[]') AS translations
-    FROM meme m
-    JOIN video v ON v.id = m.video_id
-    WHERE m.id = ANY(${memeIds}::text[])
-  `
+  return db.orm.public.Meme.with(withLocalizedTexts)
+    .where((meme) => {
+      return meme.id.in(memeIds)
+    })
+    .all()
 }
 
 const findTrendingMemes = async (locale: Locale) => {

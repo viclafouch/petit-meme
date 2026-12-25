@@ -39,6 +39,11 @@ jobs:
             pnpm exec fallow audit --base "$BASE"
           fi
       - run: pnpm run format:check
+      - name: Check the contract types and the migrations
+        run: |
+          pnpm exec prisma contract emit
+          git diff --exit-code src/db/generated
+          pnpm exec prisma migration check
       - run: pnpm run env:check
 
   typecheck:

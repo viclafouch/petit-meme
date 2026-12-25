@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { prismaClient } from '~/db/client.server'
-import { MemeProposalStatus } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { MemeProposalStatus } from '~/db/enums'
+import { requireRelated } from '~/db/require-related.server'
 import { CONTACT_EMAIL } from '~/emails/constants'
 import { PendingProposalsReminderEmail } from '~/emails/pending-proposals-reminder-email'
 import { formatDate, truncateToUtcDay } from '~/helpers/date'
@@ -19,16 +20,17 @@ const LONG_DATE_OPTIONS: Intl.DateTimeFormatOptions = {
 }
 
 const runPendingProposalsReminder = async () => {
-  const proposals = await prismaClient.memeProposal.findMany({
-    where: { status: MemeProposalStatus.PENDING },
-    select: {
-      id: true,
-      title: true,
-      createdAt: true,
-      user: { select: { name: true } }
-    },
-    orderBy: { createdAt: 'asc' }
+  const proposals = await db.orm.public.MemeProposal.where({
+    status: MemeProposalStatus.PENDING
   })
+    .select('id', 'title', 'createdAt')
+    .include('user', (user) => {
+      return user.select('name')
+    })
+    .orderBy((proposal) => {
+      return proposal.createdAt.asc()
+    })
+    .all()
 
   if (proposals.length === 0) {
     log.info('No pending proposals')
@@ -40,7 +42,7 @@ const runPendingProposalsReminder = async () => {
     return {
       id: proposal.id,
       title: proposal.title,
-      userName: proposal.user.name,
+      userName: requireRelated(proposal, 'user').user.name,
       createdAt: formatDate(proposal.createdAt, 'fr', LONG_DATE_OPTIONS)
     }
   })

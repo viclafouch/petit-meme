@@ -1,6 +1,4 @@
 import { vi } from 'vitest'
-import { resolveLikePrisma } from '~/db/__tests__/prisma.fakes'
-import { prismaClient } from '~/db/client.server'
 
 export type FakeResendEmail = {
   to: string
@@ -36,34 +34,3 @@ export const stubForgetfulResend = () => {
 }
 
 export type ForgetfulResend = ReturnType<typeof stubForgetfulResend>
-
-export const stubSentEmailTable = () => {
-  const sentEmailKeys = new Set<string>()
-
-  vi.spyOn(prismaClient.sentEmail, 'findUnique').mockImplementation(
-    ({ where }) => {
-      const { idempotencyKey } = where
-
-      return resolveLikePrisma(
-        idempotencyKey !== undefined && sentEmailKeys.has(idempotencyKey)
-          ? { idempotencyKey, sentAt: new Date() }
-          : null
-      )
-    }
-  )
-  vi.spyOn(prismaClient.sentEmail, 'createMany').mockImplementation((args) => {
-    const data = args?.data ?? []
-    const rows = Array.isArray(data) ? data : [data]
-    const newRows = rows.filter(({ idempotencyKey }) => {
-      return !sentEmailKeys.has(idempotencyKey)
-    })
-
-    for (const { idempotencyKey } of newRows) {
-      sentEmailKeys.add(idempotencyKey)
-    }
-
-    return resolveLikePrisma({ count: newRows.length })
-  })
-
-  return { sentEmailKeys }
-}

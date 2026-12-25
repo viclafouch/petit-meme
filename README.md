@@ -85,7 +85,7 @@ Vercel stores every credential as a Secret, write-only after saving, on Producti
 Apply the migrations to your database:
 
 ```bash
-pnpm exec dotenv run -f .env.development -- pnpm exec prisma migrate dev
+pnpm run prisma:migrate:dev
 ```
 
 ### 4. Run the development server
@@ -96,17 +96,20 @@ pnpm run dev
 
 ## Database Migrations
 
-Prisma Migrate is used to manage schema changes safely across environments.
+`prisma/contract.prisma` describes the database. Prisma plans each migration from it, and signs every database with the contract it matches.
 
 ### Local development
 
-After modifying `prisma/schema.prisma`:
+After modifying `prisma/contract.prisma`:
 
 ```bash
-pnpm exec dotenv run -f .env.development -- pnpm exec prisma migrate dev --name descriptive_name
+pnpm exec prisma contract emit
+pnpm exec prisma migration plan --name descriptive_name
+pnpm run prisma:migrate:dev
+pnpm exec prisma migration ref set production db
 ```
 
-This creates a migration file, applies it to the local database, and regenerates the Prisma Client.
+The first command writes the types in `src/db/generated`, which `pnpm run dev` also does on each save. The second plans the migration, to review before the third applies it. The last one names the contract production goes to next.
 
 ### Production deployment
 
@@ -116,15 +119,15 @@ Vercel auto-deploys on push to `main`. After a deploy that includes new migratio
 pnpm run prisma:migrate:prod
 ```
 
-This uses `.env.production`, which holds only the production `DATABASE_URL`. Copy that connection string from the Neon console: Vercel stores it as a Secret, so `vercel env pull` returns it empty. The command applies only pending migrations and is safe and idempotent.
+This walks to the contract `prisma/migrations/app/refs/production.json` names, and refuses any operation that loses data: the policy lives in that file and in the database. It uses `.env.production`, which holds the production `DATABASE_URL`. Copy that connection string from the Neon console: Vercel stores it as a Secret, so `vercel env pull` returns it empty. The command applies only pending migrations and is safe and idempotent.
 
 ### Rules
 
 - Migrations must be **additive only**: new optional fields, new indexes, new tables
 - Never drop or rename columns, tables, or enums on production
 - New required fields must have a `@default()` value
-- Never use `prisma db push` on production
-- Always review the generated SQL before committing
+- Never use `prisma db update` on production
+- Always review the planned SQL before committing
 
 ## Stripe Webhooks
 
@@ -181,9 +184,9 @@ src/
 ├── stores/        # TanStack Store stores
 ├── emails/        # React Email templates
 ├── queries/       # TanStack Query options
-└── db/            # Prisma client and generated types
+└── db/            # Prisma client, contract types and query helpers
 
-prisma/            # Schema and migrations
+prisma/            # Contract, migrations and seed
 ```
 
 ## Deployment

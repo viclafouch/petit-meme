@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
 import { E2E_CATEGORIES } from './content'
 import { resolveStorageStatePath } from './env'
 import { test } from './fixtures'
@@ -8,26 +9,26 @@ import { repeatUntilVisible } from './hydration'
 const CATEGORY = E2E_CATEGORIES.politique
 
 const readCategory = () => {
-  return prismaClient.category.findUniqueOrThrow({
-    where: { id: CATEGORY.id },
-    select: {
-      title: true,
-      slug: true,
-      keywords: true,
-      family: true,
-      emoji: true,
-      translations: {
-        select: { locale: true, title: true, keywords: true },
-        orderBy: { locale: 'asc' }
-      }
-    }
-  })
+  return db.orm.public.Category.whereUnique({ id: CATEGORY.id })
+    .select('title', 'slug', 'keywords', 'family', 'emoji')
+    .include('translations', (translations) => {
+      return translations
+        .select('locale', 'title', 'keywords')
+        .orderBy(({ locale }) => {
+          return locale.asc()
+        })
+    })
+    .firstOrThrow()
 }
 
 const countCategoryEdits = () => {
-  return prismaClient.adminAuditLog.count({
-    where: { action: 'edit', targetType: 'category', targetId: CATEGORY.id }
-  })
+  return countRows(
+    db.orm.public.AdminAuditLog.where({
+      action: 'edit',
+      targetType: 'category',
+      targetId: CATEGORY.id
+    })
+  )
 }
 
 test.describe('the Creator', () => {

@@ -1,4 +1,4 @@
-import { MemeStatus } from '~/db/generated/prisma/enums'
+import { MemeStatus } from '~/db/enums'
 import type { auth } from '~/server/auth/auth.server'
 
 export type SessionUser = (typeof auth)['$Infer']['Session']['user']

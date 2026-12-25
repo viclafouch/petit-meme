@@ -8,7 +8,7 @@ import {
   CATEGORY_FAMILY_LABELS,
   type CategoryEmoji
 } from '~/constants/category'
-import type { CategoryFamily } from '~/db/generated/prisma/enums'
+import type { CategoryFamily } from '~/db/enums'
 
 const NO_FAMILY = 'none'
 

@@ -8,7 +8,7 @@ import {
   ALGOLIA_WAIT_ON_RATE_LIMIT
 } from '~/constants/algolia'
 import { COOKIE_ALGOLIA_USER_TOKEN_KEY } from '~/constants/cookie'
-import { type MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
+import { type MemeContentLocale, MemeStatus } from '~/db/enums'
 import { serverEnv } from '~/env/server.server'
 import { contentLocalesWithUniversal } from '~/helpers/i18n-content'
 import { withAlgoliaOrigin } from '~/helpers/service-origin'

@@ -1,8 +1,7 @@
 import { z } from 'zod'
 import { createServerOnlyFn } from '@tanstack/react-start'
-import { RELATED_MEMES_COUNT } from '~/constants/meme'
+import { type MemeFullData, RELATED_MEMES_COUNT } from '~/constants/meme'
 import { SEVEN_DAYS_IN_SECONDS } from '~/constants/time'
-import { orderByIds } from '~/helpers/array'
 import {
   localizeCategory,
   localizeMeme,
@@ -20,17 +19,13 @@ import {
   recommendRelatedMemeIds,
   RELATED_MEMES_SCHEMA
 } from '~/server/meme/meme-index.server'
-import type { MemePageData } from '~/server/meme/meme-page.server'
 import { readTrendingMemes } from '~/server/meme/trending.server'
 import { fetchThroughRuntimeCache } from '~/server/platforms/vercel-runtime-cache.server'
 
-const toRailMeme = (meme: MemePageData, locale: Locale) => {
-  const categories = orderByIds(
-    meme.categories.map(({ category }) => {
-      return localizeCategory(category, locale)
-    }),
-    meme.categoryIdsInFilingOrder
-  )
+const toRailMeme = (meme: MemeFullData, locale: Locale) => {
+  const categories = meme.categories.map(({ category }) => {
+    return localizeCategory(category, locale)
+  })
 
   return {
     ...localizeMeme(meme, locale),

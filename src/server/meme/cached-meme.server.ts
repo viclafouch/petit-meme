@@ -1,8 +1,9 @@
 import { z } from 'zod'
 import { createServerOnlyFn } from '@tanstack/react-start'
 import { waitUntil } from '@vercel/functions'
+import type { MemeFullData } from '~/constants/meme'
 import { FIVE_MINUTES_IN_SECONDS, ONE_DAY_IN_SECONDS } from '~/constants/time'
-import { MemeStatus } from '~/db/generated/prisma/enums'
+import { MemeStatus } from '~/db/enums'
 import { processWithConcurrency } from '~/helpers/promise'
 import { captureWithFeature } from '~/lib/sentry'
 import { locales } from '~/paraglide/runtime'
@@ -10,10 +11,7 @@ import {
   getLibraryCache,
   MEME_PAGE_SCHEMA
 } from '~/server/meme/library-cache.server'
-import {
-  findMemePageData,
-  type MemePageData
-} from '~/server/meme/meme-page.server'
+import { findMemePageData } from '~/server/meme/meme-page.server'
 import { toTrendingCacheKey } from '~/server/meme/trending.server'
 import {
   EXPIRABLE_MAX_LOAD_MS,
@@ -31,7 +29,7 @@ const REFRESH_CONCURRENCY = 5
 
 const CACHED_MEME_SCHEMA = z.object({
   meme: MEME_PAGE_SCHEMA.nullable()
-}) satisfies z.ZodType<{ meme: MemePageData | null }>
+}) satisfies z.ZodType<{ meme: MemeFullData | null }>
 
 const toMemeCacheKey = (memeId: string) => {
   return `meme-${memeId}`
@@ -61,7 +59,7 @@ const buildMemeCacheEntry = (memeId: string) => {
 }
 
 export const readMeme = createServerOnlyFn(
-  async (memeId: string): Promise<MemePageData | null> => {
+  async (memeId: string): Promise<MemeFullData | null> => {
     if (!MEME_ID_PATTERN.test(memeId)) {
       return null
     }

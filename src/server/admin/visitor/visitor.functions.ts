@@ -1,13 +1,15 @@
 import { z } from 'zod'
+import type { AggregateBuilder } from '@prisma/orm-postgres/orm-client'
 import { createServerFn } from '@tanstack/react-start'
 import {
   ACTIVITY_IP_RETENTION_DAYS,
   ACTIVITY_PAGE_SCHEMA
 } from '~/constants/activity'
-import { USER_CONTACT_SELECT } from '~/constants/user'
-import { prismaClient } from '~/db/client.server'
+import { USER_CONTACT_FIELDS } from '~/constants/user'
+import { db } from '~/db/client.server'
+import type { Contract } from '~/db/generated/contract'
 import {
-  buildRetainedActivityWhere,
+  buildRetainedActivity,
   findActivityRows,
   findActivitySummary
 } from '~/server/admin/activity/activity.server'
@@ -19,87 +21,97 @@ const IP_ADDRESS_MAX_LENGTH = 45
 
 const IP_ADDRESS_SCHEMA = z.string().min(1).max(IP_ADDRESS_MAX_LENGTH)
 
-const buildVisitorWhere = (ipAddress: string) => {
-  return buildRetainedActivityWhere({ ipAddress }, ACTIVITY_IP_RETENTION_DAYS)
+const buildVisitorActivity = (ipAddress: string) => {
+  return buildRetainedActivity(ACTIVITY_IP_RETENTION_DAYS).where({ ipAddress })
+}
+
+type VisitorGroup = {
+  eventCount: number
+  lastSeenAt: Date | null
+}
+
+const compareByEventCount = (first: VisitorGroup, second: VisitorGroup) => {
+  return second.eventCount - first.eventCount
+}
+
+const compareByLastSeen = (first: VisitorGroup, second: VisitorGroup) => {
+  return (
+    (second.lastSeenAt?.getTime() ?? 0) - (first.lastSeenAt?.getTime() ?? 0)
+  )
+}
+
+const summarizeGroup = (
+  aggregate: AggregateBuilder<Contract, 'ActivityEvent', 'public'>
+) => {
+  return {
+    eventCount: aggregate.count(),
+    lastSeenAt: aggregate.max('createdAt')
+  }
 }
 
 export const getAdminVisitor = createServerFn({ method: 'GET' })
   .middleware([adminRequiredMiddleware])
   .validator(IP_ADDRESS_SCHEMA)
   .handler(async ({ data: ipAddress }) => {
-    const where = buildVisitorWhere(ipAddress)
+    const events = buildVisitorActivity(ipAddress)
 
     const [summary, latestCountry, memeGroups, userAgentGroups, userGroups] =
       await Promise.all([
-        findActivitySummary(where),
-        prismaClient.activityEvent.findFirst({
-          where: { ...where, country: { not: null } },
-          orderBy: { createdAt: 'desc' },
-          select: { country: true }
-        }),
-        prismaClient.activityEvent.groupBy({
-          by: ['memeId'],
-          where: { ...where, memeId: { not: null } },
-          _count: { _all: true },
-          orderBy: { _count: { memeId: 'desc' } },
-          take: VISITOR_LIST_SIZE
-        }),
-        prismaClient.activityEvent.groupBy({
-          by: ['userAgent'],
-          where: { ...where, userAgent: { not: null } },
-          _count: { _all: true },
-          orderBy: { _count: { userAgent: 'desc' } },
-          take: VISITOR_LIST_SIZE
-        }),
-        prismaClient.activityEvent.groupBy({
-          by: ['userId'],
-          where: { ...where, userId: { not: null } },
-          _count: { _all: true },
-          _max: { createdAt: true },
-          orderBy: { _max: { createdAt: 'desc' } },
-          take: VISITOR_LIST_SIZE
-        })
+        findActivitySummary(events),
+        events
+          .where((event) => {
+            return event.country.isNotNull()
+          })
+          .orderBy((event) => {
+            return event.createdAt.desc()
+          })
+          .select('country')
+          .first(),
+        events.groupBy('memeId').aggregate(summarizeGroup),
+        events.groupBy('userAgent').aggregate(summarizeGroup),
+        events.groupBy('userId').aggregate(summarizeGroup)
       ])
 
-    const memeCounts = memeGroups.flatMap((group) => {
-      return group.memeId !== null
-        ? [{ memeId: group.memeId, eventCount: group._count._all }]
-        : []
-    })
+    const memeCounts = memeGroups
+      .flatMap(({ memeId, ...group }) => {
+        return memeId === null ? [] : [{ memeId, ...group }]
+      })
+      .toSorted(compareByEventCount)
+      .slice(0, VISITOR_LIST_SIZE)
 
-    const userCounts = userGroups.flatMap((group) => {
-      return group.userId !== null
-        ? [
-            {
-              userId: group.userId,
-              eventCount: group._count._all,
-              lastSeenAt: group._max.createdAt
-            }
-          ]
-        : []
-    })
+    const userAgents = userAgentGroups
+      .flatMap(({ userAgent, ...group }) => {
+        return userAgent === null ? [] : [{ userAgent, ...group }]
+      })
+      .toSorted(compareByEventCount)
+      .slice(0, VISITOR_LIST_SIZE)
+
+    const userCounts = userGroups
+      .flatMap(({ userId, ...group }) => {
+        return userId === null ? [] : [{ userId, ...group }]
+      })
+      .toSorted(compareByLastSeen)
+      .slice(0, VISITOR_LIST_SIZE)
 
     const [memes, users] = await Promise.all([
-      prismaClient.meme.findMany({
-        where: {
-          id: {
-            in: memeCounts.map((entry) => {
-              return entry.memeId
-            })
-          }
-        },
-        select: { id: true, title: true }
-      }),
-      prismaClient.user.findMany({
-        where: {
-          id: {
-            in: userCounts.map((entry) => {
-              return entry.userId
-            })
-          }
-        },
-        select: USER_CONTACT_SELECT
+      db.orm.public.Meme.where((meme) => {
+        return meme.id.in(
+          memeCounts.map((entry) => {
+            return entry.memeId
+          })
+        )
       })
+        .select('id', 'title')
+        .all(),
+      db.orm.public.User.where((user) => {
+        return user.id.in(
+          userCounts.map((entry) => {
+            return entry.userId
+          })
+        )
+      })
+        .select(...USER_CONTACT_FIELDS)
+        .all()
     ])
 
     const memeById = new Map(
@@ -123,10 +135,8 @@ export const getAdminVisitor = createServerFn({ method: 'GET' })
 
         return meme ? [{ meme, eventCount: entry.eventCount }] : []
       }),
-      userAgents: userAgentGroups.flatMap((group) => {
-        return group.userAgent
-          ? [{ userAgent: group.userAgent, eventCount: group._count._all }]
-          : []
+      userAgents: userAgents.map(({ userAgent, eventCount }) => {
+        return { userAgent, eventCount }
       }),
       users: userCounts.flatMap((entry) => {
         const user = userById.get(entry.userId)
@@ -159,7 +169,7 @@ export const listAdminVisitorActivity = createServerFn({ method: 'GET' })
   .validator(VISITOR_ACTIVITY_SCHEMA)
   .handler(({ data }) => {
     return findActivityRows({
-      where: buildVisitorWhere(data.ipAddress),
+      events: buildVisitorActivity(data.ipAddress),
       page: data.page
     })
   })

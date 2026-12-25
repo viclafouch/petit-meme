@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { MemeStatus } from '~/db/generated/prisma/enums'
+import { MemeStatus } from '~/db/enums'
 import { getMemeQueryOpts, getMemePlaybackUrlQueryOpts } from '~/queries/meme'
 import { EmbedPage } from './-components/embed-page'
 

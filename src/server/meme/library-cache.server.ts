@@ -1,12 +1,8 @@
 import { z } from 'zod'
-import {
-  CategoryFamily,
-  MemeContentLocale,
-  MemeStatus
-} from '~/db/generated/prisma/enums'
+import { CategoryFamily, MemeContentLocale, MemeStatus } from '~/db/enums'
 import { openRuntimeCache } from '~/server/platforms/vercel-runtime-cache.server'
 
-const NEVER_REUSED_SHAPE_VERSION = 1
+const NEVER_REUSED_SHAPE_VERSION = 2
 
 export const getLibraryCache = () => {
   return openRuntimeCache(`library-v${NEVER_REUSED_SHAPE_VERSION}`)
@@ -18,7 +14,7 @@ export const CATEGORY_SCHEMA = z.object({
   id: z.string(),
   title: z.string(),
   slug: z.string(),
-  keywords: z.array(z.string()),
+  keywords: z.array(z.string()).readonly(),
   family: z.enum(CategoryFamily).nullable(),
   emoji: z.string().nullable(),
   ...DATES,
@@ -28,7 +24,7 @@ export const CATEGORY_SCHEMA = z.object({
       categoryId: z.string(),
       locale: z.string(),
       title: z.string(),
-      keywords: z.array(z.string()),
+      keywords: z.array(z.string()).readonly(),
       ...DATES
     })
   )
@@ -43,7 +39,7 @@ export const MEME_CARD_SCHEMA = z.object({
   downloadCount: z.number(),
   tweetUrl: z.string().nullable(),
   description: z.string(),
-  keywords: z.array(z.string()),
+  keywords: z.array(z.string()).readonly(),
   contentLocale: z.enum(MemeContentLocale),
   ...DATES,
   publishedAt: z.coerce.date().nullable(),
@@ -74,10 +70,9 @@ export const MEME_PAGE_SCHEMA = MEME_CARD_SCHEMA.extend({
       locale: z.string(),
       title: z.string(),
       description: z.string(),
-      keywords: z.array(z.string()),
+      keywords: z.array(z.string()).readonly(),
       ...DATES
     })
   ),
-  _count: z.object({ bookmarkedBy: z.number() }),
-  categoryIdsInFilingOrder: z.array(z.string())
+  bookmarkCount: z.number()
 })

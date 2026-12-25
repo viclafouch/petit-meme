@@ -3,8 +3,8 @@ import { hashPassword } from 'better-auth/crypto'
 import type Stripe from 'stripe'
 import { PREMIUM_PLAN_NAME } from '~/constants/plan'
 import { DAY } from '~/constants/time'
-import { prismaClient } from '~/db/client.server'
-import type { UserLocale } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import type { UserLocale } from '~/db/enums'
 import { serverEnv } from '~/env/server.server'
 import {
   fromNullableUnixSeconds,
@@ -183,24 +183,22 @@ const recordSubscription = async (
 ) => {
   const [item] = subscription.items.data
 
-  await prismaClient.subscription.create({
-    data: {
-      id: randomUUID(),
-      plan: PREMIUM_PLAN_NAME,
-      referenceId: userId,
-      stripeCustomerId:
-        typeof subscription.customer === 'string'
-          ? subscription.customer
-          : subscription.customer.id,
-      stripeSubscriptionId: subscription.id,
-      status: subscription.status,
-      periodStart: item ? fromUnixSeconds(item.current_period_start) : null,
-      periodEnd: item ? fromUnixSeconds(item.current_period_end) : null,
-      cancelAtPeriodEnd: subscription.cancel_at_period_end,
-      cancelAt: fromNullableUnixSeconds(subscription.cancel_at),
-      billingInterval: item?.price.recurring?.interval ?? null,
-      seats: 1
-    }
+  await db.orm.public.Subscription.create({
+    id: randomUUID(),
+    plan: PREMIUM_PLAN_NAME,
+    referenceId: userId,
+    stripeCustomerId:
+      typeof subscription.customer === 'string'
+        ? subscription.customer
+        : subscription.customer.id,
+    stripeSubscriptionId: subscription.id,
+    status: subscription.status,
+    periodStart: item ? fromUnixSeconds(item.current_period_start) : null,
+    periodEnd: item ? fromUnixSeconds(item.current_period_end) : null,
+    cancelAtPeriodEnd: subscription.cancel_at_period_end,
+    cancelAt: fromNullableUnixSeconds(subscription.cancel_at),
+    billingInterval: item?.price.recurring?.interval ?? null,
+    seats: 1
   })
 }
 
@@ -225,33 +223,31 @@ const createPerson = async (persona: Persona, passwordHash: string) => {
       : {})
   })
 
-  await prismaClient.user.create({
-    data: {
-      id,
-      name: persona.name,
-      email: persona.email,
-      emailVerified: persona.emailVerified,
-      role: persona.role,
-      locale: persona.locale,
-      stripeCustomerId: customer.id,
-      createdAt,
-      updatedAt: createdAt,
-      termsAcceptedAt: createdAt,
-      privacyAcceptedAt: createdAt,
-      lastActiveAt: randomDateBetween(createdAt, now),
-      premiumGrantedAt: persona.plan === 'offered' ? createdAt : null,
-      banned: persona.isBanned,
-      banReason: persona.isBanned ? 'Spam' : null,
-      accounts: {
-        create: {
-          id: randomUUID(),
-          accountId: id,
-          providerId: 'credential',
-          password: passwordHash,
-          createdAt,
-          updatedAt: createdAt
-        }
-      }
+  await db.orm.public.User.create({
+    id,
+    name: persona.name,
+    email: persona.email,
+    emailVerified: persona.emailVerified,
+    role: persona.role,
+    locale: persona.locale,
+    stripeCustomerId: customer.id,
+    createdAt,
+    updatedAt: createdAt,
+    termsAcceptedAt: createdAt,
+    privacyAcceptedAt: createdAt,
+    lastActiveAt: randomDateBetween(createdAt, now),
+    premiumGrantedAt: persona.plan === 'offered' ? createdAt : null,
+    banned: persona.isBanned,
+    banReason: persona.isBanned ? 'Spam' : null,
+    accounts: (accounts) => {
+      return accounts.create({
+        id: randomUUID(),
+        accountId: id,
+        providerId: 'credential',
+        password: passwordHash,
+        createdAt,
+        updatedAt: createdAt
+      })
     }
   })
 

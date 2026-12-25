@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { MEMES_PER_PAGE } from '~/constants/meme'
-import { CategoryFamily } from '~/db/generated/prisma/enums'
+import { CategoryFamily } from '~/db/enums'
 import {
   buildFakeCategory,
   buildFakeMeme

@@ -1,3 +1,4 @@
+import { and, or } from '@prisma/orm-postgres/orm-client'
 import { createFileRoute } from '@tanstack/react-router'
 import {
   ACTIVITY_IP_RETENTION_DAYS,
@@ -10,11 +11,11 @@ import {
 } from '~/constants/auth'
 import { STRIKE_MEMORY_MS } from '~/constants/export-guard'
 import { DAY, DAYS_PER_YEAR } from '~/constants/time'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
 import { cronLogger } from '~/lib/logger'
 import { auth } from '~/server/auth/auth.server'
 import { buildCronHandler } from '~/server/http/cron-handler.server'
-import { UNCONFIRMED_SIGN_UP_WHERE } from '~/server/user/user.server'
+import { unconfirmedSignUpFilter } from '~/server/user/user.server'
 
 const log = cronLogger.child({ job: 'cleanup' })
 
@@ -32,117 +33,118 @@ const maskId = (id: string) => {
 const runRetentionCleanup = async () => {
   const now = new Date()
 
-  const deletedSessions = await prismaClient.session.deleteMany({
-    where: { expiresAt: { lt: now } }
-  })
+  const deletedSessions = await db.orm.public.Session.where(({ expiresAt }) => {
+    return expiresAt.lt(now)
+  }).deleteAndCount()
 
-  log.info({ count: deletedSessions.count }, 'Deleted expired sessions')
+  log.info({ count: deletedSessions }, 'Deleted expired sessions')
 
-  const deletedRecommendations = await prismaClient.recommendCache.deleteMany({
-    where: { expiresAt: { lt: now } }
-  })
+  const deletedRecommendations = await db.orm.public.RecommendCache.where(
+    ({ expiresAt }) => {
+      return expiresAt.lt(now)
+    }
+  ).deleteAndCount()
 
-  log.info(
-    { count: deletedRecommendations.count },
-    'Deleted expired recommendations'
-  )
+  log.info({ count: deletedRecommendations }, 'Deleted expired recommendations')
 
   const verificationCutoff = new Date(
     now.getTime() - VERIFICATION_GRACE_PERIOD_MS
   )
 
-  const deletedVerifications = await prismaClient.verification.deleteMany({
-    where: { expiresAt: { lt: verificationCutoff } }
-  })
+  const deletedVerifications = await db.orm.public.Verification.where(
+    ({ expiresAt }) => {
+      return expiresAt.lt(verificationCutoff)
+    }
+  ).deleteAndCount()
 
-  log.info(
-    { count: deletedVerifications.count },
-    'Deleted expired verifications'
-  )
+  log.info({ count: deletedVerifications }, 'Deleted expired verifications')
 
   const viewCutoff = new Date(now.getTime() - VIEW_RETENTION_DAYS * DAY)
 
-  const deletedViews = await prismaClient.memeViewDaily.deleteMany({
-    where: { day: { lt: viewCutoff } }
-  })
+  const deletedViews = await db.orm.public.MemeViewDaily.where(({ day }) => {
+    return day.lt(viewCutoff)
+  }).deleteAndCount()
 
-  log.info({ count: deletedViews.count }, 'Deleted old view records (90d)')
+  log.info({ count: deletedViews }, 'Deleted old view records (90d)')
 
   const analyticsCutoff = new Date(
     now.getTime() - ANALYTICS_RETENTION_DAYS * DAY
   )
 
-  const deletedGenerations = await prismaClient.studioGeneration.deleteMany({
-    where: { createdAt: { lt: analyticsCutoff } }
-  })
+  const deletedGenerations = await db.orm.public.StudioGeneration.where(
+    ({ createdAt }) => {
+      return createdAt.lt(analyticsCutoff)
+    }
+  ).deleteAndCount()
 
   log.info(
-    { count: deletedGenerations.count },
+    { count: deletedGenerations },
     'Deleted old studio generations (365d)'
   )
 
-  const deletedActions = await prismaClient.memeActionDaily.deleteMany({
-    where: { day: { lt: analyticsCutoff } }
-  })
+  const deletedActions = await db.orm.public.MemeActionDaily.where(
+    ({ day }) => {
+      return day.lt(analyticsCutoff)
+    }
+  ).deleteAndCount()
 
   log.info(
-    { count: deletedActions.count },
+    { count: deletedActions },
     'Deleted old meme action daily records (365d)'
   )
 
-  const deletedAiSearchLogs = await prismaClient.aiSearchLog.deleteMany({
-    where: { createdAt: { lt: analyticsCutoff } }
-  })
+  const deletedAiSearchLogs = await db.orm.public.AiSearchLog.where(
+    ({ createdAt }) => {
+      return createdAt.lt(analyticsCutoff)
+    }
+  ).deleteAndCount()
 
-  log.info(
-    { count: deletedAiSearchLogs.count },
-    'Deleted old AI search logs (365d)'
-  )
+  log.info({ count: deletedAiSearchLogs }, 'Deleted old AI search logs (365d)')
 
   const sentEmailCutoff = new Date(
     now.getTime() - SENT_EMAIL_RETENTION_DAYS * DAY
   )
 
-  const deletedSentEmails = await prismaClient.sentEmail.deleteMany({
-    where: { sentAt: { lt: sentEmailCutoff } }
-  })
+  const deletedSentEmails = await db.orm.public.SentEmail.where(
+    ({ sentAt }) => {
+      return sentAt.lt(sentEmailCutoff)
+    }
+  ).deleteAndCount()
 
-  log.info(
-    { count: deletedSentEmails.count },
-    'Deleted old sent email keys (35d)'
-  )
+  log.info({ count: deletedSentEmails }, 'Deleted old sent email keys (35d)')
 
   const exportRateCutoff = new Date(now.getTime() - STRIKE_MEMORY_MS)
 
-  const deletedExportRates = await prismaClient.exportRate.deleteMany({
-    where: {
-      updatedAt: { lt: exportRateCutoff }
+  const deletedExportRates = await db.orm.public.ExportRate.where(
+    ({ updatedAt }) => {
+      return updatedAt.lt(exportRateCutoff)
     }
-  })
+  ).deleteAndCount()
 
-  log.info(
-    { count: deletedExportRates.count },
-    'Deleted quiet export rates (7d)'
-  )
+  log.info({ count: deletedExportRates }, 'Deleted quiet export rates (7d)')
 
   const auditLogCutoff = new Date(
     now.getTime() - AUDIT_LOG_RETENTION_YEARS * DAYS_PER_YEAR * DAY
   )
 
-  const deletedAuditLogs = await prismaClient.adminAuditLog.deleteMany({
-    where: { createdAt: { lt: auditLogCutoff } }
-  })
+  const deletedAuditLogs = await db.orm.public.AdminAuditLog.where(
+    ({ createdAt }) => {
+      return createdAt.lt(auditLogCutoff)
+    }
+  ).deleteAndCount()
 
-  log.info({ count: deletedAuditLogs.count }, 'Deleted old audit logs (2y)')
+  log.info({ count: deletedAuditLogs }, 'Deleted old audit logs (2y)')
 
   const activityCutoff = new Date(now.getTime() - ACTIVITY_RETENTION_DAYS * DAY)
 
-  const deletedActivityEvents = await prismaClient.activityEvent.deleteMany({
-    where: { createdAt: { lt: activityCutoff } }
-  })
+  const deletedActivityEvents = await db.orm.public.ActivityEvent.where(
+    ({ createdAt }) => {
+      return createdAt.lt(activityCutoff)
+    }
+  ).deleteAndCount()
 
   log.info(
-    { count: deletedActivityEvents.count },
+    { count: deletedActivityEvents },
     'Deleted old activity events (90d)'
   )
 
@@ -150,16 +152,17 @@ const runRetentionCleanup = async () => {
     now.getTime() - ACTIVITY_IP_RETENTION_DAYS * DAY
   )
 
-  const anonymizedActivityEvents = await prismaClient.activityEvent.updateMany({
-    where: {
-      createdAt: { lt: activityIpCutoff },
-      OR: [{ ipAddress: { not: null } }, { dedupKey: { not: null } }]
-    },
-    data: { ipAddress: null, country: null, dedupKey: null }
-  })
+  const anonymizedActivityEvents = await db.orm.public.ActivityEvent.where(
+    ({ createdAt, ipAddress, dedupKey }) => {
+      return and(
+        createdAt.lt(activityIpCutoff),
+        or(ipAddress.isNotNull(), dedupKey.isNotNull())
+      )
+    }
+  ).updateAndCount({ ipAddress: null, country: null, dedupKey: null })
 
   log.info(
-    { count: anonymizedActivityEvents.count },
+    { count: anonymizedActivityEvents },
     'Anonymized activity events (30d)'
   )
 
@@ -167,65 +170,58 @@ const runRetentionCleanup = async () => {
     now.getTime() - INACTIVITY_ANONYMIZATION_YEARS * DAYS_PER_YEAR * DAY
   )
 
-  const inactiveSinceLastActivity = {
-    lastActiveAt: { lt: anonymizationCutoff }
-  }
-  const inactiveSinceBeforeTracking = {
-    lastActiveAt: null,
-    updatedAt: { lt: anonymizationCutoff }
-  }
   const isTrackingOlderThanCutoff =
     LAST_ACTIVE_AT_TRACKING_START < anonymizationCutoff
 
-  const usersToAnonymize = await prismaClient.user.findMany({
-    where: {
-      isAnonymized: false,
-      OR: isTrackingOlderThanCutoff
-        ? [inactiveSinceLastActivity, inactiveSinceBeforeTracking]
-        : [inactiveSinceLastActivity]
-    },
-    select: { id: true }
+  const anonymizedUsers = await db.orm.public.User.where({
+    isAnonymized: false
   })
+    .where(({ lastActiveAt, updatedAt }) => {
+      const inactiveSinceLastActivity = lastActiveAt.lt(anonymizationCutoff)
 
-  let anonymizedCount = 0
-
-  if (usersToAnonymize.length > 0) {
-    const userIds = usersToAnonymize.map((user) => {
-      return user.id
+      return isTrackingOlderThanCutoff
+        ? or(
+            inactiveSinceLastActivity,
+            and(lastActiveAt.isNull(), updatedAt.lt(anonymizationCutoff))
+          )
+        : inactiveSinceLastActivity
     })
+    .select('id')
+    .updateAll((user, { fns }) => {
+      return {
+        name: 'Utilisateur supprimé',
+        email:
+          fns.raw`'deleted-' || LEFT(encode(sha256(CAST(${user.id} AS bytea)), 'hex'), 8) || '@anonymized.local'`.returns(
+            'pg/text@1'
+          ),
+        image: null,
+        providerAvatar: null,
+        emailVerified: false,
+        isAnonymized: true,
+        lastActiveAt: null,
+        updatedAt: now
+      }
+    })
+  const anonymizedCount = anonymizedUsers.length
 
-    anonymizedCount = await prismaClient.$executeRaw`
-      UPDATE "user"
-      SET
-        "name" = 'Utilisateur supprimé',
-        "email" = 'deleted-' || LEFT(encode(sha256(CAST("id" AS bytea)), 'hex'), 8) || '@anonymized.local',
-        "image" = NULL,
-        "provider_avatar" = NULL,
-        "email_verified" = false,
-        "is_anonymized" = true,
-        "last_active_at" = NULL,
-        "updated_at" = ${now}
-      WHERE "id" = ANY(${userIds}::text[])`
-
-    for (const user of usersToAnonymize) {
-      log.info({ userId: maskId(user.id) }, 'Anonymized user')
-    }
+  for (const user of anonymizedUsers) {
+    log.info({ userId: maskId(user.id) }, 'Anonymized user')
   }
 
   log.info({ anonymizedCount }, 'Anonymization completed')
 
   return {
-    deletedSessions: deletedSessions.count,
-    deletedRecommendations: deletedRecommendations.count,
-    deletedVerifications: deletedVerifications.count,
-    deletedViews: deletedViews.count,
-    deletedGenerations: deletedGenerations.count,
-    deletedActions: deletedActions.count,
-    deletedAuditLogs: deletedAuditLogs.count,
-    deletedAiSearchLogs: deletedAiSearchLogs.count,
-    deletedSentEmails: deletedSentEmails.count,
-    deletedActivityEvents: deletedActivityEvents.count,
-    anonymizedActivityEvents: anonymizedActivityEvents.count,
+    deletedSessions,
+    deletedRecommendations,
+    deletedVerifications,
+    deletedViews,
+    deletedGenerations,
+    deletedActions,
+    deletedAuditLogs,
+    deletedAiSearchLogs,
+    deletedSentEmails,
+    deletedActivityEvents,
+    anonymizedActivityEvents,
     anonymizedCount
   }
 }
@@ -233,14 +229,17 @@ const runRetentionCleanup = async () => {
 const runUnverifiedCleanup = async () => {
   const cutoffDate = new Date(Date.now() - UNVERIFIED_RETENTION_DAYS * DAY)
 
-  const abandonedSignUps = await prismaClient.user.findMany({
-    where: {
-      ...UNCONFIRMED_SIGN_UP_WHERE,
-      createdAt: { lt: cutoffDate },
-      OR: [{ lastActiveAt: null }, { lastActiveAt: { lt: cutoffDate } }]
-    },
-    select: { id: true, email: true }
-  })
+  const abandonedSignUps = await db.orm.public.User.where(
+    unconfirmedSignUpFilter
+  )
+    .where(({ createdAt, lastActiveAt }) => {
+      return and(
+        createdAt.lt(cutoffDate),
+        or(lastActiveAt.isNull(), lastActiveAt.lt(cutoffDate))
+      )
+    })
+    .select('id', 'email')
+    .all()
 
   if (abandonedSignUps.length === 0) {
     log.info('No abandoned sign ups to clean up')
@@ -252,10 +251,13 @@ const runUnverifiedCleanup = async () => {
     return user.id
   })
 
-  const subscriptions = await prismaClient.subscription.findMany({
-    where: { referenceId: { in: userIds } },
-    select: { referenceId: true }
-  })
+  const subscriptions = await db.orm.public.Subscription.where(
+    ({ referenceId }) => {
+      return referenceId.in(userIds)
+    }
+  )
+    .select('referenceId')
+    .all()
 
   const subscribedUserIds = new Set(
     subscriptions.map((subscription) => {

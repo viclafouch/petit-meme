@@ -1,4 +1,4 @@
-import type { Meme } from '~/db/generated/prisma/client'
+import type { Meme } from '~/db/types'
 
 const SNAPSHOT_MAX_WIDTH = 960
 

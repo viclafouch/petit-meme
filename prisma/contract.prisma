@@ -1,0 +1,481 @@
+// use prisma-8
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
+model User {
+  id                           String                        @id
+  name                         String
+  email                        String
+  emailVerified                Boolean                       @map("email_verified")
+  image                        String?
+  providerAvatar               String?                       @map("provider_avatar")
+  createdAt                    DateTime(storage: timestamp)  @map("created_at")
+  updatedAt                    DateTime(storage: timestamp)  @map("updated_at")
+  generationCount              Int                           @default(0) @map("generation_count")
+  role                         String?
+  banned                       Boolean?
+  banReason                    String?                       @map("ban_reason")
+  banExpires                   DateTime(storage: timestamp)? @map("ban_expires")
+  stripeCustomerId             String?                       @map("stripe_customer_id")
+  termsAcceptedAt              DateTime(storage: timestamp)? @map("terms_accepted_at")
+  privacyAcceptedAt            DateTime(storage: timestamp)? @map("privacy_accepted_at")
+  verificationReminderSent     Boolean                       @default(false) @map("verification_reminder_sent")
+  isAnonymized                 Boolean                       @default(false) @map("is_anonymized")
+  locale                       pg.enum(UserLocale)           @default("fr")
+  lastActiveAt                 DateTime(storage: timestamp)? @map("last_active_at")
+  premiumGrantedAt             DateTime(storage: timestamp)? @map("premium_granted_at")
+  verificationEmailCount       Int                           @default(0) @map("verification_email_count")
+  verificationEmailWindowStart DateTime(storage: timestamp)? @map("verification_email_window_start")
+  accounts                     Account[]
+  activityEvents               ActivityEvent[]
+  adminActions                 AdminAuditLog[]
+  aiSearchLogs                 AiSearchLog[]
+  bookmarks                    Bookmark[]
+  proposals                    MemeProposal[]
+  sessions                     Session[]
+  studioGenerations            StudioGeneration[]
+
+  @@index([email], map: "user_email_key", unique: true)
+  @@index([createdAt], map: "user_created_at_idx")
+  @@map("user")
+}
+
+model Account {
+  id                    String                        @id
+  accountId             String                        @map("account_id")
+  providerId            String                        @map("provider_id")
+  userId                String                        @map("user_id")
+  accessToken           String?                       @map("access_token")
+  refreshToken          String?                       @map("refresh_token")
+  idToken               String?                       @map("id_token")
+  accessTokenExpiresAt  DateTime(storage: timestamp)? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime(storage: timestamp)? @map("refresh_token_expires_at")
+  scope                 String?
+  password              String?
+  createdAt             DateTime(storage: timestamp)  @map("created_at")
+  updatedAt             DateTime(storage: timestamp)  @map("updated_at")
+  user                  User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([userId], map: "account_user_id_idx")
+  @@map("account")
+}
+
+model Video {
+  id          Int    @id @default(autoincrement())
+  bunnyId     String @map("bunny_id")
+  duration    Int
+  width       Int?
+  height      Int?
+  bunnyStatus Int    @default(0) @map("bunny_status")
+  meme        Meme?
+
+  @@index([bunnyId], map: "video_bunny_id_key", unique: true)
+  @@map("video")
+}
+
+model Meme {
+  id                String                        @id @onCreate(cuid(2))
+  title             String
+  videoId           Int                           @map("video_id")
+  viewCount         Int                           @default(0) @map("view_count")
+  shareCount        Int                           @default(0) @map("share_count")
+  downloadCount     Int                           @default(0) @map("download_count")
+  tweetUrl          String?                       @map("tweet_url")
+  description       String                        @default("")
+  keywords          String[]                      @default([])
+  contentLocale     pg.enum(MemeContentLocale)    @default("FR") @map("content_locale")
+  createdAt         DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt         DateTime(storage: timestamp)  @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  publishedAt       DateTime(storage: timestamp)? @map("published_at")
+  status            pg.enum(MemeStatus)           @default("PUBLISHED")
+  fillStatus        pg.enum(MemeFillStatus)       @default("NONE") @map("fill_status")
+  fillAttempts      Int                           @default(0) @map("fill_attempts")
+  fillDoubt         String                        @default("") @map("fill_doubt")
+  fillSuggestion    Json(storage: jsonb)?         @map("fill_suggestion")
+  actionsDaily      MemeActionDaily[]
+  activityEvents    ActivityEvent[]
+  bookmarkedBy      Bookmark[]
+  categories        MemeCategory[]
+  proposals         MemeProposal[]
+  studioGenerations StudioGeneration[]
+  translations      MemeTranslation[]
+  viewsDaily        MemeViewDaily[]
+  video             Video                         @relation(fields: [videoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([videoId], map: "meme_video_id_key", unique: true)
+  @@index([tweetUrl], map: "meme_tweet_url_key", unique: true)
+  @@index([status], map: "meme_status_idx")
+  @@index([status, viewCount], map: "meme_status_view_count_idx")
+  @@index([status, publishedAt], map: "meme_status_published_at_idx")
+  @@index([status, contentLocale], map: "meme_status_content_locale_idx")
+  @@map("meme")
+}
+
+model ActivityEvent {
+  id        String                       @id @onCreate(cuid(2))
+  type      pg.enum(ActivityEventType)
+  createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+  ipAddress String?                      @map("ip_address")
+  country   String?
+  userAgent String?                      @map("user_agent")
+  userId    String?                      @map("user_id")
+  memeId    String?                      @map("meme_id")
+  dedupKey  String?                      @map("dedup_key")
+  metadata  Json(storage: jsonb)?
+  format    pg.enum(MemeExportFormat)?
+  user      User?                        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "activity_event_user_id_created_at_idx")
+  meme      Meme?                        @relation(fields: [memeId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+
+  @@index([dedupKey], map: "activity_event_dedup_key_key", unique: true)
+  @@index([createdAt], map: "activity_event_created_at_idx")
+  @@index([userId, createdAt], map: "activity_event_user_id_created_at_idx")
+  @@index([ipAddress, createdAt], map: "activity_event_ip_address_created_at_idx")
+  @@index([type, createdAt], map: "activity_event_type_created_at_idx")
+  @@map("activity_event")
+}
+
+model AdminAuditLog {
+  id            String                       @id @onCreate(cuid(2))
+  action        String
+  actingAdminId String                       @map("acting_admin_id")
+  targetId      String                       @map("target_id")
+  targetType    String                       @map("target_type")
+  metadata      Json(storage: jsonb)?
+  createdAt     DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+  actingAdmin   User                         @relation(fields: [actingAdminId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([actingAdminId], map: "admin_audit_log_acting_admin_id_idx")
+  @@index([createdAt], map: "admin_audit_log_created_at_idx")
+  @@map("admin_audit_log")
+}
+
+model AiSearchLog {
+  id          String                       @id @onCreate(cuid(2))
+  userId      String                       @map("user_id")
+  prompt      String
+  keywords    String[]
+  memeIds     String[]                     @map("meme_ids")
+  locale      pg.enum(UserLocale)
+  resultCount Int                          @map("result_count")
+  createdAt   DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+  user        User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "ai_search_log_user_id_created_at_idx")
+
+  @@index([userId, createdAt], map: "ai_search_log_user_id_created_at_idx")
+  @@index([createdAt], map: "ai_search_log_created_at_idx")
+  @@map("ai_search_log")
+}
+
+model Bookmark {
+  id        String                       @id @onCreate(cuid(2))
+  userId    String                       @map("user_id")
+  memeId    String                       @map("meme_id")
+  createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+  user      User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  meme      Meme                         @relation(fields: [memeId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([userId, memeId], map: "user_bookmark_user_id_meme_id_key", unique: true)
+  @@index([userId], map: "user_bookmark_user_id_idx")
+  @@index([memeId], map: "user_bookmark_meme_id_idx")
+  @@index([createdAt], map: "user_bookmark_created_at_idx")
+  @@index([createdAt, memeId], map: "user_bookmark_created_at_meme_id_idx")
+  @@map("user_bookmark")
+}
+
+model Category {
+  id           String                       @id @onCreate(cuid(2))
+  title        String
+  slug         String
+  keywords     String[]                     @default([])
+  family       pg.enum(CategoryFamily)?
+  emoji        String?
+  createdAt    DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt    DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  memes        MemeCategory[]
+  translations CategoryTranslation[]
+
+  @@index([slug], map: "category_slug_key", unique: true)
+  @@index([createdAt], map: "category_created_at_idx")
+  @@map("category")
+}
+
+model CategoryTranslation {
+  id         String                       @id @onCreate(cuid(2))
+  categoryId String                       @map("category_id")
+  locale     String
+  title      String
+  keywords   String[]                     @default([])
+  createdAt  DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt  DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  category   Category                     @relation(fields: [categoryId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "category_translation_category_id_locale_key")
+
+  @@index([categoryId, locale], map: "category_translation_category_id_locale_key", unique: true)
+  @@map("category_translation")
+}
+
+model ExportRate {
+  key              String                         @id
+  windowsStartedAt DateTime(storage: timestamp)[] @map("windows_started_at")
+  windowsLeft      Int[]                          @map("windows_left")
+  dayStartedAt     DateTime(storage: timestamp)   @map("day_started_at")
+  dayCount         Int                            @map("day_count")
+  strikes          Int
+  lastStrikeAt     DateTime(storage: timestamp)?  @map("last_strike_at")
+  blockedUntil     DateTime(storage: timestamp)?  @map("blocked_until")
+  updatedAt        DateTime(storage: timestamp)   @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  @@index([updatedAt], map: "export_rate_updated_at_idx")
+  @@map("export_rate")
+}
+
+model MemeActionDaily {
+  id     String                       @id @onCreate(cuid(2))
+  memeId String                       @map("meme_id")
+  day    DateTime(storage: timestamp)
+  action String
+  count  Int                          @default(0)
+  meme   Meme                         @relation(fields: [memeId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "meme_action_daily_meme_id_day_action_key")
+
+  @@index([memeId, day, action], map: "meme_action_daily_meme_id_day_action_key", unique: true)
+  @@index([day, action, memeId], map: "meme_action_daily_day_action_meme_id_idx")
+  @@map("meme_action_daily")
+}
+
+model MemeCategory {
+  memeId     String                       @map("meme_id")
+  categoryId String                       @map("category_id")
+  createdAt  DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+  meme       Meme                         @relation(fields: [memeId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+  category   Category                     @relation(fields: [categoryId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([memeId, categoryId])
+  @@index([categoryId], map: "meme_category_category_id_idx")
+  @@map("meme_category")
+}
+
+model MemeProposal {
+  id            String                       @id @onCreate(cuid(2))
+  userId        String                       @map("user_id")
+  title         String
+  url           String
+  urlType       pg.enum(MemeProposalUrlType) @map("url_type")
+  contentLocale pg.enum(MemeContentLocale)   @map("content_locale")
+  status        pg.enum(MemeProposalStatus)  @default("PENDING")
+  adminNote     String?                      @map("admin_note")
+  memeId        String?                      @map("meme_id")
+  createdAt     DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt     DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  user          User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  meme          Meme?                        @relation(fields: [memeId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+
+  @@index([url], map: "meme_submission_url_key", unique: true)
+  @@index([status], map: "meme_submission_status_idx")
+  @@index([userId], map: "meme_submission_user_id_idx")
+  @@index([userId, status], map: "meme_submission_user_id_status_idx")
+  @@index([status, sort(createdAt, Desc)], map: "meme_submission_status_created_at_idx")
+  @@map("meme_submission")
+}
+
+model MemeTranslation {
+  id          String                       @id @onCreate(cuid(2))
+  memeId      String                       @map("meme_id")
+  locale      String
+  title       String
+  description String                       @default("")
+  keywords    String[]                     @default([])
+  createdAt   DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt   DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  meme        Meme                         @relation(fields: [memeId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "meme_translation_meme_id_locale_key")
+
+  @@index([memeId, locale], map: "meme_translation_meme_id_locale_key", unique: true)
+  @@map("meme_translation")
+}
+
+model MemeViewDaily {
+  id        String                       @id @onCreate(cuid(2))
+  memeId    String                       @map("meme_id")
+  viewerKey String                       @map("viewer_key")
+  day       DateTime(storage: timestamp)
+  watchMs   Int                          @default(0) @map("watch_ms")
+  createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+  meme      Meme                         @relation(fields: [memeId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "meme_view_daily_meme_id_viewer_key_day_key")
+
+  @@index([memeId, viewerKey, day], map: "meme_view_daily_meme_id_viewer_key_day_key", unique: true)
+  @@index([memeId, day], map: "meme_view_daily_meme_id_day_idx")
+  @@index([viewerKey, day], map: "meme_view_daily_viewer_key_day_idx")
+  @@index([day], map: "meme_view_daily_day_idx")
+  @@index([day, memeId], map: "meme_view_daily_day_meme_id_idx")
+  @@map("meme_view_daily")
+}
+
+model RateLimit {
+  id          String             @id @onCreate(cuid(2))
+  key         String
+  count       Int
+  lastRequest BigInt(as: number) @map("last_request")
+  windowStart BigInt(as: number) @default(0) @map("window_start")
+
+  @@index([key], map: "rate_limit_key_key", unique: true)
+  @@index([lastRequest], map: "rate_limit_last_request_idx")
+  @@map("rate_limit")
+}
+
+model RecommendCache {
+  key       String                       @id
+  data      Json(storage: jsonb)
+  expiresAt DateTime(storage: timestamp) @map("expires_at")
+  createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+
+  @@index([expiresAt], map: "recommend_cache_expires_at_idx")
+  @@map("recommend_cache")
+}
+
+model SentEmail {
+  idempotencyKey String                       @id @map("idempotency_key")
+  sentAt         DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("sent_at")
+
+  @@index([sentAt], map: "sent_email_sent_at_idx")
+  @@map("sent_email")
+}
+
+model Session {
+  id             String                       @id
+  expiresAt      DateTime(storage: timestamp) @map("expires_at")
+  token          String
+  createdAt      DateTime(storage: timestamp) @map("created_at")
+  updatedAt      DateTime(storage: timestamp) @map("updated_at")
+  ipAddress      String?                      @map("ip_address")
+  userAgent      String?                      @map("user_agent")
+  userId         String                       @map("user_id")
+  impersonatedBy String?                      @map("impersonated_by")
+  user           User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([token], map: "session_token_key", unique: true)
+  @@index([userId], map: "session_user_id_idx")
+  @@map("session")
+}
+
+model StudioGeneration {
+  id        String                       @id @onCreate(cuid(2))
+  userId    String                       @map("user_id")
+  memeId    String?                      @map("meme_id")
+  createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+  user      User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "studio_generation_user_id_created_at_idx")
+  meme      Meme?                        @relation(fields: [memeId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: "studio_generation_meme_id_created_at_idx")
+
+  @@index([createdAt], map: "studio_generation_created_at_idx")
+  @@index([userId, createdAt], map: "studio_generation_user_id_created_at_idx")
+  @@index([memeId, createdAt], map: "studio_generation_meme_id_created_at_idx")
+  @@map("studio_generation")
+}
+
+model Subscription {
+  id                   String                        @id
+  plan                 String
+  referenceId          String                        @map("reference_id")
+  stripeCustomerId     String?                       @map("stripe_customer_id")
+  stripeSubscriptionId String?                       @map("stripe_subscription_id")
+  status               String
+  periodStart          DateTime(storage: timestamp)? @map("period_start")
+  periodEnd            DateTime(storage: timestamp)? @map("period_end")
+  cancelAtPeriodEnd    Boolean?                      @map("cancel_at_period_end")
+  cancelAt             DateTime(storage: timestamp)? @map("cancel_at")
+  canceledAt           DateTime(storage: timestamp)? @map("canceled_at")
+  seats                Int?
+  billingInterval      String?                       @map("billing_interval")
+  trialStart           DateTime(storage: timestamp)? @map("trial_start")
+  trialEnd             DateTime(storage: timestamp)? @map("trial_end")
+  endedAt              DateTime(storage: timestamp)? @map("ended_at")
+  stripeScheduleId     String?                       @map("stripe_schedule_id")
+
+  @@index([referenceId, status], map: "subscription_reference_id_status_idx")
+  @@index([status], map: "subscription_status_idx")
+  @@map("subscription")
+}
+
+model Verification {
+  id         String                        @id
+  identifier String
+  value      String
+  expiresAt  DateTime(storage: timestamp)  @map("expires_at")
+  createdAt  DateTime(storage: timestamp)? @map("created_at")
+  updatedAt  DateTime(storage: timestamp)? @map("updated_at")
+
+  @@map("verification")
+}
+
+native_enum UserLocale {
+  fr = "fr"
+  en = "en"
+}
+
+native_enum CategoryFamily {
+  MOOD = "MOOD"
+  REPLY = "REPLY"
+  THEME = "THEME"
+  SOURCE = "SOURCE"
+
+  @@map("category_family")
+}
+
+native_enum MemeStatus {
+  PENDING = "PENDING"
+  PUBLISHED = "PUBLISHED"
+  REJECTED = "REJECTED"
+  ARCHIVED = "ARCHIVED"
+
+  @@map("meme_status")
+}
+
+native_enum MemeFillStatus {
+  NONE = "NONE"
+  WAITING = "WAITING"
+  RUNNING = "RUNNING"
+  FILLED = "FILLED"
+  FAILED = "FAILED"
+
+  @@map("meme_fill_status")
+}
+
+native_enum MemeContentLocale {
+  FR = "FR"
+  EN = "EN"
+  UNIVERSAL = "UNIVERSAL"
+
+  @@map("meme_content_locale")
+}
+
+native_enum MemeProposalUrlType {
+  TWEET = "TWEET"
+  YOUTUBE = "YOUTUBE"
+
+  @@map("meme_submission_url_type")
+}
+
+native_enum MemeProposalStatus {
+  PENDING = "PENDING"
+  APPROVED = "APPROVED"
+  REJECTED = "REJECTED"
+
+  @@map("meme_submission_status")
+}
+
+native_enum ActivityEventType {
+  VIEW = "VIEW"
+  DOWNLOAD = "DOWNLOAD"
+  SHARE = "SHARE"
+  GENERATION = "GENERATION"
+  AI_SEARCH = "AI_SEARCH"
+  BOOKMARK_ADDED = "BOOKMARK_ADDED"
+  SIGNUP = "SIGNUP"
+  SUBSCRIPTION = "SUBSCRIPTION"
+  EXPORT_BLOCKED = "EXPORT_BLOCKED"
+}
+
+native_enum MemeExportFormat {
+  mp4 = "mp4"
+  mp3 = "mp3"
+
+  @@map("meme_export_format")
+}

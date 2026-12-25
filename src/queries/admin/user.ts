@@ -1,7 +1,7 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { PRIVATE_QUERY_META } from '~/constants/query'
 import { FIVE_MINUTES_MS, MINUTE } from '~/constants/time'
-import type { User } from '~/db/generated/prisma/client'
+import type { User } from '~/db/types'
 import {
   getAdminUser,
   getAdminUserSubscriptionHistory,

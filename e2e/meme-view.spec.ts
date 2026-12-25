@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 import { HTTP_STATUS } from '~/constants/http'
-import { prismaClient } from '~/db/client.server'
-import { ActivityEventType } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { ActivityEventType } from '~/db/enums'
 import { E2E_NAMED_MEMES } from './content'
 import { test } from './fixtures'
 import {
@@ -53,10 +53,13 @@ test.describe('a view', () => {
     expect(statuses).toStrictEqual([HTTP_STATUS.OK])
     await expect
       .poll(() => {
-        return prismaClient.activityEvent.findMany({
-          where: { type: ActivityEventType.VIEW, ipAddress: clientIp },
-          select: { memeId: true, userAgent: true }
+        return db.orm.public.ActivityEvent.where({
+          type: ActivityEventType.VIEW,
+          ipAddress: clientIp
         })
+          .select('memeId', 'userAgent')
+          .all()
+          .toArray()
       })
       .toStrictEqual([
         { memeId: WATCHED_MEME.id, userAgent: FACEBOOK_APP_USER_AGENT }

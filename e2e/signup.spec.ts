@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test'
-import { prismaClient } from '~/db/client.server'
-import { UserLocale } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { UserLocale } from '~/db/enums'
 import { m } from '~/paraglide/messages'
 import { buildEmailVerificationUrl, openAuthDialog } from './auth-flows'
 import { E2E_EMAIL_DOMAIN, E2E_PASSWORD, E2E_ROLES } from './constants'
@@ -16,7 +16,7 @@ const IMPOSTOR_NAME = 'E2E Impostor'
 const IMPOSTOR_PASSWORD = 'e2e-impostor-password'
 
 const findSignupUser = () => {
-  return prismaClient.user.findUnique({ where: { email: SIGNUP_USER.email } })
+  return db.orm.public.User.where({ email: SIGNUP_USER.email }).firstOrThrow()
 }
 
 const openSignupPanel = async (page: Page) => {
@@ -99,10 +99,9 @@ test.describe('the sign up', () => {
     }, page.getByText(m.auth_error_invalid_password()))
 
     expect(
-      await prismaClient.user.findUnique({
-        where: { email: E2E_ROLES.unverified.email },
-        select: { emailVerified: true }
-      })
+      await db.orm.public.User.where({ email: E2E_ROLES.unverified.email })
+        .select('emailVerified')
+        .firstOrThrow()
     ).toStrictEqual({ emailVerified: false })
   })
 
@@ -123,10 +122,9 @@ test.describe('the sign up', () => {
     ).toBeHidden()
 
     expect(
-      await prismaClient.user.findUnique({
-        where: { email: E2E_ROLES.free.email },
-        select: { id: true, name: true }
-      })
+      await db.orm.public.User.where({ email: E2E_ROLES.free.email })
+        .select('id', 'name')
+        .firstOrThrow()
     ).toStrictEqual({ id: E2E_ROLES.free.id, name: E2E_ROLES.free.name })
   })
 })

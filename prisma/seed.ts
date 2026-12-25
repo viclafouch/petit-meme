@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { setTimeout as wait } from 'node:timers/promises'
-import type { MemeStatus } from '~/db/generated/prisma/enums'
+import type { MemeStatus } from '~/db/enums'
 import { logEnvironmentInfo } from '../scripts/lib/env-guard'
 import { backfillVideoDimensions } from '../scripts/lib/video-dimensions'
 import seedMemes from './seed-memes.json' with { type: 'json' }

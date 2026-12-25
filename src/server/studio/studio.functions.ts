@@ -2,8 +2,8 @@ import { z } from 'zod'
 import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
-import { prismaClient } from '~/db/client.server'
-import { ActivityEventType } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { ActivityEventType } from '~/db/enums'
 import { FREE_CAPS } from '~/helpers/cap'
 import { matchCanViewMeme } from '~/helpers/role'
 import { authLogger } from '~/lib/logger'
@@ -26,10 +26,9 @@ export const createGeneration = createServerFn({ method: 'POST' })
   .handler(async ({ data, context }) => {
     const userId = context.user.id
     const [meme, isPremium] = await Promise.all([
-      prismaClient.meme.findUnique({
-        where: { id: data.memeId },
-        select: { id: true, status: true }
-      }),
+      db.orm.public.Meme.whereUnique({ id: data.memeId })
+        .select('id', 'status')
+        .first(),
       matchIsUserPremium(context.user)
     ])
 
@@ -40,23 +39,31 @@ export const createGeneration = createServerFn({ method: 'POST' })
       throw notFound()
     }
 
-    await prismaClient.$transaction(async (transaction) => {
-      const { count } = await transaction.user.updateMany({
-        where: {
-          id: userId,
-          generationCount: isPremium ? undefined : { lt: FREE_CAPS.generation }
-        },
-        data: { generationCount: { increment: 1 } }
+    await db.transaction(async (transaction) => {
+      const claimedCount = await transaction.orm.public.User.where({
+        id: userId
       })
+        .with((users) => {
+          return (
+            !isPremium &&
+            users.where((user) => {
+              return user.generationCount.lt(FREE_CAPS.generation)
+            })
+          )
+        })
+        .updateAndCount((user, { fns }) => {
+          return { generationCount: fns.add(user.generationCount, 1) }
+        })
 
-      if (count === 0) {
+      if (claimedCount === 0) {
         authLogger.warn({ userId }, 'Generation limit reached')
 
         return throwCapReached('generation')
       }
 
-      await transaction.studioGeneration.create({
-        data: { userId, memeId: meme.id }
+      await transaction.orm.public.StudioGeneration.create({
+        userId,
+        memeId: meme.id
       })
     })
 

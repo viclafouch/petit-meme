@@ -1,12 +1,4 @@
-import type { Prisma } from '~/db/generated/prisma/client.ts'
 import { SECOND } from './time.ts'
-
-export const MEME_FILL_OMIT = {
-  fillStatus: true,
-  fillAttempts: true,
-  fillDoubt: true,
-  fillSuggestion: true
-} as const satisfies Prisma.MemeOmit
 
 export const MEME_FILL_MAX_DURATION_SECONDS = 800
 

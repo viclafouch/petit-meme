@@ -1,9 +1,8 @@
 import {
   type MemeContentLocale,
   MemeContentLocale as MemeContentLocaleEnum
-} from '~/db/generated/prisma/enums'
-import type { CategoryTranslationModel } from '~/db/generated/prisma/models/CategoryTranslation'
-import type { MemeTranslationModel } from '~/db/generated/prisma/models/MemeTranslation'
+} from '~/db/enums'
+import type { CategoryTranslation, MemeTranslation } from '~/db/types'
 import { removeDuplicates } from '~/helpers/array'
 import { m } from '~/paraglide/messages'
 import { type Locale, locales } from '~/paraglide/runtime'
@@ -132,15 +131,12 @@ const findTranslationWithPriority = <TTranslation extends { locale: string }>(
 }
 
 type ResolveMemeTranslationParams = {
-  translations: (Pick<
-    MemeTranslationModel,
-    'locale' | 'title' | 'description'
-  > &
-    Partial<Pick<MemeTranslationModel, 'keywords'>>)[]
+  translations: (Pick<MemeTranslation, 'locale' | 'title' | 'description'> &
+    Partial<Pick<MemeTranslation, 'keywords'>>)[]
   contentLocale: MemeContentLocale
   requestedLocale: Locale
-  fallback: Pick<MemeTranslationModel, 'title' | 'description'> &
-    Partial<Pick<MemeTranslationModel, 'keywords'>>
+  fallback: Pick<MemeTranslation, 'title' | 'description'> &
+    Partial<Pick<MemeTranslation, 'keywords'>>
 }
 
 export const resolveMemeTranslation = ({
@@ -163,15 +159,12 @@ export const resolveMemeTranslation = ({
 }
 
 type MemeToLocalize = {
-  translations: (Pick<
-    MemeTranslationModel,
-    'locale' | 'title' | 'description'
-  > &
-    Partial<Pick<MemeTranslationModel, 'keywords'>>)[]
+  translations: (Pick<MemeTranslation, 'locale' | 'title' | 'description'> &
+    Partial<Pick<MemeTranslation, 'keywords'>>)[]
   contentLocale: MemeContentLocale
   title: string
   description: string
-  keywords?: string[]
+  keywords?: readonly string[]
 }
 
 export const localizeMeme = <TMeme extends MemeToLocalize>(
@@ -199,12 +192,9 @@ export const localizeMemes = <TMeme extends MemeToLocalize>(
 }
 
 type ResolveCategoryTranslationParams = {
-  translations: Pick<
-    CategoryTranslationModel,
-    'locale' | 'title' | 'keywords'
-  >[]
+  translations: Pick<CategoryTranslation, 'locale' | 'title' | 'keywords'>[]
   requestedLocale: Locale
-  fallback: Pick<CategoryTranslationModel, 'title' | 'keywords'>
+  fallback: Pick<CategoryTranslation, 'title' | 'keywords'>
 }
 
 export const resolveCategoryTranslation = ({

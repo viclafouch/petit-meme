@@ -12,7 +12,7 @@ import {
 import { googleSearchTool } from '@tanstack/ai-gemini/tools'
 import { HTTP_STATUS } from '~/constants/http'
 import { MEME_FILL_TRANSLATION_SCHEMA } from '~/constants/meme-fill-suggestion'
-import { MemeContentLocale } from '~/db/generated/prisma/enums'
+import { MemeContentLocale } from '~/db/enums'
 import { serverEnv } from '~/env/server.server'
 import { LOCALE_META } from '~/helpers/i18n-content'
 import { withTimeout } from '~/helpers/promise'
@@ -86,7 +86,7 @@ export type MemeDraft = z.infer<ReturnType<typeof buildMemeDraftSchema>>
 type MemeDraftCategory = {
   slug: string
   title: string
-  keywords: string[]
+  keywords: readonly string[]
 }
 
 const formatCategoryLine = ({ slug, title, keywords }: MemeDraftCategory) => {

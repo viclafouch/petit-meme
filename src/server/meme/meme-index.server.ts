@@ -5,7 +5,7 @@ import type {
   Hit
 } from '@algolia/client-search'
 import { GENERIC_MEME_WORDS, type MemeAlgoliaData } from '~/constants/meme'
-import { MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
+import { MemeContentLocale, MemeStatus } from '~/db/enums'
 import { removeDuplicates } from '~/helpers/array'
 import { parseHighlightedHtml } from '~/helpers/highlight'
 import {

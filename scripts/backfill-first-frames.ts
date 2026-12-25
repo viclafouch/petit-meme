@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
 import { MEME_FIRST_FRAME_FILE_NAME } from '~/constants/bunny'
-import { MemeStatus } from '~/db/generated/prisma/enums'
+import { MemeStatus } from '~/db/enums'
 import { serverEnv } from '~/env/server.server'
 import { FFMPEG_INPUT_FILE } from '~/lib/ffmpeg'
 import {

@@ -1,6 +1,7 @@
+import { and } from '@prisma/orm-postgres/orm-client'
 import { createServerOnlyFn } from '@tanstack/react-start'
-import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
+import { db } from '~/db/client.server'
+import type { FilterFields } from '~/db/types'
 import { AccountDeletedEmail } from '~/emails/account-deleted-email'
 import { emailSubjects } from '~/emails/subjects'
 import { authLogger } from '~/lib/logger'
@@ -10,12 +11,14 @@ import { sendEmailInBackground } from '~/server/platforms/resend.server'
 import { getStripeClient } from '~/server/platforms/stripe.server'
 import { updateStripeCustomerLocale } from '~/server/subscription/stripe-customer.server'
 
-export const UNCONFIRMED_SIGN_UP_WHERE = {
-  emailVerified: false,
-  isAnonymized: false,
-  accounts: { every: { providerId: 'credential' } },
-  bookmarks: { none: {} }
-} as const satisfies Prisma.UserWhereInput
+export const unconfirmedSignUpFilter = (user: FilterFields<'User'>) => {
+  return and(
+    user.emailVerified.eq(false),
+    user.isAnonymized.eq(false),
+    user.accounts.every({ providerId: 'credential' }),
+    user.bookmarks.none()
+  )
+}
 
 type CleanupUserDataParams = {
   userId: string
@@ -36,10 +39,9 @@ export const cleanupUserData = createServerOnlyFn(
       idempotencyKey: `account-deleted/${userId}`
     })
 
-    const dbUser = await prismaClient.user.findUnique({
-      where: { id: userId },
-      select: { stripeCustomerId: true }
-    })
+    const dbUser = await db.orm.public.User.whereUnique({ id: userId })
+      .select('stripeCustomerId')
+      .first()
 
     if (dbUser?.stripeCustomerId) {
       try {
@@ -53,14 +55,13 @@ export const cleanupUserData = createServerOnlyFn(
       }
     }
 
-    await prismaClient.subscription.deleteMany({
-      where: { referenceId: userId }
-    })
+    await db.orm.public.Subscription.where({
+      referenceId: userId
+    }).deleteAndCount()
 
-    await prismaClient.adminAuditLog.updateMany({
-      where: { targetId: userId },
-      data: { targetId: '[deleted]' }
-    })
+    await db.orm.public.AdminAuditLog.where({
+      targetId: userId
+    }).updateAndCount({ targetId: '[deleted]' })
   }
 )
 
@@ -71,10 +72,9 @@ type SyncUserLocaleParams = {
 
 export const syncUserLocale = createServerOnlyFn(
   async ({ userId, locale }: SyncUserLocaleParams) => {
-    const user = await prismaClient.user.findUnique({
-      where: { id: userId },
-      select: { locale: true, stripeCustomerId: true }
-    })
+    const user = await db.orm.public.User.whereUnique({ id: userId })
+      .select('locale', 'stripeCustomerId')
+      .first()
 
     if (!user || user.locale === locale) {
       return
@@ -92,9 +92,6 @@ export const syncUserLocale = createServerOnlyFn(
       }
     }
 
-    await prismaClient.user.update({
-      where: { id: userId },
-      data: { locale }
-    })
+    await db.orm.public.User.where({ id: userId }).updateAndCount({ locale })
   }
 )

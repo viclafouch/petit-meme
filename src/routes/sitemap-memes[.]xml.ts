@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { MEME_TRANSLATION_SELECT } from '~/constants/meme'
 import { ONE_HOUR_IN_SECONDS } from '~/constants/time'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
+import { MemeStatus } from '~/db/enums'
 import {
   CONTENT_LOCALE_TO_SITE_LOCALES,
   resolveMemeTranslation
@@ -9,6 +9,7 @@ import {
 import { buildMemePathname } from '~/helpers/pathname'
 import { buildVideoImageUrl } from '~/lib/bunny-public-urls'
 import { buildEmbedUrl, buildUrl } from '~/lib/seo/url'
+import { MEME_TRANSLATION_FIELDS } from '~/server/meme/meme-rows.server'
 import {
   buildMemeLastmod,
   buildSitemapResponse,
@@ -21,22 +22,25 @@ export const Route = createFileRoute('/sitemap-memes.xml')({
   server: {
     handlers: {
       GET: async () => {
-        const memes = await prismaClient.meme.findMany({
-          where: { status: 'PUBLISHED' },
-          select: {
-            id: true,
-            title: true,
-            description: true,
-            contentLocale: true,
-            translations: {
-              select: { ...MEME_TRANSLATION_SELECT, updatedAt: true }
-            },
-            createdAt: true,
-            publishedAt: true,
-            video: { select: { bunnyId: true, duration: true } }
-          },
-          orderBy: { publishedAt: 'desc' }
+        const memes = await db.orm.public.Meme.where({
+          status: MemeStatus.PUBLISHED
         })
+          .select(
+            'id',
+            'title',
+            'description',
+            'contentLocale',
+            'createdAt',
+            'publishedAt'
+          )
+          .include('translations', (translations) => {
+            return translations.select(...MEME_TRANSLATION_FIELDS, 'updatedAt')
+          })
+          .include('video')
+          .orderBy((meme) => {
+            return meme.publishedAt.desc()
+          })
+          .all()
 
         const entries = memes
           .flatMap((meme) => {

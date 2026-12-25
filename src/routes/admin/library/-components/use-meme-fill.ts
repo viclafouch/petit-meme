@@ -6,8 +6,8 @@ import {
   useSuspenseQuery
 } from '@tanstack/react-query'
 import { MEME_FILL_PATH } from '~/constants/meme-fill'
-import type { Meme } from '~/db/generated/prisma/client'
-import { MemeFillStatus } from '~/db/generated/prisma/enums'
+import { MemeFillStatus } from '~/db/enums'
+import type { Meme } from '~/db/types'
 import { getErrorMessage } from '~/helpers/error'
 import { matchIsFillInFlight } from '~/helpers/meme-fill'
 import { useChangeEffect } from '~/hooks/use-change-effect'

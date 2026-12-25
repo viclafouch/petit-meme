@@ -1,4 +1,5 @@
-import { prismaClient } from '~/db/client.server'
+import { or } from '@prisma/orm-postgres/orm-client'
+import { db } from '~/db/client.server'
 import { toErrorText } from '~/helpers/error'
 import { processWithConcurrency } from '~/helpers/promise'
 import {
@@ -23,11 +24,14 @@ const buildDimensionsByBunnyId = async () => {
 }
 
 export const backfillVideoDimensions = async (dryRun: boolean) => {
-  const videos = await prismaClient.video.findMany({
-    where: { OR: [{ width: null }, { height: null }] },
-    select: { id: true, bunnyId: true },
-    orderBy: { id: 'asc' }
+  const videos = await db.orm.public.Video.where(({ width, height }) => {
+    return or(width.isNull(), height.isNull())
   })
+    .select('id', 'bunnyId')
+    .orderBy(({ id }) => {
+      return id.asc()
+    })
+    .all()
   console.log(`Found ${videos.length} videos without dimensions\n`)
 
   const dimensionsByBunnyId = await buildDimensionsByBunnyId()
@@ -52,7 +56,7 @@ export const backfillVideoDimensions = async (dryRun: boolean) => {
       }
 
       try {
-        await prismaClient.video.update({ where: { id }, data: dimensions })
+        await db.orm.public.Video.where({ id }).updateAndCount(dimensions)
         console.log(`${prefix} done`)
 
         return 'done'

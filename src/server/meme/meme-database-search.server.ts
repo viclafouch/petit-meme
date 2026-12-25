@@ -1,96 +1,127 @@
-import {
-  MEME_LOCALIZABLE_INCLUDE,
-  MEMES_PER_PAGE,
-  type MemesSort
-} from '~/constants/meme'
-import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
+import { or } from '@prisma/orm-postgres/orm-client'
+import { MEMES_PER_PAGE, type MemesSort } from '~/constants/meme'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
+import { toContainsPattern } from '~/db/like-pattern.server'
+import type { Filter, FilterFields } from '~/db/types'
 import { localizeMemes, VISIBLE_CONTENT_LOCALES } from '~/helpers/i18n-content'
 import type { Locale } from '~/paraglide/runtime'
-import { buildVisibleMemeWhere } from '~/server/meme/published-meme.server'
+import { withLocalizedTexts } from '~/server/meme/meme-rows.server'
+import { buildVisibleMemeFilter } from '~/server/meme/published-meme.server'
 import { readTrendingMemes } from '~/server/meme/trending.server'
 
 const SEARCH_TERM_SEPARATOR = /\s+/u
 
-const buildTermWhere = (term: string): Prisma.MemeWhereInput => {
-  const contains = { contains: term, mode: 'insensitive' } as const
+const matchHasKeyword = (
+  keywords: FilterFields<'Meme' | 'MemeTranslation'>['keywords'],
+  keyword: string
+) => {
+  return db.raw.sql`${keyword} = ANY(${keywords})`.returns('pg/bool@1')
+}
+
+const buildTermFilter = (term: string): Filter<'Meme'> => {
+  const pattern = toContainsPattern(term)
   const keyword = term.toLowerCase()
 
-  return {
-    OR: [
-      { title: contains },
-      { description: contains },
-      { keywords: { has: keyword } },
-      {
-        translations: {
-          some: {
-            OR: [
-              { title: contains },
-              { description: contains },
-              { keywords: { has: keyword } }
-            ]
-          }
-        }
-      },
-      {
-        categories: {
-          some: {
-            category: {
-              OR: [
-                { title: contains },
-                { translations: { some: { title: contains } } }
-              ]
-            }
-          }
-        }
-      }
-    ]
+  return (meme) => {
+    return or(
+      meme.title.ilike(pattern),
+      meme.description.ilike(pattern),
+      matchHasKeyword(meme.keywords, keyword),
+      meme.translations.some((translation) => {
+        return or(
+          translation.title.ilike(pattern),
+          translation.description.ilike(pattern),
+          matchHasKeyword(translation.keywords, keyword)
+        )
+      }),
+      meme.categories.some((memeCategory) => {
+        return memeCategory.category.some((category) => {
+          return or(
+            category.title.ilike(pattern),
+            category.translations.some((translation) => {
+              return translation.title.ilike(pattern)
+            })
+          )
+        })
+      })
+    )
   }
 }
 
-const buildQueryWhere = (query: string | undefined) => {
+const buildQueryFilters = (query: string | undefined) => {
   const terms = (query ?? '').split(SEARCH_TERM_SEPARATOR).filter(Boolean)
 
-  return terms.map(buildTermWhere)
+  return terms.map(buildTermFilter)
 }
 
-const POPULARITY_ORDER_BY = [
-  { viewCount: 'desc' },
-  { shareCount: 'desc' },
-  { downloadCount: 'desc' },
-  { publishedAt: 'desc' },
-  { id: 'asc' }
-] as const satisfies Prisma.MemeOrderByWithRelationInput[]
+const orderByPopularity = db.orm.public.Meme.fragment((memes) => {
+  return memes.orderBy([
+    (meme) => {
+      return meme.viewCount.desc()
+    },
+    (meme) => {
+      return meme.shareCount.desc()
+    },
+    (meme) => {
+      return meme.downloadCount.desc()
+    },
+    (meme) => {
+      return meme.publishedAt.desc()
+    },
+    (meme) => {
+      return meme.id.asc()
+    }
+  ])
+})
 
-const MEMES_ORDER_BY = {
-  new: [{ publishedAt: 'desc' }, { id: 'asc' }],
-  popular: POPULARITY_ORDER_BY,
-  relevance: POPULARITY_ORDER_BY,
-  trending: POPULARITY_ORDER_BY
-} as const satisfies Record<MemesSort, Prisma.MemeOrderByWithRelationInput[]>
+const orderByPublication = db.orm.public.Meme.fragment((memes) => {
+  return memes.orderBy([
+    (meme) => {
+      return meme.publishedAt.desc()
+    },
+    (meme) => {
+      return meme.id.asc()
+    }
+  ])
+})
+
+const ORDER_BY_SORT = {
+  new: orderByPublication,
+  popular: orderByPopularity,
+  relevance: orderByPopularity,
+  trending: orderByPopularity
+} as const satisfies Record<MemesSort, typeof orderByPopularity>
 
 type FindMemesPageParams = {
   locale: Locale
-  where: Prisma.MemeWhereInput
-  orderBy: Prisma.MemeOrderByWithRelationInput[]
+  filters: Filter<'Meme'>[]
+  sort: MemesSort
   skip: number
 }
 
 const findMemesPage = async ({
   locale,
-  where,
-  orderBy,
+  filters,
+  sort,
   skip
 }: FindMemesPageParams) => {
+  const matchingMemes = filters.reduce(
+    (memes, filter) => {
+      return memes.where(filter)
+    },
+    db.orm.public.Meme.where(
+      buildVisibleMemeFilter(VISIBLE_CONTENT_LOCALES[locale])
+    )
+  )
   const [memes, total] = await Promise.all([
-    prismaClient.meme.findMany({
-      where,
-      orderBy,
-      skip,
-      take: MEMES_PER_PAGE,
-      include: MEME_LOCALIZABLE_INCLUDE
-    }),
-    prismaClient.meme.count({ where })
+    matchingMemes
+      .with(ORDER_BY_SORT[sort])
+      .with(withLocalizedTexts)
+      .offset(skip)
+      .limit(MEMES_PER_PAGE)
+      .all(),
+    countRows(matchingMemes)
   ])
 
   return { memes: localizeMemes(memes, locale), total }
@@ -105,14 +136,17 @@ export type ListLibraryMemesParams = {
 }
 
 const findTrendingLibraryMemes = async (locale: Locale, page: number) => {
-  const visibleWhere = buildVisibleMemeWhere(VISIBLE_CONTENT_LOCALES[locale])
   const firstPageMemes = await readTrendingMemes(locale)
   const firstPageIds = firstPageMemes.map(({ id }) => {
     return id
   })
 
   if (page <= 1) {
-    const total = await prismaClient.meme.count({ where: visibleWhere })
+    const total = await countRows(
+      db.orm.public.Meme.where(
+        buildVisibleMemeFilter(VISIBLE_CONTENT_LOCALES[locale])
+      )
+    )
 
     return {
       memes: firstPageMemes,
@@ -126,8 +160,12 @@ const findTrendingLibraryMemes = async (locale: Locale, page: number) => {
   const skip = (page - 2) * MEMES_PER_PAGE
   const remaining = await findMemesPage({
     locale,
-    where: { ...visibleWhere, id: { notIn: firstPageIds } },
-    orderBy: MEMES_ORDER_BY.trending,
+    filters: [
+      (meme) => {
+        return meme.id.notIn(firstPageIds)
+      }
+    ],
+    sort: 'trending',
     skip
   })
 
@@ -137,6 +175,14 @@ const findTrendingLibraryMemes = async (locale: Locale, page: number) => {
     page,
     total: firstPageIds.length + remaining.total,
     hasNextPage: skip + MEMES_PER_PAGE < remaining.total
+  }
+}
+
+const buildCategoryFilter = (slug: string): Filter<'Meme'> => {
+  return (meme) => {
+    return meme.categories.some((memeCategory) => {
+      return memeCategory.category.some({ slug })
+    })
   }
 }
 
@@ -154,14 +200,11 @@ export const findLibraryMemes = async ({
   const skip = (page - 1) * MEMES_PER_PAGE
   const { memes, total } = await findMemesPage({
     locale,
-    where: {
-      ...buildVisibleMemeWhere(VISIBLE_CONTENT_LOCALES[locale]),
-      ...(category
-        ? { categories: { some: { category: { slug: category } } } }
-        : {}),
-      AND: buildQueryWhere(query)
-    },
-    orderBy: MEMES_ORDER_BY[sort],
+    filters: [
+      ...(category ? [buildCategoryFilter(category)] : []),
+      ...buildQueryFilters(query)
+    ],
+    sort,
     skip
   })
 

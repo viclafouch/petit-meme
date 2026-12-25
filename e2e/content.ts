@@ -1,13 +1,13 @@
 import { MEMES_PER_PAGE } from '~/constants/meme'
 import { DAY, THIRTY_DAYS_MS } from '~/constants/time'
+import { MemeContentLocale } from '~/db/enums'
 import type {
   Category,
   CategoryTranslation,
   Meme,
   MemeTranslation,
   Video
-} from '~/db/generated/prisma/client'
-import { MemeContentLocale } from '~/db/generated/prisma/enums'
+} from '~/db/types'
 import {
   findTranslationByLocale,
   VISIBLE_CONTENT_LOCALES

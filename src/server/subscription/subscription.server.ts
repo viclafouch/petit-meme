@@ -1,7 +1,8 @@
 import type { User } from 'better-auth'
 import { createServerOnlyFn } from '@tanstack/react-start'
-import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
+import { db } from '~/db/client.server'
+import { prepareOnFirstRun } from '~/db/prepared-query.server'
+import type { FilterFields, Subscription } from '~/db/types'
 import {
   matchIsPremiumGranted,
   matchIsUserAdmin,
@@ -12,26 +13,40 @@ import {
   PREMIUM_SUBSCRIPTION_STATUSES
 } from '~/helpers/subscription'
 
-export const PREMIUM_SUBSCRIPTION_WHERE = {
-  status: { in: [...PREMIUM_SUBSCRIPTION_STATUSES] }
-} as const satisfies Prisma.SubscriptionWhereInput
+export const premiumSubscriptionFilter = (
+  subscription: FilterFields<'Subscription'>
+) => {
+  return subscription.status.in(PREMIUM_SUBSCRIPTION_STATUSES)
+}
 
-export const SUBSCRIPTION_STATE_SELECT = {
-  status: true,
-  billingInterval: true,
-  periodEnd: true,
-  cancelAt: true,
-  cancelAtPeriodEnd: true,
-  endedAt: true
-} as const satisfies Prisma.SubscriptionSelect
+export const SUBSCRIPTION_STATE_FIELDS = [
+  'status',
+  'billingInterval',
+  'periodEnd',
+  'cancelAt',
+  'cancelAtPeriodEnd',
+  'endedAt'
+] as const satisfies (keyof Subscription)[]
+
+const preparePremiumSubscription = prepareOnFirstRun(() => {
+  return db.prepare({ userId: 'pg/text@1' }, ({ userId }) => {
+    return db.orm.public.Subscription.where((subscription) => {
+      return subscription.referenceId.eq(userId)
+    })
+      .where(premiumSubscriptionFilter)
+      .select(...SUBSCRIPTION_STATE_FIELDS)
+      .orderBy((subscription) => {
+        return subscription.periodEnd.desc()
+      })
+      .prepared.first()
+  })
+})
 
 export const findPremiumSubscription = createServerOnlyFn(
   async (userId: User['id']) => {
-    return prismaClient.subscription.findFirst({
-      where: { ...PREMIUM_SUBSCRIPTION_WHERE, referenceId: userId },
-      orderBy: { periodEnd: 'desc' },
-      select: SUBSCRIPTION_STATE_SELECT
-    })
+    const premiumSubscription = await preparePremiumSubscription()
+
+    return premiumSubscription.query(db.runtime(), { userId })
   }
 )
 
@@ -46,10 +61,14 @@ export const matchIsUserPremium = createServerOnlyFn(
 )
 
 const matchHasEverPaid = async (userId: User['id']) => {
-  const paidSubscription = await prismaClient.subscription.findFirst({
-    where: { referenceId: userId, status: { notIn: [...NEVER_PAID_STATUSES] } },
-    select: { id: true }
+  const paidSubscription = await db.orm.public.Subscription.where({
+    referenceId: userId
   })
+    .where((subscription) => {
+      return subscription.status.notIn(NEVER_PAID_STATUSES)
+    })
+    .select('id')
+    .first()
 
   return paidSubscription !== null
 }

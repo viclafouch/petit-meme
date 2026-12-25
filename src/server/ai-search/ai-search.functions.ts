@@ -13,9 +13,10 @@ import { AppError } from '~/constants/error'
 import { HTTP_STATUS } from '~/constants/http'
 import { RATE_LIMIT_AI_SEARCH } from '~/constants/rate-limit'
 import { lockUntilTransactionEnds } from '~/db/advisory-lock.server'
-import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
-import { ActivityEventType } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
+import { ActivityEventType } from '~/db/enums'
+import type { AiSearchLog } from '~/db/types'
 import { serverEnv } from '~/env/server.server'
 import { buildCapState, FREE_CAPS } from '~/helpers/cap'
 import { truncateToUtcDay, truncateToUtcMonth } from '~/helpers/date'
@@ -76,7 +77,7 @@ const extractSearchKeywordsOrPrompt = async (
 const AI_SEARCH_QUOTA_LOCK_KEY = 'ai-search-quota'
 
 type ReserveAiSearchParams = Pick<
-  Prisma.AiSearchLogUncheckedCreateInput,
+  AiSearchLog,
   'userId' | 'prompt' | 'locale'
 > & {
   isPremium: boolean
@@ -88,13 +89,16 @@ const reserveAiSearch = ({
   prompt,
   locale
 }: ReserveAiSearchParams) => {
-  return prismaClient.$transaction(async (transaction) => {
+  return db.transaction(async (transaction) => {
+    const { AiSearchLog: logs } = transaction.orm.public
     await lockUntilTransactionEnds(transaction, AI_SEARCH_QUOTA_LOCK_KEY)
 
     const now = new Date()
-    const dailyCount = await transaction.aiSearchLog.count({
-      where: { createdAt: { gte: truncateToUtcDay(now) } }
-    })
+    const dailyCount = await countRows(
+      logs.where((log) => {
+        return log.createdAt.gte(truncateToUtcDay(now))
+      })
+    )
 
     if (dailyCount >= DAILY_GLOBAL_AI_SEARCH_CAP) {
       aiSearchLogger.warn({ dailyCount }, 'Daily global AI search cap reached')
@@ -105,24 +109,23 @@ const reserveAiSearch = ({
       )
     }
 
-    const monthlyCount = await transaction.aiSearchLog.count({
-      where: { userId, createdAt: { gte: truncateToUtcMonth(now) } }
-    })
+    const monthlyCount = await countRows(
+      logs.where({ userId }).where((log) => {
+        return log.createdAt.gte(truncateToUtcMonth(now))
+      })
+    )
 
     if (!isPremium && monthlyCount >= FREE_CAPS.aiSearch) {
       return throwCapReached('aiSearch')
     }
 
-    const { id } = await transaction.aiSearchLog.create({
-      data: {
-        userId,
-        prompt,
-        keywords: [],
-        memeIds: [],
-        locale,
-        resultCount: 0
-      },
-      select: { id: true }
+    const { id } = await logs.select('id').create({
+      userId,
+      prompt,
+      keywords: [],
+      memeIds: [],
+      locale,
+      resultCount: 0
     })
 
     return { id, monthlyCount: monthlyCount + 1 }
@@ -131,7 +134,9 @@ const reserveAiSearch = ({
 
 const refundAiSearch = async (aiSearchLogId: string) => {
   try {
-    await prismaClient.aiSearchLog.delete({ where: { id: aiSearchLogId } })
+    await db.orm.public.AiSearchLog.where({
+      id: aiSearchLogId
+    }).deleteAndCount()
   } catch (error) {
     captureWithFeature(error, 'ai-search')
     aiSearchLogger.error({ error, aiSearchLogId }, 'Failed to refund AI search')
@@ -140,16 +145,12 @@ const refundAiSearch = async (aiSearchLogId: string) => {
 
 const completeAiSearchLog = async (
   aiSearchLogId: string,
-  result: Pick<
-    Prisma.AiSearchLogUpdateInput,
-    'keywords' | 'memeIds' | 'resultCount'
-  >
+  result: Pick<AiSearchLog, 'keywords' | 'memeIds' | 'resultCount'>
 ) => {
   try {
-    await prismaClient.aiSearchLog.update({
-      where: { id: aiSearchLogId },
-      data: result
-    })
+    await db.orm.public.AiSearchLog.where({
+      id: aiSearchLogId
+    }).updateAndCount(result)
   } catch (error) {
     captureWithFeature(error, 'ai-search')
     aiSearchLogger.error({ error, aiSearchLogId }, 'Failed to log AI search')

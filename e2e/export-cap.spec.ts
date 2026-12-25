@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { DAY } from '~/constants/time'
-import { prismaClient } from '~/db/client.server'
-import { ActivityEventType } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { ActivityEventType } from '~/db/enums'
 import { FREE_CAPS } from '~/helpers/cap'
 import { m } from '~/paraglide/messages'
 import { E2E_PASSWORD, E2E_ROLES } from './constants'
@@ -27,8 +27,8 @@ const recordExports = async ({
   count,
   daysAgo = 0
 }: RecordExportsParams) => {
-  await prismaClient.activityEvent.createMany({
-    data: E2E_FILLER_MEMES.slice(0, count).map((meme) => {
+  await db.orm.public.ActivityEvent.createAndCount(
+    E2E_FILLER_MEMES.slice(0, count).map((meme) => {
       return {
         ...exporter,
         type: ActivityEventType.DOWNLOAD,
@@ -36,7 +36,7 @@ const recordExports = async ({
         createdAt: new Date(Date.now() - daysAgo * DAY)
       }
     })
-  })
+  )
 }
 
 const openDownloadPanel = async (page: Page, memeId: string) => {
@@ -102,9 +102,9 @@ test.describe('the daily limit', () => {
     }) => {
       const role = E2E_ROLES.exportJourney
 
-      await prismaClient.activityEvent.deleteMany({
-        where: { userId: role.id }
-      })
+      await db.orm.public.ActivityEvent.where({
+        userId: role.id
+      }).deleteAndCount()
       await recordExports({
         exporter: { userId: role.id },
         count: FREE_CAPS.export - 1

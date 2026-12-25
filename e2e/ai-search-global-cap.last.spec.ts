@@ -1,8 +1,9 @@
 import { expect } from '@playwright/test'
 import { DAILY_GLOBAL_AI_SEARCH_CAP } from '~/constants/ai-search'
 import { HTTP_STATUS } from '~/constants/http'
-import { prismaClient } from '~/db/client.server'
-import { UserLocale } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
+import { UserLocale } from '~/db/enums'
 import { truncateToUtcDay } from '~/helpers/date'
 import { AI_SEARCH_PATH, submitPrompt } from './ai-search'
 import { E2E_ROLES } from './constants'
@@ -19,12 +20,14 @@ const SEARCHES_LEFT_TODAY = 2
 const CONCURRENT_SEARCH_COUNT = 5
 
 const fillTheDayUpTo = async (searchCount: number) => {
-  const searchesToday = await prismaClient.aiSearchLog.count({
-    where: { createdAt: { gte: truncateToUtcDay(new Date()) } }
-  })
+  const searchesToday = await countRows(
+    db.orm.public.AiSearchLog.where(({ createdAt }) => {
+      return createdAt.gte(truncateToUtcDay(new Date()))
+    })
+  )
 
-  await prismaClient.aiSearchLog.createMany({
-    data: Array.from({ length: searchCount - searchesToday }, (_, index) => {
+  await db.orm.public.AiSearchLog.createAndCount(
+    Array.from({ length: searchCount - searchesToday }, (_, index) => {
       return {
         userId: E2E_ROLES.aiSearchGlobalCap.id,
         prompt: `e2e global cap filler ${index + 1}`,
@@ -34,7 +37,7 @@ const fillTheDayUpTo = async (searchCount: number) => {
         resultCount: 0
       }
     })
-  })
+  )
 }
 
 test.describe('a Premium searching when the day nears its global cap', () => {

@@ -1,6 +1,6 @@
 import React from 'react'
 import { SECOND } from '~/constants/time'
-import type { Meme } from '~/db/generated/prisma/client'
+import type { Meme } from '~/db/types'
 import { useEventListener } from '~/hooks/use-event-listener'
 import { captureException } from '~/lib/sentry'
 import { lowPriorityServerFnFetch } from '~/lib/server-fn-fetch'

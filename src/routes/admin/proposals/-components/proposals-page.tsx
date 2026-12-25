@@ -8,10 +8,7 @@ import { YoutubeIcon } from '~/components/icon/youtube'
 import { Badge } from '~/components/ui/badge'
 import { INITIAL_PAGINATION } from '~/constants/admin'
 import { PROPOSAL_STATUS_BADGE_VARIANT } from '~/constants/meme-proposal'
-import {
-  MemeProposalStatus,
-  type MemeProposalUrlType
-} from '~/db/generated/prisma/enums'
+import { MemeProposalStatus, type MemeProposalUrlType } from '~/db/enums'
 import { listAdminProposalsQueryOpts } from '~/queries/admin/proposal'
 import { AdminListPage } from '~/routes/admin/-components/admin-list-page'
 import { AdminTable } from '~/routes/admin/-components/admin-table'

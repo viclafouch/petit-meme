@@ -7,6 +7,7 @@ export default defineConfig({
     'src/routeTree.gen.ts',
     'perf/contract.lock.json',
     '**/db/generated/**',
+    'prisma/migrations/**',
     'messages/**',
     '**/*.md',
     'e2e/emulators/bunny/fixture/files/**'

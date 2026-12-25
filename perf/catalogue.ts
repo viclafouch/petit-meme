@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { toJSONAsync } from 'seroval'
 import { z } from 'zod'
-import { MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
+import { MemeContentLocale, MemeStatus } from '~/db/enums'
 import {
   PERF_CATEGORIES,
   PERF_MEMES,

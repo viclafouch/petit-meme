@@ -1,6 +1,6 @@
 import type { MemeFullData } from '~/constants/meme'
 import type { MemeFillSuggestion } from '~/constants/meme-fill-suggestion'
-import { MemeFillStatus } from '~/db/generated/prisma/enums'
+import { MemeFillStatus } from '~/db/enums'
 import {
   findTranslationByLocale,
   getRequiredLocales
@@ -58,7 +58,7 @@ export const buildFillSuggestionFromMeme = (meme: MemeFullData) => {
       suggestion[locale] = {
         title: translation.title,
         description: translation.description,
-        keywords: translation.keywords
+        keywords: [...translation.keywords]
       }
     }
   }

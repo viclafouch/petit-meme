@@ -2,7 +2,7 @@ import React from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useHydrated } from '@tanstack/react-router'
 import { HOUR } from '~/constants/time'
-import type { Meme } from '~/db/generated/prisma/client'
+import type { Meme } from '~/db/types'
 import { attachHlsSource } from '~/lib/video'
 import { getMemePlaybackUrlQueryOpts } from '~/queries/meme'
 

@@ -2,8 +2,8 @@ import { betterAuth, type BetterAuthOptions } from 'better-auth'
 import { admin, lastLoginMethod } from 'better-auth/plugins'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { z } from 'zod'
-import { prismaAdapter } from '@better-auth/prisma-adapter'
 import { stripe } from '@better-auth/stripe'
+import { prismaAdapter } from '@prisma/orm-better-auth'
 import { createServerOnlyFn } from '@tanstack/react-start'
 import { waitUntil } from '@vercel/functions'
 import {
@@ -18,8 +18,8 @@ import {
   ONE_HOUR_IN_SECONDS,
   SEVEN_DAYS_IN_SECONDS
 } from '~/constants/time'
-import { prismaClient } from '~/db/client.server'
-import { ActivityEventType, UserLocale } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { ActivityEventType, UserLocale } from '~/db/enums'
 import { EmailVerification } from '~/emails/email-verification'
 import { PasswordChangedEmail } from '~/emails/password-changed-email'
 import { ResetPassword } from '~/emails/reset-password'
@@ -36,13 +36,14 @@ import { formatDate } from '~/helpers/date'
 import { boundProviderName } from '~/helpers/user-name'
 import { authLogger } from '~/lib/logger'
 import { buildUrl } from '~/lib/seo/url'
-import { getLocale } from '~/paraglide/runtime'
+import { baseLocale, getLocale } from '~/paraglide/runtime'
 import { recordActivityEvent } from '~/server/activity/activity.server'
 import {
   guardAuthEndpoints,
   identifySentryUser,
   rejectUnverifiedDiscordEmail
 } from '~/server/auth/auth-hooks.server'
+import { authRateLimitStorage } from '~/server/auth/auth-rate-limit.server'
 import { claimEmailVerificationSend } from '~/server/auth/email-verification-quota.server'
 import { buildEmailVerificationPath } from '~/server/auth/email-verification.server'
 import {
@@ -69,9 +70,8 @@ const PASSWORD_CHANGED_DATE_OPTIONS: Intl.DateTimeFormatOptions = {
 
 const updateUserLastActive = async (userId: string) => {
   try {
-    await prismaClient.user.update({
-      where: { id: userId },
-      data: { lastActiveAt: new Date() }
+    await db.orm.public.User.where({ id: userId }).updateAndCount({
+      lastActiveAt: new Date()
     })
   } catch (error) {
     authLogger.error({ error }, 'Failed to update lastActiveAt')
@@ -115,7 +115,12 @@ const USER_ADDITIONAL_FIELDS = {
   providerAvatar: { type: 'string', required: false, input: false },
   termsAcceptedAt: { type: 'date', required: false, input: false },
   privacyAcceptedAt: { type: 'date', required: false, input: false },
-  locale: { type: Object.values(UserLocale), required: false, input: false },
+  locale: {
+    type: Object.values(UserLocale),
+    required: true,
+    defaultValue: baseLocale,
+    input: false
+  },
   premiumGrantedAt: { type: 'date', required: false, input: false }
 } as const satisfies NonNullable<
   NonNullable<BetterAuthOptions['user']>['additionalFields']
@@ -159,9 +164,7 @@ const getAuthConfig = createServerOnlyFn(() => {
       before: guardAuthEndpoints,
       after: identifySentryUser
     },
-    database: prismaAdapter(prismaClient, {
-      provider: 'postgresql'
-    }),
+    database: prismaAdapter(db),
     session: {
       expiresIn: SEVEN_DAYS_IN_SECONDS,
       updateAge: ONE_HOUR_IN_SECONDS,
@@ -251,6 +254,7 @@ const getAuthConfig = createServerOnlyFn(() => {
     },
     rateLimit: {
       ...AUTH_RATE_LIMIT,
+      customStorage: authRateLimitStorage,
       enabled: matchIsProductionDeployment()
     },
     advanced: {
@@ -281,10 +285,11 @@ const getAuthConfig = createServerOnlyFn(() => {
         },
         delete: {
           before: async (user) => {
-            const dbUser = await prismaClient.user.findUniqueOrThrow({
-              where: { id: user.id },
-              select: { locale: true }
+            const dbUser = await db.orm.public.User.whereUnique({
+              id: user.id
             })
+              .select('locale')
+              .firstOrThrow()
 
             await cleanupUserData({
               userId: user.id,

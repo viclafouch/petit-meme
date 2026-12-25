@@ -1,16 +1,14 @@
 import { z } from 'zod'
-import { createServerFn } from '@tanstack/react-start'
+import type { ResultType } from '@prisma/orm-postgres/components/runtime'
+import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 import {
-  USER_EMAIL_RECIPIENT_SELECT,
-  USER_PREVIEW_SELECT
+  USER_EMAIL_RECIPIENT_FIELDS,
+  USER_PREVIEW_FIELDS
 } from '~/constants/user'
-import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
-import {
-  MemeProposalStatus,
-  type UserLocale
-} from '~/db/generated/prisma/enums'
-import { matchIsPrismaError } from '~/db/prisma-error.server'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
+import { MemeProposalStatus, type UserLocale } from '~/db/enums'
+import { requireRelated, type WithRelated } from '~/db/require-related.server'
 import { ProposalApprovedEmail } from '~/emails/proposal-approved-email'
 import { ProposalRejectedEmail } from '~/emails/proposal-rejected-email'
 import { emailSubjects } from '~/emails/subjects'
@@ -23,22 +21,38 @@ import { sendEmailInBackground } from '~/server/platforms/resend.server'
 
 const ADMIN_NOTE_MAX_LENGTH = 500
 
-const PROPOSAL_ADMIN_SELECT = {
-  id: true,
-  title: true,
-  url: true,
-  urlType: true,
-  contentLocale: true,
-  status: true,
-  adminNote: true,
-  memeId: true,
-  createdAt: true,
-  user: { select: USER_PREVIEW_SELECT }
-} as const satisfies Prisma.MemeProposalSelect
+const PROPOSALS_DISPLAYED_COUNT = 200
 
-export type AdminProposal = Prisma.MemeProposalGetPayload<{
-  select: typeof PROPOSAL_ADMIN_SELECT
-}>
+const buildLatestProposals = createServerOnlyFn(
+  (status: MemeProposalStatus | undefined) => {
+    return db.orm.public.MemeProposal.with((proposals) => {
+      return status !== undefined && proposals.where({ status })
+    })
+      .select(
+        'id',
+        'title',
+        'url',
+        'urlType',
+        'contentLocale',
+        'status',
+        'adminNote',
+        'memeId',
+        'createdAt'
+      )
+      .include('user', (user) => {
+        return user.select(...USER_PREVIEW_FIELDS)
+      })
+      .orderBy((proposal) => {
+        return proposal.createdAt.desc()
+      })
+      .limit(PROPOSALS_DISPLAYED_COUNT)
+  }
+)
+
+export type AdminProposal = WithRelated<
+  ResultType<ReturnType<typeof buildLatestProposals>>,
+  'user'
+>
 
 const ADMIN_PROPOSAL_STATUS_FILTER_SCHEMA = z
   .enum(MemeProposalStatus)
@@ -50,20 +64,11 @@ export const listAdminProposals = createServerFn({ method: 'GET' })
   })
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: statusFilter }) => {
-    const where: Prisma.MemeProposalWhereInput =
-      statusFilter === undefined ? {} : { status: statusFilter }
-
     try {
       const [proposals, countsByStatus] = await Promise.all([
-        prismaClient.memeProposal.findMany({
-          where,
-          select: PROPOSAL_ADMIN_SELECT,
-          orderBy: { createdAt: 'desc' },
-          take: 200
-        }),
-        prismaClient.memeProposal.groupBy({
-          by: ['status'],
-          _count: { _all: true }
+        buildLatestProposals(statusFilter).all(),
+        db.orm.public.MemeProposal.groupBy('status').aggregate((aggregate) => {
+          return { total: aggregate.count() }
         })
       ])
 
@@ -74,10 +79,15 @@ export const listAdminProposals = createServerFn({ method: 'GET' })
       }
 
       for (const row of countsByStatus) {
-        statusCounts[row.status] = row._count._all
+        statusCounts[row.status] = row.total
       }
 
-      return { proposals, statusCounts }
+      return {
+        proposals: proposals.map((proposal) => {
+          return requireRelated(proposal, 'user')
+        }),
+        statusCounts
+      }
     } catch (error) {
       captureWithFeature(error, 'admin-submission')
       throw error
@@ -142,17 +152,15 @@ export const updateProposalStatus = createServerFn({ method: 'POST' })
   })
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data, context }) => {
-    const proposal = await prismaClient.$transaction(async (transaction) => {
-      const found = await transaction.memeProposal.findUnique({
-        where: { id: data.proposalId },
-        select: {
-          id: true,
-          status: true,
-          title: true,
-          userId: true,
-          user: { select: USER_EMAIL_RECIPIENT_SELECT }
-        }
+    const proposal = await db.transaction(async (transaction) => {
+      const found = await transaction.orm.public.MemeProposal.whereUnique({
+        id: data.proposalId
       })
+        .select('id', 'status', 'title', 'userId')
+        .include('user', (user) => {
+          return user.select(...USER_EMAIL_RECIPIENT_FIELDS)
+        })
+        .first()
 
       if (!found) {
         return throwProposalNotFound()
@@ -164,28 +172,23 @@ export const updateProposalStatus = createServerFn({ method: 'POST' })
         )
       }
 
-      const updateData: Prisma.MemeProposalUpdateInput =
-        data.status === MemeProposalStatus.APPROVED
-          ? {
-              status: MemeProposalStatus.APPROVED,
-              meme: { connect: { id: data.memeId } }
-            }
-          : {
-              status: MemeProposalStatus.REJECTED,
-              adminNote: data.adminNote ?? null
-            }
-
       try {
-        await transaction.memeProposal.update({
-          where: { id: data.proposalId },
-          data: updateData
-        })
+        await transaction.orm.public.MemeProposal.where({
+          id: data.proposalId
+        }).updateAndCount(
+          data.status === MemeProposalStatus.APPROVED
+            ? { status: MemeProposalStatus.APPROVED, memeId: data.memeId }
+            : {
+                status: MemeProposalStatus.REJECTED,
+                adminNote: data.adminNote ?? null
+              }
+        )
       } catch (error) {
         captureWithFeature(error, 'admin-submission')
         throw error
       }
 
-      return found
+      return requireRelated(found, 'user')
     })
 
     sendEmailInBackground({
@@ -221,19 +224,17 @@ export const deleteProposal = createServerFn({ method: 'POST' })
   .validator(z.string())
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: proposalId, context }) => {
-    const proposal = await prismaClient.memeProposal
-      .delete({
-        where: { id: proposalId },
-        select: { id: true, title: true, userId: true }
-      })
+    const proposal = await db.orm.public.MemeProposal.where({ id: proposalId })
+      .select('id', 'title')
+      .deleteFirst()
       .catch((error: unknown) => {
-        if (matchIsPrismaError(error, 'RECORD_NOT_FOUND')) {
-          return throwProposalNotFound()
-        }
-
         captureWithFeature(error, 'admin-submission')
         throw error
       })
+
+    if (!proposal) {
+      return throwProposalNotFound()
+    }
 
     void logAuditAction({
       action: 'delete',
@@ -254,7 +255,7 @@ export const deleteProposal = createServerFn({ method: 'POST' })
 export const countAdminPendingProposals = createServerFn({ method: 'GET' })
   .middleware([adminRequiredMiddleware])
   .handler(async () => {
-    return prismaClient.memeProposal.count({
-      where: { status: MemeProposalStatus.PENDING }
-    })
+    return countRows(
+      db.orm.public.MemeProposal.where({ status: MemeProposalStatus.PENDING })
+    )
   })

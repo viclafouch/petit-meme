@@ -1,4 +1,4 @@
-import type { User } from '~/db/generated/prisma/client'
+import type { User } from '~/db/types'
 
 const CREATED_AT = new Date('2026-11-12T00:00:00Z')
 

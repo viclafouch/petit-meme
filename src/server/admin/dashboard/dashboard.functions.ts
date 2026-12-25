@@ -1,10 +1,14 @@
 import { z } from 'zod'
-import { createServerFn } from '@tanstack/react-start'
+import type { ResultType } from '@prisma/orm-postgres/components/runtime'
+import { and } from '@prisma/orm-postgres/orm-client'
+import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 import { DASHBOARD_FEED_SIZE } from '~/constants/admin'
 import { DAY } from '~/constants/time'
-import { prismaClient } from '~/db/client.server'
-import { Prisma } from '~/db/generated/prisma/client'
-import { MemeStatus } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
+import { MemeStatus } from '~/db/enums'
+import { requireRelated, type WithRelated } from '~/db/require-related.server'
+import { toTimestampParam } from '~/db/timestamp-param.server'
 import {
   type ChartGranularity,
   generateDateSeries,
@@ -12,19 +16,17 @@ import {
   truncateToGranularity,
   truncateToUtcDay
 } from '~/helpers/date'
-import { READY_MEME_DRAFT_WHERE } from '~/server/admin/ai-assist/meme-fill.server'
+import { READY_MEME_DRAFT } from '~/server/admin/ai-assist/meme-fill.server'
 import {
   AUDIT_METADATA_SCHEMA,
   type AuditMetadata
 } from '~/server/admin/audit/audit.server'
 import { adminRequiredMiddleware } from '~/server/auth/auth.middleware'
 import {
-  buildTrendingSignalsSql,
-  buildTrendingSince,
-  TRENDING_ACTIVITY_SQL,
-  TRENDING_SCORE_SQL
+  buildTrendingScores,
+  buildTrendingSince
 } from '~/server/meme/trending.server'
-import { PREMIUM_SUBSCRIPTION_WHERE } from '~/server/subscription/subscription.server'
+import { premiumSubscriptionFilter } from '~/server/subscription/subscription.server'
 
 export const PERIOD_SCHEMA = z.enum(['7d', '30d', '90d', 'all'])
 
@@ -55,14 +57,16 @@ const findTotals = async () => {
     paidPremium,
     grantedPremium
   ] = await Promise.all([
-    prismaClient.meme.count({ where: { status: MemeStatus.PUBLISHED } }),
-    prismaClient.meme.count({ where: { status: MemeStatus.PENDING } }),
-    prismaClient.meme.count({ where: READY_MEME_DRAFT_WHERE }),
-    prismaClient.user.count(),
-    prismaClient.subscription.count({
-      where: PREMIUM_SUBSCRIPTION_WHERE
-    }),
-    prismaClient.user.count({ where: { premiumGrantedAt: { not: null } } })
+    countRows(db.orm.public.Meme.where({ status: MemeStatus.PUBLISHED })),
+    countRows(db.orm.public.Meme.where({ status: MemeStatus.PENDING })),
+    countRows(db.orm.public.Meme.where(READY_MEME_DRAFT)),
+    countRows(db.orm.public.User),
+    countRows(db.orm.public.Subscription.where(premiumSubscriptionFilter)),
+    countRows(
+      db.orm.public.User.where((user) => {
+        return user.premiumGrantedAt.isNotNull()
+      })
+    )
   ])
 
   return {
@@ -110,7 +114,7 @@ const aggregateRowsByGranularity = (
 }
 
 const aggregateActionsByGranularity = (
-  rows: { day: Date; action: string; _sum: { count: number | null } }[],
+  rows: { day: Date; action: string; count: number | null }[],
   granularity: ChartGranularity
 ) => {
   const shares = new Map<string, number>()
@@ -119,31 +123,36 @@ const aggregateActionsByGranularity = (
   for (const row of rows) {
     const key = truncateToGranularity(row.day, granularity)
     const target = row.action === 'share' ? shares : downloads
-    target.set(key, (target.get(key) ?? 0) + (row._sum.count ?? 0))
+    target.set(key, (target.get(key) ?? 0) + (row.count ?? 0))
   }
 
   return { shares, downloads }
 }
 
-type DailyCountRow = { day: Date; count: bigint }
+const CREATION_DATES = {
+  studioGeneration: db.sql.public.studio_generation.select('created_at'),
+  user: db.sql.public.user.select('created_at'),
+  aiSearchLog: db.sql.public.ai_search_log.select('created_at')
+} as const
 
-type DailyCountTable = 'studio_generation' | 'user' | 'ai_search_log'
-
-const countRowsByDay = async (
-  table: DailyCountTable,
+const countRowsByDay = (
+  source: keyof typeof CREATION_DATES,
   start: Date,
   end: Date
 ) => {
-  const rows = await prismaClient.$queryRaw<DailyCountRow[]>`
-    SELECT date_trunc('day', "created_at") AS day, COUNT(*) AS count
-    FROM ${Prisma.raw(`"${table}"`)}
-    WHERE "created_at" >= ${start} AND "created_at" <= ${end}
+  return db
+    .query(
+      db.raw.sql`
+    SELECT date_trunc('day', created_at) AS day, COUNT(*) AS count
+    FROM (${CREATION_DATES[source]}) AS creations
+    WHERE created_at >= ${toTimestampParam(start)}
+    AND created_at <= ${toTimestampParam(end)}
     GROUP BY 1
   `
-
-  return rows.map((row) => {
-    return { day: row.day, count: Number(row.count) }
-  })
+        .returnsRow({ day: 'pg/timestamp-date@1', count: 'pg/int8number@1' })
+        .build()
+    )
+    .toArray()
 }
 
 type FindChartDataParams = {
@@ -157,31 +166,28 @@ const findChartData = async ({
   end,
   granularity
 }: FindChartDataParams) => {
-  const dateRange = { gte: start, lte: end }
-
   const [viewRows, generationRows, actionRows, signupRows, aiSearchRows] =
     await Promise.all([
-      prismaClient.memeViewDaily.groupBy({
-        by: ['day'],
-        where: { day: dateRange },
-        _count: { id: true }
-      }),
-      countRowsByDay('studio_generation', start, end),
-      prismaClient.memeActionDaily.groupBy({
-        by: ['day', 'action'],
-        where: { day: dateRange },
-        _sum: { count: true }
-      }),
+      db.orm.public.MemeViewDaily.where((view) => {
+        return and(view.day.gte(start), view.day.lte(end))
+      })
+        .groupBy('day')
+        .aggregate((aggregate) => {
+          return { count: aggregate.count() }
+        }),
+      countRowsByDay('studioGeneration', start, end),
+      db.orm.public.MemeActionDaily.where((action) => {
+        return and(action.day.gte(start), action.day.lte(end))
+      })
+        .groupBy('day', 'action')
+        .aggregate((aggregate) => {
+          return { count: aggregate.sum('count') }
+        }),
       countRowsByDay('user', start, end),
-      countRowsByDay('ai_search_log', start, end)
+      countRowsByDay('aiSearchLog', start, end)
     ])
 
-  const viewsMap = aggregateRowsByGranularity(
-    viewRows.map((row) => {
-      return { day: row.day, count: row._count.id }
-    }),
-    granularity
-  )
+  const viewsMap = aggregateRowsByGranularity(viewRows, granularity)
   const generationsMap = aggregateRowsByGranularity(generationRows, granularity)
   const { shares: sharesMap, downloads: downloadsMap } =
     aggregateActionsByGranularity(actionRows, granularity)
@@ -221,23 +227,30 @@ export const getAdminDashboardChart = createServerFn({ method: 'GET' })
     return findChartData({ start, end: yesterday, granularity })
   })
 
-const RECENT_AUDIT_SELECT = {
-  id: true,
-  action: true,
-  targetType: true,
-  targetId: true,
-  metadata: true,
-  createdAt: true,
-  actingAdmin: {
-    select: { name: true, image: true }
-  }
-} as const satisfies Prisma.AdminAuditLogSelect
+const buildRecentAudit = createServerOnlyFn(() => {
+  return db.orm.public.AdminAuditLog.select(
+    'id',
+    'action',
+    'targetType',
+    'targetId',
+    'metadata',
+    'createdAt'
+  )
+    .include('actingAdmin', (admin) => {
+      return admin.select('name', 'image')
+    })
+    .orderBy((entry) => {
+      return entry.createdAt.desc()
+    })
+    .limit(DASHBOARD_FEED_SIZE)
+})
 
-type RawAuditLogEntry = Prisma.AdminAuditLogGetPayload<{
-  select: typeof RECENT_AUDIT_SELECT
-}>
+type RawAuditLogEntry = ResultType<ReturnType<typeof buildRecentAudit>>
 
-export type AuditLogEntry = Omit<RawAuditLogEntry, 'metadata'> & {
+export type AuditLogEntry = Omit<
+  WithRelated<RawAuditLogEntry, 'actingAdmin'>,
+  'metadata'
+> & {
   metadata: AuditMetadata
 }
 
@@ -248,15 +261,11 @@ const parseAuditMetadata = (metadata: RawAuditLogEntry['metadata']) => {
 }
 
 const findRecentAudit = async () => {
-  const entries = await prismaClient.adminAuditLog.findMany({
-    take: DASHBOARD_FEED_SIZE,
-    orderBy: { createdAt: 'desc' },
-    select: RECENT_AUDIT_SELECT
-  })
+  const entries = await buildRecentAudit().all()
 
   return entries.map((entry) => {
     return {
-      ...entry,
+      ...requireRelated(entry, 'actingAdmin'),
       metadata: parseAuditMetadata(entry.metadata)
     } satisfies AuditLogEntry
   })
@@ -267,19 +276,6 @@ export const listAdminRecentAudit = createServerFn({ method: 'GET' })
   .handler(() => {
     return findRecentAudit()
   })
-
-type RawTrendingRow = {
-  memeId: string
-  title: string
-  bunnyId: string
-  duration: number
-  views: bigint
-  bookmarks: bigint
-  downloads: bigint
-  generations: bigint
-  shares: bigint
-  score: bigint
-}
 
 export type TrendingMeme = {
   meme: {
@@ -297,28 +293,19 @@ export type TrendingMeme = {
 }
 
 const findTrendingMemes = async () => {
-  const since = buildTrendingSince()
-
-  const rows = await prismaClient.$queryRaw<RawTrendingRow[]>`
-    SELECT
-      m.id AS "memeId",
-      m.title AS title,
-      vid."bunny_id" AS "bunnyId",
-      vid.duration AS duration,
-      COALESCE(v.views, 0) AS views,
-      COALESCE(b.bookmarks, 0) AS bookmarks,
-      COALESCE(ds.downloads, 0) AS downloads,
-      COALESCE(g.generations, 0) AS generations,
-      COALESCE(ds.shares, 0) AS shares,
-      ${TRENDING_SCORE_SQL} AS score
-    FROM "meme" m
-    INNER JOIN "video" vid ON vid.id = m."video_id"
-    ${buildTrendingSignalsSql(since)}
-    WHERE m.status = ${MemeStatus.PUBLISHED}
-    AND ${TRENDING_ACTIVITY_SQL} > 0
-    ORDER BY score DESC
-    LIMIT ${ADMIN_TRENDING_MEMES_COUNT}
-  `
+  const { bunny_id: bunnyId, duration } = db.sql.public.video.columns
+  const scores = buildTrendingScores(buildTrendingSince())
+  const rows = await db.query(
+    db.raw.sql`
+      SELECT trending.*, video.bunny_id AS "bunnyId", video.duration
+      FROM (${scores}) AS trending
+      INNER JOIN video ON video.id = trending."videoId"
+      ORDER BY trending.score DESC
+      LIMIT ${ADMIN_TRENDING_MEMES_COUNT}
+    `
+      .returnsRow({ ...scores.returns, bunnyId, duration })
+      .build()
+  )
 
   return rows.map((row, index) => {
     return {
@@ -328,12 +315,12 @@ const findTrendingMemes = async () => {
         video: { bunnyId: row.bunnyId, duration: row.duration }
       },
       rank: index + 1,
-      score: Number(row.score),
-      views: Number(row.views),
-      bookmarks: Number(row.bookmarks),
-      downloads: Number(row.downloads),
-      generations: Number(row.generations),
-      shares: Number(row.shares)
+      score: row.score,
+      views: row.views,
+      bookmarks: row.bookmarks,
+      downloads: row.downloads,
+      generations: row.generations,
+      shares: row.shares
     }
   })
 }

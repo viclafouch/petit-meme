@@ -1,11 +1,12 @@
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
 import { getStripeClient } from '~/server/platforms/stripe.server'
 
 export const findStripeCustomerLocales = async (userId: string) => {
-  const { stripeCustomerId } = await prismaClient.user.findUniqueOrThrow({
-    where: { id: userId },
-    select: { stripeCustomerId: true }
+  const { stripeCustomerId } = await db.orm.public.User.whereUnique({
+    id: userId
   })
+    .select('stripeCustomerId')
+    .firstOrThrow()
 
   if (!stripeCustomerId) {
     return null

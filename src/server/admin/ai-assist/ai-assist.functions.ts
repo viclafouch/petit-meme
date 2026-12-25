@@ -3,15 +3,15 @@ import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { HTTP_STATUS } from '~/constants/http'
 import { MEME_FILL_SUGGESTION_SCHEMA } from '~/constants/meme-fill-suggestion'
-import { prismaClient } from '~/db/client.server'
-import { Prisma } from '~/db/generated/prisma/client'
-import { MemeFillStatus } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
+import { MemeFillStatus } from '~/db/enums'
 import { getErrorMessage } from '~/helpers/error'
 import { adminLogger } from '~/lib/logger'
 import { locales } from '~/paraglide/runtime'
 import { translateMemeDraft } from '~/server/admin/ai-assist/meme-draft.server'
 import {
-  buildNightQueueWhere,
+  buildNightQueueFilter,
   matchIsFillStalled
 } from '~/server/admin/ai-assist/meme-fill.server'
 import { adminRequiredMiddleware } from '~/server/auth/auth.middleware'
@@ -66,18 +66,14 @@ export const getAdminMemeFill = createServerFn({ method: 'GET' })
   .handler(async ({ data: memeId }) => {
     const checkedAt = new Date()
     const [meme, queuedTonightCount] = await Promise.all([
-      prismaClient.meme.findUnique({
-        where: { id: memeId },
-        select: {
-          fillStatus: true,
-          fillDoubt: true,
-          fillSuggestion: true,
-          updatedAt: true
-        }
-      }),
-      prismaClient.meme.count({
-        where: { id: memeId, ...buildNightQueueWhere(checkedAt) }
-      })
+      db.orm.public.Meme.whereUnique({ id: memeId })
+        .select('fillStatus', 'fillDoubt', 'fillSuggestion', 'updatedAt')
+        .first(),
+      countRows(
+        db.orm.public.Meme.where({ id: memeId }).where(
+          buildNightQueueFilter(checkedAt)
+        )
+      )
     ])
 
     if (!meme) {
@@ -109,10 +105,10 @@ export const keepMemeFillSuggestion = createServerFn({ method: 'POST' })
   })
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data }) => {
-    await prismaClient.meme.updateMany({
-      where: { id: data.memeId, fillStatus: MemeFillStatus.FILLED },
-      data: { fillSuggestion: data.suggestion }
-    })
+    await db.orm.public.Meme.where({
+      id: data.memeId,
+      fillStatus: MemeFillStatus.FILLED
+    }).updateAndCount({ fillSuggestion: data.suggestion })
   })
 
 export const settleMemeFillSuggestion = createServerFn({ method: 'POST' })
@@ -121,14 +117,16 @@ export const settleMemeFillSuggestion = createServerFn({ method: 'POST' })
   })
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data }) => {
-    await prismaClient.meme.updateMany({
-      where: { id: data.memeId, fillStatus: MemeFillStatus.FILLED },
-      data: data.isApplied
-        ? { fillSuggestion: Prisma.DbNull }
+    await db.orm.public.Meme.where({
+      id: data.memeId,
+      fillStatus: MemeFillStatus.FILLED
+    }).updateAndCount(
+      data.isApplied
+        ? { fillSuggestion: null }
         : {
-            fillSuggestion: Prisma.DbNull,
+            fillSuggestion: null,
             fillStatus: MemeFillStatus.NONE,
             fillDoubt: ''
           }
-    })
+    )
   })

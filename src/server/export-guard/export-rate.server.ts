@@ -1,6 +1,6 @@
 import { createServerOnlyFn } from '@tanstack/react-start'
-import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
+import { db } from '~/db/client.server'
+import type { Transaction } from '~/db/types'
 import { serverEnv } from '~/env/server.server'
 import {
   decideExportRate,
@@ -30,19 +30,27 @@ const matchIsBlockedInMemory = (key: string, now: Date) => {
 }
 
 const lockEntry = async (
-  transaction: Prisma.TransactionClient,
+  transaction: Transaction,
   key: string
 ): Promise<ExportRateEntry> => {
-  await transaction.exportRate.createMany({
-    data: [{ key, ...UNKNOWN_REQUESTER_ENTRY }],
-    skipDuplicates: true
-  })
-  await transaction.$executeRaw`SELECT 1 FROM export_rate WHERE key = ${key} FOR UPDATE`
+  const { ExportRate } = transaction.orm.public
 
-  return transaction.exportRate.findUniqueOrThrow({
-    where: { key },
-    omit: { key: true, updatedAt: true }
+  await ExportRate.createAndCount([{ key, ...UNKNOWN_REQUESTER_ENTRY }], {
+    onConflict: 'skip'
   })
+
+  return ExportRate.whereUnique({ key })
+    .select(
+      'windowsStartedAt',
+      'windowsLeft',
+      'dayStartedAt',
+      'dayCount',
+      'strikes',
+      'lastStrikeAt',
+      'blockedUntil'
+    )
+    .forUpdate()
+    .firstOrThrow()
 }
 
 export const consumeExportRate = createServerOnlyFn(async (key: string) => {
@@ -52,7 +60,7 @@ export const consumeExportRate = createServerOnlyFn(async (key: string) => {
     return { isAllowed: false, isNewlyBlocked: false } as const
   }
 
-  const decision = await prismaClient.$transaction(async (transaction) => {
+  const decision = await db.transaction(async (transaction) => {
     const nextDecision = decideExportRate({
       entry: await lockEntry(transaction, key),
       rules: serverEnv.EXPORT_GUARD_RULES,
@@ -60,10 +68,9 @@ export const consumeExportRate = createServerOnlyFn(async (key: string) => {
     })
 
     if (nextDecision.isAllowed || nextDecision.isNewlyBlocked) {
-      await transaction.exportRate.update({
-        where: { key },
-        data: nextDecision.entry
-      })
+      await transaction.orm.public.ExportRate.where({ key }).updateAndCount(
+        nextDecision.entry
+      )
     }
 
     return nextDecision

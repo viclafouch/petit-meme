@@ -3,7 +3,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
-import { MemeStatus } from '~/db/generated/prisma/enums'
+import { MemeStatus } from '~/db/enums'
 import { serverEnv } from '~/env/server.server'
 import {
   FFMPEG_AUDIO_OUTPUT,

@@ -11,10 +11,7 @@ import {
   DropdownMenuSeparator
 } from '~/components/ui/dropdown-menu'
 import { Textarea } from '~/components/ui/textarea'
-import {
-  MemeProposalStatus,
-  MemeProposalUrlType
-} from '~/db/generated/prisma/enums'
+import { MemeProposalStatus, MemeProposalUrlType } from '~/db/enums'
 import { useActiveDialog } from '~/hooks/use-active-dialog'
 import { captureWithFeature } from '~/lib/sentry'
 import { toastPromise } from '~/lib/toast'

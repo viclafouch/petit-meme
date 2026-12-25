@@ -12,7 +12,7 @@ import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { DialogContent } from '~/components/ui/dialog'
 import { LoadingButton } from '~/components/ui/loading-button'
-import { MemeFillStatus } from '~/db/generated/prisma/enums'
+import { MemeFillStatus } from '~/db/enums'
 import type { FillNotice } from '~/routes/admin/library/-lib/meme-fill'
 import type { MemeFill } from './use-meme-fill'
 

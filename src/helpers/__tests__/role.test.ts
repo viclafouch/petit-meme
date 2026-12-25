@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MemeStatus } from '~/db/generated/prisma/enums'
+import { MemeStatus } from '~/db/enums'
 import { matchCanViewMeme, matchIsPremium } from '~/helpers/role'
 
 const SUBSCRIPTION = { id: 'subscription-1' }

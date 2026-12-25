@@ -32,7 +32,7 @@ export const buildMemeFormValues = (meme: MemeFullData): MemeFormValues => {
       return {
         title: translation?.title ?? '',
         description: translation?.description ?? '',
-        keywords: translation?.keywords ?? []
+        keywords: [...(translation?.keywords ?? [])]
       }
     }),
     tweetUrl: meme.tweetUrl,

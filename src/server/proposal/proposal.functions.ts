@@ -7,13 +7,11 @@ import {
 } from '~/constants/meme-proposal'
 import { RATE_LIMIT_SUBMIT_MEME } from '~/constants/rate-limit'
 import { lockUntilTransactionEnds } from '~/db/advisory-lock.server'
-import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
-import {
-  MemeProposalStatus,
-  MemeProposalUrlType
-} from '~/db/generated/prisma/enums'
-import { matchIsPrismaError } from '~/db/prisma-error.server'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
+import { matchIsUniqueViolation } from '~/db/database-error.server'
+import { MemeProposalStatus, MemeProposalUrlType } from '~/db/enums'
+import type { MemeProposal } from '~/db/types'
 import { proposalLogger } from '~/lib/logger'
 import { captureWithFeature } from '~/lib/sentry'
 import { userRequiredMiddleware } from '~/server/auth/auth.middleware'
@@ -24,16 +22,18 @@ import {
 } from '~/server/platforms/twitter.server'
 import { createUserRateLimitMiddleware } from '~/server/rate-limit/rate-limit.middleware'
 
-const USER_PROPOSAL_SELECT = {
-  id: true,
-  title: true,
-  url: true,
-  urlType: true,
-  contentLocale: true,
-  status: true,
-  createdAt: true,
-  memeId: true
-} as const satisfies Prisma.MemeProposalSelect
+const USER_PROPOSAL_FIELDS = [
+  'id',
+  'title',
+  'url',
+  'urlType',
+  'contentLocale',
+  'status',
+  'createdAt',
+  'memeId'
+] as const satisfies (keyof MemeProposal)[]
+
+const USER_PROPOSALS_DISPLAYED_COUNT = 50
 
 export const createProposal = createServerFn({ method: 'POST' })
   .validator((data) => {
@@ -68,12 +68,15 @@ export const createProposal = createServerFn({ method: 'POST' })
     }
 
     try {
-      const proposal = await prismaClient.$transaction(async (transaction) => {
+      const proposal = await db.transaction(async (transaction) => {
         await lockUntilTransactionEnds(transaction, `meme-proposal:${userId}`)
 
-        const pendingCount = await transaction.memeProposal.count({
-          where: { userId, status: MemeProposalStatus.PENDING }
-        })
+        const pendingCount = await countRows(
+          transaction.orm.public.MemeProposal.where({
+            userId,
+            status: MemeProposalStatus.PENDING
+          })
+        )
 
         if (pendingCount >= MAX_PENDING_PROPOSALS) {
           proposalLogger.warn(
@@ -88,15 +91,14 @@ export const createProposal = createServerFn({ method: 'POST' })
           )
         }
 
-        return transaction.memeProposal.create({
-          data: {
-            userId,
-            title: data.title,
-            url: data.url,
-            urlType: data.urlType,
-            contentLocale: data.contentLocale
-          },
-          select: USER_PROPOSAL_SELECT
+        return transaction.orm.public.MemeProposal.select(
+          ...USER_PROPOSAL_FIELDS
+        ).create({
+          userId,
+          title: data.title,
+          url: data.url,
+          urlType: data.urlType,
+          contentLocale: data.contentLocale
         })
       })
 
@@ -111,7 +113,7 @@ export const createProposal = createServerFn({ method: 'POST' })
         throw error
       }
 
-      if (matchIsPrismaError(error, 'UNIQUE_CONSTRAINT_FAILED')) {
+      if (matchIsUniqueViolation(error)) {
         proposalLogger.warn(
           { userId, url: data.url },
           'Duplicate URL submitted'
@@ -134,15 +136,19 @@ export const listUserProposals = createServerFn({ method: 'GET' })
 
     try {
       const [proposals, pendingCount] = await Promise.all([
-        prismaClient.memeProposal.findMany({
-          where: { userId },
-          select: USER_PROPOSAL_SELECT,
-          orderBy: { createdAt: 'desc' },
-          take: 50
-        }),
-        prismaClient.memeProposal.count({
-          where: { userId, status: MemeProposalStatus.PENDING }
-        })
+        db.orm.public.MemeProposal.where({ userId })
+          .select(...USER_PROPOSAL_FIELDS)
+          .orderBy((proposal) => {
+            return proposal.createdAt.desc()
+          })
+          .limit(USER_PROPOSALS_DISPLAYED_COUNT)
+          .all(),
+        countRows(
+          db.orm.public.MemeProposal.where({
+            userId,
+            status: MemeProposalStatus.PENDING
+          })
+        )
       ])
 
       return { proposals, pendingCount }

@@ -1,7 +1,7 @@
 import type React from 'react'
 import { Resend, type ErrorResponse } from 'resend'
 import { waitUntil } from '@vercel/functions'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
 import { serverEnv } from '~/env/server.server'
 import { emailLogger } from '~/lib/logger'
 import { captureWithFeature } from '~/lib/sentry'
@@ -39,10 +39,9 @@ const matchIsDuplicateSend = ({ name }: ErrorResponse) => {
 
 const findSentEmail = async (idempotencyKey: string) => {
   try {
-    return await prismaClient.sentEmail.findUnique({
-      where: { idempotencyKey },
-      select: { sentAt: true }
-    })
+    return await db.orm.public.SentEmail.whereUnique({ idempotencyKey })
+      .select('sentAt')
+      .first()
   } catch (error) {
     emailLogger.error({ error, idempotencyKey }, 'Failed to read sent email')
     captureWithFeature(error, 'resend-email')
@@ -53,9 +52,8 @@ const findSentEmail = async (idempotencyKey: string) => {
 
 const recordSentEmail = async (idempotencyKey: string) => {
   try {
-    await prismaClient.sentEmail.createMany({
-      data: [{ idempotencyKey }],
-      skipDuplicates: true
+    await db.orm.public.SentEmail.createAndCount([{ idempotencyKey }], {
+      onConflict: 'skip'
     })
   } catch (error) {
     emailLogger.error({ error, idempotencyKey }, 'Failed to record sent email')

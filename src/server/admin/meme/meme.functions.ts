@@ -1,13 +1,11 @@
 import { z } from 'zod'
+import { optionalFilters } from '@prisma/orm-postgres/orm-client'
 import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { HTTP_STATUS } from '~/constants/http'
 import {
   ADMIN_MEMES_FILTERS_SCHEMA,
   type AdminMemesFilters,
-  MEME_ALGOLIA_INCLUDE,
-  MEME_BUNNY_ID_SELECT,
-  MEME_FULL_INCLUDE,
   type MemeAlgoliaData,
   MEMES_PER_PAGE
 } from '~/constants/meme'
@@ -16,24 +14,22 @@ import {
   PUBLISHABLE_MEME_FORM_SCHEMA,
   REQUIRED_MEME_TRANSLATION_SCHEMA
 } from '~/constants/meme-form'
-import { prismaClient } from '~/db/client.server'
-import type {
-  Meme,
-  MemeTranslation,
-  Prisma,
-  Video
-} from '~/db/generated/prisma/client'
-import { type MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
-import { matchIsPrismaError } from '~/db/prisma-error.server'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
+import { matchIsUniqueViolation } from '~/db/database-error.server'
+import { type MemeContentLocale, MemeStatus } from '~/db/enums'
+import { toContainsPattern } from '~/db/like-pattern.server'
+import type { Meme, MemeTranslation, Video } from '~/db/types'
 import {
   CONTENT_LOCALE_TO_LOCALE,
   findTranslationByLocale,
   REQUIRED_TRANSLATION_LOCALES
 } from '~/helpers/i18n-content'
 import { normalizeKeywords } from '~/helpers/keywords'
+import { processOneByOne } from '~/helpers/promise'
 import { adminLogger } from '~/lib/logger'
 import { baseLocale } from '~/paraglide/runtime'
-import { READY_MEME_DRAFT_WHERE } from '~/server/admin/ai-assist/meme-fill.server'
+import { READY_MEME_DRAFT } from '~/server/admin/ai-assist/meme-fill.server'
 import { logAuditAction } from '~/server/admin/audit/audit.server'
 import {
   throwMemeNotFound,
@@ -57,6 +53,8 @@ import {
   syncMemeToAllIndices,
   type MemeRecord
 } from '~/server/meme/meme-index.server'
+import { findMemePageData } from '~/server/meme/meme-page.server'
+import { toMemeRecordRow, withRecord } from '~/server/meme/meme-rows.server'
 import { invalidateAlgoliaCache } from '~/server/platforms/algolia-cache.server'
 import {
   resolveAlgoliaIndexName,
@@ -68,10 +66,7 @@ export const getAdminMeme = createServerFn({ method: 'GET' })
   .validator(z.string())
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: memeId }) => {
-    const meme = await prismaClient.meme.findUnique({
-      where: { id: memeId },
-      include: MEME_FULL_INCLUDE
-    })
+    const meme = await findMemePageData(memeId)
 
     if (!meme) {
       throw notFound()
@@ -86,10 +81,9 @@ export const getAdminVideoStatus = createServerFn({ method: 'GET' })
   })
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: videoId }) => {
-    const video = await prismaClient.video.findUnique({
-      where: { id: videoId },
-      select: { bunnyStatus: true }
-    })
+    const video = await db.orm.public.Video.whereUnique({ id: videoId })
+      .select('bunnyStatus')
+      .first()
 
     if (!video) {
       throw notFound()
@@ -136,37 +130,77 @@ const resolveSourceTranslation = (
   return translations[sourceLocale]
 }
 
-type BuildTranslationUpsertsParams = {
-  memeId: string
-  contentLocale: MemeContentLocale
-  translations: MemeFormTranslations
-}
+type MemeFormValues = z.infer<typeof MEME_FORM_SCHEMA> & { id: string }
 
-const buildTranslationUpserts = ({
-  memeId,
-  contentLocale,
-  translations
-}: BuildTranslationUpsertsParams) => {
-  const requiredLocales = REQUIRED_TRANSLATION_LOCALES[contentLocale]
+const writeMemeForm = (
+  values: MemeFormValues,
+  currentCategoryIds: string[]
+) => {
+  const memeId = values.id
+  const { toAdd, toRemove } = computeCategoryDiff(
+    currentCategoryIds,
+    values.categoryIds
+  )
+  const source = resolveSourceTranslation(
+    values.contentLocale,
+    values.translations
+  )
+  const requiredLocales = REQUIRED_TRANSLATION_LOCALES[values.contentLocale]
 
-  return requiredLocales.map((locale) => {
-    const data = translations[locale]
-    const normalizedKeywords = normalizeKeywords(data.keywords)
+  return db.transaction(async (transaction) => {
+    const {
+      Meme: memes,
+      MemeCategory,
+      MemeTranslation: memeTranslations
+    } = transaction.orm.public
 
-    return {
-      where: { memeId_locale: { memeId, locale } },
-      update: {
-        title: data.title,
-        description: data.description,
-        keywords: normalizedKeywords
-      },
-      create: {
-        locale,
-        title: data.title,
-        description: data.description,
-        keywords: normalizedKeywords
-      }
+    await memes.where({ id: memeId }).updateAndCount({
+      contentLocale: values.contentLocale,
+      title: source.title,
+      description: source.description,
+      keywords: normalizeKeywords(source.keywords),
+      tweetUrl: values.tweetUrl ?? null
+    })
+
+    await MemeCategory.where({ memeId })
+      .where(({ categoryId }) => {
+        return categoryId.in(toRemove)
+      })
+      .deleteAndCount()
+
+    if (toAdd.length > 0) {
+      await MemeCategory.createAndCount(
+        toAdd.map((categoryId) => {
+          return { memeId, categoryId }
+        })
+      )
     }
+
+    await memeTranslations
+      .where({ memeId })
+      .where(({ locale }) => {
+        return locale.notIn(requiredLocales)
+      })
+      .deleteAndCount()
+
+    await processOneByOne([...requiredLocales], (locale) => {
+      const { title, description, keywords } = values.translations[locale]
+      const record = {
+        title,
+        description,
+        keywords: normalizeKeywords(keywords)
+      }
+
+      return memeTranslations.upsert({
+        create: { memeId, locale, ...record },
+        update: record,
+        conflictOn: ['memeId', 'locale']
+      })
+    })
+
+    return toMemeRecordRow(
+      await memes.with(withRecord).where({ id: memeId }).firstOrThrow()
+    )
   })
 }
 
@@ -176,15 +210,10 @@ export const updateMeme = createServerFn({ method: 'POST' })
   })
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: values, context }) => {
-    const meme = await prismaClient.meme.findUnique({
-      where: {
-        id: values.id
-      },
-      select: {
-        status: true,
-        categories: { select: { categoryId: true } }
-      }
-    })
+    const meme = await db.orm.public.Meme.whereUnique({ id: values.id })
+      .select('status')
+      .include('categories')
+      .first()
 
     if (!meme) {
       adminLogger.warn({ memeId: values.id }, 'Meme not found for edit')
@@ -206,56 +235,9 @@ export const updateMeme = createServerFn({ method: 'POST' })
     const currentCategoryIds = meme.categories.map(({ categoryId }) => {
       return categoryId
     })
-    const { toAdd, toRemove } = computeCategoryDiff(
-      currentCategoryIds,
-      values.categoryIds
-    )
-
-    const sourceTranslation = resolveSourceTranslation(
-      values.contentLocale,
-      values.translations
-    )
-    const requiredLocales = REQUIRED_TRANSLATION_LOCALES[values.contentLocale]
-
-    const memeUpdated = await prismaClient.meme
-      .update({
-        where: {
-          id: values.id
-        },
-        data: {
-          contentLocale: values.contentLocale,
-          title: sourceTranslation.title,
-          description: sourceTranslation.description,
-          categories: {
-            deleteMany:
-              toRemove.length > 0
-                ? { categoryId: { in: toRemove } }
-                : undefined,
-            create: toAdd.map((categoryId) => {
-              return {
-                category: {
-                  connect: { id: categoryId }
-                }
-              }
-            })
-          },
-          keywords: normalizeKeywords(sourceTranslation.keywords),
-          tweetUrl: values.tweetUrl ?? null,
-          translations: {
-            upsert: buildTranslationUpserts({
-              memeId: values.id,
-              contentLocale: values.contentLocale,
-              translations: values.translations
-            }),
-            deleteMany: {
-              locale: { notIn: [...requiredLocales] }
-            }
-          }
-        },
-        include: MEME_ALGOLIA_INCLUDE
-      })
-      .catch((error: unknown) => {
-        if (matchIsPrismaError(error, 'UNIQUE_CONSTRAINT_FAILED')) {
+    const memeUpdated = await writeMemeForm(values, currentCategoryIds).catch(
+      (error: unknown) => {
+        if (matchIsUniqueViolation(error)) {
           return throwWithStatus(
             HTTP_STATUS.CONFLICT,
             new Error('Ce tweet appartient déjà à un autre Meme', {
@@ -265,7 +247,8 @@ export const updateMeme = createServerFn({ method: 'POST' })
         }
 
         throw error
-      })
+      }
+    )
 
     if (isPublished) {
       refreshMemeInBackground(memeUpdated.id)
@@ -282,7 +265,7 @@ export const updateMeme = createServerFn({ method: 'POST' })
       actingAdminId: context.user.id,
       targetId: memeUpdated.id,
       targetType: 'meme',
-      metadata: { title: sourceTranslation.title }
+      metadata: { title: memeUpdated.title }
     })
 
     adminLogger.info({ memeId: memeUpdated.id }, 'Meme edited')
@@ -337,23 +320,29 @@ const putMemeOnSite = async (meme: MemeAlgoliaData) => {
   await Promise.all([invalidateAlgoliaCache(), invalidateCategoriesCache()])
 }
 
+const writeMemeStatus = async (
+  memeId: string,
+  changes: Pick<Meme, 'status' | 'publishedAt'> &
+    Partial<Pick<Meme, 'viewCount'>>
+) => {
+  const meme = await db.orm.public.Meme.with(withRecord)
+    .where({ id: memeId })
+    .updateFirst(changes)
+
+  return meme && toMemeRecordRow(meme)
+}
+
 export const updateMemeStatus = createServerFn({ method: 'POST' })
   .validator((data) => {
     return z.object({ id: z.string(), status: z.enum(MemeStatus) }).parse(data)
   })
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data, context }) => {
-    const meme = await prismaClient.meme.findUnique({
-      where: { id: data.id },
-      select: {
-        status: true,
-        title: true,
-        viewCount: true,
-        contentLocale: true,
-        translations: { select: { locale: true, title: true } },
-        ...MEME_BUNNY_ID_SELECT
-      }
-    })
+    const meme = await db.orm.public.Meme.whereUnique({ id: data.id })
+      .select('status', 'title', 'viewCount', 'contentLocale')
+      .include('translations')
+      .include('video')
+      .first()
 
     if (!meme) {
       adminLogger.warn({ memeId: data.id }, 'Meme not found for status change')
@@ -379,17 +368,17 @@ export const updateMemeStatus = createServerFn({ method: 'POST' })
       await ensureMemeIsPublishable(meme)
     }
 
-    const memeUpdated = await prismaClient.meme.update({
-      where: { id: data.id },
-      data: {
-        status: data.status,
-        publishedAt: isGoingLive ? new Date() : null,
-        viewCount: isGoingLive
-          ? resolveGoLiveViewCount(meme.viewCount)
-          : meme.viewCount
-      },
-      include: MEME_ALGOLIA_INCLUDE
+    const memeUpdated = await writeMemeStatus(data.id, {
+      status: data.status,
+      publishedAt: isGoingLive ? new Date() : null,
+      viewCount: isGoingLive
+        ? resolveGoLiveViewCount(meme.viewCount)
+        : meme.viewCount
     })
+
+    if (!memeUpdated) {
+      return throwMemeNotFound()
+    }
 
     const isOffSite = !isLeavingSite || (await takeMemeOffSite(memeUpdated))
 
@@ -423,16 +412,10 @@ export const deleteMeme = createServerFn({ method: 'POST' })
   .validator(z.string())
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: memeId, context }) => {
-    const meme = await prismaClient.meme.findUnique({
-      where: { id: memeId },
-      select: {
-        id: true,
-        title: true,
-        status: true,
-        videoId: true,
-        ...MEME_BUNNY_ID_SELECT
-      }
-    })
+    const meme = await db.orm.public.Meme.whereUnique({ id: memeId })
+      .select('id', 'title', 'status', 'videoId')
+      .include('video')
+      .first()
 
     if (!meme) {
       adminLogger.warn({ memeId }, 'Meme not found for deletion')
@@ -441,11 +424,14 @@ export const deleteMeme = createServerFn({ method: 'POST' })
     }
 
     if (meme.status !== MemeStatus.PENDING) {
-      const memeArchived = await prismaClient.meme.update({
-        where: { id: memeId },
-        data: { status: MemeStatus.ARCHIVED, publishedAt: null },
-        include: MEME_ALGOLIA_INCLUDE
+      const memeArchived = await writeMemeStatus(memeId, {
+        status: MemeStatus.ARCHIVED,
+        publishedAt: null
       })
+
+      if (!memeArchived) {
+        return throwMemeNotFound()
+      }
 
       if (!(await takeMemeOffSite(memeArchived))) {
         void logAuditAction({
@@ -464,10 +450,12 @@ export const deleteMeme = createServerFn({ method: 'POST' })
       }
     }
 
-    await prismaClient.$transaction([
-      prismaClient.meme.delete({ where: { id: memeId } }),
-      prismaClient.video.delete({ where: { id: meme.videoId } })
-    ])
+    await db.transaction(async (transaction) => {
+      await transaction.orm.public.Meme.where({ id: memeId }).deleteAndCount()
+      await transaction.orm.public.Video.where({
+        id: meme.videoId
+      }).deleteAndCount()
+    })
 
     const [, undeletedFiles] = await Promise.all([
       safeAlgoliaOp(deleteMemeFromAllIndices(meme.id)),
@@ -501,25 +489,30 @@ const searchReadyDrafts = async ({
   pageIndex,
   ...filters
 }: AdminMemesSearch) => {
-  const where = {
-    ...READY_MEME_DRAFT_WHERE,
-    contentLocale: filters.contentLocale,
-    title: filters.query
-      ? { contains: filters.query, mode: 'insensitive' }
-      : undefined
-  } satisfies Prisma.MemeWhereInput
-  const memes = await prismaClient.meme.findMany({
-    where,
-    include: MEME_ALGOLIA_INCLUDE,
-    orderBy: { updatedAt: 'asc' },
-    skip: pageIndex * MEMES_PER_PAGE,
-    take: MEMES_PER_PAGE
-  })
-  const total = await prismaClient.meme.count({ where })
+  const { contentLocale, query } = filters
+  const drafts = db.orm.public.Meme.where(READY_MEME_DRAFT)
+    .with(optionalFilters({ contentLocale }))
+    .with((memes) => {
+      return (
+        query &&
+        memes.where((meme) => {
+          return meme.title.ilike(toContainsPattern(query))
+        })
+      )
+    })
+  const memes = await drafts
+    .with(withRecord)
+    .orderBy((meme) => {
+      return meme.updatedAt.asc()
+    })
+    .offset(pageIndex * MEMES_PER_PAGE)
+    .limit(MEMES_PER_PAGE)
+    .all()
+  const total = await countRows(drafts)
 
   return {
     hits: memes.map((meme) => {
-      return buildMemeRecord(meme, baseLocale)
+      return buildMemeRecord(toMemeRecordRow(meme), baseLocale)
     }),
     page: pageIndex,
     totalPages: Math.ceil(total / MEMES_PER_PAGE)
@@ -560,15 +553,17 @@ export const listAdminMemes = createServerFn({ method: 'GET' })
       return hit.id
     })
 
-    const bookmarkCounts = await prismaClient.bookmark.groupBy({
-      by: ['memeId'],
-      where: { memeId: { in: memeIds } },
-      _count: { id: true }
+    const bookmarkCounts = await db.orm.public.Bookmark.where((bookmark) => {
+      return bookmark.memeId.in(memeIds)
     })
+      .groupBy('memeId')
+      .aggregate((aggregate) => {
+        return { total: aggregate.count() }
+      })
 
     const bookmarkCountByMemeId = new Map(
       bookmarkCounts.map((group) => {
-        return [group.memeId, group._count.id] as const
+        return [group.memeId, group.total] as const
       })
     )
 

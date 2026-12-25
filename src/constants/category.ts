@@ -1,4 +1,4 @@
-import { CategoryFamily } from '~/db/generated/prisma/enums'
+import { CategoryFamily } from '~/db/enums'
 
 export const CATEGORY_FAMILIES = [
   CategoryFamily.MOOD,

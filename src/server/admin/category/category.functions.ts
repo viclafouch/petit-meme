@@ -1,9 +1,10 @@
 import { z } from 'zod'
 import { createServerFn } from '@tanstack/react-start'
 import { CATEGORY_FORM_SCHEMA } from '~/constants/category-form'
-import { prismaClient } from '~/db/client.server'
-import type { Category } from '~/db/generated/prisma/client'
-import { MemeStatus } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { MemeStatus } from '~/db/enums'
+import type { Category } from '~/db/types'
+import { processOneByOne } from '~/helpers/promise'
 import { adminLogger } from '~/lib/logger'
 import { baseLocale, locales } from '~/paraglide/runtime'
 import {
@@ -15,6 +16,7 @@ import {
   findCategories,
   invalidateCategoriesCache
 } from '~/server/category/category.server'
+import { throwNotFound } from '~/server/http/http.server'
 import { refreshMemesInBackground } from '~/server/meme/cached-meme.server'
 
 type CategoryFormTranslations = z.infer<
@@ -30,6 +32,10 @@ type RecordCategoryChangeParams = {
 
 const UPDATE_CATEGORY_SCHEMA = CATEGORY_FORM_SCHEMA.extend({ id: z.string() })
 
+const throwCategoryNotFound = () => {
+  return throwNotFound('Catégorie introuvable')
+}
+
 const buildCategoryTranslations = (translations: CategoryFormTranslations) => {
   return locales.map((locale) => {
     return {
@@ -41,13 +47,14 @@ const buildCategoryTranslations = (translations: CategoryFormTranslations) => {
 }
 
 const findPublishedMemeIds = async (categoryId: string) => {
-  const memes = await prismaClient.meme.findMany({
-    where: {
-      status: MemeStatus.PUBLISHED,
-      categories: { some: { categoryId } }
-    },
-    select: { id: true }
+  const memes = await db.orm.public.Meme.where({
+    status: MemeStatus.PUBLISHED
   })
+    .where((meme) => {
+      return meme.categories.some({ categoryId })
+    })
+    .select('id')
+    .all()
 
   return memes.map(({ id }) => {
     return id
@@ -91,16 +98,16 @@ export const createCategory = createServerFn({ method: 'POST' })
   .handler(async ({ data, context }) => {
     const sourceTranslation = data.translations[baseLocale]
 
-    const category = await prismaClient.category.create({
-      data: {
-        title: sourceTranslation.title,
-        slug: data.slug,
-        family: data.family,
-        emoji: data.emoji,
-        keywords: sourceTranslation.keywords,
-        translations: {
-          create: buildCategoryTranslations(data.translations)
-        }
+    const category = await db.orm.public.Category.create({
+      title: sourceTranslation.title,
+      slug: data.slug,
+      family: data.family,
+      emoji: data.emoji,
+      keywords: sourceTranslation.keywords,
+      translations: (categoryTranslations) => {
+        return categoryTranslations.create(
+          buildCategoryTranslations(data.translations)
+        )
       }
     })
 
@@ -123,32 +130,36 @@ export const updateCategory = createServerFn({ method: 'POST' })
     const { id, slug, family, emoji, translations } = data
     const sourceTranslation = translations[baseLocale]
 
-    const category = await prismaClient.category.update({
-      where: { id },
-      data: {
+    const category = await db.transaction(async (transaction) => {
+      const updated = await transaction.orm.public.Category.where({
+        id
+      }).updateFirst({
         title: sourceTranslation.title,
         slug,
         family,
         emoji,
-        keywords: sourceTranslation.keywords,
-        translations: {
-          upsert: buildCategoryTranslations(translations).map((translation) => {
-            return {
-              where: {
-                categoryId_locale: {
-                  categoryId: id,
-                  locale: translation.locale
-                }
-              },
-              update: {
-                title: translation.title,
-                keywords: translation.keywords
-              },
-              create: translation
-            }
+        keywords: sourceTranslation.keywords
+      })
+
+      if (!updated) {
+        return throwCategoryNotFound()
+      }
+
+      await processOneByOne(
+        buildCategoryTranslations(translations),
+        (translation) => {
+          return transaction.orm.public.CategoryTranslation.upsert({
+            create: { categoryId: id, ...translation },
+            update: {
+              title: translation.title,
+              keywords: translation.keywords
+            },
+            conflictOn: ['categoryId', 'locale']
           })
         }
-      }
+      )
+
+      return updated
     })
 
     await recordCategoryChange({
@@ -166,9 +177,13 @@ export const deleteCategory = createServerFn({ method: 'POST' })
   .validator(z.string())
   .handler(async ({ data: categoryId, context }) => {
     const publishedMemeIds = await findPublishedMemeIds(categoryId)
-    const category = await prismaClient.category.delete({
-      where: { id: categoryId }
-    })
+    const category = await db.orm.public.Category.where({
+      id: categoryId
+    }).deleteFirst()
+
+    if (!category) {
+      return throwCategoryNotFound()
+    }
 
     await recordCategoryChange({
       action: 'delete',

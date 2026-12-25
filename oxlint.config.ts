@@ -64,6 +64,7 @@ export default defineConfig({
   ignorePatterns: [
     '**/db/generated/**',
     'e2e/emulators/bunny/fixture/files/**',
+    'prisma/migrations/**',
     'src/routeTree.gen.ts'
   ],
   rules: {

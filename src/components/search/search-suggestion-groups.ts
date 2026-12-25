@@ -1,4 +1,4 @@
-import { CategoryFamily } from '~/db/generated/prisma/enums'
+import { CategoryFamily } from '~/db/enums'
 import { sortByMemeCount } from '~/helpers/category'
 import { splitIntoSearchWords } from '~/helpers/keywords'
 import { m } from '~/paraglide/messages'

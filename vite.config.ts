@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { nitro } from 'nitro/vite'
 import { defineConfig, loadEnv, type Rolldown, type UserConfig } from 'vite'
 import { paraglideVitePlugin } from '@inlang/paraglide-js'
+import { prismaVitePlugin } from '@prisma/orm-postgres/vite-plugin-contract-emit'
 import { sentryTanstackStart } from '@sentry/tanstackstart-react/vite'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
@@ -120,7 +121,7 @@ const SERVICE_WORKER_PRECACHE_PATTERNS = [
   toPublicFilePattern(OFFLINE_ICON_PATHNAME)
 ]
 
-const PACKAGES_SHARING_PG_INSTANCE = ['@prisma/adapter-pg']
+const PACKAGES_SHARING_PG_INSTANCE = [/^@prisma\/orm-/u]
 
 const WITHOUT_PREFIX_FILTER = ''
 
@@ -128,12 +129,9 @@ const SERVER_ONLY_PACKAGES = [
   'botid/server',
   '@algolia/client-search',
   '@algolia/recommend',
-  '@better-auth/prisma-adapter',
   '@better-auth/stripe',
   '@google/genai',
-  '@prisma/adapter-pg',
-  '@prisma/client',
-  '@prisma/client/runtime/client',
+  /^@prisma\//u,
   '@tanstack/ai',
   '@tanstack/ai-anthropic',
   '@tanstack/ai-gemini',
@@ -173,6 +171,10 @@ const DEV_TOOLBAR_ALIASES = [
       )
     )
   }
+]
+
+const FASTER_COLD_START_ALIASES = [
+  { find: /^arktype$/u, replacement: 'arktype-3' }
 ]
 
 const ADMIN_ROUTE_ID_PREFIX = '/admin'
@@ -223,7 +225,8 @@ export default defineConfig(async ({ command, mode }) => {
   return {
     resolve: {
       tsconfigPaths: true,
-      alias: command === 'serve' ? DEV_TOOLBAR_ALIASES : []
+      alias:
+        command === 'serve' ? DEV_TOOLBAR_ALIASES : FASTER_COLD_START_ALIASES
     },
     build: {
       target: BROWSER_FLOOR_TARGETS
@@ -297,6 +300,7 @@ export default defineConfig(async ({ command, mode }) => {
       paraglideVitePlugin({
         project: './project.inlang'
       }),
+      prismaVitePlugin('prisma.config.ts'),
       nitro({
         preset: mode === 'e2e' ? 'node-server' : 'vercel',
         sourcemap: true,

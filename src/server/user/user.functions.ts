@@ -8,9 +8,9 @@ import {
 } from '~/constants/avatar'
 import { HTTP_STATUS } from '~/constants/http'
 import { LOCALE_SCHEMA } from '~/constants/locale'
-import { MEME_TRANSLATION_SELECT } from '~/constants/meme'
 import { RATE_LIMIT_UPDATE_AVATAR } from '~/constants/rate-limit'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
+import { requireRelated } from '~/db/require-related.server'
 import { matchIsAvatarPath, resolveAvatar } from '~/helpers/avatar'
 import { localizeMeme } from '~/helpers/i18n-content'
 import { authLogger } from '~/lib/logger'
@@ -18,6 +18,7 @@ import { getLocale } from '~/paraglide/runtime'
 import { userRequiredMiddleware } from '~/server/auth/auth.middleware'
 import { findCachedSession } from '~/server/auth/auth.server'
 import { throwWithStatus } from '~/server/http/http.server'
+import { withLocalizedTexts } from '~/server/meme/meme-rows.server'
 import { createRateLimitMiddleware } from '~/server/rate-limit/rate-limit.middleware'
 import { syncUserLocale } from '~/server/user/user.server'
 
@@ -74,12 +75,11 @@ export const updateUserAvatar = createServerFn({ method: 'POST' })
     createRateLimitMiddleware(RATE_LIMIT_UPDATE_AVATAR)
   ])
   .handler(async ({ data: selection, context }) => {
-    const { image, providerAvatar } = await prismaClient.user.findUniqueOrThrow(
-      {
-        where: { id: context.user.id },
-        select: { image: true, providerAvatar: true }
-      }
-    )
+    const { image, providerAvatar } = await db.orm.public.User.whereUnique({
+      id: context.user.id
+    })
+      .select('image', 'providerAvatar')
+      .firstOrThrow()
 
     const recoveredProviderAvatar =
       providerAvatar === null && image !== null && !matchIsAvatarPath(image)
@@ -91,14 +91,11 @@ export const updateUserAvatar = createServerFn({ method: 'POST' })
       providerAvatar: providerAvatar ?? recoveredProviderAvatar
     })
 
-    await prismaClient.user.update({
-      where: { id: context.user.id },
-      data: {
-        image: nextImage,
-        ...(!recoveredProviderAvatar
-          ? {}
-          : { providerAvatar: recoveredProviderAvatar })
-      }
+    await db.orm.public.User.where({ id: context.user.id }).updateAndCount({
+      image: nextImage,
+      ...(!recoveredProviderAvatar
+        ? {}
+        : { providerAvatar: recoveredProviderAvatar })
     })
 
     authLogger.debug(
@@ -114,97 +111,84 @@ export const exportUserData = createServerFn({ method: 'GET' })
   .handler(async ({ context }) => {
     const userId = context.user.id
     const { stripeCustomerId, accounts, sessions, bookmarks, ...profile } =
-      await prismaClient.user.findUniqueOrThrow({
-        where: { id: userId },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          emailVerified: true,
-          image: true,
-          providerAvatar: true,
-          createdAt: true,
-          updatedAt: true,
-          role: true,
-          locale: true,
-          lastActiveAt: true,
-          generationCount: true,
-          stripeCustomerId: true,
-          premiumGrantedAt: true,
-          termsAcceptedAt: true,
-          privacyAcceptedAt: true,
-          banned: true,
-          banReason: true,
-          banExpires: true,
-          accounts: {
-            select: { providerId: true, accountId: true, createdAt: true }
-          },
-          sessions: {
-            select: {
-              createdAt: true,
-              expiresAt: true,
-              ipAddress: true,
-              userAgent: true
-            }
-          },
-          bookmarks: {
-            select: {
-              createdAt: true,
-              meme: {
-                select: {
-                  title: true,
-                  description: true,
-                  contentLocale: true,
-                  translations: { select: MEME_TRANSLATION_SELECT }
-                }
-              }
-            }
-          }
-        }
-      })
+      await db.orm.public.User.whereUnique({ id: userId })
+        .select(
+          'id',
+          'name',
+          'email',
+          'emailVerified',
+          'image',
+          'providerAvatar',
+          'createdAt',
+          'updatedAt',
+          'role',
+          'locale',
+          'lastActiveAt',
+          'generationCount',
+          'stripeCustomerId',
+          'premiumGrantedAt',
+          'termsAcceptedAt',
+          'privacyAcceptedAt',
+          'banned',
+          'banReason',
+          'banExpires'
+        )
+        .include('accounts', (account) => {
+          return account.select('providerId', 'accountId', 'createdAt')
+        })
+        .include('sessions', (session) => {
+          return session.select(
+            'createdAt',
+            'expiresAt',
+            'ipAddress',
+            'userAgent'
+          )
+        })
+        .include('bookmarks', (bookmark) => {
+          return bookmark.select('createdAt').include('meme', (meme) => {
+            return meme.with(withLocalizedTexts)
+          })
+        })
+        .firstOrThrow()
 
     const [subscriptions, studioGenerations, aiSearchLogs, activityEvents] =
       await Promise.all([
-        prismaClient.subscription.findMany({
-          where: { referenceId: userId },
-          select: {
-            plan: true,
-            billingInterval: true,
-            status: true,
-            periodStart: true,
-            periodEnd: true
-          }
-        }),
-        prismaClient.studioGeneration.findMany({
-          where: { userId },
-          select: { createdAt: true, memeId: true },
-          orderBy: { createdAt: 'desc' }
-        }),
-        prismaClient.aiSearchLog.findMany({
-          where: { userId },
-          select: {
-            prompt: true,
-            keywords: true,
-            locale: true,
-            resultCount: true,
-            createdAt: true
-          },
-          orderBy: { createdAt: 'desc' }
-        }),
-        prismaClient.activityEvent.findMany({
-          where: { userId },
-          select: {
-            type: true,
-            createdAt: true,
-            memeId: true,
-            ipAddress: true,
-            country: true,
-            userAgent: true,
-            metadata: true,
-            format: true
-          },
-          orderBy: { createdAt: 'desc' }
-        })
+        db.orm.public.Subscription.where({ referenceId: userId })
+          .select(
+            'plan',
+            'billingInterval',
+            'status',
+            'periodStart',
+            'periodEnd'
+          )
+          .all(),
+        db.orm.public.StudioGeneration.where({ userId })
+          .select('createdAt', 'memeId')
+          .orderBy((generation) => {
+            return generation.createdAt.desc()
+          })
+          .all(),
+        db.orm.public.AiSearchLog.where({ userId })
+          .select('prompt', 'keywords', 'locale', 'resultCount', 'createdAt')
+          .orderBy((log) => {
+            return log.createdAt.desc()
+          })
+          .all(),
+        db.orm.public.ActivityEvent.where({ userId })
+          .select(
+            'type',
+            'createdAt',
+            'memeId',
+            'ipAddress',
+            'country',
+            'userAgent',
+            'metadata',
+            'format'
+          )
+          .orderBy((event) => {
+            return event.createdAt.desc()
+          })
+          .all()
       ])
 
     authLogger.info({ userId }, 'User data exported')
@@ -215,7 +199,9 @@ export const exportUserData = createServerFn({ method: 'GET' })
       profile: { ...profile, hasStripeAccount: stripeCustomerId !== null },
       accounts,
       sessions,
-      bookmarks: bookmarks.map(({ meme, createdAt }) => {
+      bookmarks: bookmarks.map((bookmark) => {
+        const { meme, createdAt } = requireRelated(bookmark, 'meme')
+
         return { memeTitle: localizeMeme(meme, locale).title, createdAt }
       }),
       subscriptions,

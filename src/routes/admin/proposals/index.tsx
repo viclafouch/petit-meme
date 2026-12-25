@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
-import { MemeProposalStatus } from '~/db/generated/prisma/enums'
+import { MemeProposalStatus } from '~/db/enums'
 import { buildAdminPageHead } from '~/lib/seo/meta'
 import { listAdminProposalsQueryOpts } from '~/queries/admin/proposal'
 import { ProposalsPage } from '~/routes/admin/proposals/-components/proposals-page'

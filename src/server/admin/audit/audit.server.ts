@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
 import { adminLogger } from '~/lib/logger'
 
 export type AuditAction =
@@ -44,14 +44,12 @@ export const logAuditAction = async ({
   metadata
 }: LogAuditActionParams) => {
   try {
-    await prismaClient.adminAuditLog.create({
-      data: {
-        action,
-        actingAdminId,
-        targetId,
-        targetType,
-        metadata: metadata ?? {}
-      }
+    await db.orm.public.AdminAuditLog.create({
+      action,
+      actingAdminId,
+      targetId,
+      targetType,
+      metadata: metadata ?? {}
     })
   } catch (error) {
     adminLogger.error(

@@ -1,6 +1,6 @@
 import { BookmarkStar } from '~/components/bookmark/bookmark-star'
 import { useBookmark } from '~/components/bookmark/use-bookmark'
-import type { Meme } from '~/db/generated/prisma/client'
+import type { Meme } from '~/db/types'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 

@@ -3,16 +3,15 @@ import { z } from 'zod'
 import { waitUntil } from '@vercel/functions'
 import { BUNNY_STATUS } from '~/constants/bunny'
 import { HTTP_STATUS } from '~/constants/http'
-import { MEME_ALGOLIA_INCLUDE } from '~/constants/meme'
-import { prismaClient } from '~/db/client.server'
-import { MemeStatus } from '~/db/generated/prisma/enums'
-import { matchIsPrismaError } from '~/db/prisma-error.server'
+import { db } from '~/db/client.server'
+import { MemeStatus } from '~/db/enums'
 import { serverEnv } from '~/env/server.server'
 import { bunnyLogger } from '~/lib/logger'
 import { captureWithFeature } from '~/lib/sentry'
 import { fillMemeDraft } from '~/server/admin/ai-assist/meme-fill.server'
 import { refreshMemeInBackground } from '~/server/meme/cached-meme.server'
 import { syncMemeToAllIndices } from '~/server/meme/meme-index.server'
+import { toMemeRecordRow, withRecord } from '~/server/meme/meme-rows.server'
 import { invalidateAlgoliaCache } from '~/server/platforms/algolia-cache.server'
 import { safeAlgoliaOp } from '~/server/platforms/algolia.server'
 import {
@@ -138,10 +137,11 @@ export const handleBunnyWebhook = async (request: Request) => {
   }
 
   try {
-    const video = await prismaClient.video.findUnique({
-      where: { bunnyId: result.VideoGuid },
-      select: { bunnyStatus: true }
+    const video = await db.orm.public.Video.where({
+      bunnyId: result.VideoGuid
     })
+      .select('bunnyStatus')
+      .first()
 
     if (!video || video.bunnyStatus >= result.Status) {
       bunnyLogger.info(
@@ -156,28 +156,16 @@ export const handleBunnyWebhook = async (request: Request) => {
       return Response.json({ success: true })
     }
 
-    const updatedVideo = await prismaClient.video
-      .update({
-        where: {
-          bunnyId: result.VideoGuid,
-          bunnyStatus: { lt: result.Status }
-        },
-        data: await fetchVideoUpdate(result.VideoGuid, result.Status),
-        include: {
-          meme: {
-            include: MEME_ALGOLIA_INCLUDE
-          }
-        }
+    const videoUpdate = await fetchVideoUpdate(result.VideoGuid, result.Status)
+    const updatedCount = await db.orm.public.Video.where({
+      bunnyId: result.VideoGuid
+    })
+      .where(({ bunnyStatus }) => {
+        return bunnyStatus.lt(result.Status)
       })
-      .catch((error: unknown) => {
-        if (matchIsPrismaError(error, 'RECORD_NOT_FOUND')) {
-          return null
-        }
+      .updateAndCount(videoUpdate)
 
-        throw error
-      })
-
-    if (!updatedVideo) {
+    if (updatedCount === 0) {
       bunnyLogger.info(
         { videoId: result.VideoGuid, status: result.Status },
         'Webhook ignored: a concurrent webhook applied a newer status'
@@ -186,7 +174,12 @@ export const handleBunnyWebhook = async (request: Request) => {
       return Response.json({ success: true })
     }
 
-    const { meme } = updatedVideo
+    const memeRow = await db.orm.public.Meme.with(withRecord)
+      .where((candidate) => {
+        return candidate.video.some({ bunnyId: result.VideoGuid })
+      })
+      .first()
+    const meme = memeRow && toMemeRecordRow(memeRow)
 
     if (meme?.status === MemeStatus.PUBLISHED) {
       refreshMemeInBackground(meme.id)

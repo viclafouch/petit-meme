@@ -1,13 +1,13 @@
 import { vi } from 'vitest'
 import { HTTP_STATUS } from '~/constants/http'
 import { DEFAULT_MEME_TITLE } from '~/constants/meme'
-import { prismaClient } from '~/db/client.server'
-import { MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
+import { storeMeme } from '~/db/__tests__/rows.fakes'
+import { db } from '~/db/client.server'
+import { MemeContentLocale, MemeFillStatus, MemeStatus } from '~/db/enums'
 import type { MemeDraft } from '~/server/admin/ai-assist/meme-draft.server'
 
 export const MEME_ID = 'meme-id'
 const BUNNY_ID = 'bunny-video-id'
-const CREATED_AT = new Date('2026-11-09T00:00:00Z')
 const GEMINI_FILE_NAME = 'files/meme-video'
 const GEMINI_FILE = {
   name: GEMINI_FILE_NAME,
@@ -18,85 +18,22 @@ const GEMINI_FILE = {
 const GEMINI_UPLOAD_SESSION_URL =
   'https://generativelanguage.googleapis.com/upload/session/meme-video'
 
-const PENDING_MEME = {
-  id: MEME_ID,
-  title: DEFAULT_MEME_TITLE,
-  videoId: 1,
-  viewCount: 0,
-  shareCount: 0,
-  downloadCount: 0,
-  tweetUrl: null,
-  description: '',
-  keywords: [],
-  contentLocale: MemeContentLocale.FR,
-  createdAt: CREATED_AT,
-  updatedAt: CREATED_AT,
-  publishedAt: null,
-  status: MemeStatus.PENDING,
-  video: { bunnyId: BUNNY_ID }
-}
-
-type CategoryTranslationFake = {
-  locale: string
-  title: string
-  keywords: string[]
-}
-
-type BuildCategoryParams = {
-  id: string
-  slug: string
-  title: string
-  keywords: string[]
-  translations: CategoryTranslationFake[]
-}
-
-const buildCategory = ({
-  id,
-  slug,
-  title,
-  keywords,
-  translations
-}: BuildCategoryParams) => {
-  return {
-    id,
-    slug,
-    title,
-    keywords,
-    translations,
-    family: null,
-    emoji: null,
-    createdAt: CREATED_AT,
-    updatedAt: CREATED_AT
-  }
-}
-
 const CATEGORIES = [
-  buildCategory({
+  {
     id: 'category-films',
     slug: 'films',
     title: 'Films',
     keywords: ['cinéma'],
-    translations: [{ locale: 'en', title: 'Movies', keywords: ['cinema'] }]
-  }),
-  buildCategory({
+    english: { title: 'Movies', keywords: ['cinema'] }
+  },
+  {
     id: 'category-animals',
     slug: 'animaux',
     title: 'Animaux',
     keywords: ['chat'],
-    translations: [{ locale: 'en', title: 'Animals', keywords: ['cat'] }]
-  })
+    english: { title: 'Animals', keywords: ['cat'] }
+  }
 ]
-
-const TRANSLATION_ROW = {
-  id: 'translation-id',
-  memeId: MEME_ID,
-  locale: 'fr',
-  title: DEFAULT_MEME_TITLE,
-  description: '',
-  keywords: [],
-  createdAt: CREATED_AT,
-  updatedAt: CREATED_AT
-}
 
 export const DRAFT: MemeDraft = {
   title: 'Tobey Maguire qui rigole - Spider-Man 3',
@@ -152,7 +89,7 @@ type GeminiFakeParams = {
   generationStatuses?: number[]
   draft?: typeof DRAFT
   englishTranslation?: typeof ENGLISH_TRANSLATION
-  onDraftGeneration?: () => void
+  onDraftGeneration?: () => void | Promise<void>
 }
 
 export const stubBunnyAndGemini = ({
@@ -169,7 +106,7 @@ export const stubBunnyAndGemini = ({
       const method =
         init?.method ?? (input instanceof Request ? input.method : 'GET')
 
-      if (url.includes(`/${BUNNY_ID}/original`)) {
+      if (url.includes(`/${BUNNY_ID}`) && url.includes('/original')) {
         return new Response(new Blob(['video'], { type: 'video/mp4' }), {
           status: originalStatus
         })
@@ -197,7 +134,7 @@ export const stubBunnyAndGemini = ({
       }
 
       if (matchIsDraftGeneration(url)) {
-        onDraftGeneration?.()
+        await onDraftGeneration?.()
         const status = pendingGenerationStatuses.shift()
 
         if (status !== undefined) {
@@ -251,41 +188,64 @@ export const resetFillTest = () => {
   vi.clearAllMocks()
 }
 
-type DatabaseStubParams = {
-  claimedCount?: number
-  writtenCount?: number
+export const storeCategories = async () => {
+  await db.orm.public.Category.createAndCount(
+    CATEGORIES.map(({ english: _english, ...category }) => {
+      return category
+    })
+  )
+  await db.orm.public.CategoryTranslation.createAndCount(
+    CATEGORIES.map(({ id, english }) => {
+      return { categoryId: id, locale: 'en', ...english }
+    })
+  )
 }
 
-export const stubDatabase = ({
-  claimedCount = 1,
-  writtenCount = 1
-}: DatabaseStubParams = {}) => {
-  vi.spyOn(prismaClient, '$transaction').mockImplementation(async (run) => {
-    return typeof run === 'function'
-      ? // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Prisma types the transaction client without the global omit of the client it runs on
-        run(prismaClient as never)
-      : []
+export const storeUnfilledMeme = async ({
+  id = MEME_ID,
+  ...meme
+}: Partial<Parameters<typeof storeMeme>[0]> = {}) => {
+  await storeMeme({
+    id,
+    title: DEFAULT_MEME_TITLE,
+    status: MemeStatus.PENDING,
+    fillStatus: MemeFillStatus.WAITING,
+    video: { bunnyId: `${BUNNY_ID}-${id}` },
+    ...meme
   })
-  vi.spyOn(prismaClient.meme, 'findUnique').mockResolvedValue(PENDING_MEME)
-  vi.spyOn(prismaClient.category, 'findMany').mockResolvedValue(CATEGORIES)
+}
 
-  return {
-    updateFillStatus: vi
-      .spyOn(prismaClient.meme, 'updateMany')
-      .mockResolvedValueOnce({ count: claimedCount })
-      .mockResolvedValueOnce({ count: writtenCount })
-      .mockResolvedValue({ count: 1 }),
-    deleteTranslations: vi
-      .spyOn(prismaClient.memeTranslation, 'deleteMany')
-      .mockResolvedValue({ count: 0 }),
-    upsertTranslation: vi
-      .spyOn(prismaClient.memeTranslation, 'upsert')
-      .mockResolvedValue(TRANSLATION_ROW),
-    linkCategories: vi
-      .spyOn(prismaClient.memeCategory, 'createMany')
-      .mockResolvedValue({ count: 1 }),
-    readFilledMeme: vi
-      .spyOn(prismaClient.meme, 'findUniqueOrThrow')
-      .mockResolvedValue(PENDING_MEME)
-  }
+export const readFill = (memeId = MEME_ID) => {
+  return db.orm.public.Meme.whereUnique({ id: memeId })
+    .select(
+      'title',
+      'description',
+      'keywords',
+      'contentLocale',
+      'fillStatus',
+      'fillAttempts',
+      'fillDoubt',
+      'fillSuggestion'
+    )
+    .firstOrThrow()
+}
+
+export const readTranslations = () => {
+  return db.orm.public.MemeTranslation.where({ memeId: MEME_ID })
+    .select('locale', 'title', 'description', 'keywords')
+    .orderBy((translation) => {
+      return translation.locale.asc()
+    })
+    .all()
+    .toArray()
+}
+
+export const readCategoryIds = async () => {
+  const links = await db.orm.public.MemeCategory.where({ memeId: MEME_ID })
+    .select('categoryId')
+    .all()
+
+  return links.map(({ categoryId }) => {
+    return categoryId
+  })
 }

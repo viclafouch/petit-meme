@@ -1,8 +1,7 @@
 import { parseArgs } from 'node:util'
 import type { MemeStoredFile } from '~/constants/bunny'
-import { MEME_BUNNY_ID_SELECT } from '~/constants/meme'
-import { prismaClient } from '~/db/client.server'
-import type { MemeStatus } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import type { MemeStatus } from '~/db/enums'
 import { toErrorText } from '~/helpers/error'
 import { processWithConcurrency } from '~/helpers/promise'
 import {
@@ -44,11 +43,15 @@ export const runMemeFileBackfill = async ({
     await prepare?.()
   }
 
-  const memes = await prismaClient.meme.findMany({
-    where: { status: { in: statuses } },
-    select: { id: true, ...MEME_BUNNY_ID_SELECT },
-    orderBy: { createdAt: 'asc' }
+  const memes = await db.orm.public.Meme.where(({ status }) => {
+    return status.in(statuses)
   })
+    .select('id')
+    .include('video')
+    .orderBy(({ createdAt }) => {
+      return createdAt.asc()
+    })
+    .all()
   console.log(
     `Found ${memes.length} ${statuses.join(' or ').toLowerCase()} memes\n`
   )

@@ -1,6 +1,6 @@
 import { CATEGORY_FAMILIES } from '~/constants/category'
 import { MEMES_PER_PAGE } from '~/constants/meme'
-import type { CategoryFamily } from '~/db/generated/prisma/enums'
+import type { CategoryFamily } from '~/db/enums'
 import { sortByMemeCount } from '~/helpers/category'
 import { formatCount } from '~/helpers/number'
 import { m } from '~/paraglide/messages'

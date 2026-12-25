@@ -1,13 +1,14 @@
 import { setTimeout as wait } from 'node:timers/promises'
 import { z } from 'zod'
 import { BUNNY_API_VIDEO_STATUS } from '~/constants/bunny'
-import { MEME_ALGOLIA_INCLUDE } from '~/constants/meme'
 import { DAY } from '~/constants/time'
-import { prismaClient } from '~/db/client.server'
-import type { MemeStatus } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
+import type { MemeStatus } from '~/db/enums'
 import { processWithConcurrency } from '~/helpers/promise'
 import { fetchWithZod } from '~/server/http/fetch.server'
 import { replaceAllIndicesWithMemes } from '~/server/meme/meme-index.server'
+import { findAllMemeRecordRows } from '~/server/meme/meme-rows.server'
 import {
   buildLibraryApiUrl,
   createVideo,
@@ -32,8 +33,11 @@ const BUNNY_FAILED_STATUSES = new Set<number>([
 export const copyCategories = async (categories: ProductionCategory[]) => {
   for (const { translations, ...category } of categories) {
     // oxlint-disable-next-line no-await-in-loop -- sequential creation keeps the production order
-    await prismaClient.category.create({
-      data: { ...category, translations: { create: translations } }
+    await db.orm.public.Category.create({
+      ...category,
+      translations: (categoryTranslations) => {
+        return categoryTranslations.create(translations)
+      }
     })
   }
 }
@@ -75,32 +79,41 @@ export const copyMemes = async ({
       const { videoId } = await createVideo(meme.title)
       await uploadVideo(videoId, original)
 
-      await prismaClient.meme.create({
-        data: {
-          id: meme.id,
-          title: meme.title,
-          description: meme.description,
-          keywords: meme.keywords,
-          contentLocale: meme.contentLocale,
-          tweetUrl: meme.tweetUrl,
-          viewCount: meme.viewCount,
-          shareCount: meme.shareCount,
-          downloadCount: meme.downloadCount,
-          status,
-          createdAt: shiftDate(meme.createdAt),
-          publishedAt:
-            status === 'PENDING' || !meme.publishedAt
-              ? null
-              : shiftDate(meme.publishedAt),
-          video: {
-            create: { bunnyId: videoId, duration: meme.video.duration }
-          },
-          translations: { create: meme.translations },
-          categories: {
-            create: meme.categories.map(({ category }) => {
-              return { category: { connect: { slug: category.slug } } }
-            })
-          }
+      const categories = await db.orm.public.Category.where((category) => {
+        return category.slug.in(meme.categorySlugs)
+      })
+        .select('id')
+        .all()
+
+      await db.orm.public.Meme.create({
+        id: meme.id,
+        title: meme.title,
+        description: meme.description,
+        keywords: meme.keywords,
+        contentLocale: meme.contentLocale,
+        tweetUrl: meme.tweetUrl,
+        viewCount: meme.viewCount,
+        shareCount: meme.shareCount,
+        downloadCount: meme.downloadCount,
+        status,
+        createdAt: shiftDate(meme.createdAt),
+        publishedAt:
+          status === 'PENDING' || !meme.publishedAt
+            ? null
+            : shiftDate(meme.publishedAt),
+        video: (video) => {
+          return video.create({
+            bunnyId: videoId,
+            duration: meme.video.duration
+          })
+        },
+        translations: (translations) => {
+          return translations.create(meme.translations)
+        },
+        categories: (memeCategories) => {
+          return categories.map(({ id }) => {
+            return memeCategories.create({ categoryId: id })
+          })
         }
       })
 
@@ -141,20 +154,17 @@ const markFinishedVideos = async () => {
     throw new Error(`Bunny failed to encode ${failedVideo.guid}`)
   }
 
-  await prismaClient.video.updateMany({
-    where: {
-      bunnyId: {
-        in: items
-          .filter(({ status }) => {
-            return status === BUNNY_API_VIDEO_STATUS.FINISHED
-          })
-          .map(({ guid }) => {
-            return guid
-          })
-      }
-    },
-    data: { bunnyStatus: BUNNY_API_VIDEO_STATUS.FINISHED }
-  })
+  const finishedBunnyIds = items
+    .filter(({ status }) => {
+      return status === BUNNY_API_VIDEO_STATUS.FINISHED
+    })
+    .map(({ guid }) => {
+      return guid
+    })
+
+  await db.orm.public.Video.where((video) => {
+    return video.bunnyId.in(finishedBunnyIds)
+  }).updateAndCount({ bunnyStatus: BUNNY_API_VIDEO_STATUS.FINISHED })
 }
 
 export const waitForEncodedVideos = async () => {
@@ -165,9 +175,11 @@ export const waitForEncodedVideos = async () => {
     await markFinishedVideos()
 
     // oxlint-disable-next-line no-await-in-loop -- polling waits for Bunny between rounds
-    const encodingCount = await prismaClient.video.count({
-      where: { bunnyStatus: { not: BUNNY_API_VIDEO_STATUS.FINISHED } }
-    })
+    const encodingCount = await countRows(
+      db.orm.public.Video.where((video) => {
+        return video.bunnyStatus.neq(BUNNY_API_VIDEO_STATUS.FINISHED)
+      })
+    )
 
     if (encodingCount === 0) {
       return
@@ -183,10 +195,11 @@ export const waitForEncodedVideos = async () => {
 }
 
 export const indexPublishedMemes = async () => {
-  const memes = await prismaClient.meme.findMany({
-    where: { status: 'PUBLISHED' },
-    include: MEME_ALGOLIA_INCLUDE
-  })
+  const memes = await findAllMemeRecordRows()
 
-  return replaceAllIndicesWithMemes(memes)
+  return replaceAllIndicesWithMemes(
+    memes.filter(({ status }) => {
+      return status === 'PUBLISHED'
+    })
+  )
 }

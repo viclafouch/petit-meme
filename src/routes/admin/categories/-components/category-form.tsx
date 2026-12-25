@@ -98,7 +98,7 @@ export const CategoryForm = ({
 
               return {
                 title: translation?.title ?? '',
-                keywords: (translation?.keywords ?? []) satisfies string[]
+                keywords: [...(translation?.keywords ?? [])]
               }
             })
           }

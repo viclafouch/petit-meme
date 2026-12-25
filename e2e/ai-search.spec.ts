@@ -4,7 +4,6 @@ import { FREE_CAPS } from '~/helpers/cap'
 import { m } from '~/paraglide/messages'
 import {
   AI_SEARCH_PATH,
-  AI_SEARCH_RESULTS_TIMEOUT_MS,
   getPromptField,
   getSubmitButton,
   submitPrompt
@@ -17,6 +16,7 @@ import { repeatUntilVisible } from './hydration'
 import { getMemeLink } from './library'
 import {
   holdServerFunctionCall,
+  matchIsServerFunctionRequest,
   repeat,
   sendServerFunctionCallsAtOnce,
   SERVER_FUNCTION_URL_PATTERN
@@ -26,13 +26,31 @@ const UNANSWERABLE_PROMPT = 'zzzzqqqqxxxx'
 const CONCURRENT_SEARCH_COUNT = FREE_CAPS.aiSearch * 2
 
 const getQuotaCounter = (page: Page) => {
-  return page.getByRole('status')
+  return page.getByRole('status').filter({ hasText: /restante/u })
 }
 
-const getStagesStatus = (page: Page) => {
-  return page
-    .getByRole('region', { name: m.ai_search_title() })
-    .getByRole('status')
+const getSearchRegion = (page: Page) => {
+  return page.getByRole('region', { name: m.ai_search_title() })
+}
+
+const getSearchStatus = (page: Page) => {
+  return getSearchRegion(page).getByRole('status')
+}
+
+const holdAiSearchAnswer = async (page: Page) => {
+  const answer = Promise.withResolvers<null>()
+
+  await page.route(SERVER_FUNCTION_URL_PATTERN, async (route) => {
+    if (matchIsServerFunctionRequest(route.request())) {
+      await answer.promise
+    }
+
+    await route.fallback()
+  })
+
+  return () => {
+    answer.resolve(null)
+  }
 }
 
 const expectRemainingSearches = async (page: Page, count: number) => {
@@ -56,12 +74,10 @@ test.describe('a free User with searches left', () => {
 
     await submitPrompt(page, E2E_UNIQUE_SEARCH_WORD)
 
-    await expect(getMemeLink(page, E2E_NAMED_MEMES.searchTarget)).toBeVisible({
-      timeout: AI_SEARCH_RESULTS_TIMEOUT_MS
-    })
-    await expect(
-      page.getByText(m.ai_search_result_count({ count: 1 }), { exact: true })
-    ).toBeVisible()
+    await expect(getMemeLink(page, E2E_NAMED_MEMES.searchTarget)).toBeVisible()
+    await expect(getSearchStatus(page)).toHaveText(
+      m.ai_search_result_count({ count: 1 })
+    )
     await expectRemainingSearches(page, FREE_CAPS.aiSearch - 1)
 
     await page.reload()
@@ -115,9 +131,11 @@ test.describe('a free User whose search finds nothing', () => {
 
     await submitPrompt(page, UNANSWERABLE_PROMPT)
 
-    await expect(page.getByText(m.ai_search_no_results())).toBeVisible({
-      timeout: AI_SEARCH_RESULTS_TIMEOUT_MS
-    })
+    await expect(
+      getSearchRegion(page)
+        .getByRole('paragraph')
+        .filter({ hasText: m.ai_search_no_results() })
+    ).toBeVisible()
   })
 })
 
@@ -138,7 +156,7 @@ test.describe('a free User whose search never reaches the server', () => {
     await submitPrompt(page, E2E_UNIQUE_SEARCH_WORD)
 
     await expect(page.getByText(m.ai_search_error_generic())).toBeVisible()
-    await expect(getStagesStatus(page)).toBeHidden()
+    await expect(page.getByText(m.ai_search_analyzing())).toBeHidden()
   })
 })
 
@@ -159,7 +177,7 @@ test.describe('a free User whose monthly searches are spent', () => {
     })
 
     await expect(dialog).toBeVisible()
-    await expect(getStagesStatus(page)).toBeHidden()
+    await expect(page.getByText(m.ai_search_analyzing())).toBeHidden()
 
     await dialog.getByRole('link', { name: m.nav_upgrade_premium() }).click()
 
@@ -178,12 +196,51 @@ test.describe('a Premium who is past the free cap', () => {
 
     await submitPrompt(page, E2E_UNIQUE_SEARCH_WORD)
 
-    await expect(getMemeLink(page, E2E_NAMED_MEMES.searchTarget)).toBeVisible({
-      timeout: AI_SEARCH_RESULTS_TIMEOUT_MS
-    })
+    await expect(getMemeLink(page, E2E_NAMED_MEMES.searchTarget)).toBeVisible()
     await expect(
       page.getByRole('dialog', { name: m.ai_search_upsell_title() })
     ).toBeHidden()
+  })
+})
+
+test.describe('a Premium whose answer takes a while', () => {
+  test.use({ storageState: resolveStorageStatePath('aiSearchPremium') })
+
+  test('sees the wait advance, then the results as soon as they are ready', async ({
+    page
+  }) => {
+    await page.goto(AI_SEARCH_PATH)
+
+    const releaseAnswer = await holdAiSearchAnswer(page)
+    const lastStage = page.getByText(m.ai_search_stage_search())
+
+    await submitPrompt(page, E2E_UNIQUE_SEARCH_WORD)
+
+    await expect(getSearchStatus(page)).toHaveText(m.ai_search_analyzing())
+    await expect(lastStage).toBeVisible()
+
+    releaseAnswer()
+
+    await expect(getMemeLink(page, E2E_NAMED_MEMES.searchTarget)).toBeVisible()
+    await expect(lastStage).toBeHidden()
+    await expect(getSearchStatus(page)).toHaveText(
+      m.ai_search_result_count({ count: 1 })
+    )
+  })
+
+  test('searches again from the results', async ({ page }) => {
+    await page.goto(AI_SEARCH_PATH)
+
+    const firstResult = getMemeLink(page, E2E_NAMED_MEMES.searchTarget)
+
+    await submitPrompt(page, E2E_UNIQUE_SEARCH_WORD)
+
+    await expect(firstResult).toBeVisible()
+
+    await submitPrompt(page, UNANSWERABLE_PROMPT)
+
+    await expect(getSearchStatus(page)).toHaveText(m.ai_search_no_results())
+    await expect(firstResult).toBeHidden()
   })
 })
 
@@ -200,7 +257,7 @@ test.describe('an anonymous Visitor', () => {
     }, dialog)
 
     await expect(getAuthDialogSignInButton(page)).toBeVisible()
-    await expect(getStagesStatus(page)).toBeHidden()
+    await expect(page.getByText(m.ai_search_analyzing())).toBeHidden()
 
     await page.keyboard.press('Escape')
     await page.reload()

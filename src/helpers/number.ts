@@ -21,10 +21,6 @@ function formatEuros(
   })
 }
 
-export function getRandomFloatInRange(min: number, max: number) {
-  return min + Math.random() * (max - min)
-}
-
 export function convertCentsToEuros(cents: number) {
   return cents / CENTS_PER_EURO
 }

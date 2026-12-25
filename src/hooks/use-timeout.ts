@@ -2,7 +2,7 @@ import React from 'react'
 
 type UseTimeoutParams<TResetKey> = {
   callback: (resetKey: TResetKey | undefined) => void
-  delayMs: number | (() => number)
+  delayMs: number
   isEnabled?: boolean
   resetKey?: TResetKey
 }
@@ -20,12 +20,9 @@ export const useTimeout = <TResetKey = undefined>({
       return () => {}
     }
 
-    const timer = setTimeout(
-      () => {
-        onTimeout(resetKey)
-      },
-      typeof delayMs === 'function' ? delayMs() : delayMs
-    )
+    const timer = setTimeout(() => {
+      onTimeout(resetKey)
+    }, delayMs)
 
     return () => {
       clearTimeout(timer)

@@ -1,11 +1,7 @@
-import { beforeEach, inject } from 'vitest'
+import { beforeEach } from 'vitest'
+import { serverEnv } from '~/env/server.server'
 import { truncateTables } from './e2e/truncate-tables'
 
-const databaseUrl = inject('databaseUrl')
-
-// oxlint-disable-next-line node/no-process-env -- the app opens its client on the validated environment, read from here when a test imports it
-process.env.DATABASE_URL = databaseUrl
-
 beforeEach(async () => {
-  await truncateTables(databaseUrl)
+  await truncateTables(serverEnv.DATABASE_URL)
 })

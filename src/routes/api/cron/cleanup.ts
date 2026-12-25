@@ -24,6 +24,7 @@ const VIEW_RETENTION_DAYS = 90
 const ANALYTICS_RETENTION_DAYS = 365
 const AUDIT_LOG_RETENTION_YEARS = 2
 const SENT_EMAIL_RETENTION_DAYS = 35
+const AUTH_RATE_RETENTION_MS = DAY
 const MASKED_ID_LENGTH = 8
 
 const maskId = (id: string) => {
@@ -123,6 +124,14 @@ const runRetentionCleanup = async () => {
 
   log.info({ count: deletedExportRates }, 'Deleted quiet export rates (7d)')
 
+  const deletedAuthRates = await db.orm.public.RateLimit.where(
+    ({ lastRequest }) => {
+      return lastRequest.lt(now.getTime() - AUTH_RATE_RETENTION_MS)
+    }
+  ).deleteAndCount()
+
+  log.info({ count: deletedAuthRates }, 'Deleted quiet auth rates (1d)')
+
   const auditLogCutoff = new Date(
     now.getTime() - AUDIT_LOG_RETENTION_YEARS * DAYS_PER_YEAR * DAY
   )
@@ -220,6 +229,7 @@ const runRetentionCleanup = async () => {
     deletedAuditLogs,
     deletedAiSearchLogs,
     deletedSentEmails,
+    deletedAuthRates,
     deletedActivityEvents,
     anonymizedActivityEvents,
     anonymizedCount

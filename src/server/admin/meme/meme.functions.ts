@@ -26,6 +26,7 @@ import {
   REQUIRED_TRANSLATION_LOCALES
 } from '~/helpers/i18n-content'
 import { normalizeKeywords } from '~/helpers/keywords'
+import { processOneByOne } from '~/helpers/promise'
 import { adminLogger } from '~/lib/logger'
 import { baseLocale } from '~/paraglide/runtime'
 import { READY_MEME_DRAFT } from '~/server/admin/ai-assist/meme-fill.server'
@@ -182,7 +183,7 @@ const writeMemeForm = (
       })
       .deleteAndCount()
 
-    for (const locale of requiredLocales) {
+    await processOneByOne([...requiredLocales], (locale) => {
       const { title, description, keywords } = values.translations[locale]
       const record = {
         title,
@@ -190,13 +191,12 @@ const writeMemeForm = (
         keywords: normalizeKeywords(keywords)
       }
 
-      // oxlint-disable-next-line no-await-in-loop -- writes in one transaction run one after the other
-      await memeTranslations.upsert({
+      return memeTranslations.upsert({
         create: { memeId, locale, ...record },
         update: record,
         conflictOn: ['memeId', 'locale']
       })
-    }
+    })
 
     return toMemeRecordRow(
       await memes.with(withRecord).where({ id: memeId }).firstOrThrow()

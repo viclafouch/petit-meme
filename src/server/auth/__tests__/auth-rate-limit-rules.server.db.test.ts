@@ -1,9 +1,12 @@
 import { betterAuth } from 'better-auth'
 import { memoryAdapter } from 'better-auth/adapters/memory'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { all } from '@prisma/orm-postgres/orm-client'
 import { AUTH_BASE_PATH, AUTH_RATE_LIMIT } from '~/constants/auth'
 import { HTTP_STATUS } from '~/constants/http'
 import { HOUR, SECOND } from '~/constants/time'
+import { db } from '~/db/client.server'
+import { authRateLimitStorage } from '~/server/auth/auth-rate-limit.server'
 
 const BASE_URL = 'http://localhost:3000'
 const SIGN_IN_MAX = AUTH_RATE_LIMIT.customRules['/sign-in/email'].max
@@ -19,18 +22,23 @@ const INSTANT_PASSWORD_HASHING = {
   }
 }
 
-const createSharedDatabase = () => {
-  return { user: [], session: [], account: [], verification: [], rateLimit: [] }
-}
-
-const createInstance = (database: ReturnType<typeof createSharedDatabase>) => {
+const createInstance = () => {
   return betterAuth({
     secret: 'auth-rate-limit-test-secret-00001',
     baseURL: BASE_URL,
     basePath: AUTH_BASE_PATH,
-    database: memoryAdapter(database),
+    database: memoryAdapter({
+      user: [],
+      session: [],
+      account: [],
+      verification: []
+    }),
     emailAndPassword: { enabled: true, password: INSTANT_PASSWORD_HASHING },
-    rateLimit: { ...AUTH_RATE_LIMIT, enabled: true }
+    rateLimit: {
+      ...AUTH_RATE_LIMIT,
+      customStorage: authRateLimitStorage,
+      enabled: true
+    }
   })
 }
 
@@ -102,9 +110,8 @@ describe('auth rate limit', () => {
   })
 
   it('should share one counter between two instances on the same database', async () => {
-    const database = createSharedDatabase()
-    const instanceA = createInstance(database)
-    const instanceB = createInstance(database)
+    const instanceA = createInstance()
+    const instanceB = createInstance()
     const ip = '203.0.113.1'
 
     await repeat(SIGN_IN_MAX, () => {
@@ -115,19 +122,19 @@ describe('auth rate limit', () => {
   })
 
   it('should keep the counter in the database rather than in the process', async () => {
-    const instanceA = createInstance(createSharedDatabase())
-    const instanceB = createInstance(createSharedDatabase())
+    const instance = createInstance()
     const ip = '203.0.113.2'
 
     await repeat(SIGN_IN_MAX + 1, () => {
-      return signIn(instanceA, ip)
+      return signIn(instance, ip)
     })
+    await db.orm.public.RateLimit.where(all()).deleteAndCount()
 
-    expect(await signIn(instanceB, ip)).not.toBe(HTTP_STATUS.TOO_MANY_REQUESTS)
+    expect(await signIn(instance, ip)).not.toBe(HTTP_STATUS.TOO_MANY_REQUESTS)
   })
 
   it('should never limit get-session', async () => {
-    const instance = createInstance(createSharedDatabase())
+    const instance = createInstance()
     const ip = '203.0.113.3'
 
     const statuses = await repeat(AUTH_RATE_LIMIT.max + 1, () => {
@@ -139,7 +146,7 @@ describe('auth rate limit', () => {
 
   it('should refuse password reset requests for one hour past the limit', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
-    const instance = createInstance(createSharedDatabase())
+    const instance = createInstance()
     const ip = '203.0.113.4'
 
     await repeat(PASSWORD_RESET_MAX, () => {
@@ -153,7 +160,7 @@ describe('auth rate limit', () => {
   })
 
   it('should only hold rules for endpoints that better-auth serves', () => {
-    const instance = createInstance(createSharedDatabase())
+    const instance = createInstance()
     const servedPaths = Object.values(instance.api).map((endpoint) => {
       return endpoint.path
     })

@@ -5,6 +5,7 @@ import { db } from '~/db/client.server'
 import { countRows } from '~/db/count-rows.server'
 import { toLikeText } from '~/db/like-pattern.server'
 import { getAvatarSlotIdForEmail, resolveAvatarPath } from '~/helpers/avatar'
+import { processOneByOne } from '~/helpers/promise'
 import { logEnvironmentInfo } from './lib/env-guard'
 
 const archiveProviderAvatars = async (isDryRun: boolean) => {
@@ -51,12 +52,11 @@ const assignMissingAvatars = async (isDryRun: boolean) => {
 
   if (!isDryRun) {
     await db.transaction(async (transaction) => {
-      for (const { slotId, userIds } of slotAssignments) {
-        // oxlint-disable-next-line no-await-in-loop -- writes in one transaction run one after the other
-        await transaction.orm.public.User.where(({ id }) => {
+      await processOneByOne(slotAssignments, ({ slotId, userIds }) => {
+        return transaction.orm.public.User.where(({ id }) => {
           return id.in(userIds)
         }).updateAndCount({ image: resolveAvatarPath(slotId) })
-      }
+      })
     })
   }
 

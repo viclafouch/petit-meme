@@ -1,11 +1,20 @@
+import { processOneByOne } from '~/helpers/promise'
+
 const INSERT_CHUNK_SIZE = 1000
 
 export const insertInChunks = async <TRow>(
   rows: TRow[],
   insert: (chunk: TRow[]) => Promise<number>
 ) => {
-  for (let start = 0; start < rows.length; start += INSERT_CHUNK_SIZE) {
-    // oxlint-disable-next-line no-await-in-loop -- chunks land one after the other
-    await insert(rows.slice(start, start + INSERT_CHUNK_SIZE))
-  }
+  const chunks = Array.from(
+    { length: Math.ceil(rows.length / INSERT_CHUNK_SIZE) },
+    (_, index) => {
+      return rows.slice(
+        index * INSERT_CHUNK_SIZE,
+        (index + 1) * INSERT_CHUNK_SIZE
+      )
+    }
+  )
+
+  await processOneByOne(chunks, insert)
 }

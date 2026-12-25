@@ -4,6 +4,7 @@ import { CATEGORY_FORM_SCHEMA } from '~/constants/category-form'
 import { db } from '~/db/client.server'
 import { MemeStatus } from '~/db/enums'
 import type { Category } from '~/db/types'
+import { processOneByOne } from '~/helpers/promise'
 import { adminLogger } from '~/lib/logger'
 import { baseLocale, locales } from '~/paraglide/runtime'
 import {
@@ -144,17 +145,19 @@ export const updateCategory = createServerFn({ method: 'POST' })
         return throwCategoryNotFound()
       }
 
-      for (const translation of buildCategoryTranslations(translations)) {
-        // oxlint-disable-next-line no-await-in-loop -- writes in one transaction run one after the other
-        await transaction.orm.public.CategoryTranslation.upsert({
-          create: { categoryId: id, ...translation },
-          update: {
-            title: translation.title,
-            keywords: translation.keywords
-          },
-          conflictOn: ['categoryId', 'locale']
-        })
-      }
+      await processOneByOne(
+        buildCategoryTranslations(translations),
+        (translation) => {
+          return transaction.orm.public.CategoryTranslation.upsert({
+            create: { categoryId: id, ...translation },
+            update: {
+              title: translation.title,
+              keywords: translation.keywords
+            },
+            conflictOn: ['categoryId', 'locale']
+          })
+        }
+      )
 
       return updated
     })

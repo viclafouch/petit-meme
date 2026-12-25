@@ -81,7 +81,7 @@ export const getAdminVisitor = createServerFn({ method: 'GET' })
 
     const userAgents = userAgentGroups
       .flatMap(({ userAgent, ...group }) => {
-        return userAgent === null ? [] : [{ userAgent, ...group }]
+        return userAgent ? [{ userAgent, ...group }] : []
       })
       .toSorted(compareByEventCount)
       .slice(0, VISITOR_LIST_SIZE)

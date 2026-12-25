@@ -43,6 +43,7 @@ import {
   identifySentryUser,
   rejectUnverifiedDiscordEmail
 } from '~/server/auth/auth-hooks.server'
+import { authRateLimitStorage } from '~/server/auth/auth-rate-limit.server'
 import { claimEmailVerificationSend } from '~/server/auth/email-verification-quota.server'
 import { buildEmailVerificationPath } from '~/server/auth/email-verification.server'
 import {
@@ -253,6 +254,7 @@ const getAuthConfig = createServerOnlyFn(() => {
     },
     rateLimit: {
       ...AUTH_RATE_LIMIT,
+      customStorage: authRateLimitStorage,
       enabled: matchIsProductionDeployment()
     },
     advanced: {

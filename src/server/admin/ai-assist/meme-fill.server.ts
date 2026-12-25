@@ -18,7 +18,7 @@ import {
 } from '~/helpers/i18n-content'
 import { keepNewKeywords } from '~/helpers/keywords'
 import { matchIsFillInFlight } from '~/helpers/meme-fill'
-import { withTimeout } from '~/helpers/promise'
+import { processOneByOne, withTimeout } from '~/helpers/promise'
 import { aiLogger } from '~/lib/logger'
 import { captureWithFeature } from '~/lib/sentry'
 import { type Locale, locales } from '~/paraglide/runtime'
@@ -188,14 +188,13 @@ const writeFilledDraft = async ({
       })
       .deleteAndCount()
 
-    for (const { locale, ...record } of records) {
-      // oxlint-disable-next-line no-await-in-loop -- writes in one transaction run one after the other
-      await MemeTranslation.upsert({
+    await processOneByOne(records, ({ locale, ...record }) => {
+      return MemeTranslation.upsert({
         create: { memeId, locale, ...record },
         update: record,
         conflictOn: ['memeId', 'locale']
       })
-    }
+    })
 
     await MemeCategory.createAndCount(
       categoryIds.map((categoryId) => {

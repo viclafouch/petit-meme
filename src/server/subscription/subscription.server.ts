@@ -1,6 +1,7 @@
 import type { User } from 'better-auth'
 import { createServerOnlyFn } from '@tanstack/react-start'
 import { db } from '~/db/client.server'
+import { prepareOnFirstRun } from '~/db/prepared-query.server'
 import type { FilterFields, Subscription } from '~/db/types'
 import {
   matchIsPremiumGranted,
@@ -27,15 +28,25 @@ export const SUBSCRIPTION_STATE_FIELDS = [
   'endedAt'
 ] as const satisfies (keyof Subscription)[]
 
-export const findPremiumSubscription = createServerOnlyFn(
-  async (userId: User['id']) => {
-    return db.orm.public.Subscription.where({ referenceId: userId })
+const preparePremiumSubscription = prepareOnFirstRun(() => {
+  return db.prepare({ userId: 'pg/text@1' }, ({ userId }) => {
+    return db.orm.public.Subscription.where((subscription) => {
+      return subscription.referenceId.eq(userId)
+    })
       .where(premiumSubscriptionFilter)
       .select(...SUBSCRIPTION_STATE_FIELDS)
       .orderBy((subscription) => {
         return subscription.periodEnd.desc()
       })
-      .first()
+      .prepared.first()
+  })
+})
+
+export const findPremiumSubscription = createServerOnlyFn(
+  async (userId: User['id']) => {
+    const premiumSubscription = await preparePremiumSubscription()
+
+    return premiumSubscription.query(db.runtime(), { userId })
   }
 )
 

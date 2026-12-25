@@ -11,6 +11,7 @@ import contractJson from './generated/contract.json' with { type: 'json' }
 const DATABASE_POOL_MAX_CONNECTIONS = 5
 const DATABASE_POOL_BILLED_IDLE_MS = SECOND
 const DATABASE_WAKE_UP_MAX_MS = 5000
+const TRANSACTION_MAX_MS = 5000
 
 export const contract = contractFromJson<Contract>(contractJson)
 
@@ -24,7 +25,11 @@ const createDatabaseClient = () => {
 
   attachDatabasePool(pool)
 
-  return postgres({ contract, pg: pool })
+  return postgres({
+    contract,
+    pg: pool,
+    transactionOptions: { timeout: TRANSACTION_MAX_MS }
+  })
 }
 
 declare global {

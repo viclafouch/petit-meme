@@ -1,7 +1,16 @@
 import React from 'react'
 import { Search } from 'lucide-react'
+import { useDebouncer } from '@tanstack/react-pacer'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { getRouteApi, Link, Outlet, useMatch } from '@tanstack/react-router'
+import {
+  getRouteApi,
+  Link,
+  linkOptions,
+  Outlet,
+  useMatch,
+  useNavigate,
+  useRouter
+} from '@tanstack/react-router'
 import { MemeLanguageBadge } from '~/components/meme/meme-language-badge'
 import { MemePlayer } from '~/components/meme/meme-player'
 import { useMemeExports } from '~/components/meme/use-meme-export'
@@ -13,10 +22,11 @@ import { ALL_CATEGORY_SLUG, type MemeExportMode } from '~/constants/meme'
 import { MemeStatus } from '~/db/generated/prisma/enums'
 import { formatDate, formatRelativeTime } from '~/helpers/date'
 import { formatCount } from '~/helpers/number'
+import { buildCategoryPathname } from '~/helpers/pathname'
 import { buildVideoFirstFrameUrl } from '~/lib/bunny-public-urls'
 import { setVideoBuffering } from '~/lib/video'
 import { m } from '~/paraglide/messages'
-import { getLocale } from '~/paraglide/runtime'
+import { getLocale, localizeHref } from '~/paraglide/runtime'
 import { getMemeQueryOpts } from '~/queries/meme'
 import {
   applyBreakUiMeme,
@@ -98,6 +108,84 @@ const MemeTitle = ({ title }: MemeTitleProps) => {
   )
 }
 
+const buildKeywordResultsLink = (keyword: string) => {
+  return linkOptions({
+    to: '/memes/category/$slug',
+    params: { slug: ALL_CATEGORY_SLUG },
+    search: { query: keyword }
+  })
+}
+
+type MemeKeywordsProps = {
+  keywords: readonly string[]
+}
+
+const MemeKeywords = ({ keywords }: MemeKeywordsProps) => {
+  const router = useRouter()
+  const navigate = useNavigate()
+
+  const preloadResults = (keyword: string) => {
+    void router.preloadRoute(buildKeywordResultsLink(keyword))
+  }
+
+  const preloadDebouncer = useDebouncer(preloadResults, {
+    wait: router.options.defaultPreloadDelay ?? 0
+  })
+
+  const cancelPreload = () => {
+    preloadDebouncer.cancel()
+  }
+
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
+    const { submitter } = event.nativeEvent
+
+    if (submitter instanceof HTMLButtonElement) {
+      event.preventDefault()
+      cancelPreload()
+      void navigate(buildKeywordResultsLink(submitter.value))
+    }
+  }
+
+  return (
+    <form
+      method="get"
+      action={localizeHref(buildCategoryPathname(ALL_CATEGORY_SLUG))}
+      onSubmit={handleSubmit}
+    >
+      <ul className="meme-tags" aria-label={m.meme_related_searches()}>
+        {keywords.map((keyword) => {
+          const preloadOnceSettled = () => {
+            preloadDebouncer.maybeExecute(keyword)
+          }
+
+          return (
+            <li key={keyword}>
+              {CRAWLER_WORD_BREAK}
+              <button
+                type="submit"
+                name="query"
+                value={keyword}
+                className="pill pill-sm pill-outline meme-keyword"
+                title={keyword}
+                onMouseEnter={preloadOnceSettled}
+                onMouseLeave={cancelPreload}
+                onFocus={preloadOnceSettled}
+                onBlur={cancelPreload}
+                onTouchStart={() => {
+                  preloadResults(keyword)
+                }}
+              >
+                <Search aria-hidden="true" />
+                <span className="truncate">{keyword}</span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </form>
+  )
+}
+
 type MemeDetailsProps = {
   meme: WatchedMeme
 }
@@ -144,28 +232,7 @@ const MemeDetails = ({ meme }: MemeDetailsProps) => {
           })}
         </ul>
       ) : null}
-      {keywords.length > 0 ? (
-        <ul className="meme-tags" aria-label={m.meme_related_searches()}>
-          {keywords.map((keyword) => {
-            return (
-              <li key={keyword}>
-                {CRAWLER_WORD_BREAK}
-                <Link
-                  to="/memes/category/$slug"
-                  params={{ slug: ALL_CATEGORY_SLUG }}
-                  search={{ query: keyword }}
-                  rel="nofollow"
-                  className="pill pill-sm pill-outline meme-keyword"
-                  title={keyword}
-                >
-                  <Search aria-hidden="true" />
-                  <span className="truncate">{keyword}</span>
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      ) : null}
+      {keywords.length > 0 ? <MemeKeywords keywords={keywords} /> : null}
     </>
   )
 }

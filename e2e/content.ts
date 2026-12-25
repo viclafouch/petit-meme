@@ -262,7 +262,8 @@ export const localizeE2eMeme = (meme: E2eMeme, locale: Locale): E2eMeme => {
   return {
     ...meme,
     title: translation.title,
-    description: translation.description
+    description: translation.description,
+    keywords: translation.keywords
   }
 }
 

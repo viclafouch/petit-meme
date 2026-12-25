@@ -147,8 +147,8 @@ export const MemeStatusMeta = {
 export const CATEGORY_SLUG_REGEX = /^[\da-z-]{1,60}$/u
 
 const SEARCH_QUERY_SCHEMA = z
-  .string()
-  .max(SEARCH_QUERY_MAX_LENGTH)
+  .union([z.string(), z.number().transform(String)])
+  .pipe(z.string().max(SEARCH_QUERY_MAX_LENGTH))
   .optional()
   // oxlint-disable-next-line promise/prefer-await-to-then, unicorn/no-useless-undefined -- Zod's catch() sets the parse fallback, it is no promise, and undefined is the fallback value
   .catch(undefined)

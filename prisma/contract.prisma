@@ -4,30 +4,36 @@ capabilities {
   +postgresDriver
 }
 
+types {
+  Timestamp = DateTime(storage: timestamp)
+  CreatedAt = DateTime(storage: timestamp) @default(now()) @onCreate(now())
+  UpdatedAt = DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
+}
+
 model User {
-  id                           String                        @id
+  id                           String              @id
   name                         String
   email                        String
-  emailVerified                Boolean                       @map("email_verified")
+  emailVerified                Boolean             @map("email_verified")
   image                        String?
-  providerAvatar               String?                       @map("provider_avatar")
-  createdAt                    DateTime(storage: timestamp)  @map("created_at")
-  updatedAt                    DateTime(storage: timestamp)  @map("updated_at")
-  generationCount              Int                           @default(0) @map("generation_count")
+  providerAvatar               String?             @map("provider_avatar")
+  createdAt                    Timestamp           @map("created_at")
+  updatedAt                    Timestamp           @map("updated_at")
+  generationCount              Int                 @default(0) @map("generation_count")
   role                         String?
   banned                       Boolean?
-  banReason                    String?                       @map("ban_reason")
-  banExpires                   DateTime(storage: timestamp)? @map("ban_expires")
-  stripeCustomerId             String?                       @map("stripe_customer_id")
-  termsAcceptedAt              DateTime(storage: timestamp)? @map("terms_accepted_at")
-  privacyAcceptedAt            DateTime(storage: timestamp)? @map("privacy_accepted_at")
-  verificationReminderSent     Boolean                       @default(false) @map("verification_reminder_sent")
-  isAnonymized                 Boolean                       @default(false) @map("is_anonymized")
-  locale                       pg.enum(UserLocale)           @default("fr")
-  lastActiveAt                 DateTime(storage: timestamp)? @map("last_active_at")
-  premiumGrantedAt             DateTime(storage: timestamp)? @map("premium_granted_at")
-  verificationEmailCount       Int                           @default(0) @map("verification_email_count")
-  verificationEmailWindowStart DateTime(storage: timestamp)? @map("verification_email_window_start")
+  banReason                    String?             @map("ban_reason")
+  banExpires                   Timestamp?          @map("ban_expires")
+  stripeCustomerId             String?             @map("stripe_customer_id")
+  termsAcceptedAt              Timestamp?          @map("terms_accepted_at")
+  privacyAcceptedAt            Timestamp?          @map("privacy_accepted_at")
+  verificationReminderSent     Boolean             @default(false) @map("verification_reminder_sent")
+  isAnonymized                 Boolean             @default(false) @map("is_anonymized")
+  locale                       pg.enum(UserLocale) @default("fr")
+  lastActiveAt                 Timestamp?          @map("last_active_at")
+  premiumGrantedAt             Timestamp?          @map("premium_granted_at")
+  verificationEmailCount       Int                 @default(0) @map("verification_email_count")
+  verificationEmailWindowStart Timestamp?          @map("verification_email_window_start")
   accounts                     Account[]
   activityEvents               ActivityEvent[]
   adminActions                 AdminAuditLog[]
@@ -43,20 +49,20 @@ model User {
 }
 
 model Account {
-  id                    String                        @id
-  accountId             String                        @map("account_id")
-  providerId            String                        @map("provider_id")
-  userId                String                        @map("user_id")
-  accessToken           String?                       @map("access_token")
-  refreshToken          String?                       @map("refresh_token")
-  idToken               String?                       @map("id_token")
-  accessTokenExpiresAt  DateTime(storage: timestamp)? @map("access_token_expires_at")
-  refreshTokenExpiresAt DateTime(storage: timestamp)? @map("refresh_token_expires_at")
+  id                    String     @id
+  accountId             String     @map("account_id")
+  providerId            String     @map("provider_id")
+  userId                String     @map("user_id")
+  accessToken           String?    @map("access_token")
+  refreshToken          String?    @map("refresh_token")
+  idToken               String?    @map("id_token")
+  accessTokenExpiresAt  Timestamp? @map("access_token_expires_at")
+  refreshTokenExpiresAt Timestamp? @map("refresh_token_expires_at")
   scope                 String?
   password              String?
-  createdAt             DateTime(storage: timestamp)  @map("created_at")
-  updatedAt             DateTime(storage: timestamp)  @map("updated_at")
-  user                  User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt             Timestamp  @map("created_at")
+  updatedAt             Timestamp  @map("updated_at")
+  user                  User       @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@index([userId], map: "account_user_id_idx")
   @@map("account")
@@ -76,24 +82,24 @@ model Video {
 }
 
 model Meme {
-  id                String                        @id @onCreate(cuid(2))
+  id                String                     @id @onCreate(cuid(2))
   title             String
-  videoId           Int                           @map("video_id")
-  viewCount         Int                           @default(0) @map("view_count")
-  shareCount        Int                           @default(0) @map("share_count")
-  downloadCount     Int                           @default(0) @map("download_count")
-  tweetUrl          String?                       @map("tweet_url")
-  description       String                        @default("")
-  keywords          String[]                      @default([])
-  contentLocale     pg.enum(MemeContentLocale)    @default("FR") @map("content_locale")
-  createdAt         DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @map("created_at")
-  updatedAt         DateTime(storage: timestamp)  @onCreate(now()) @onUpdate(now()) @map("updated_at")
-  publishedAt       DateTime(storage: timestamp)? @map("published_at")
-  status            pg.enum(MemeStatus)           @default("PUBLISHED")
-  fillStatus        pg.enum(MemeFillStatus)       @default("NONE") @map("fill_status")
-  fillAttempts      Int                           @default(0) @map("fill_attempts")
-  fillDoubt         String                        @default("") @map("fill_doubt")
-  fillSuggestion    Json(storage: jsonb)?         @map("fill_suggestion")
+  videoId           Int                        @map("video_id")
+  viewCount         Int                        @default(0) @map("view_count")
+  shareCount        Int                        @default(0) @map("share_count")
+  downloadCount     Int                        @default(0) @map("download_count")
+  tweetUrl          String?                    @map("tweet_url")
+  description       String                     @default("")
+  keywords          String[]                   @default([])
+  contentLocale     pg.enum(MemeContentLocale) @default("FR") @map("content_locale")
+  createdAt         CreatedAt                  @map("created_at")
+  updatedAt         UpdatedAt                  @map("updated_at")
+  publishedAt       Timestamp?                 @map("published_at")
+  status            pg.enum(MemeStatus)        @default("PUBLISHED")
+  fillStatus        pg.enum(MemeFillStatus)    @default("NONE") @map("fill_status")
+  fillAttempts      Int                        @default(0) @map("fill_attempts")
+  fillDoubt         String                     @default("") @map("fill_doubt")
+  fillSuggestion    Json(storage: jsonb)?      @map("fill_suggestion")
   actionsDaily      MemeActionDaily[]
   activityEvents    ActivityEvent[]
   bookmarkedBy      Bookmark[]
@@ -102,7 +108,7 @@ model Meme {
   studioGenerations StudioGeneration[]
   translations      MemeTranslation[]
   viewsDaily        MemeViewDaily[]
-  video             Video                         @relation(fields: [videoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  video             Video                      @relation(fields: [videoId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@index([videoId], map: "meme_video_id_key", unique: true)
   @@index([tweetUrl], map: "meme_tweet_url_key", unique: true)
@@ -114,19 +120,19 @@ model Meme {
 }
 
 model ActivityEvent {
-  id        String                       @id @onCreate(cuid(2))
+  id        String                     @id @onCreate(cuid(2))
   type      pg.enum(ActivityEventType)
-  createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
-  ipAddress String?                      @map("ip_address")
+  createdAt CreatedAt                  @map("created_at")
+  ipAddress String?                    @map("ip_address")
   country   String?
-  userAgent String?                      @map("user_agent")
-  userId    String?                      @map("user_id")
-  memeId    String?                      @map("meme_id")
-  dedupKey  String?                      @map("dedup_key")
+  userAgent String?                    @map("user_agent")
+  userId    String?                    @map("user_id")
+  memeId    String?                    @map("meme_id")
+  dedupKey  String?                    @map("dedup_key")
   metadata  Json(storage: jsonb)?
   format    pg.enum(MemeExportFormat)?
-  user      User?                        @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "activity_event_user_id_created_at_idx")
-  meme      Meme?                        @relation(fields: [memeId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+  user      User?                      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "activity_event_user_id_created_at_idx")
+  meme      Meme?                      @relation(fields: [memeId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
 
   @@index([dedupKey], map: "activity_event_dedup_key_key", unique: true)
   @@index([createdAt], map: "activity_event_created_at_idx")
@@ -137,14 +143,14 @@ model ActivityEvent {
 }
 
 model AdminAuditLog {
-  id            String                       @id @onCreate(cuid(2))
+  id            String                @id @onCreate(cuid(2))
   action        String
-  actingAdminId String                       @map("acting_admin_id")
-  targetId      String                       @map("target_id")
-  targetType    String                       @map("target_type")
+  actingAdminId String                @map("acting_admin_id")
+  targetId      String                @map("target_id")
+  targetType    String                @map("target_type")
   metadata      Json(storage: jsonb)?
-  createdAt     DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
-  actingAdmin   User                         @relation(fields: [actingAdminId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  createdAt     CreatedAt             @map("created_at")
+  actingAdmin   User                  @relation(fields: [actingAdminId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@index([actingAdminId], map: "admin_audit_log_acting_admin_id_idx")
   @@index([createdAt], map: "admin_audit_log_created_at_idx")
@@ -152,15 +158,15 @@ model AdminAuditLog {
 }
 
 model AiSearchLog {
-  id          String                       @id @onCreate(cuid(2))
-  userId      String                       @map("user_id")
+  id          String              @id @onCreate(cuid(2))
+  userId      String              @map("user_id")
   prompt      String
   keywords    String[]
-  memeIds     String[]                     @map("meme_ids")
+  memeIds     String[]            @map("meme_ids")
   locale      pg.enum(UserLocale)
-  resultCount Int                          @map("result_count")
-  createdAt   DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
-  user        User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "ai_search_log_user_id_created_at_idx")
+  resultCount Int                 @map("result_count")
+  createdAt   CreatedAt           @map("created_at")
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "ai_search_log_user_id_created_at_idx")
 
   @@index([userId, createdAt], map: "ai_search_log_user_id_created_at_idx")
   @@index([createdAt], map: "ai_search_log_created_at_idx")
@@ -168,12 +174,12 @@ model AiSearchLog {
 }
 
 model Bookmark {
-  id        String                       @id @onCreate(cuid(2))
-  userId    String                       @map("user_id")
-  memeId    String                       @map("meme_id")
-  createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
-  user      User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  meme      Meme                         @relation(fields: [memeId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  id        String    @id @onCreate(cuid(2))
+  userId    String    @map("user_id")
+  memeId    String    @map("meme_id")
+  createdAt CreatedAt @map("created_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  meme      Meme      @relation(fields: [memeId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@index([userId, memeId], map: "user_bookmark_user_id_meme_id_key", unique: true)
   @@index([userId], map: "user_bookmark_user_id_idx")
@@ -184,14 +190,14 @@ model Bookmark {
 }
 
 model Category {
-  id           String                       @id @onCreate(cuid(2))
+  id           String                   @id @onCreate(cuid(2))
   title        String
   slug         String
-  keywords     String[]                     @default([])
+  keywords     String[]                 @default([])
   family       pg.enum(CategoryFamily)?
   emoji        String?
-  createdAt    DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
-  updatedAt    DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  createdAt    CreatedAt                @map("created_at")
+  updatedAt    UpdatedAt                @map("updated_at")
   memes        MemeCategory[]
   translations CategoryTranslation[]
 
@@ -201,41 +207,41 @@ model Category {
 }
 
 model CategoryTranslation {
-  id         String                       @id @onCreate(cuid(2))
-  categoryId String                       @map("category_id")
+  id         String    @id @onCreate(cuid(2))
+  categoryId String    @map("category_id")
   locale     String
   title      String
-  keywords   String[]                     @default([])
-  createdAt  DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
-  updatedAt  DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now()) @map("updated_at")
-  category   Category                     @relation(fields: [categoryId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "category_translation_category_id_locale_key")
+  keywords   String[]  @default([])
+  createdAt  CreatedAt @map("created_at")
+  updatedAt  UpdatedAt @map("updated_at")
+  category   Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "category_translation_category_id_locale_key")
 
   @@index([categoryId, locale], map: "category_translation_category_id_locale_key", unique: true)
   @@map("category_translation")
 }
 
 model ExportRate {
-  key              String                         @id
-  windowsStartedAt DateTime(storage: timestamp)[] @map("windows_started_at")
-  windowsLeft      Int[]                          @map("windows_left")
-  dayStartedAt     DateTime(storage: timestamp)   @map("day_started_at")
-  dayCount         Int                            @map("day_count")
+  key              String      @id
+  windowsStartedAt Timestamp[] @map("windows_started_at")
+  windowsLeft      Int[]       @map("windows_left")
+  dayStartedAt     Timestamp   @map("day_started_at")
+  dayCount         Int         @map("day_count")
   strikes          Int
-  lastStrikeAt     DateTime(storage: timestamp)?  @map("last_strike_at")
-  blockedUntil     DateTime(storage: timestamp)?  @map("blocked_until")
-  updatedAt        DateTime(storage: timestamp)   @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  lastStrikeAt     Timestamp?  @map("last_strike_at")
+  blockedUntil     Timestamp?  @map("blocked_until")
+  updatedAt        UpdatedAt   @map("updated_at")
 
   @@index([updatedAt], map: "export_rate_updated_at_idx")
   @@map("export_rate")
 }
 
 model MemeActionDaily {
-  id     String                       @id @onCreate(cuid(2))
-  memeId String                       @map("meme_id")
-  day    DateTime(storage: timestamp)
+  id     String    @id @onCreate(cuid(2))
+  memeId String    @map("meme_id")
+  day    Timestamp
   action String
-  count  Int                          @default(0)
-  meme   Meme                         @relation(fields: [memeId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "meme_action_daily_meme_id_day_action_key")
+  count  Int       @default(0)
+  meme   Meme      @relation(fields: [memeId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "meme_action_daily_meme_id_day_action_key")
 
   @@index([memeId, day, action], map: "meme_action_daily_meme_id_day_action_key", unique: true)
   @@index([day, action, memeId], map: "meme_action_daily_day_action_meme_id_idx")
@@ -243,11 +249,11 @@ model MemeActionDaily {
 }
 
 model MemeCategory {
-  memeId     String                       @map("meme_id")
-  categoryId String                       @map("category_id")
-  createdAt  DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
-  meme       Meme                         @relation(fields: [memeId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
-  category   Category                     @relation(fields: [categoryId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  memeId     String    @map("meme_id")
+  categoryId String    @map("category_id")
+  createdAt  CreatedAt @map("created_at")
+  meme       Meme      @relation(fields: [memeId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+  category   Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@id([memeId, categoryId])
   @@index([categoryId], map: "meme_category_category_id_idx")
@@ -264,8 +270,8 @@ model MemeProposal {
   status        pg.enum(MemeProposalStatus)  @default("PENDING")
   adminNote     String?                      @map("admin_note")
   memeId        String?                      @map("meme_id")
-  createdAt     DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
-  updatedAt     DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  createdAt     CreatedAt                    @map("created_at")
+  updatedAt     UpdatedAt                    @map("updated_at")
   user          User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   meme          Meme?                        @relation(fields: [memeId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
 
@@ -278,28 +284,28 @@ model MemeProposal {
 }
 
 model MemeTranslation {
-  id          String                       @id @onCreate(cuid(2))
-  memeId      String                       @map("meme_id")
+  id          String    @id @onCreate(cuid(2))
+  memeId      String    @map("meme_id")
   locale      String
   title       String
-  description String                       @default("")
-  keywords    String[]                     @default([])
-  createdAt   DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
-  updatedAt   DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now()) @map("updated_at")
-  meme        Meme                         @relation(fields: [memeId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "meme_translation_meme_id_locale_key")
+  description String    @default("")
+  keywords    String[]  @default([])
+  createdAt   CreatedAt @map("created_at")
+  updatedAt   UpdatedAt @map("updated_at")
+  meme        Meme      @relation(fields: [memeId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "meme_translation_meme_id_locale_key")
 
   @@index([memeId, locale], map: "meme_translation_meme_id_locale_key", unique: true)
   @@map("meme_translation")
 }
 
 model MemeViewDaily {
-  id        String                       @id @onCreate(cuid(2))
-  memeId    String                       @map("meme_id")
-  viewerKey String                       @map("viewer_key")
-  day       DateTime(storage: timestamp)
-  watchMs   Int                          @default(0) @map("watch_ms")
-  createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
-  meme      Meme                         @relation(fields: [memeId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "meme_view_daily_meme_id_viewer_key_day_key")
+  id        String    @id @onCreate(cuid(2))
+  memeId    String    @map("meme_id")
+  viewerKey String    @map("viewer_key")
+  day       Timestamp
+  watchMs   Int       @default(0) @map("watch_ms")
+  createdAt CreatedAt @map("created_at")
+  meme      Meme      @relation(fields: [memeId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "meme_view_daily_meme_id_viewer_key_day_key")
 
   @@index([memeId, viewerKey, day], map: "meme_view_daily_meme_id_viewer_key_day_key", unique: true)
   @@index([memeId, day], map: "meme_view_daily_meme_id_day_idx")
@@ -322,34 +328,34 @@ model RateLimit {
 }
 
 model RecommendCache {
-  key       String                       @id
+  key       String               @id
   data      Json(storage: jsonb)
-  expiresAt DateTime(storage: timestamp) @map("expires_at")
-  createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
+  expiresAt Timestamp            @map("expires_at")
+  createdAt CreatedAt            @map("created_at")
 
   @@index([expiresAt], map: "recommend_cache_expires_at_idx")
   @@map("recommend_cache")
 }
 
 model SentEmail {
-  idempotencyKey String                       @id @map("idempotency_key")
-  sentAt         DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("sent_at")
+  idempotencyKey String    @id @map("idempotency_key")
+  sentAt         CreatedAt @map("sent_at")
 
   @@index([sentAt], map: "sent_email_sent_at_idx")
   @@map("sent_email")
 }
 
 model Session {
-  id             String                       @id
-  expiresAt      DateTime(storage: timestamp) @map("expires_at")
+  id             String    @id
+  expiresAt      Timestamp @map("expires_at")
   token          String
-  createdAt      DateTime(storage: timestamp) @map("created_at")
-  updatedAt      DateTime(storage: timestamp) @map("updated_at")
-  ipAddress      String?                      @map("ip_address")
-  userAgent      String?                      @map("user_agent")
-  userId         String                       @map("user_id")
-  impersonatedBy String?                      @map("impersonated_by")
-  user           User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt      Timestamp @map("created_at")
+  updatedAt      Timestamp @map("updated_at")
+  ipAddress      String?   @map("ip_address")
+  userAgent      String?   @map("user_agent")
+  userId         String    @map("user_id")
+  impersonatedBy String?   @map("impersonated_by")
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@index([token], map: "session_token_key", unique: true)
   @@index([userId], map: "session_user_id_idx")
@@ -357,12 +363,12 @@ model Session {
 }
 
 model StudioGeneration {
-  id        String                       @id @onCreate(cuid(2))
-  userId    String                       @map("user_id")
-  memeId    String?                      @map("meme_id")
-  createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @map("created_at")
-  user      User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "studio_generation_user_id_created_at_idx")
-  meme      Meme?                        @relation(fields: [memeId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: "studio_generation_meme_id_created_at_idx")
+  id        String    @id @onCreate(cuid(2))
+  userId    String    @map("user_id")
+  memeId    String?   @map("meme_id")
+  createdAt CreatedAt @map("created_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "studio_generation_user_id_created_at_idx")
+  meme      Meme?     @relation(fields: [memeId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: "studio_generation_meme_id_created_at_idx")
 
   @@index([createdAt], map: "studio_generation_created_at_idx")
   @@index([userId, createdAt], map: "studio_generation_user_id_created_at_idx")
@@ -371,23 +377,23 @@ model StudioGeneration {
 }
 
 model Subscription {
-  id                   String                        @id
+  id                   String     @id
   plan                 String
-  referenceId          String                        @map("reference_id")
-  stripeCustomerId     String?                       @map("stripe_customer_id")
-  stripeSubscriptionId String?                       @map("stripe_subscription_id")
+  referenceId          String     @map("reference_id")
+  stripeCustomerId     String?    @map("stripe_customer_id")
+  stripeSubscriptionId String?    @map("stripe_subscription_id")
   status               String
-  periodStart          DateTime(storage: timestamp)? @map("period_start")
-  periodEnd            DateTime(storage: timestamp)? @map("period_end")
-  cancelAtPeriodEnd    Boolean?                      @map("cancel_at_period_end")
-  cancelAt             DateTime(storage: timestamp)? @map("cancel_at")
-  canceledAt           DateTime(storage: timestamp)? @map("canceled_at")
+  periodStart          Timestamp? @map("period_start")
+  periodEnd            Timestamp? @map("period_end")
+  cancelAtPeriodEnd    Boolean?   @map("cancel_at_period_end")
+  cancelAt             Timestamp? @map("cancel_at")
+  canceledAt           Timestamp? @map("canceled_at")
   seats                Int?
-  billingInterval      String?                       @map("billing_interval")
-  trialStart           DateTime(storage: timestamp)? @map("trial_start")
-  trialEnd             DateTime(storage: timestamp)? @map("trial_end")
-  endedAt              DateTime(storage: timestamp)? @map("ended_at")
-  stripeScheduleId     String?                       @map("stripe_schedule_id")
+  billingInterval      String?    @map("billing_interval")
+  trialStart           Timestamp? @map("trial_start")
+  trialEnd             Timestamp? @map("trial_end")
+  endedAt              Timestamp? @map("ended_at")
+  stripeScheduleId     String?    @map("stripe_schedule_id")
 
   @@index([referenceId, status], map: "subscription_reference_id_status_idx")
   @@index([status], map: "subscription_status_idx")
@@ -395,12 +401,12 @@ model Subscription {
 }
 
 model Verification {
-  id         String                        @id
+  id         String     @id
   identifier String
   value      String
-  expiresAt  DateTime(storage: timestamp)  @map("expires_at")
-  createdAt  DateTime(storage: timestamp)? @map("created_at")
-  updatedAt  DateTime(storage: timestamp)? @map("updated_at")
+  expiresAt  Timestamp  @map("expires_at")
+  createdAt  Timestamp? @map("created_at")
+  updatedAt  Timestamp? @map("updated_at")
 
   @@map("verification")
 }

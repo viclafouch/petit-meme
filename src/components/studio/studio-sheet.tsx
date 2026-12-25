@@ -8,7 +8,7 @@ import { useSheetDialog } from '~/components/studio/use-sheet-dialog'
 import { useSheetDrag } from '~/components/studio/use-sheet-drag'
 import { useSheetKeyboard } from '~/components/studio/use-sheet-keyboard'
 import { useStudio } from '~/components/studio/use-studio'
-import { LOGO_PATH, SITE_NAME } from '~/constants/branding'
+import { SITE_NAME, SMALL_LOGO_PATH } from '~/constants/branding'
 import { CAPTION_FONT_FILES, type StudioMeme } from '~/constants/studio'
 import { useAnimationsFinished } from '~/hooks/use-animations-finished'
 import { trackOpenOverlay } from '~/lib/overlay-open'
@@ -40,7 +40,7 @@ const StudioHeader = ({ meme, titleId, onClose }: StudioHeaderProps) => {
   return (
     <div className="studio-sheet-header">
       <img
-        src={LOGO_PATH}
+        src={SMALL_LOGO_PATH}
         alt=""
         width={28}
         height={28}

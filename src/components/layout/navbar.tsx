@@ -9,7 +9,7 @@ import { UserDropdown } from '~/components/layout/user-dropdown'
 import { PremiumNavButton } from '~/components/premium/premium-nav-button'
 import { NavbarSearch } from '~/components/search/navbar-search'
 import { Button } from '~/components/ui/button'
-import { LOGO_PATH } from '~/constants/branding'
+import { SMALL_LOGO_PATH } from '~/constants/branding'
 import { SCROLL_TIMELINE_SUPPORT } from '~/constants/media-query'
 import { ALL_CATEGORY_SLUG } from '~/constants/meme'
 import { useNeedsCssFallback } from '~/hooks/use-needs-css-fallback'
@@ -118,7 +118,7 @@ export const Navbar = ({ isHomePage, isSolidOnPhone }: NavbarProps) => {
             aria-label={m.common_logo_alt()}
           >
             <img
-              src={LOGO_PATH}
+              src={SMALL_LOGO_PATH}
               alt=""
               width={28}
               height={28}

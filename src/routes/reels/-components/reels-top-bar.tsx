@@ -1,7 +1,7 @@
 import { Volume2, VolumeX } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { Button } from '~/components/ui/button'
-import { LOGO_PATH } from '~/constants/branding'
+import { SMALL_LOGO_PATH } from '~/constants/branding'
 import { m } from '~/paraglide/messages'
 import type { ReelsSound } from '~/routes/reels/-lib/reels-playback'
 
@@ -21,7 +21,7 @@ export const ReelsTopBar = ({ sound, onSoundChange }: ReelsTopBarProps) => {
         className="pointer-events-auto grid size-12 place-items-center rounded-full touch-tap outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <img
-          src={LOGO_PATH}
+          src={SMALL_LOGO_PATH}
           alt={m.common_logo_alt()}
           width={28}
           height={28}

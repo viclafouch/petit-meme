@@ -1,4 +1,5 @@
 export const LOGO_PATH = '/images/petit-meme-logo.png'
+export const SMALL_LOGO_PATH = '/images/petit-meme-logo-small.webp'
 
 export const SITE_NAME = 'Petit Meme'
 

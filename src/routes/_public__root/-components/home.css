@@ -476,10 +476,6 @@
       opacity: 0;
     }
 
-    & .studio-video-poster {
-      content: var(--demo-preview);
-    }
-
     @variant motion-safe {
       &[data-look='impact'] {
         animation: studio-demo-state-impact var(--duration-studio-demo) linear

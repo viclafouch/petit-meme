@@ -42,8 +42,7 @@ export const StudioDemo = ({ meme }: StudioDemoProps) => {
       className="relative mx-auto w-full max-w-120"
       style={{
         '--top-chars': caption.top.length,
-        '--bottom-chars': caption.bottom.length,
-        '--demo-preview': `url("${buildVideoPreviewUrl(meme.bunnyId)}")`
+        '--bottom-chars': caption.bottom.length
       }}
     >
       <link rel="stylesheet" href={studioCss} precedence="default" />
@@ -64,6 +63,7 @@ export const StudioDemo = ({ meme }: StudioDemoProps) => {
                   meme={meme}
                   caption={{ look, ...caption }}
                   showWatermark={false}
+                  previewUrl={buildVideoPreviewUrl(meme.bunnyId)}
                 />
               </div>
             )

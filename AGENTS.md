@@ -40,6 +40,8 @@ Raw video URLs stay out of the DOM, the sitemap, the structured data and every A
 
 Before anything that runs on a schedule, holds a connection or calls a paid API on a hot path, answer out loud: does the database still sleep, and how many calls a month does it cost. Cache before paying per call.
 
+Sentry and Resend run on their free plans: a change there saves quota, never money.
+
 Each route ships the least JS and CSS it can. A budget in `bundle-budget.json` rises by 0.5 kB at most when the change earns it, named in the pull request; a bigger rise waits for Victor's word.
 
 ## Environments

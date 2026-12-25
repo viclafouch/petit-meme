@@ -9,20 +9,22 @@ import { PrismaClient } from './generated/prisma/client'
 
 const DATABASE_POOL_MAX_CONNECTIONS = 5
 const DATABASE_POOL_BILLED_IDLE_MS = SECOND
+const DATABASE_WAKE_UP_MAX_MS = 5000
 
 const prismaClientSingleton = () => {
   const pool = new Pool({
     connectionString: serverEnv.DATABASE_URL,
     max: DATABASE_POOL_MAX_CONNECTIONS,
     idleTimeoutMillis: DATABASE_POOL_BILLED_IDLE_MS,
-    connectionTimeoutMillis: 5000
+    connectionTimeoutMillis: DATABASE_WAKE_UP_MAX_MS
   })
 
   attachDatabasePool(pool)
 
   return new PrismaClient({
     adapter: new PrismaPg(pool, { disposeExternalPool: true }),
-    omit: { meme: MEME_FILL_OMIT }
+    omit: { meme: MEME_FILL_OMIT },
+    transactionOptions: { maxWait: DATABASE_WAKE_UP_MAX_MS }
   })
 }
 

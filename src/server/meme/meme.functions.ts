@@ -228,8 +228,6 @@ export const getMemeExportFile = createServerFn({ method: 'GET' })
         memeId,
         mode,
         format,
-        ip: extractClientIp(headers),
-        userAgent: headers.get('user-agent') ?? 'unknown',
         isPremium
       },
       'Meme shared/downloaded'

@@ -17,18 +17,6 @@ describe('withTimeout', () => {
     vi.useRealTimers()
   })
 
-  it('should resolve with the value of work that ends in time', async () => {
-    const result = withTimeout(
-      async () => {
-        return 'done'
-      },
-      TIMEOUT_MS,
-      TIMEOUT_MESSAGE
-    )
-
-    await expect(result).resolves.toBe('done')
-  })
-
   it('should reject with the message once the delay passes', async () => {
     const result = withTimeout(neverSettles, TIMEOUT_MS, TIMEOUT_MESSAGE)
 

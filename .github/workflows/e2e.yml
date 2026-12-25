@@ -17,9 +17,11 @@ concurrency:
 jobs:
   # Each shard is a whole e2e world of its own: its build, its Postgres, its
   # emulators, its seed. Playwright runs the setup and the global cap teardown
-  # in every shard, and splits the scenarios between them.
+  # in every shard. A phone browser takes a shard of its own: Safari runs its
+  # scenarios twice as slowly as Chromium, so a split by count left one shard
+  # with four times the work of another.
   e2e-shard:
-    name: e2e shard ${{ matrix.shard }}/${{ strategy.job-total }}
+    name: e2e shard ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
@@ -28,24 +30,33 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        include:
+          - name: chromium-1
+            scenarios: --project=chromium --shard=1/2
+          - name: chromium-2
+            scenarios: --project=chromium --shard=2/2
+          - name: mobile-safari
+            scenarios: --project=mobile-safari
+          - name: mobile-chrome
+            scenarios: --project=mobile-chrome
     steps:
       - uses: actions/checkout@v7
 
       - uses: pnpm/setup@v3
         with:
           cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
 
       - run: pnpm run build:e2e
 
-      - run: pnpm run test:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - run: pnpm run test:e2e ${{ matrix.scenarios }}
 
       # The repository is public: traces carry session cookies, so they only
       # leave the runner when something failed, and not for long.
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report-${{ matrix.shard }}
+          name: playwright-report-${{ matrix.name }}
           path: |
             playwright-report/
             e2e/.logs/
@@ -69,6 +80,7 @@ jobs:
       - uses: pnpm/setup@v3
         with:
           cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
 
       - uses: grafana/setup-k6-action@v1
         with:

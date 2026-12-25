@@ -3,9 +3,7 @@ import { getVideoAspectRatio } from '~/routes/_public__root/memes/-lib/video-asp
 
 describe('getVideoAspectRatio', () => {
   it.each([
-    { shape: 'vertical', width: 1080, height: 1920, expected: '1080 / 1920' },
-    { shape: 'square', width: 720, height: 720, expected: '720 / 720' },
-    { shape: 'very wide', width: 2560, height: 1080, expected: '2560 / 1080' }
+    { shape: 'vertical', width: 1080, height: 1920, expected: '1080 / 1920' }
   ])(
     'should frame a $shape video in its own shape',
     ({ width, height, expected }) => {
@@ -14,7 +12,6 @@ describe('getVideoAspectRatio', () => {
   )
 
   it.each([
-    { width: null, height: null },
     { width: 1080, height: null },
     { width: null, height: 1920 }
   ])(

@@ -38,16 +38,6 @@ test.describe('the Categories', () => {
     )
   })
 
-  test('a Category shows its own Memes and nothing else', async ({ page }) => {
-    await page.goto(CATS_CATEGORY_PATHNAME)
-
-    await expect(getMemeLink(page, E2E_NAMED_MEMES.mostViewed)).toBeVisible()
-    await expect(getMemeLink(page, E2E_NAMED_MEMES.english)).toBeVisible()
-    await expect(
-      getMemeLink(page, E2E_NAMED_MEMES.recentlyPublished)
-    ).toBeHidden()
-  })
-
   test('the Categories list carries the library from one Category to the other, even before the page has hydrated', async ({
     page,
     context

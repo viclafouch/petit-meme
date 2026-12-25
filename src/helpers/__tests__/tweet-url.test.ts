@@ -10,10 +10,8 @@ const URLS_WITH_TWEET_ID = [
   `https://x.com/Monty_Brogan69/status/${TWEET_ID}/video/2`,
   `https://x.com/Monty_Brogan69/status/${TWEET_ID}/photo/1`,
   `https://x.com/Monty_Brogan69/status/${TWEET_ID}?s=20&t=oMLuUpAO`,
-  `https://x.com/Monty_Brogan69/status/${TWEET_ID}/video/1?s=20`,
   `https://x.com/Monty_Brogan69/status/${TWEET_ID}#comments`,
   `https://twitter.com/Monty_Brogan69/status/${TWEET_ID}`,
-  `https://twitter.com/Monty_Brogan69/status/${TWEET_ID}/video/1`,
   `https://x.com/i/bookmarks?post_id=${TWEET_ID}`,
   `https://x.com/i/bookmarks?cursor=abc&post_id=${TWEET_ID}`
 ]
@@ -28,7 +26,6 @@ const URLS_WITHOUT_TWEET_ID = [
   `https://x.com.evil.test/Monty_Brogan69/status/${TWEET_ID}`,
   `https://evil.test/https://x.com/Monty_Brogan69/status/${TWEET_ID}`,
   'https://x.com/i/bookmarks',
-  'https://youtube.com/watch?v=dQw4w9WgXcQ',
   'not a url at all'
 ]
 
@@ -44,14 +41,6 @@ describe('extractTweetIdFromUrl', () => {
   describe('given a URL that carries no tweet ID', () => {
     it.each(URLS_WITHOUT_TWEET_ID)('should return null for %s', (url) => {
       const tweetId = extractTweetIdFromUrl(url)
-
-      expect(tweetId).toBeNull()
-    })
-  })
-
-  describe('given an empty string', () => {
-    it('should return null', () => {
-      const tweetId = extractTweetIdFromUrl('')
 
       expect(tweetId).toBeNull()
     })

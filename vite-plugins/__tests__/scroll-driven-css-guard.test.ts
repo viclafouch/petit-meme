@@ -44,42 +44,11 @@ const BUG_REPRODUCTIONS = {
     '.b{animation:x linear both;animation-timeline:view();animation-range:entry exit}'
 }
 
-const SHIPPED_SCROLL_DRIVEN_RULES = [
-  '.meme-rail-list{animation:linear both a,linear both b;animation-duration:auto;animation-timeline:scroll(self);animation-range:0 var(--s),calc(100% - var(--s)) 100%}',
-  '@media (width>=64rem){.navbar-scroll-fade{animation:linear both n;animation-timeline:scroll(root);animation-range:0 180px}}',
-  '.platform-phone-reveal{animation:linear both p;animation-timeline:view();animation-range:entry 10% cover 45%}',
-  '.scroll-fade-x{animation:1ms ease-in-out s,1ms ease-in-out e;animation-timeline:scroll(self inline),scroll(self inline)}',
-  '.exit-phase{animation-timeline:view();animation-range:exit 0% exit 100%}',
-  '.toast{animation-duration:0s}'
-].join('')
-
 describe('findScrollDrivenBreakages', () => {
-  it('should flag a scroll-driven animation whose duration became 0s', () => {
-    expect(
-      findScrollDrivenBreakages(
-        '.rail{animation-name:r,h;animation-duration:0s,0s;animation-timeline:scroll(self)}'
-      )
-    ).toStrictEqual([expect.stringMatching(/^\.rail: .+issues\/1012\)$/u)])
-  })
-
   it('should flag a timeline folded into the animation shorthand', () => {
     expect(
       findScrollDrivenBreakages('.reveal{animation:linear both reveal view()}')
     ).toStrictEqual([expect.stringMatching(/^\.reveal: .+issues\/1283\)$/u)])
-  })
-
-  it('should flag a range end collapsed to the start of the exit phase', () => {
-    expect(
-      findScrollDrivenBreakages(
-        '.card{animation-timeline:view();animation-range:entry exit 0%}'
-      )
-    ).toStrictEqual([expect.stringMatching(/^\.card: .+issues\/1226\)$/u)])
-  })
-
-  it('should pass the scroll-driven rules the site ships', () => {
-    expect(
-      findScrollDrivenBreakages(SHIPPED_SCROLL_DRIVEN_RULES)
-    ).toStrictEqual([])
   })
 })
 

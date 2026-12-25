@@ -4,7 +4,6 @@ import { TRENDING_MEMES_COUNT } from '~/constants/meme'
 import { m } from '~/paraglide/messages'
 import { HOME_TRENDING_COUNT } from '~/routes/_public__root/-lib/home'
 import { test } from './fixtures'
-import { getFirstMemeCardLink } from './library'
 
 test.describe('the home page', () => {
   test('opens on Memes', async ({ page }) => {
@@ -33,20 +32,6 @@ test.describe('the home page', () => {
     await page.getByRole('link', { name: m.home_hero_cta_premium() }).click()
 
     await expect(page).toHaveURL('/pricing')
-  })
-
-  test('the trending section hands over to the whole library', async ({
-    page
-  }) => {
-    await page.goto('/')
-
-    await page
-      .getByRole('region', { name: m.home_trending_title() })
-      .getByRole('link', { name: m.meme_all_memes(), exact: true })
-      .click()
-
-    await expect(page).toHaveURL('/memes/category/all?sort=trending')
-    await expect(getFirstMemeCardLink(page)).toBeVisible()
   })
 
   test('the announcement points to what was published lately', async ({

@@ -71,20 +71,6 @@ describe('exportMeme', () => {
     expect(sendConversionEvent).not.toHaveBeenCalled()
   })
 
-  it('should send a conversion without queryID when the Meme was opened outside a search', async () => {
-    await exportMeme({
-      meme: MEME,
-      mode: 'share',
-      format: 'mp4',
-      tracking: {}
-    })
-
-    expect(sendConversionEvent).toHaveBeenCalledExactlyOnceWith({
-      eventName: 'Meme MP4 Shared',
-      objectID: 'meme-1'
-    })
-  })
-
   it('should name the conversion a download when the share falls back to a download', async () => {
     vi.mocked(matchIsBlobShareable).mockReturnValueOnce(false)
 

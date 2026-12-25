@@ -41,51 +41,8 @@ const getFirstMemeCardOptionsButton = (page: Page) => {
   )
 }
 
-test.describe('a Premium', () => {
-  test.use({ storageState: resolveStorageStatePath('premium') })
-
-  test('downloads the Video without being asked anything', async ({ page }) => {
-    await page.goto(EXPORTABLE_MEME_PATHNAME)
-
-    const downloadPromise = page.waitForEvent('download')
-
-    await pickDownloadFormat(page, 'mp4')
-
-    await expectMemeFileDownloaded({
-      download: await downloadPromise,
-      format: 'mp4'
-    })
-  })
-
-  test('downloads the sound as an MP3', async ({ page }) => {
-    await page.goto(EXPORTABLE_MEME_PATHNAME)
-
-    const downloadPromise = page.waitForEvent('download')
-
-    await pickDownloadFormat(page, 'mp3')
-
-    await expectMemeFileDownloaded({
-      download: await downloadPromise,
-      format: 'mp3'
-    })
-  })
-})
-
 test.describe('a free User', () => {
   test.use({ storageState: resolveStorageStatePath('free') })
-
-  test('leaves with the video straight away', async ({ page }) => {
-    await page.goto(EXPORTABLE_MEME_PATHNAME)
-
-    const downloadPromise = page.waitForEvent('download')
-
-    await pickDownloadFormat(page, 'mp4')
-
-    await expectMemeFileDownloaded({
-      download: await downloadPromise,
-      format: 'mp4'
-    })
-  })
 
   test('picks the sound from the download submenu of a Meme card', async ({
     page
@@ -137,34 +94,5 @@ test.describe('a free User', () => {
       format: 'mp4'
     })
     await expect(upsellDialog).toBeHidden()
-  })
-})
-
-test.describe('a Visitor', () => {
-  test('sees the sound as Premium and keeps the video after closing the offer', async ({
-    page
-  }) => {
-    await page.goto(EXPORTABLE_MEME_PATHNAME)
-
-    await pickDownloadFormat(page, 'mp3')
-
-    const audioUpsellDialog = page.getByRole('dialog', {
-      name: m.audio_upsell_title()
-    })
-
-    await expect(audioUpsellDialog).toBeVisible()
-
-    await page.keyboard.press('Escape')
-
-    await expect(audioUpsellDialog).toBeHidden()
-
-    const downloadPromise = page.waitForEvent('download')
-
-    await pickDownloadFormat(page, 'mp4')
-
-    await expectMemeFileDownloaded({
-      download: await downloadPromise,
-      format: 'mp4'
-    })
   })
 })

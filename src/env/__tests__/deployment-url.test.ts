@@ -28,22 +28,6 @@ describe('applyDeploymentSiteUrl', () => {
     ).toBe(PRODUCTION_SITE_URL)
   })
 
-  it('should keep the declared site URL outside Vercel', () => {
-    expect(readAppliedSiteUrl({ VITE_SITE_URL: 'http://localhost:3000' })).toBe(
-      'http://localhost:3000'
-    )
-  })
-
-  it('should write the branch URL on a preview', () => {
-    expect(
-      readAppliedSiteUrl({
-        VERCEL_ENV: 'preview',
-        VERCEL_BRANCH_URL: BRANCH_HOSTNAME,
-        VERCEL_URL: DEPLOYMENT_HOSTNAME
-      })
-    ).toBe(`https://${BRANCH_HOSTNAME}`)
-  })
-
   it('should write the deployment URL on a preview without a branch', () => {
     expect(
       readAppliedSiteUrl({

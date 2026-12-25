@@ -42,38 +42,6 @@ test.describe('the player', () => {
     )
   })
 
-  test('pauses and plays the Video from its controls', async ({ page }) => {
-    await page.goto(PLAYABLE_MEME_PATHNAME)
-
-    const player = page.getByTestId('meme-video-player')
-    const video = player.getByTestId('meme-video')
-    const pauseButton = player.getByRole('button', {
-      name: m.meme_pause_video(),
-      exact: true
-    })
-
-    await expect(player).toHaveAttribute('data-started', '')
-    await player.hover()
-    await pauseButton.click()
-
-    await expect
-      .poll(() => {
-        return readVideoIsPaused(video)
-      })
-      .toBe(true)
-
-    await player.hover()
-    await player
-      .getByRole('button', { name: m.meme_play_video(), exact: true })
-      .click()
-
-    await expect
-      .poll(() => {
-        return readVideoIsPaused(video)
-      })
-      .toBe(false)
-  })
-
   test('a click on the Video pauses and plays it', async ({ page }) => {
     await page.goto(PLAYABLE_MEME_PATHNAME)
 

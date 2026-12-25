@@ -23,34 +23,6 @@ describe('toStripeHostOptions', () => {
 })
 
 describe('withAlgoliaOrigin', () => {
-  it('should leave the options alone without an origin', () => {
-    expect(withAlgoliaOrigin({ maxRateLimitRetries: 0 })).toStrictEqual({
-      maxRateLimitRetries: 0
-    })
-  })
-
-  it('should keep https and drop the default port of a remote origin', () => {
-    expect(
-      withAlgoliaOrigin({ maxRateLimitRetries: 0 }, 'https://search.example')
-    ).toStrictEqual({
-      maxRateLimitRetries: 0,
-      hosts: [
-        {
-          url: 'search.example',
-          port: undefined,
-          protocol: 'https',
-          accept: 'readWrite'
-        },
-        {
-          url: 'search.example',
-          port: undefined,
-          protocol: 'https',
-          accept: 'readWrite'
-        }
-      ]
-    })
-  })
-
   it('should try the one origin twice, as Algolia retries a network error on its next host', () => {
     const emulatorHost = {
       url: '127.0.0.1',

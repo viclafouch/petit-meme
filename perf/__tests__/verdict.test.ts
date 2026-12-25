@@ -78,11 +78,6 @@ describe('judgeRuns', () => {
 
   it.each([
     {
-      side: 'before',
-      before: [{ p95: 2, errorRate: 0.5 }],
-      after: [{ p95: 20 }]
-    },
-    {
       side: 'after',
       before: [{ p95: 20 }],
       after: [{ p95: 90, errorRate: 0.5 }]

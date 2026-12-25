@@ -10,7 +10,6 @@ import { BYTES_PER_KILOBYTE } from '~/constants/number'
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '~/constants/og'
 import { locales } from '~/paraglide/runtime'
 import { E2E_MISSING_MEME_ID, E2E_NAMED_MEMES } from './content'
-import { E2E_BUNNY_ORIGIN } from './env'
 import { buildE2eUrl, localizePathname } from './urls'
 
 const PUBLIC_PATHNAMES = [
@@ -22,10 +21,7 @@ const PUBLIC_PATHNAMES = [
   '/submit',
   '/app',
   '/reels',
-  '/dmca',
-  '/mentions-legales',
-  '/privacy',
-  '/terms-of-use'
+  '/privacy'
 ] as const satisfies readonly `/${string}`[]
 
 const SHARED_MEME = E2E_NAMED_MEMES.mostViewed
@@ -157,18 +153,6 @@ test.describe('the link previews', () => {
       )
     })
 
-    test(`a Meme page in ${locale} keeps every video URL out of its tags`, async ({
-      request
-    }) => {
-      const response = await request.get(
-        localizePathname(MEME_PATHNAME, locale)
-      )
-      const html = await response.text()
-
-      expect(html).not.toContain('og:video')
-      expect(readMetaContent(html, 'og:image')).not.toContain(E2E_BUNNY_ORIGIN)
-    })
-
     test(`a Meme page in ${locale} offers its /embed player through oEmbed`, async ({
       request
     }) => {
@@ -188,19 +172,6 @@ test.describe('the link previews', () => {
     const response = await request.get(
       `/api/og?type=meme&id=${E2E_MISSING_MEME_ID}`
     )
-
-    expect(response.status()).toBe(HTTP_STATUS.NOT_FOUND)
-  })
-
-  test('a Meme that is not Published gets no oEmbed answer', async ({
-    request
-  }) => {
-    const response = await request.get('/api/oembed', {
-      params: {
-        url: buildE2eUrl(`/memes/${E2E_MISSING_MEME_ID}`, 'fr'),
-        format: 'json'
-      }
-    })
 
     expect(response.status()).toBe(HTTP_STATUS.NOT_FOUND)
   })

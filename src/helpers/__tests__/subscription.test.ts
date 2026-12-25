@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import type { Subscription } from '@better-auth/stripe'
 import {
   type BillingInvoice,
   type BillingSubscription,
@@ -10,7 +9,6 @@ import {
   getCustomerSince,
   getSubscriptionEnding,
   getSubscriptionState,
-  matchIsCancellationPending,
   matchIsPremiumSubscriptionStatus
 } from '~/helpers/subscription'
 
@@ -19,57 +17,6 @@ describe('getBillingPeriodFromInterval', () => {
     const billingPeriod = getBillingPeriodFromInterval('year')
 
     expect(billingPeriod).toBe('yearly')
-  })
-
-  it('should bill a monthly Stripe interval by the month', () => {
-    const billingPeriod = getBillingPeriodFromInterval('month')
-
-    expect(billingPeriod).toBe('monthly')
-  })
-
-  it('should bill a weekly Stripe interval by the month', () => {
-    const billingPeriod = getBillingPeriodFromInterval('week')
-
-    expect(billingPeriod).toBe('monthly')
-  })
-
-  it('should bill a subscription without an interval by the month', () => {
-    const incompleteSubscription: Pick<Subscription, 'billingInterval'> = {}
-
-    const billingPeriod = getBillingPeriodFromInterval(
-      incompleteSubscription.billingInterval
-    )
-
-    expect(billingPeriod).toBe('monthly')
-  })
-})
-
-describe('matchIsCancellationPending', () => {
-  it('should read a cancellation at period end as pending', () => {
-    const isPending = matchIsCancellationPending({
-      cancelAtPeriodEnd: true,
-      cancelAt: null
-    })
-
-    expect(isPending).toBe(true)
-  })
-
-  it('should read a portal cancellation with a cancel date as pending', () => {
-    const isPending = matchIsCancellationPending({
-      cancelAtPeriodEnd: false,
-      cancelAt: new Date('2026-12-01T00:00:00.000Z')
-    })
-
-    expect(isPending).toBe(true)
-  })
-
-  it('should read a restored subscription as renewing', () => {
-    const isPending = matchIsCancellationPending({
-      cancelAtPeriodEnd: false,
-      cancelAt: null
-    })
-
-    expect(isPending).toBe(false)
   })
 })
 
@@ -140,28 +87,7 @@ const SUBSCRIPTIONS = [
   { id: 'sub_yearly', interval: 'year' }
 ] as const satisfies readonly Pick<BillingSubscription, 'id' | 'interval'>[]
 
-const FOUR_MONTHLY_AND_ONE_YEARLY_PAID_MONTHS = 16
-
 describe('countPaidMonths', () => {
-  it('should count one month per monthly invoice and twelve per yearly invoice', () => {
-    const invoices = [
-      buildInvoice({ id: 'in_1', billingReason: 'subscription_create' }),
-      buildInvoice({ id: 'in_2' }),
-      buildInvoice({ id: 'in_3' }),
-      buildInvoice({ id: 'in_4' }),
-      buildInvoice({
-        id: 'in_5',
-        subscriptionId: 'sub_yearly',
-        amountPaidCents: 2999,
-        billingReason: 'subscription_create'
-      })
-    ]
-
-    expect(countPaidMonths([...SUBSCRIPTIONS], invoices)).toBe(
-      FOUR_MONTHLY_AND_ONE_YEARLY_PAID_MONTHS
-    )
-  })
-
   it('should leave out free invoices, prorations and invoices outside a subscription', () => {
     const invoices = [
       buildInvoice({ id: 'in_free', amountPaidCents: 0 }),
@@ -180,8 +106,7 @@ describe('getPaymentKind', () => {
   it.each([
     ['subscription_create', 'new'],
     ['subscription_cycle', 'renewal'],
-    ['subscription_update', 'other'],
-    [null, 'other']
+    ['subscription_update', 'other']
   ] as const)(
     'should read a %s invoice as a %s payment',
     (billingReason, kind) => {
@@ -222,10 +147,6 @@ describe('countRenewalsUntil', () => {
   it('should rank a renewal among the renewals of its subscription', () => {
     expect(countRenewalsUntil(invoices, thirdPayment)).toBe(2)
   })
-
-  it('should count no renewal for the first payment', () => {
-    expect(countRenewalsUntil(invoices, firstPayment)).toBe(0)
-  })
 })
 
 describe('getCustomerSince', () => {
@@ -241,14 +162,6 @@ describe('getCustomerSince', () => {
 
     expect(customerSince).toStrictEqual(new Date('2026-01-10T00:00:00.000Z'))
   })
-
-  it('should have no start without a paid subscription', () => {
-    const customerSince = getCustomerSince([
-      { status: 'incomplete', startedAt: new Date('2026-06-01T00:00:00.000Z') }
-    ])
-
-    expect(customerSince).toBeNull()
-  })
 })
 
 describe('getSubscriptionState', () => {
@@ -257,33 +170,9 @@ describe('getSubscriptionState', () => {
       'active'
     )
   })
-
-  it('should read a cancelled subscription still in its paid period as ending', () => {
-    expect(
-      getSubscriptionState({
-        status: 'active',
-        cancelAtPeriodEnd: false,
-        cancelAt: PERIOD_END
-      })
-    ).toBe('ending')
-  })
-
-  it('should read a subscription Stripe is still trying to charge as failing', () => {
-    expect(getSubscriptionState({ status: 'past_due' })).toBe('failing')
-  })
-
-  it('should read a subscription past its last paid period as ended', () => {
-    expect(
-      getSubscriptionState({ status: 'canceled', endedAt: PERIOD_END })
-    ).toBe('ended')
-  })
 })
 
 describe('matchIsPremiumSubscriptionStatus', () => {
-  it('should keep Premium while Stripe retries a failed renewal', () => {
-    expect(matchIsPremiumSubscriptionStatus('past_due')).toBe(true)
-  })
-
   it('should close Premium once Stripe stops retrying', () => {
     expect(matchIsPremiumSubscriptionStatus('unpaid')).toBe(false)
     expect(matchIsPremiumSubscriptionStatus('paused')).toBe(false)

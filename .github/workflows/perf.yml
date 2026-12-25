@@ -28,6 +28,7 @@ jobs:
       - uses: pnpm/setup@v3
         with:
           cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
       - run: pnpm run build:e2e
       # The build leaves with the requests its own commit sends, so a changed
       # input never sends a build requests it refuses. A commit older than
@@ -51,6 +52,7 @@ jobs:
       - uses: pnpm/setup@v3
         with:
           cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
       - uses: grafana/setup-k6-action@v1
         with:
           k6-version: '2.4.0'

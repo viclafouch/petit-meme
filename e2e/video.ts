@@ -17,9 +17,3 @@ export const readVideoCurrentTime = (video: Locator) => {
     return element.currentTime
   })
 }
-
-export const readVideoDuration = (video: Locator) => {
-  return video.evaluate((element: HTMLVideoElement) => {
-    return element.duration
-  })
-}

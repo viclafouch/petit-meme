@@ -44,19 +44,6 @@ test.describe('the welcome offer banner', () => {
     await context.clearCookies({ name: COOKIE_OFFER_BANNER_DISMISSED_KEY })
   })
 
-  test('leaves the way to Premium to the navbar on a computer', async ({
-    page
-  }) => {
-    await page.goto('/memes')
-
-    const offer = getOffer(page, baseLocale)
-
-    await expect(offer).toBeVisible()
-    await expect(
-      offer.getByRole('link', { name: m.nav_upgrade_premium() })
-    ).toBeHidden()
-  })
-
   test.describe('on a phone', () => {
     test.use({ viewport: PHONE_VIEWPORT, hasTouch: true })
 

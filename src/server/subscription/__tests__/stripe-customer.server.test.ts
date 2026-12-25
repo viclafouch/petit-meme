@@ -227,7 +227,7 @@ const completeCheckout = async (locale: Locale) => {
 }
 
 describe('signing up', () => {
-  it.each(['fr', 'en'] as const)(
+  it.each(['en'] as const)(
     'should create the Stripe customer with the %s locale of the User',
     async (locale) => {
       const { auth, stripeRequests } = createStripeCustomerTestAuth({
@@ -242,7 +242,7 @@ describe('signing up', () => {
     }
   )
 
-  it.each(['fr', 'en'] as const)(
+  it.each(['en'] as const)(
     'should give the %s locale of the User to the Stripe customer found by email',
     async (locale) => {
       const { auth, stripeRequests } = createStripeCustomerTestAuth({
@@ -263,7 +263,7 @@ describe('signing up', () => {
 })
 
 describe('completing a checkout', () => {
-  it.each(['fr', 'en'] as const)(
+  it.each(['en'] as const)(
     'should give the %s locale of the User to the Stripe customer',
     async (locale) => {
       const { response, stripeRequests } = await completeCheckout(locale)

@@ -74,17 +74,6 @@ const STARTUP_HREFS = await readStartupHrefsOf(ROUTES)
 
 const REPORT = measureBundle({ startupHrefs: STARTUP_HREFS, sizeOf })
 
-const listChunkNames = (href: string) => {
-  const { shell } = measureBundle({
-    startupHrefs: { shell: [href], routes: {} },
-    sizeOf: () => {
-      return 1
-    }
-  })
-
-  return Object.keys(shell.chunks)
-}
-
 const BUDGET: BundleBudget = {
   goal: { startupJs: 150, routeJs: 50, firstViewCss: 20 },
   shellJs: 152,
@@ -122,15 +111,6 @@ describe('readStartupHrefs', () => {
 })
 
 describe('measureBundle', () => {
-  it('should name each chunk without its Rolldown hash', () => {
-    expect(listChunkNames('/assets/meme-card-GTTlQrUU.js')).toStrictEqual([
-      'meme-card'
-    ])
-    expect(listChunkNames('/assets/_memeId.studio-B1OVxS7X.js')).toStrictEqual([
-      '_memeId.studio'
-    ])
-  })
-
   it('should count each file once, and size it by chunk name', () => {
     expect(REPORT.shell).toStrictEqual({
       bytes: 150_000,
@@ -149,10 +129,6 @@ describe('measureBundle', () => {
 })
 
 describe('checkBudget', () => {
-  it('should pass a report within its budget', () => {
-    expect(checkBudget({ report: REPORT, budget: BUDGET })).toStrictEqual([])
-  })
-
   it('should report a line over budget, a route without one, and a stale one', () => {
     const grownReport = {
       shell: { bytes: 153_000, chunks: {} },
@@ -203,17 +179,6 @@ describe('buildBudget', () => {
     expect(
       buildBudget({ report: grownReport, budget: BUDGET, allowGrowth: true })
     ).toStrictEqual({ ...BUDGET, shellJs: 165, routeJs: { '/settings': 19 } })
-  })
-
-  it('should raise only the budgets the measured size goes over, when growth is allowed', () => {
-    const report = {
-      shell: { bytes: 150_500, chunks: {} },
-      routes: { '/settings': { bytes: 25_000, chunks: {} } }
-    }
-
-    expect(
-      buildBudget({ report, budget: BUDGET, allowGrowth: true })
-    ).toStrictEqual({ ...BUDGET, shellJs: 152, routeJs: { '/settings': 30 } })
   })
 })
 

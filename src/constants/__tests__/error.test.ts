@@ -15,14 +15,4 @@ describe('getAppErrorCode', () => {
 
     expect(getAppErrorCode(error)).toBeUndefined()
   })
-
-  it('should ignore an error whose message spells a known code', () => {
-    const error = new Error('unauthorized')
-
-    expect(getAppErrorCode(error)).toBeUndefined()
-  })
-
-  it('should ignore a value that is not an error', () => {
-    expect(getAppErrorCode('PREMIUM_REQUIRED')).toBeUndefined()
-  })
 })

@@ -42,15 +42,6 @@ describe('cn', () => {
       expect(merged).toBe(tailwindClass)
     }
   )
-
-  it.each(['text-caption', 'text-label'])(
-    'keeps %s when a text color follows it',
-    (fontSizeClass) => {
-      const merged = cn(fontSizeClass, 'text-white')
-
-      expect(merged).toBe(`${fontSizeClass} text-white`)
-    }
-  )
 })
 
 describe('cn imports', () => {

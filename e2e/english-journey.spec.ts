@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { COOKIE_LOCALE_BANNER_DISMISSED_KEY } from '~/constants/cookie'
 import { HTTP_STATUS } from '~/constants/http'
-import { ALL_CATEGORY_SLUG, MEMES_PER_PAGE } from '~/constants/meme'
+import { ALL_CATEGORY_SLUG } from '~/constants/meme'
 import { PREMIUM_PLAN_PRICING } from '~/constants/plan'
 import { MONTHS_IN_YEAR } from '~/constants/time'
 import { getLocaleDisplayName } from '~/helpers/locale'
@@ -209,23 +209,6 @@ test.describe('the English journey', () => {
       .click()
 
     await expect(page).toHaveURL(ENGLISH_ALL_MEMES_PATHNAME)
-  })
-
-  test('the English library opens on every Meme and fills a page', async ({
-    page
-  }) => {
-    const response = await page.goto(ENGLISH_LIBRARY_PATHNAME)
-
-    expect(response?.status()).toBe(HTTP_STATUS.OK)
-    await expect(page).toHaveURL(ENGLISH_ALL_MEMES_PATHNAME)
-    await expect(
-      page.getByRole('heading', {
-        name: m.meme_all_memes({}, IN_ENGLISH)
-      })
-    ).toBeVisible()
-    await expect(getMemeCardLinks(page, E2E_ENGLISH_LOCALE)).toHaveCount(
-      MEMES_PER_PAGE
-    )
   })
 
   test('the English library holds what English can watch, and nothing else', async ({

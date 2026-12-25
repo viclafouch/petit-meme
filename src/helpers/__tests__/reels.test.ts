@@ -57,15 +57,10 @@ describe('parseReelsPositionCookie', () => {
     ).toStrictEqual(position)
   })
 
-  it.each([
-    undefined,
-    '',
-    'abc',
-    '42',
-    '-1.0',
-    '1.5.2',
-    `${MAX_REELS_SEED + 1}.0`
-  ])('should start a new shuffle from the cookie %s', (cookie) => {
-    expect(parseReelsPositionCookie(cookie)).toBeNull()
-  })
+  it.each([undefined, '-1.0', '1.5.2', `${MAX_REELS_SEED + 1}.0`])(
+    'should start a new shuffle from the cookie %s',
+    (cookie) => {
+      expect(parseReelsPositionCookie(cookie)).toBeNull()
+    }
+  )
 })

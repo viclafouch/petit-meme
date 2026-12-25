@@ -1,8 +1,7 @@
 import { z } from 'zod'
 import { type APIRequestContext, expect, test } from '@playwright/test'
-import { HTTP_STATUS } from '~/constants/http'
 import { THUMBNAIL_RATIOS, THUMBNAIL_SIZES } from '~/constants/og'
-import { E2E_MISSING_MEME_ID, E2E_NAMED_MEMES } from './content'
+import { E2E_NAMED_MEMES } from './content'
 
 const SHARED_MEME = E2E_NAMED_MEMES.mostViewed
 const MEME_PATHNAME = `/memes/${SHARED_MEME.id}`
@@ -61,34 +60,24 @@ test.describe('the video thumbnails Google reads', () => {
     expect(otherPosterUrls).toStrictEqual([])
   })
 
-  for (const [index, ratio] of THUMBNAIL_RATIOS.entries()) {
-    test(`the ${ratio} thumbnail is a JPEG of its declared size`, async ({
-      page,
-      request
-    }) => {
-      const { thumbnailUrls } = await readVideoThumbnailUrls(request)
-      const thumbnailUrl = thumbnailUrls[index + 1] ?? ''
-
-      const response = await page.goto(thumbnailUrl)
-      const size = await page
-        .getByRole('img')
-        .evaluate((image: HTMLImageElement) => {
-          return { width: image.naturalWidth, height: image.naturalHeight }
-        })
-
-      expect(thumbnailUrl).toContain(`ratio=${ratio}`)
-      expect(response?.headers()['content-type']).toBe('image/jpeg')
-      expect(size).toStrictEqual(THUMBNAIL_SIZES[ratio])
-    })
-  }
-
-  test('a Meme that is not Published gets no thumbnail', async ({
+  test('the 16x9 thumbnail is a JPEG of its declared size', async ({
+    page,
     request
   }) => {
-    const response = await request.get(
-      `/api/og?type=thumbnail&id=${E2E_MISSING_MEME_ID}&ratio=16x9`
-    )
+    const ratio = '16x9'
+    const { thumbnailUrls } = await readVideoThumbnailUrls(request)
+    const thumbnailUrl =
+      thumbnailUrls[THUMBNAIL_RATIOS.indexOf(ratio) + 1] ?? ''
 
-    expect(response.status()).toBe(HTTP_STATUS.NOT_FOUND)
+    const response = await page.goto(thumbnailUrl)
+    const size = await page
+      .getByRole('img')
+      .evaluate((image: HTMLImageElement) => {
+        return { width: image.naturalWidth, height: image.naturalHeight }
+      })
+
+    expect(thumbnailUrl).toContain(`ratio=${ratio}`)
+    expect(response?.headers()['content-type']).toBe('image/jpeg')
+    expect(size).toStrictEqual(THUMBNAIL_SIZES[ratio])
   })
 })

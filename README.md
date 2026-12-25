@@ -34,7 +34,7 @@ Available in **French** and **English**.
 | Email | [Resend](https://resend.com/) + [React Email](https://react.email/) |
 | Styling | [Tailwind CSS 4](https://tailwindcss.com/) + [shadcn/ui](https://ui.shadcn.com/) |
 | Validation | [Zod](https://zod.dev/) |
-| State | [Zustand](https://zustand.docs.pmnd.rs/) |
+| State | [TanStack Store](https://tanstack.com/store) |
 | Analytics | [Algolia Analytics](https://www.algolia.com/) |
 
 ## Infrastructure
@@ -177,15 +177,13 @@ src/
 ├── constants/     # App constants and types
 ├── env/           # Env validation: client.ts for the browser, *.server.ts for the server
 ├── helpers/       # Pure utility functions
-├── utils/         # Business logic utilities
 ├── hooks/         # Custom React hooks
-├── stores/        # Zustand stores
-├── db/            # Prisma client and generated types
-└── i18n/          # Internationalization
+├── stores/        # TanStack Store stores
+├── emails/        # React Email templates
+├── queries/       # TanStack Query options
+└── db/            # Prisma client and generated types
 
 prisma/            # Schema and migrations
-emails/            # React Email templates
-crons/             # Scheduled jobs (Algolia sync, Bunny updates)
 ```
 
 ## Deployment

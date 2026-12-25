@@ -46,7 +46,6 @@ Each route ships the least JS and CSS it can. A budget in `bundle-budget.json` r
 
 - **A change a person can see is done once `verify` has passed.** The skill opens the real app for each audience, on phone and desktop. You own what it finds, accessibility and Core Web Vitals included: fix it in the same task.
 - **Victor's phone is his.** Never connect to it on your own. When only a real phone can settle a check (software keyboard, viewport, touch, PWA), recommend that Victor runs `/phone`.
-- **Use the CLIs and MCPs yourself** before handing Victor a command or a dashboard step.
 - **Read production freely, write it only when Victor asks.** Production migrations stay Victor's. Before a write, say which environment the command hits: database tooling aims at production by default.
 - **The repository is public.** Issues, PRs and commits carry no account ID, key or threshold.
 - `pnpm build` validates the production env, which lives on Vercel only. Build locally with `pnpm build:e2e`.
@@ -64,20 +63,7 @@ The most common defect here is a change that works on the tested path and is mis
 - **Pictures of Petit Meme**: the OG images, the phones on `/app` and the home, the install dialog screenshots and the Studio demo all show the site. A page whose look changes gets every picture of it matched to production, in both locales: redrawn in code (OG images with `OG_VERSION` bumped), or recaptured with `pnpm screens` once the change is live.
 - **Emails**: a flow that changes an account state usually sends one.
 
-## Scope
-
-- Plans live in the conversation and in GitHub issues. Research reports stay out of the repository.
-
 ## Docs
 
 - `knowledge/` changes only with a product decision, written the way `knowledge/AGENTS.md` says.
 - Agent docs (`AGENTS.md` files, project skills) change only when Victor asks. A skill reads the live setup instead of holding IDs or values, and its description triggers it on its own.
-
-## Taste
-
-Victor likes simple systems and code that looks obvious. Find the real constraint, then write the smallest thing that makes the correct behaviour unsurprising.
-
-## Reporting back
-
-- After a dependency bump or a refactor, name the risk and what to test.
-- A task is finished when nothing is left that only Victor can run. List what is left, in order.

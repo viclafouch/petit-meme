@@ -5,7 +5,8 @@ The knowledge is Victor's vision, written to outlast every redesign.
 ## What a line holds
 
 - **What a person can do, and why.** Layout, looks, the code behind a feature, prices, quotas and counts live in the code and the issues.
-- **Intent.** A line reads true next year: "colour comes from the sky". A fact tied to a moment carries its date and its reason, like the Gemini comparison in `platforms.md`.
+- **Intent.** A line reads true next year: "colour comes from the sky".
+- **The present.** A line says what is true today and why. What came before lives in Git.
 - **Settled decisions.** A direction enters once Victor settles it.
 - **The product as it runs.** Read the code before writing what Petit Meme does. When the code, Victor's words or two lines disagree, Victor picks the answer, and it is written once.
 

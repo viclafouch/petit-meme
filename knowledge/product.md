@@ -2,7 +2,7 @@
 
 Petit Meme is a library of video memes. Anyone can open it, watch a Meme, download it or share it, without an account.
 
-It started from the Creator's own need: find a video meme fast and send it to friends.
+It answers the Creator's own need: find a video meme fast and send it to friends.
 
 ## What it does
 

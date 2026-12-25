@@ -31,6 +31,7 @@ import {
   SUB_SITEMAP_PATHNAMES
 } from './src/constants/seo.ts'
 import { applyDeploymentSiteUrl } from './src/env/deployment-url.ts'
+import { hlsChunkUrl } from './vite-plugins/hls-chunk-url.ts'
 import { nativeUrlPattern } from './vite-plugins/native-url-pattern.ts'
 import { scrollDrivenCssGuard } from './vite-plugins/scroll-driven-css-guard.ts'
 
@@ -256,6 +257,7 @@ export default defineConfig(async ({ command, mode }) => {
       tailwindcss(),
       scrollDrivenCssGuard(),
       nativeUrlPattern(),
+      hlsChunkUrl(),
       tanstackStart({
         serverFns: {
           generateFunctionId: ({ functionName }) => {

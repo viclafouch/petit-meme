@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { StartClient } from '@tanstack/react-start/client'
 import { MEME_EXPORT_FILE_SERVER_FN } from '~/constants/export-guard'
 import { clientEnv } from '~/env/client'
+import { matchIsMemePathname } from '~/helpers/pathname'
 import { documentLocale } from '~/lib/document-locale'
 import { captureInstallPrompt } from '~/lib/install-app'
 import { runInBackground } from '~/lib/main-thread'
@@ -14,7 +15,7 @@ import {
 } from '~/lib/sentry-client'
 import { registerServiceWorker } from '~/lib/service-worker'
 import { reloadOnStaleChunk } from '~/lib/stale-chunk-reload'
-import { preloadHls } from '~/lib/video'
+import { downloadHls, preloadHls } from '~/lib/video'
 import { setLocale, type Locale } from '~/paraglide/runtime'
 
 keepEarlyErrors()
@@ -26,6 +27,11 @@ if (clientEnv.VITE_VERCEL_ENV !== 'development') {
 }
 
 reloadOnStaleChunk()
+
+if (matchIsMemePathname(window.location.pathname)) {
+  downloadHls()
+}
+
 runInBackground(preloadHls)
 registerServiceWorker()
 captureInstallPrompt()

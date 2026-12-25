@@ -216,7 +216,7 @@ place (European Commission standard contractual clauses).
 | Inactive account | Anonymized after 3 years without activity: name and email address replaced, avatar removed |
 | Session data | Duration of active session (automatically deleted upon expiry) |
 | Verification tokens | Automatically deleted 24 hours after expiry |
-| Detailed view data (`MemeViewDaily`) | 90 days, then aggregated (global counter) and deleted |
+| Detailed view data (`MemeViewDaily`) | 90 days, then deleted; only the total number of views is kept |
 | `anonId` cookie | 1 year (with consent) |
 | `algoliaUserToken` cookie | 1 year (with consent) |
 | Algolia event data (views, clicks) | Per Algolia's retention policy (30 days by default) |
@@ -232,8 +232,8 @@ place (European Commission standard contractual clauses).
 | Payment data (Stripe) | Per Stripe's legal obligations |
 | Transactional emails | Per Resend's retention policy |
 
-An automated cleanup process runs every day to delete expired sessions and
-obsolete verification tokens, aggregate view data beyond 90 days, enforce the
+An automated cleanup process runs every day to delete expired sessions,
+obsolete verification tokens and detailed view data older than 90 days, enforce the
 activity log retention periods, delete accounts that were never confirmed and
 anonymize inactive accounts.
 

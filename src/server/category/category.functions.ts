@@ -29,7 +29,7 @@ export const listCategories = createServerFn({ method: 'GET' })
         keywords,
         family,
         emoji,
-        memeCount: memeCounts.byCategory.get(id) ?? 0
+        memeCount: memeCounts.byCategoryId[id] ?? 0
       }
     })
   })

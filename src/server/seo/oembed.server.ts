@@ -22,7 +22,7 @@ import {
   type Locale
 } from '~/paraglide/runtime'
 import { buildUncachedResponse } from '~/server/http/response.server'
-import { findPublishedMeme } from '~/server/meme/published-meme.server'
+import { readPublishedMeme } from '~/server/meme/cached-meme.server'
 
 const PLAYER_WIDTH = 640
 const PLAYER_HEIGHT = 360
@@ -54,7 +54,7 @@ const toMemePage = (value: string) => {
 }
 
 const findPublishedMemeTitle = async (memeId: string, locale: Locale) => {
-  const meme = await findPublishedMeme(memeId)
+  const meme = await readPublishedMeme(memeId)
 
   return meme ? withDefaultMemeTitle(localizeMeme(meme, locale)).title : null
 }

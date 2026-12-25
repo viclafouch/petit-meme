@@ -5,11 +5,13 @@ import { BUNNY_STATUS } from '~/constants/bunny'
 import { HTTP_STATUS } from '~/constants/http'
 import { MEME_ALGOLIA_INCLUDE } from '~/constants/meme'
 import { prismaClient } from '~/db/client.server'
+import { MemeStatus } from '~/db/generated/prisma/enums'
 import { matchIsPrismaError } from '~/db/prisma-error.server'
 import { serverEnv } from '~/env/server.server'
 import { bunnyLogger } from '~/lib/logger'
 import { captureWithFeature } from '~/lib/sentry'
 import { fillMemeDraft } from '~/server/admin/ai-assist/meme-fill.server'
+import { refreshMemeInBackground } from '~/server/meme/cached-meme.server'
 import { syncMemeToAllIndices } from '~/server/meme/meme-index.server'
 import { invalidateAlgoliaCache } from '~/server/platforms/algolia-cache.server'
 import { safeAlgoliaOp } from '~/server/platforms/algolia.server'
@@ -185,6 +187,10 @@ export const handleBunnyWebhook = async (request: Request) => {
     }
 
     const { meme } = updatedVideo
+
+    if (meme?.status === MemeStatus.PUBLISHED) {
+      refreshMemeInBackground(meme.id)
+    }
 
     if (meme) {
       await safeAlgoliaOp(syncMemeToAllIndices(meme))

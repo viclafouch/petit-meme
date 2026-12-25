@@ -1,10 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ALL_CATEGORY_SLUG } from '~/constants/meme'
 import { ONE_HOUR_IN_SECONDS } from '~/constants/time'
-import { prismaClient } from '~/db/client.server'
 import { buildCategoryPathname } from '~/helpers/pathname'
 import { locales } from '~/paraglide/runtime'
-import { readCachedCategoryMemeCounts } from '~/server/category/category.server'
+import {
+  readCachedCategories,
+  readCachedCategoryMemeCounts
+} from '~/server/category/category.server'
 import {
   buildLocalizedEntries,
   buildSitemapResponse,
@@ -18,9 +20,7 @@ export const Route = createFileRoute('/sitemap-categories.xml')({
     handlers: {
       GET: async () => {
         const [categories, countsByLocale] = await Promise.all([
-          prismaClient.category.findMany({
-            select: { id: true, slug: true, updatedAt: true }
-          }),
+          readCachedCategories(),
           Promise.all(
             locales.map(async (locale) => {
               return {
@@ -36,7 +36,7 @@ export const Route = createFileRoute('/sitemap-categories.xml')({
           ...categories.flatMap((category): SitemapPage[] => {
             const visibleLocales = countsByLocale
               .filter(({ counts }) => {
-                return (counts.byCategory.get(category.id) ?? 0) > 0
+                return (counts.byCategoryId[category.id] ?? 0) > 0
               })
               .map(({ locale }) => {
                 return locale

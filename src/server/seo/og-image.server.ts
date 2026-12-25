@@ -24,7 +24,7 @@ import { captureWithFeature } from '~/lib/sentry'
 import { websiteOrigin } from '~/lib/seo/url'
 import type { Locale } from '~/paraglide/runtime'
 import { buildUncachedResponse } from '~/server/http/response.server'
-import { findPublishedMeme } from '~/server/meme/published-meme.server'
+import { readPublishedMeme } from '~/server/meme/cached-meme.server'
 
 type OgImageOutput = { format: 'png' } | { format: 'jpeg'; quality: number }
 
@@ -167,7 +167,7 @@ const renderFromPublishedMeme = async (
   memeId: string,
   render: (thumbnail: Uint8Array) => Promise<Response>
 ) => {
-  const meme = await findPublishedMeme(memeId)
+  const meme = await readPublishedMeme(memeId)
 
   if (meme === null) {
     return buildUncachedResponse(HTTP_STATUS.NOT_FOUND, 'Meme not found')

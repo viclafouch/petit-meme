@@ -1,25 +1,30 @@
+import { z } from 'zod'
 import { createServerOnlyFn } from '@tanstack/react-start'
 import {
   type MEME_LOCALIZABLE_INCLUDE,
   MEMES_PER_PAGE,
-  TRENDING_CATEGORY_CACHE_TTL,
   TRENDING_CATEGORY_DAYS,
   TRENDING_CATEGORY_LIMIT,
   TRENDING_WEIGHTS
 } from '~/constants/meme'
 import type { MEME_FILL_OMIT } from '~/constants/meme-fill'
-import { DAY } from '~/constants/time'
+import { DAY, ONE_DAY_IN_SECONDS } from '~/constants/time'
 import { prismaClient } from '~/db/client.server'
 import { Prisma } from '~/db/generated/prisma/client'
 import { type MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
 import { orderByIds } from '~/helpers/array'
 import { localizeMemes, VISIBLE_CONTENT_LOCALES } from '~/helpers/i18n-content'
-import type { Locale } from '~/paraglide/runtime'
+import { type Locale, locales } from '~/paraglide/runtime'
+import {
+  getLibraryCache,
+  MEME_CARD_SCHEMA
+} from '~/server/meme/library-cache.server'
 import { buildVisibleMemeWhere } from '~/server/meme/published-meme.server'
 import {
-  parseCachedMemeIds,
-  findThroughRecommendCache
-} from '~/server/meme/recommend-cache.server'
+  EXPIRABLE_MAX_LOAD_MS,
+  fetchThroughRuntimeCache,
+  refreshRuntimeCache
+} from '~/server/platforms/vercel-runtime-cache.server'
 
 type TrendingMemeRow = {
   memeId: string
@@ -96,43 +101,32 @@ const findTrendingMemeIds = async (visibleLocales: MemeContentLocale[]) => {
   })
 }
 
-const readTrendingMemeIds = (visibleLocales: MemeContentLocale[]) => {
-  return findThroughRecommendCache({
-    key: `trending-category:${visibleLocales.join(',')}`,
-    ttl: TRENDING_CATEGORY_CACHE_TTL,
-    parse: parseCachedMemeIds,
-    compute: () => {
-      return findTrendingMemeIds(visibleLocales)
+const findTrendingFirstPageIds = async (
+  visibleLocales: MemeContentLocale[]
+) => {
+  const trendingIds = await findTrendingMemeIds(visibleLocales)
+
+  if (trendingIds.length >= MEMES_PER_PAGE) {
+    return trendingIds.slice(0, MEMES_PER_PAGE)
+  }
+
+  const complementMemes = await prismaClient.meme.findMany({
+    take: MEMES_PER_PAGE - trendingIds.length,
+    select: { id: true },
+    orderBy: { viewCount: 'desc' },
+    where: {
+      ...buildVisibleMemeWhere(visibleLocales),
+      id: { notIn: trendingIds }
     }
   })
-}
 
-export const findTrendingFirstPageIds = createServerOnlyFn(
-  async (visibleLocales: MemeContentLocale[]) => {
-    const trendingIds = await readTrendingMemeIds(visibleLocales)
-
-    if (trendingIds.length >= MEMES_PER_PAGE) {
-      return trendingIds.slice(0, MEMES_PER_PAGE)
-    }
-
-    const complementMemes = await prismaClient.meme.findMany({
-      take: MEMES_PER_PAGE - trendingIds.length,
-      select: { id: true },
-      orderBy: { viewCount: 'desc' },
-      where: {
-        ...buildVisibleMemeWhere(visibleLocales),
-        id: { notIn: trendingIds }
-      }
+  return [
+    ...trendingIds,
+    ...complementMemes.map((meme) => {
+      return meme.id
     })
-
-    return [
-      ...trendingIds,
-      ...complementMemes.map((meme) => {
-        return meme.id
-      })
-    ]
-  }
-)
+  ]
+}
 
 type LocalizableMeme = Prisma.MemeGetPayload<{
   include: typeof MEME_LOCALIZABLE_INCLUDE
@@ -179,25 +173,46 @@ const findLocalizableMemes = (memeIds: string[]) => {
   `
 }
 
-export const findMemesInOrder = createServerOnlyFn(
-  async (memeIds: string[], locale: Locale) => {
-    const memes = await findLocalizableMemes(memeIds)
+const findTrendingMemes = async (locale: Locale) => {
+  const memeIds = await findTrendingFirstPageIds(
+    VISIBLE_CONTENT_LOCALES[locale]
+  )
+  const memes = await findLocalizableMemes(memeIds)
 
-    return localizeMemes(orderByIds(memes, memeIds), locale)
-  }
-)
-
-type FindTrendingMemesParams = {
-  locale: Locale
-  count: number
+  return localizeMemes(orderByIds(memes, memeIds), locale)
 }
 
-export const findTrendingMemes = createServerOnlyFn(
-  async ({ locale, count }: FindTrendingMemesParams) => {
-    const trendingIds = await findTrendingFirstPageIds(
-      VISIBLE_CONTENT_LOCALES[locale]
-    )
+const TRENDING_MEMES_SCHEMA = z.array(MEME_CARD_SCHEMA) satisfies z.ZodType<
+  Awaited<ReturnType<typeof findTrendingMemes>>
+>
 
-    return findMemesInOrder(trendingIds.slice(0, count), locale)
+export const toTrendingCacheKey = (locale: Locale) => {
+  return `trending-${locale}`
+}
+
+const buildTrendingCacheEntry = (locale: Locale) => {
+  return {
+    cache: getLibraryCache(),
+    key: toTrendingCacheKey(locale),
+    schema: TRENDING_MEMES_SCHEMA,
+    maxLoadMs: EXPIRABLE_MAX_LOAD_MS,
+    fetchFresh: () => {
+      return findTrendingMemes(locale)
+    },
+    toOptions: (memes: unknown[]) => {
+      return memes.length > 0 ? { ttl: ONE_DAY_IN_SECONDS } : null
+    }
   }
-)
+}
+
+export const readTrendingMemes = createServerOnlyFn((locale: Locale) => {
+  return fetchThroughRuntimeCache(buildTrendingCacheEntry(locale))
+})
+
+export const refreshTrendingMemes = createServerOnlyFn(async () => {
+  await Promise.all(
+    locales.map((locale) => {
+      return refreshRuntimeCache(buildTrendingCacheEntry(locale))
+    })
+  )
+})

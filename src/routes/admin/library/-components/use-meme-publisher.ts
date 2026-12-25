@@ -128,9 +128,10 @@ export function useMemePublisher(meme: MemeFullData) {
       setRun(null)
       toast.success(successMessage)
     },
-    onError: (error) => {
+    onError: async (error) => {
       captureWithFeature(error, 'admin-meme-edit')
       toast.error(getErrorMessage(error))
+      await refreshSavedMeme()
     }
   })
 

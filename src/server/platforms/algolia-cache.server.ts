@@ -1,22 +1,17 @@
-import { createHash } from 'node:crypto'
 import type { z } from 'zod'
-import { getCache, getEnv } from '@vercel/functions'
+import { getEnv } from '@vercel/functions'
 import { ONE_DAY_IN_SECONDS } from '~/constants/time'
-import { fetchThroughRuntimeCache } from '~/server/platforms/vercel-runtime-cache.server'
+import {
+  fetchThroughRuntimeCache,
+  openRuntimeCache
+} from '~/server/platforms/vercel-runtime-cache.server'
 
 const ALGOLIA_CACHE_TAG = 'algolia'
-
-const hashAlgoliaCacheKey = (key: string) => {
-  return createHash('sha256').update(key).digest('hex')
-}
 
 const getAlgoliaRuntimeCache = () => {
   const { VERCEL_DEPLOYMENT_ID = 'local' } = getEnv()
 
-  return getCache({
-    namespace: `algolia-${VERCEL_DEPLOYMENT_ID}`,
-    keyHashFunction: hashAlgoliaCacheKey
-  })
+  return openRuntimeCache(`algolia-${VERCEL_DEPLOYMENT_ID}`)
 }
 
 export const invalidateAlgoliaCache = () => {
@@ -49,7 +44,9 @@ export const createAlgoliaCache = <TParams, TSchema extends z.ZodType>({
       fetchFresh: () => {
         return fetchFresh(params)
       },
-      options: { ttl, tags: [ALGOLIA_CACHE_TAG] }
+      toOptions: () => {
+        return { ttl, tags: [ALGOLIA_CACHE_TAG] }
+      }
     })
   }
 

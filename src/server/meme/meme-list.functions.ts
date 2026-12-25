@@ -6,7 +6,6 @@ import {
   TRENDING_MEMES_COUNT,
   type MemesSort
 } from '~/constants/meme'
-import { VISIBLE_CONTENT_LOCALES } from '~/helpers/i18n-content'
 import { resolveMemesSort } from '~/helpers/memes-sort'
 import { getLocale, type Locale } from '~/paraglide/runtime'
 import {
@@ -15,11 +14,7 @@ import {
 } from '~/server/meme/meme-database-search.server'
 import { countMemes, searchMemes } from '~/server/meme/meme-index.server'
 import { findRelatedMemes } from '~/server/meme/related.server'
-import {
-  findMemesInOrder,
-  findTrendingFirstPageIds,
-  findTrendingMemes
-} from '~/server/meme/trending.server'
+import { readTrendingMemes } from '~/server/meme/trending.server'
 import { matchIsAlgoliaSearchCapped } from '~/server/platforms/algolia-search-cap.server'
 import {
   buildAlgoliaExclusionFilter,
@@ -48,32 +43,31 @@ const buildCategoryFilters = (category: string | undefined) => {
 }
 
 const listTrendingMemesPage = async (locale: Locale, page: number) => {
-  const firstPageIds = await findTrendingFirstPageIds(
-    VISIBLE_CONTENT_LOCALES[locale]
-  )
+  const firstPageMemes = await readTrendingMemes(locale)
   const indexName = resolveAlgoliaIndexName(locale)
   const filters = [
     buildAlgoliaPublishedFilter(),
-    buildAlgoliaExclusionFilter(firstPageIds)
+    buildAlgoliaExclusionFilter(
+      firstPageMemes.map(({ id }) => {
+        return id
+      })
+    )
   ]
     .filter(Boolean)
     .join(' AND ')
 
   if (page <= 1) {
-    const [memes, remainingCount] = await Promise.all([
-      findMemesInOrder(firstPageIds, locale),
-      countMemes({
-        cacheKey: `trending-remaining:${indexName}`,
-        indexName,
-        filters
-      })
-    ])
+    const remainingCount = await countMemes({
+      cacheKey: `trending-remaining:${indexName}`,
+      indexName,
+      filters
+    })
 
     return {
-      memes,
+      memes: firstPageMemes,
       queryID: undefined,
       page: 1,
-      total: firstPageIds.length + remainingCount,
+      total: firstPageMemes.length + remainingCount,
       hasNextPage: remainingCount > 0
     }
   }
@@ -92,7 +86,7 @@ const listTrendingMemesPage = async (locale: Locale, page: number) => {
     memes: trendingPage.memes,
     queryID: trendingPage.queryID,
     page,
-    total: firstPageIds.length + trendingPage.totalHits,
+    total: firstPageMemes.length + trendingPage.totalHits,
     hasNextPage: page - 1 < trendingPage.totalPages
   }
 }
@@ -152,10 +146,9 @@ export const listRelatedMemes = createServerFn({ method: 'GET' })
   })
 
 export const listTrendingMemes = createServerFn({ method: 'GET' }).handler(
-  () => {
-    return findTrendingMemes({
-      locale: getLocale(),
-      count: TRENDING_MEMES_COUNT
-    })
+  async () => {
+    const memes = await readTrendingMemes(getLocale())
+
+    return memes.slice(0, TRENDING_MEMES_COUNT)
   }
 )

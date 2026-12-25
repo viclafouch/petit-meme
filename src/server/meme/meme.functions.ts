@@ -43,8 +43,8 @@ import {
 import { findCachedSession } from '~/server/auth/auth.server'
 import { findExportCapState, throwCapReached } from '~/server/cap/cap.server'
 import { exportGuardMiddleware } from '~/server/export-guard/export-guard.middleware'
+import { readMeme } from '~/server/meme/cached-meme.server'
 import { serveMemeExport } from '~/server/meme/meme-file.server'
-import { findMemePageData } from '~/server/meme/meme-page.server'
 import { buildVisibleMemeWhere } from '~/server/meme/published-meme.server'
 import {
   getAlgoliaInsightsClient,
@@ -101,12 +101,13 @@ const matchCanRequestViewMeme = createServerOnlyFn(
 )
 
 const findViewableMeme = createServerOnlyFn(async (memeId: string) => {
-  const meme = await findMemePageData(memeId)
+  const page = await readMeme(memeId)
 
-  if (!meme || !(await matchCanRequestViewMeme(meme.status))) {
+  if (!page || !(await matchCanRequestViewMeme(page.status))) {
     throw notFound()
   }
 
+  const { categoryIdsInFilingOrder: _onlyForCards, ...meme } = page
   const locale = getLocale()
   return {
     ...withDefaultMemeTitle(localizeMeme(meme, locale)),
@@ -141,10 +142,7 @@ export const getMemePlaybackUrl = createServerFn({ method: 'GET' })
   .validator(z.string())
   .middleware([createRateLimitMiddleware(RATE_LIMIT_PLAYBACK)])
   .handler(async ({ data: memeId }) => {
-    const meme = await prismaClient.meme.findUnique({
-      where: { id: memeId },
-      select: { status: true, ...MEME_BUNNY_ID_SELECT }
-    })
+    const meme = await readMeme(memeId)
 
     if (!meme || !(await matchCanRequestViewMeme(meme.status))) {
       throw notFound()

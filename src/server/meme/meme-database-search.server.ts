@@ -8,10 +8,7 @@ import type { Prisma } from '~/db/generated/prisma/client'
 import { localizeMemes, VISIBLE_CONTENT_LOCALES } from '~/helpers/i18n-content'
 import type { Locale } from '~/paraglide/runtime'
 import { buildVisibleMemeWhere } from '~/server/meme/published-meme.server'
-import {
-  findMemesInOrder,
-  findTrendingFirstPageIds
-} from '~/server/meme/trending.server'
+import { readTrendingMemes } from '~/server/meme/trending.server'
 
 const SEARCH_TERM_SEPARATOR = /\s+/u
 
@@ -109,18 +106,16 @@ export type ListLibraryMemesParams = {
 
 const findTrendingLibraryMemes = async (locale: Locale, page: number) => {
   const visibleWhere = buildVisibleMemeWhere(VISIBLE_CONTENT_LOCALES[locale])
-  const firstPageIds = await findTrendingFirstPageIds(
-    VISIBLE_CONTENT_LOCALES[locale]
-  )
+  const firstPageMemes = await readTrendingMemes(locale)
+  const firstPageIds = firstPageMemes.map(({ id }) => {
+    return id
+  })
 
   if (page <= 1) {
-    const [memes, total] = await Promise.all([
-      findMemesInOrder(firstPageIds, locale),
-      prismaClient.meme.count({ where: visibleWhere })
-    ])
+    const total = await prismaClient.meme.count({ where: visibleWhere })
 
     return {
-      memes,
+      memes: firstPageMemes,
       queryID: undefined,
       page: 1,
       total,

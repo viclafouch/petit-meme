@@ -65,6 +65,7 @@ export type SentryFeature =
   | 'og-image'
   | 'verification-email-quota'
   | 'googlebot-verification'
+  | 'library-cache'
   | 'install-app'
   | 'service-worker'
 

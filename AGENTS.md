@@ -44,7 +44,7 @@ Each route ships the least JS and CSS it can. A budget in `bundle-budget.json` r
 
 ## Environments
 
-- **A UI change is done once you have seen it render and it holds up.** Serve the app, reusing the port when a server already runs, and audit the pages you touched with the `chrome-devtools` MCP at phone and desktop widths: console, accessibility, Core Web Vitals. A visual effect is also checked in WebKit. You own what the audit finds: fix it in the same task, until the audit comes back clean.
+- **A change a person can see is done once `verify` has passed.** The skill opens the real app for each audience, on phone and desktop. You own what it finds, accessibility and Core Web Vitals included: fix it in the same task.
 - **Victor's phone is his.** Never connect to it on your own. When only a real phone can settle a check (software keyboard, viewport, touch, PWA), recommend that Victor runs `/phone`.
 - **Use the CLIs and MCPs yourself** before handing Victor a command or a dashboard step.
 - **Read production freely, write it only when Victor asks.** Production migrations stay Victor's. Before a write, say which environment the command hits: database tooling aims at production by default.

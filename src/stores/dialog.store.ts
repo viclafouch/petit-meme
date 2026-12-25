@@ -122,6 +122,16 @@ export const preloadDialog = async (name: DialogKey) => {
   await DIALOGS[name].preload()
 }
 
+export const matchDialogLoads = async (name: DialogKey) => {
+  try {
+    await preloadDialog(name)
+
+    return true
+  } catch {
+    return false
+  }
+}
+
 export const dialogIntent = (name: DialogKey | null) => {
   return preloadOnIntent(async () => {
     if (name !== null) {
@@ -160,6 +170,7 @@ export const createDialogActions = ({
       name: TKey,
       ...[props]: DialogPropsArgs<TKey>
     ) => {
+      void matchDialogLoads(name)
       setState(() => {
         return {
           renderDialog: (dialogState) => {

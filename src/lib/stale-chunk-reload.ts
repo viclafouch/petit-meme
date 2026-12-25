@@ -40,12 +40,20 @@ const readPageModuleUrls = () => {
   )
 }
 
-const forgetFailedPageModules = () => {
-  return Promise.allSettled(
+const forgetFailedPageModules = async () => {
+  const refetches = await Promise.allSettled(
     Array.from(readPageModuleUrls(), (url) => {
       return fetch(url)
     })
   )
+
+  const isNetworkUnreachable =
+    refetches.length > 0 &&
+    refetches.every(({ status }) => {
+      return status === 'rejected'
+    })
+
+  return { isNetworkUnreachable }
 }
 
 export const reloadOnStaleChunk = () => {
@@ -65,7 +73,14 @@ export const reloadOnStaleChunk = () => {
 
   const reloadWithFreshModules = async () => {
     isReloading = true
-    await forgetFailedPageModules()
+    const { isNetworkUnreachable } = await forgetFailedPageModules()
+
+    if (isNetworkUnreachable) {
+      isReloading = false
+
+      return
+    }
+
     writeStorageTimestamp(sessionStorage, LAST_RELOAD_STORAGE_KEY)
     window.location.reload()
   }

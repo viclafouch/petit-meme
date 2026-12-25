@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { X_TSS_SERIALIZED } from '@tanstack/react-start'
 import { AppError } from '~/constants/error'
 import { HTTP_STATUS } from '~/constants/http'
-import { serverFnFetch } from '~/lib/server-fn-fetch'
+import { keepaliveServerFnFetch, serverFnFetch } from '~/lib/server-fn-fetch'
 
 const SERVER_FN_URL = '/_serverFn/abc'
 
@@ -42,5 +42,20 @@ describe('serverFnFetch', () => {
     stubFetchResponse(response)
 
     await expect(serverFnFetch(SERVER_FN_URL)).resolves.toBe(response)
+  })
+})
+
+describe('keepaliveServerFnFetch', () => {
+  it('should keep the method and the body, and let the request outlive the page', async () => {
+    stubFetchResponse(new Response('ok', { status: HTTP_STATUS.OK }))
+
+    await keepaliveServerFnFetch(SERVER_FN_URL, { method: 'POST', body: '{}' })
+
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(SERVER_FN_URL, {
+      method: 'POST',
+      body: '{}',
+      priority: 'low',
+      keepalive: true
+    })
   })
 })

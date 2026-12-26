@@ -6,11 +6,11 @@ import { promisify } from 'node:util'
 import { MEME_FIRST_FRAME_FILE_NAME } from '~/constants/bunny'
 import { MemeStatus } from '~/db/generated/prisma/enums'
 import { serverEnv } from '~/env/server.server'
-import { FFMPEG_INPUT_FILE } from '~/lib/ffmpeg'
 import {
   encodeFirstFrameWithinBudget,
   fetchThumbnailBytes
 } from '~/lib/first-frame'
+import { FFMPEG_INPUT_FILE } from './lib/ffmpeg'
 import { runMemeFileBackfill } from './lib/meme-file-backfill'
 import { downloadOriginalVideo } from './lib/original-video'
 

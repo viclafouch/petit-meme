@@ -6,7 +6,7 @@ import {
   WATERMARK_ASSET_PATH,
   WATERMARK_FFMPEG_FILTER
 } from '~/constants/watermark'
-import { buildMp3InputArgs } from '~/lib/mp3'
+import { buildMp3InputArgs } from '../../../../scripts/lib/ffmpeg'
 import {
   FIXTURE_RENDITIONS,
   FIXTURE_STORED_FILES,

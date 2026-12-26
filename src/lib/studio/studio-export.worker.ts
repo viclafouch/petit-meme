@@ -12,6 +12,7 @@ import {
   Quality
 } from 'mediabunny'
 import { createSteppedProgress } from '~/helpers/progress'
+import { createFrameComposer } from '~/lib/frame-composer'
 
 export type StudioExportRequest =
   | { type: 'probe'; id: number; source: Blob }
@@ -99,13 +100,12 @@ const render = async ({
     format: new Mp4OutputFormat({ fastStart: 'in-memory' }),
     target: new BufferTarget()
   })
-  const context = new OffscreenCanvas(width, outputHeight).getContext('2d')
 
   try {
-    if (context === null) {
-      throw new Error('OffscreenCanvas 2D is unavailable')
-    }
-
+    const { context, toVideoSample } = createFrameComposer({
+      width,
+      height: outputHeight
+    })
     const conversion = await Conversion.init({
       input,
       output,
@@ -122,7 +122,7 @@ const render = async ({
           sample.draw(context, 0, videoTop, width, videoHeight)
           context.drawImage(overlay, 0, 0)
 
-          return context.canvas
+          return toVideoSample(sample)
         }
       }
     })

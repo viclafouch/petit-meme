@@ -21,7 +21,6 @@ const FILES_RUN_BY_NODE = [
   'perf/verdict.ts',
   'scripts/bundle-size.ts',
   'scripts/check-env.ts',
-  'scripts/copy-ffmpeg.ts',
   'scripts/lib/bundle-size*.ts',
   'scripts/lib/env-parity.ts',
   'scripts/oxlint/*.ts',

@@ -71,12 +71,7 @@ const cdnCachedRouteRules = Object.fromEntries(
   })
 )
 
-const STATIC_ASSET_ROUTES = [
-  '/images/**',
-  '/videos/**',
-  '/fonts/**',
-  '/ffmpeg/**'
-]
+const STATIC_ASSET_ROUTES = ['/images/**', '/videos/**', '/fonts/**']
 
 const staticAssetRouteRules = Object.fromEntries(
   STATIC_ASSET_ROUTES.map((route) => {
@@ -155,7 +150,7 @@ const SERVER_ONLY_PACKAGES = [
   /^node:/u
 ]
 
-const BROWSER_ONLY_PACKAGES = ['@ffmpeg/ffmpeg', 'hls.js']
+const BROWSER_ONLY_PACKAGES = ['hls.js']
 
 const DEV_TOOLBAR_ALIASES = [
   {
@@ -250,7 +245,7 @@ export default defineConfig(async ({ command, mode }) => {
       noExternal: PACKAGES_SHARING_PG_INSTANCE
     },
     optimizeDeps: {
-      exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/core', '@ffmpeg/util', 'hls.js']
+      exclude: ['hls.js']
     },
     assetsInclude: ['**/*.md'],
     plugins: [

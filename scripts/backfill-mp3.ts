@@ -6,11 +6,13 @@ import { promisify } from 'node:util'
 import { MemeStatus } from '~/db/generated/prisma/enums'
 import { serverEnv } from '~/env/server.server'
 import {
-  FFMPEG_AUDIO_OUTPUT,
+  buildMp3InputArgs,
   FFMPEG_INPUT_FILE,
-  FFMPEG_MP3_ENCODING_ARGS
-} from '~/lib/ffmpeg'
-import { buildMp3InputArgs, parseVideoProbe, VIDEO_PROBE_ARGS } from '~/lib/mp3'
+  FFMPEG_MP3_ENCODING_ARGS,
+  FFMPEG_MP3_FILE,
+  parseVideoProbe,
+  VIDEO_PROBE_ARGS
+} from './lib/ffmpeg'
 import { runMemeFileBackfill } from './lib/meme-file-backfill'
 import { downloadOriginalVideo } from './lib/original-video'
 
@@ -41,7 +43,7 @@ const extractMp3 = async (bunnyId: string) => {
       { cwd: workDir, timeout: FFMPEG_TIMEOUT_MS }
     )
 
-    return await fs.readFile(path.join(workDir, FFMPEG_AUDIO_OUTPUT.fileName))
+    return await fs.readFile(path.join(workDir, FFMPEG_MP3_FILE))
   } finally {
     await fs.rm(workDir, { recursive: true, force: true })
   }

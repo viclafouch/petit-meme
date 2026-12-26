@@ -261,6 +261,9 @@ test.describe('an anonymous Visitor', () => {
     await expect(
       getPreviewFrame(page).getByTestId('studio-watermark')
     ).toHaveCount(1)
+    await expect(
+      getPreviewFrame(page).getByTestId('studio-watermark')
+    ).toHaveAttribute('noautohide')
 
     const serverFunctionCalls = collectServerFunctionCalls(page)
 

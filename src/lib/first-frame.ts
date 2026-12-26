@@ -1,4 +1,4 @@
-import { VideoSampleSink } from 'mediabunny'
+import { VideoSampleSink, type VideoSample } from 'mediabunny'
 import { MEME_STORED_FILE_CONTENT_TYPES } from '~/constants/bunny'
 import { PERCENT_SCALE } from '~/constants/number'
 import { buildVideoImageUrl } from '~/lib/bunny-public-urls'
@@ -76,15 +76,16 @@ const encodeWebp = async (canvas: OffscreenCanvas, quality: number) => {
   return new Uint8Array(await image.arrayBuffer())
 }
 
-type ExtractFirstFrameParams = {
-  video: Blob
-  maxBytes: number
+type ReadFirstFrameParams = {
+  sample: VideoSample
+  width: number
+  height: number
 }
 
-export const extractFirstFrame = ({
-  video,
-  maxBytes
-}: ExtractFirstFrameParams) => {
+export const readFirstFrame = <TResult>(
+  video: Blob,
+  read: (frame: ReadFirstFrameParams) => Promise<TResult>
+) => {
   return readVideo(video, async (input) => {
     const { videoTrack, width, height } = await getVideoTrack(input)
     const firstShownTimestamp = Math.max(
@@ -99,10 +100,27 @@ export const extractFirstFrame = ({
       throw new Error('The video has no first frame')
     }
 
+    try {
+      return await read({ sample, width, height })
+    } finally {
+      sample.close()
+    }
+  })
+}
+
+type ExtractFirstFrameParams = {
+  video: Blob
+  maxBytes: number
+}
+
+export const extractFirstFrame = ({
+  video,
+  maxBytes
+}: ExtractFirstFrameParams) => {
+  return readFirstFrame(video, async ({ sample, width, height }) => {
     const { context } = createFrameComposer({ width, height })
 
     sample.draw(context, 0, 0, width, height)
-    sample.close()
 
     const image = await encodeFirstFrameWithinBudget({
       encode: (quality) => {

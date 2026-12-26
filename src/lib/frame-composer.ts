@@ -1,6 +1,6 @@
 import { VideoSample } from 'mediabunny'
 
-const BT709_COLORS = {
+export const BT709_COLORS = {
   primaries: 'bt709',
   transfer: 'bt709',
   matrix: 'bt709',

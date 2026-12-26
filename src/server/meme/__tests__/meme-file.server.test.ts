@@ -18,7 +18,7 @@ vi.mock(import('@tanstack/react-start/server'), async (importOriginal) => {
 
 const BUNNY_ID = 'bunny-video-id'
 const STREAM_VIDEO_URL = `https://video.bunnycdn.com/library/4242/videos/${BUNNY_ID}`
-const MP4_URL = `https://storage.bunnycdn.com/petit-meme/${BUNNY_ID}.mp4`
+const MP4_URL = `https://storage.bunnycdn.com/petit-meme/${BUNNY_ID}.v2.mp4`
 const MP3_URL = `https://storage.bunnycdn.com/petit-meme/${BUNNY_ID}.mp3`
 const FIRST_FRAME_URL = `https://storage.bunnycdn.com/petit-meme-images/${BUNNY_ID}/first-frame.webp`
 const ORIGINAL_URL = `https://cdn-test.petit-meme.io/${BUNNY_ID}/original`

@@ -10,20 +10,25 @@ import {
   type OutputFormat
 } from 'mediabunny'
 
+export const openVideo = (video: Blob) => {
+  return new Input({ source: new BlobSource(video), formats: [MP4, QTFF] })
+}
+
 export const readVideo = async <TResult>(
   video: Blob,
   read: (input: Input) => Promise<TResult>
 ) => {
-  const input = new Input({
-    source: new BlobSource(video),
-    formats: [MP4, QTFF]
-  })
+  const input = openVideo(video)
 
   try {
     return await read(input)
   } finally {
     input.dispose()
   }
+}
+
+const roundToEven = (size: number) => {
+  return 2 * Math.round(size / 2)
 }
 
 export const getVideoTrack = async (input: Input) => {
@@ -38,7 +43,11 @@ export const getVideoTrack = async (input: Input) => {
     videoTrack.getDisplayHeight()
   ])
 
-  return { videoTrack, width, height }
+  return {
+    videoTrack,
+    width: roundToEven(width),
+    height: roundToEven(height)
+  }
 }
 
 export const createBufferOutput = (format: OutputFormat) => {
@@ -55,8 +64,7 @@ export const readOutput = ({ target }: BufferOutput, type: string) => {
   return new Blob([target.buffer], { type })
 }
 
-type ConvertParams = Omit<ConversionOptions, 'output'> & {
-  output: BufferOutput
+type ConvertParams = ConversionOptions & {
   onProgress?: (progress: number) => void
 }
 

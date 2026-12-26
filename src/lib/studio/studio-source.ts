@@ -1,4 +1,5 @@
 import type { StudioPlan } from '~/constants/studio'
+import { WATERMARKED_SOURCE_KEY } from '~/constants/watermark'
 import { createSteppedProgress } from '~/helpers/progress'
 import { probeStudioSource } from '~/lib/studio/studio-export'
 import { getMemeExportFile } from '~/server/meme/meme.functions'
@@ -11,7 +12,7 @@ const SOURCE_CACHE_LIMIT = 6
 const progressListeners = new Map<string, Set<SourceProgressListener>>()
 
 const buildSourceCacheKey = (memeId: string, plan: StudioPlan) => {
-  return `/studio-source/${memeId}?plan=${plan}`
+  return `/studio-source/${memeId}?plan=${plan}&source=${WATERMARKED_SOURCE_KEY}`
 }
 
 const reportProgress = (cacheKey: string, progress: number) => {

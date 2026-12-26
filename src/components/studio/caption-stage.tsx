@@ -10,11 +10,7 @@ import {
   type CaptionSlot,
   type StudioMeme
 } from '~/constants/studio'
-import {
-  WATERMARK_ASSET_PATH,
-  WATERMARK_OPACITY,
-  WATERMARK_WIDTH_RATIO
-} from '~/constants/watermark'
+import { WATERMARK_ASSET_PATH } from '~/constants/watermark'
 import {
   estimateCaptionText,
   getBlockTop,
@@ -25,7 +21,7 @@ import {
   type CaptionBlockLayout,
   type CaptionLayout
 } from '~/helpers/caption'
-import { getWatermarkMargin } from '~/helpers/watermark'
+import { getWatermarkBox } from '~/helpers/watermark'
 import { useResizeObserver } from '~/hooks/use-resize-observer'
 import { buildVideoImageUrl } from '~/lib/bunny-public-urls'
 import {
@@ -39,6 +35,7 @@ const IOS_NO_ZOOM_FONT_PX = 16
 const CAPTION_INNER_WIDTH_RATIO = 0.9
 const PERCENT = 100
 const NO_OPEN_SLOTS: CaptionSlot[] = []
+const KEPT_VISIBLE_BY_THE_PLAYER = { noautohide: '' } as const
 
 const toCqw = (value: number, width: number) => {
   return `${(value / width) * PERCENT}cqw`
@@ -190,14 +187,12 @@ const useElementWidth = () => {
 }
 
 const getWatermarkStyle = (meme: StudioMeme) => {
-  const minSide = Math.min(meme.width, meme.height)
-  const margin = toCqw(getWatermarkMargin(minSide), meme.width)
+  const box = getWatermarkBox(meme)
 
   return {
-    width: toCqw(minSide * WATERMARK_WIDTH_RATIO, meme.width),
-    right: margin,
-    bottom: margin,
-    opacity: WATERMARK_OPACITY
+    width: toCqw(box.width, meme.width),
+    left: toCqw(box.left, meme.width),
+    top: toCqw(box.top, meme.width)
   }
 }
 
@@ -270,6 +265,7 @@ export const CaptionStage = ({
       alt=""
       data-testid="studio-watermark"
       className="studio-watermark"
+      {...KEPT_VISIBLE_BY_THE_PLAYER}
       style={getWatermarkStyle(meme)}
     />
   ) : null

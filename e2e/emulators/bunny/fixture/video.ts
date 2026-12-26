@@ -8,14 +8,8 @@ export const FIXTURE_VIDEO = {
 } as const
 
 export const FIXTURE_RENDITIONS = [
-  {
-    name: '360p',
-    width: FIXTURE_VIDEO.width,
-    height: FIXTURE_VIDEO.height,
-    bandwidth: 400_000,
-    isSource: true
-  },
-  { name: '240p', width: 240, height: 284, bandwidth: 200_000, isSource: false }
+  { name: '360p', width: FIXTURE_VIDEO.width, height: FIXTURE_VIDEO.height },
+  { name: '240p', width: 240, height: 284 }
 ] as const
 
 export const FIXTURE_STREAM_FILES = {

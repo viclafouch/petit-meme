@@ -11,6 +11,7 @@ import { AppError } from '~/constants/error'
 import { HTTP_STATUS } from '~/constants/http'
 import { MAX_SIZE_MEME_FILE_IN_BYTES } from '~/constants/meme'
 import { FIVE_MINUTES_MS } from '~/constants/time'
+import { buildWatermarkedFileName } from '~/constants/watermark'
 import { serverEnv } from '~/env/server.server'
 import { bunnyLogger } from '~/lib/logger'
 import { captureWithFeature } from '~/lib/sentry'
@@ -45,8 +46,11 @@ const buildMemeFileStorage = createServerOnlyFn(
       }
     }
 
+    const fileName =
+      file === 'mp4' ? buildWatermarkedFileName(bunnyId) : `${bunnyId}.${file}`
+
     return {
-      url: `${serverEnv.BUNNY_STORAGE_API_ORIGIN}/${serverEnv.BUNNY_STORAGE_ZONE_NAME}/${bunnyId}.${file}`,
+      url: `${serverEnv.BUNNY_STORAGE_API_ORIGIN}/${serverEnv.BUNNY_STORAGE_ZONE_NAME}/${fileName}`,
       headers: new Headers({ AccessKey: serverEnv.BUNNY_STORAGE_API_KEY })
     }
   }

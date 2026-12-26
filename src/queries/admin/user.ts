@@ -2,9 +2,9 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { PRIVATE_QUERY_META } from '~/constants/query'
 import { FIVE_MINUTES_MS, MINUTE } from '~/constants/time'
 import type { User } from '~/db/generated/prisma/client'
+import { getAdminUserSubscriptionHistory } from '~/server/admin/user/user-subscription.functions'
 import {
   getAdminUser,
-  getAdminUserSubscriptionHistory,
   listAdminUserActivity,
   listAdminUsers,
   type AdminUserActivityFilters

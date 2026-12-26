@@ -8,9 +8,9 @@ import {
   checkBudget,
   listLooseBudgetLines,
   listRaisedBudgets,
-  measureBundle,
-  readStartupHrefs
+  measureBundle
 } from '../bundle-size'
+import { readStartupHrefs } from '../bundle-size-startup-files'
 
 const SIZE_BY_HREF = new Map(
   Object.entries({

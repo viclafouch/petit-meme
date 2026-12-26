@@ -3,6 +3,10 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { formatComment } from './lib/bundle-size-comment.ts'
 import {
+  readBuiltAssetSize,
+  readStartupHrefs
+} from './lib/bundle-size-startup-files.ts'
+import {
   BUDGET_FILE,
   buildBudget,
   bundleReportSchema,
@@ -10,9 +14,7 @@ import {
   formatKb,
   KB_UNIT,
   measureBundle,
-  readBuiltAssetSize,
-  readBundleBudget,
-  readStartupHrefs
+  readBundleBudget
 } from './lib/bundle-size.ts'
 
 const REPORT_DIRECTORY = join('.output', 'bundle-size')

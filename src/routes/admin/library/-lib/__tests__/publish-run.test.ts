@@ -6,9 +6,10 @@ import {
   pacePublishRun,
   settlePublishRun,
   startPublishRun,
-  trackPublishProgress,
-  type PublishRun
+  trackPublishProgress
 } from '~/routes/admin/library/-lib/publish-run'
+
+type PublishRun = Parameters<typeof getPublishRunTarget>[0]
 
 const RUN_ID = 1
 const PROGRESS_PERCENT = 42

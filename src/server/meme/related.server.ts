@@ -16,11 +16,9 @@ import {
   toMemeCacheTag
 } from '~/server/meme/cached-meme.server'
 import { getLibraryCache } from '~/server/meme/library-cache.server'
-import {
-  recommendRelatedMemeIds,
-  RELATED_MEMES_SCHEMA
-} from '~/server/meme/meme-index.server'
+import { RELATED_MEMES_SCHEMA } from '~/server/meme/meme-index.server'
 import type { MemePageData } from '~/server/meme/meme-page.server'
+import { recommendRelatedMemeIds } from '~/server/meme/meme-recommendation.server'
 import { readTrendingMemes } from '~/server/meme/trending.server'
 import { fetchThroughRuntimeCache } from '~/server/platforms/vercel-runtime-cache.server'
 

@@ -3,11 +3,13 @@ import { INITIAL_CAPTION, type Caption } from '~/constants/studio'
 import {
   bindFrenchPunctuation,
   buildCaptionKey,
-  estimateCaptionText,
-  getBlockTop,
-  layoutCaption,
   moveCaptionToLook
 } from '~/helpers/caption'
+import {
+  estimateCaptionText,
+  getBlockTop,
+  layoutCaption
+} from '~/helpers/caption-layout'
 
 const NO_BREAK_SPACE = '\u00A0'
 const VIDEO_WIDTH = 1280

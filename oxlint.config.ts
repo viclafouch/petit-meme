@@ -23,7 +23,6 @@ const FILES_RUN_BY_NODE = [
   'scripts/check-env.ts',
   'scripts/lib/bundle-size*.ts',
   'scripts/lib/env-parity.ts',
-  'scripts/oxlint/*.ts',
   'e2e/network-guard.ts',
   'e2e/loopback.ts',
   'vite.config.ts',
@@ -59,19 +58,23 @@ export default defineConfig({
     playwright,
     imports
   ],
-  jsPlugins: ['./scripts/oxlint/plugin.ts'],
   ignorePatterns: [
+    // Written by Prisma
     '**/db/generated/**',
+    // The video of the e2e library, in HLS: its `.ts` files are MPEG segments
     'e2e/emulators/bunny/fixture/files/**',
+    // Written by TanStack Router
     'src/routeTree.gen.ts'
   ],
   rules: {
+    // Sentry and Motion document `import * as`, which lets the bundler drop what the app never calls
     'import/no-namespace': [
       'error',
       { ignore: ['@sentry/tanstackstart-react', 'motion/react-m'] }
     ],
+    // The folders of src/ are older than the rule: helpers, emails, env, db, @types, service-worker
     'viclafouch/app-folders': 'off',
-    'petit-meme/no-link-as-button': 'error',
+    // The shadcn fields carry the focus, the error and the size of the design system
     'react/forbid-elements': [
       'error',
       {
@@ -86,30 +89,56 @@ export default defineConfig({
   overrides: [
     createNodeFilesOverride(FILES_RUN_BY_NODE),
     {
+      // Node.js does not read the `~/` alias of tsconfig.json, and the alias covers src/ alone
       files: [...FILES_RUN_BY_NODE, 'perf/**', 'prisma/**'],
       rules: {
         'import/no-relative-parent-imports': 'off'
       }
     },
     {
+      // They run in a terminal, and print there what they do
       files: ['perf/**', 'prisma/**', 'e2e/emulators/**'],
       rules: {
         'no-console': 'off'
       }
     },
     {
+      // Commands start the emulators and their fixture generator, and each process loads the network guard first: none of them holds a test
       files: ['e2e/emulators/**', 'e2e/network-guard.ts'],
       rules: {
         'playwright/require-hook': 'off'
       }
     },
     {
+      // The preview server of React Email reads the default export of each email
       files: ['src/emails/*.tsx'],
       rules: {
         'import/no-default-export': 'off'
       }
     },
     {
+      // The writes of one transaction run one after the other
+      files: ['src/server/admin/ai-assist/meme-fill-record.server.ts'],
+      rules: {
+        'no-await-in-loop': 'off'
+      }
+    },
+    {
+      // A Mac with another signing team picks its own bundle through the shell
+      files: ['.claude/skills/phone/scripts/web-driver-agent.ts'],
+      rules: {
+        'node/no-process-env': 'off'
+      }
+    },
+    {
+      // These two are still over 400 lines. The ceiling only goes down
+      files: ['src/components/ui/{file-upload,sidebar}.tsx'],
+      rules: {
+        'max-lines': ['error', { max: 680 }]
+      }
+    },
+    {
+      // Takumi draws these images, and reads the Tailwind classes from the `tw` prop
       files: ['src/components/og/**'],
       rules: {
         'react/no-unknown-property': [

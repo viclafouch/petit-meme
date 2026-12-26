@@ -27,7 +27,7 @@ import { deleteMemeFiles } from '~/server/meme/meme-file.server'
 import {
   deleteMemeFromAllIndices,
   syncMemeToAllIndices
-} from '~/server/meme/meme-index.server'
+} from '~/server/meme/meme-index-sync.server'
 import { invalidateAlgoliaCache } from '~/server/platforms/algolia-cache.server'
 import { safeAlgoliaOp } from '~/server/platforms/algolia.server'
 import { createVideo, uploadVideo } from '~/server/platforms/bunny.server'

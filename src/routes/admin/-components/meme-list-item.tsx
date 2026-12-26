@@ -13,7 +13,7 @@ import { m } from '~/paraglide/messages'
 import { getLocale } from '~/paraglide/runtime'
 import { getAdminVideoStatusQueryOpts } from '~/queries/admin/meme'
 import { MemeVideoThumbnail } from '~/routes/admin/-components/meme-video-thumbnail'
-import type { AdminMemeRecord } from '~/server/admin/meme/meme.functions'
+import type { AdminMemeRecord } from '~/server/admin/meme/meme-list.functions'
 
 const VIDEO_STATUS_POLL_INTERVAL_MS = 30_000
 

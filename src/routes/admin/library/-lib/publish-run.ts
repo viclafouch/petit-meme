@@ -28,7 +28,7 @@ const getPublishRunSteps = (kind: PublishRunKind) => {
 
 type PublishRunOutcome = 'running' | 'succeeded' | 'failed'
 
-export type PublishRun = {
+type PublishRun = {
   kind: PublishRunKind
   step: PublishStep
   outcome: PublishRunOutcome

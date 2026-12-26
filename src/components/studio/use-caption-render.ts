@@ -9,10 +9,10 @@ import {
 } from '~/constants/studio'
 import {
   buildCaptionKey,
-  layoutCaption,
   matchHasCaptionText,
   roundToEven
 } from '~/helpers/caption'
+import { layoutCaption } from '~/helpers/caption-layout'
 import { captureWithFeature } from '~/lib/sentry'
 import {
   loadCaptionFonts,

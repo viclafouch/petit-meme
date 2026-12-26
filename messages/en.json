@@ -11,13 +11,8 @@
   "ai_search_error_unavailable": "AI search is resting for today. Try again tomorrow.",
   "ai_search_remaining_searches": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} search remaining this month",
         "countPlural=other": "{count} searches remaining this month"
@@ -28,13 +23,8 @@
   "ai_search_placeholder": "E.g.: a meme for when you miss your bus…",
   "ai_search_result_count": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} meme found",
         "countPlural=other": "{count} memes found"
@@ -231,13 +221,8 @@
   "meme_back_to_site": "Back to site",
   "meme_bookmarks": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} bookmark",
         "countPlural=other": "{count} bookmarks"
@@ -248,13 +233,8 @@
   "meme_breadcrumb_home": "Home",
   "meme_categories": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} category",
         "countPlural=other": "{count} categories"
@@ -319,9 +299,7 @@
         "input formattedCount",
         "local countPlural = count: plural"
       ],
-      "selectors": [
-        "countPlural"
-      ],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{formattedCount} view",
         "countPlural=other": "{formattedCount} views"
@@ -534,9 +512,7 @@
         "input remaining",
         "local remainingPlural = remaining: plural"
       ],
-      "selectors": [
-        "remainingPlural"
-      ],
+      "selectors": ["remainingPlural"],
       "match": {
         "remainingPlural=one": "{remaining} proposal remaining",
         "remainingPlural=other": "{remaining} proposals remaining"
@@ -632,9 +608,7 @@
         "input formattedCount",
         "local countPlural = count: plural"
       ],
-      "selectors": [
-        "countPlural"
-      ],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{formattedCount} meme",
         "countPlural=other": "{formattedCount} memes"
@@ -659,9 +633,7 @@
         "input formattedCount",
         "local countPlural = count: plural"
       ],
-      "selectors": [
-        "countPlural"
-      ],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{formattedCount} more",
         "countPlural=other": "{formattedCount} more"
@@ -690,9 +662,7 @@
         "input formattedCount",
         "local countPlural = count: plural"
       ],
-      "selectors": [
-        "countPlural"
-      ],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "See the result for “{query}”",
         "countPlural=other": "See the {formattedCount} results for “{query}”"
@@ -712,9 +682,7 @@
         "input examples",
         "local countPlural = count: plural"
       ],
-      "selectors": [
-        "countPlural"
-      ],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{formattedCount} {title} video meme: {examples}. Watch, download and share it for free, no account needed.",
         "countPlural=other": "{formattedCount} {title} video memes, including {examples}. Watch, download and share them for free, no account needed."
@@ -729,9 +697,7 @@
         "input examples",
         "local countPlural = count: plural"
       ],
-      "selectors": [
-        "countPlural"
-      ],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{formattedCount} video meme: {examples}. Watch, download and share it for free, no account needed.",
         "countPlural=other": "{formattedCount} video memes, including {examples}. Watch, download and share them for free, no account needed."

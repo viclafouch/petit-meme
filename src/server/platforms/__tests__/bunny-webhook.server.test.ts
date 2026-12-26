@@ -6,16 +6,19 @@ import { prismaClient } from '~/db/client.server'
 import { Prisma } from '~/db/generated/prisma/client'
 import { captureWithFeature } from '~/lib/sentry'
 import { fillMemeDraft } from '~/server/admin/ai-assist/meme-fill.server'
-import { syncMemeToAllIndices } from '~/server/meme/meme-index.server'
+import { syncMemeToAllIndices } from '~/server/meme/meme-index-sync.server'
 import type { invalidateAlgoliaCache } from '~/server/platforms/algolia-cache.server'
 import { handleBunnyWebhook } from '~/server/platforms/bunny-webhook.server'
 
-vi.mock(import('~/server/meme/meme-index.server'), async (importOriginal) => {
-  return {
-    ...(await importOriginal()),
-    syncMemeToAllIndices: vi.fn<typeof syncMemeToAllIndices>()
+vi.mock(
+  import('~/server/meme/meme-index-sync.server'),
+  async (importOriginal) => {
+    return {
+      ...(await importOriginal()),
+      syncMemeToAllIndices: vi.fn<typeof syncMemeToAllIndices>()
+    }
   }
-})
+)
 
 vi.mock(
   import('~/server/platforms/algolia-cache.server'),

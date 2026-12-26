@@ -1,11 +1,13 @@
 import { expect, type Page } from '@playwright/test'
 import {
   formatKb,
-  readBuiltAssetSize,
   readBundleBudget,
-  readStartupHrefs,
   toBudgetBytes
 } from '../scripts/lib/bundle-size'
+import {
+  readBuiltAssetSize,
+  readStartupHrefs
+} from '../scripts/lib/bundle-size-startup-files'
 import { E2E_NAMED_MEMES } from './content'
 import { test } from './fixtures'
 

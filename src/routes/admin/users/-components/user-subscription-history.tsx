@@ -12,7 +12,7 @@ import { getAdminUserSubscriptionHistoryQueryOpts } from '~/queries/admin/user'
 import { EmptyMessage } from '~/routes/admin/-components/empty-message'
 import { SectionCard } from '~/routes/admin/-components/section-heading'
 import { SubscriptionStateBadge } from '~/routes/admin/-components/subscription-state-badge'
-import type { AdminUserSubscriptionHistory } from '~/server/admin/user/user.functions'
+import type { AdminUserSubscriptionHistory } from '~/server/admin/user/user-subscription.functions'
 
 type HistorySubscription = AdminUserSubscriptionHistory['subscriptions'][number]
 

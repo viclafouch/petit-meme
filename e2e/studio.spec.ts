@@ -109,7 +109,7 @@ const downloadUntil = async (page: Page, target: Locator) => {
   }, target)
 }
 
-const readVideoRatio = async (download: Download) => {
+const readExportedVideo = async (download: Download) => {
   const input = new Input({
     source: new BufferSource(await readFile(await download.path())),
     formats: [MP4]
@@ -120,9 +120,13 @@ const readVideoRatio = async (download: Download) => {
     throw new Error('The exported file has no video track')
   }
 
-  return (
-    (await videoTrack.getDisplayWidth()) / (await videoTrack.getDisplayHeight())
-  )
+  const [width, height, colorSpace] = await Promise.all([
+    videoTrack.getDisplayWidth(),
+    videoTrack.getDisplayHeight(),
+    videoTrack.getColorSpace()
+  ])
+
+  return { ratio: width / height, transfer: colorSpace.transfer }
 }
 
 const readPreviewRatio = async (page: Page) => {
@@ -162,11 +166,12 @@ test.describe('a free User with generations left', () => {
 
     await expectMemeFileDownloaded({ download, format: 'mp4' })
 
-    const exportedRatio = await readVideoRatio(download)
+    const exported = await readExportedVideo(download)
 
     expect(
-      Math.abs(exportedRatio - (await readPreviewRatio(page)))
+      Math.abs(exported.ratio - (await readPreviewRatio(page)))
     ).toBeLessThan(RATIO_TOLERANCE)
+    expect(exported.transfer).toBe('bt709')
 
     const firstGeneration = await recordResponse
     const call = readServerFunctionCall(firstGeneration.request())
@@ -256,6 +261,9 @@ test.describe('an anonymous Visitor', () => {
     await expect(
       getPreviewFrame(page).getByTestId('studio-watermark')
     ).toHaveCount(1)
+    await expect(
+      getPreviewFrame(page).getByTestId('studio-watermark')
+    ).toHaveAttribute('noautohide')
 
     const serverFunctionCalls = collectServerFunctionCalls(page)
 

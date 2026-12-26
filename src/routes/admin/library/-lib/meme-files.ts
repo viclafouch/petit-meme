@@ -1,12 +1,13 @@
-import type { ProgressEvent } from '@ffmpeg/ffmpeg'
 import { MEME_STORED_FILE_CONTENT_TYPES } from '~/constants/bunny'
 import { PERCENT_SCALE } from '~/constants/number'
 import { WATERMARK_ASSET_PATH } from '~/constants/watermark'
 import type { Meme } from '~/db/generated/prisma/client'
-import { loadFFmpeg } from '~/lib/ffmpeg'
-import { extractFirstFrame, fetchThumbnailBytes } from '~/lib/first-frame'
-import { extractMp3 } from '~/lib/mp3'
-import { applyWatermark } from '~/lib/watermark'
+import { fetchThumbnailBytes } from '~/lib/first-frame'
+import type {
+  MemeFiles,
+  MemeFilesRequest,
+  MemeFilesResponse
+} from '~/routes/admin/library/-lib/meme-files.worker'
 import type { PublishStep } from '~/routes/admin/library/-lib/publish-run'
 import {
   createMemeFileUploads,
@@ -49,44 +50,49 @@ const uploadToBlob = async ({ url, contentType, blob }: UploadToBlobParams) => {
   }
 }
 
-type TranscodeParams = {
-  videoBlob: Blob
-  watermarkBlob: Blob
-  thumbnailBytes: number
-  handlers: GenerateMemeFilesHandlers
-}
-
-const transcode = async ({
-  videoBlob,
-  watermarkBlob,
-  thumbnailBytes,
-  handlers
-}: TranscodeParams) => {
-  const ffmpeg = await loadFFmpeg('FFmpeg loading timeout')
-  ffmpeg.on('progress', ({ progress }: ProgressEvent) => {
-    if (progress >= 0 && progress <= 1) {
-      handlers.onProgress(Math.round(progress * PERCENT_SCALE))
-    }
+const buildInWorker = (
+  request: MemeFilesRequest,
+  { onStep, onProgress }: GenerateMemeFilesHandlers
+) => {
+  const worker = new Worker(new URL('meme-files.worker.ts', import.meta.url), {
+    type: 'module',
+    name: 'meme-files'
   })
 
-  try {
-    handlers.onStep('watermarking')
-    const mp4 = await applyWatermark({ ffmpeg, videoBlob, watermarkBlob })
+  return new Promise<MemeFiles>((resolve, reject) => {
+    worker.addEventListener(
+      'message',
+      ({ data: response }: MessageEvent<MemeFilesResponse>) => {
+        switch (response.type) {
+          case 'step': {
+            onStep(response.step)
+            break
+          }
 
-    handlers.onStep('extracting-mp3')
-    const mp3 = await extractMp3({ ffmpeg, videoBlob })
+          case 'progress': {
+            onProgress(Math.round(response.progress * PERCENT_SCALE))
+            break
+          }
 
-    handlers.onStep('extracting-first-frame')
-    const firstFrame = await extractFirstFrame({
-      ffmpeg,
-      videoBlob,
-      maxBytes: thumbnailBytes
+          case 'built': {
+            resolve(response.files)
+            break
+          }
+
+          case 'failed': {
+            reject(new Error(response.message))
+            break
+          }
+        }
+      }
+    )
+    worker.addEventListener('error', (event) => {
+      reject(new Error(event.message || 'The Meme files worker crashed'))
     })
-
-    return { mp4, mp3, 'first-frame': firstFrame }
-  } finally {
-    ffmpeg.terminate()
-  }
+    worker.postMessage(request, { transfer: [] })
+  }).finally(() => {
+    worker.terminate()
+  })
 }
 
 type BuildMemeFilesParams = {
@@ -95,20 +101,18 @@ type BuildMemeFilesParams = {
   handlers: GenerateMemeFilesHandlers
 }
 
-type MemeFiles = Awaited<ReturnType<typeof transcode>>
-
 export const buildMemeFiles = async ({
   bunnyId,
   readOriginal,
   handlers
 }: BuildMemeFilesParams) => {
-  const [videoBlob, watermarkBlob, thumbnailBytes] = await Promise.all([
+  const [video, watermark, thumbnailBytes] = await Promise.all([
     readOriginal(),
     fetchWatermarkAsset(),
     fetchThumbnailBytes(bunnyId)
   ])
 
-  return transcode({ videoBlob, watermarkBlob, thumbnailBytes, handlers })
+  return buildInWorker({ video, watermark, thumbnailBytes }, handlers)
 }
 
 export const uploadMemeFiles = async (memeId: Meme['id'], files: MemeFiles) => {

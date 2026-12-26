@@ -1,17 +1,18 @@
 import {
-  BlobSource,
-  BufferTarget,
   canEncodeVideo,
   Conversion,
   ConversionCanceledError,
-  Input,
-  MP4,
   Mp4OutputFormat,
-  Output,
-  QTFF,
   Quality
 } from 'mediabunny'
 import { createSteppedProgress } from '~/helpers/progress'
+import {
+  createBufferOutput,
+  getVideoTrack,
+  openVideo,
+  readVideo
+} from '~/lib/conversion'
+import { createFrameComposer } from '~/lib/frame-composer'
 
 export type StudioExportRequest =
   | { type: 'probe'; id: number; source: Blob }
@@ -48,29 +49,10 @@ const reply = (
   globalThis.postMessage(response, { transfer })
 }
 
-const openInput = (source: Blob) => {
-  return new Input({ source: new BlobSource(source), formats: [MP4, QTFF] })
-}
-
 const probe = async ({ id, source }: ProbeParams) => {
-  const input = openInput(source)
+  const { width, height } = await readVideo(source, getVideoTrack)
 
-  try {
-    const videoTrack = await input.getPrimaryVideoTrack()
-
-    if (videoTrack === null) {
-      throw new Error('The source has no video track')
-    }
-
-    reply({
-      type: 'probed',
-      id,
-      width: await videoTrack.getDisplayWidth(),
-      height: await videoTrack.getDisplayHeight()
-    })
-  } finally {
-    input.dispose()
-  }
+  reply({ type: 'probed', id, width, height })
 }
 
 const render = async ({
@@ -94,18 +76,16 @@ const render = async ({
     return
   }
 
-  const input = openInput(source)
-  const output = new Output({
-    format: new Mp4OutputFormat({ fastStart: 'in-memory' }),
-    target: new BufferTarget()
-  })
-  const context = new OffscreenCanvas(width, outputHeight).getContext('2d')
+  const input = openVideo(source)
+  const output = createBufferOutput(
+    new Mp4OutputFormat({ fastStart: 'in-memory' })
+  )
 
   try {
-    if (context === null) {
-      throw new Error('OffscreenCanvas 2D is unavailable')
-    }
-
+    const { context, toFrame } = createFrameComposer({
+      width,
+      height: outputHeight
+    })
     const conversion = await Conversion.init({
       input,
       output,
@@ -122,7 +102,7 @@ const render = async ({
           sample.draw(context, 0, videoTop, width, videoHeight)
           context.drawImage(overlay, 0, 0)
 
-          return context.canvas
+          return toFrame(sample)
         }
       }
     })

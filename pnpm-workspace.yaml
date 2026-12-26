@@ -37,6 +37,7 @@ allowBuilds:
   esbuild: true
   lefthook: true
   msw: true
+  node-av: false
   prisma: true
   protobufjs: true
   sharp: true

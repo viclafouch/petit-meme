@@ -52,9 +52,6 @@ dist
 .vercel
 .nitro
 
-# FFmpeg WASM (copied by postinstall)
-public/ffmpeg/
-
 # MCP config (contains auth tokens)
 .mcp.json
 

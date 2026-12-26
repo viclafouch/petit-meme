@@ -1,101 +1,65 @@
-import { z } from 'zod'
-import type { FFmpeg, LogEvent } from '@ffmpeg/ffmpeg'
-import { fetchFile } from '@ffmpeg/util'
 import {
-  FFMPEG_AUDIO_OUTPUT,
-  FFMPEG_INPUT_FILE,
-  FFMPEG_MP3_ENCODING_ARGS,
-  readAndDeleteFFmpegOutput
-} from '~/lib/ffmpeg'
+  AudioSample,
+  AudioSampleSource,
+  canEncodeAudio,
+  Mp3OutputFormat,
+  Quality,
+  type AudioEncodingConfig
+} from 'mediabunny'
+import { registerMp3Encoder } from '@mediabunny/mp3-encoder'
+import { MEME_STORED_FILE_CONTENT_TYPES } from '~/constants/bunny'
+import {
+  convert,
+  createBufferOutput,
+  readOutput,
+  readVideo
+} from '~/lib/conversion'
 
-type VideoProbe = {
-  hasAudio: boolean
+const MP3_ENCODING = {
+  codec: 'mp3',
+  quality: new Quality({ bitrate: 192_000 })
+} as const satisfies AudioEncodingConfig
+
+const SILENCE_SAMPLE_RATE = 44_100
+
+const writeSilence = async (
+  output: ReturnType<typeof createBufferOutput>,
   duration: number
+) => {
+  const source = new AudioSampleSource(MP3_ENCODING)
+  const silence = new AudioSample({
+    data: new Float32Array(Math.ceil(duration * SILENCE_SAMPLE_RATE)),
+    format: 'f32',
+    numberOfChannels: 1,
+    sampleRate: SILENCE_SAMPLE_RATE,
+    timestamp: 0
+  })
+
+  output.addAudioTrack(source)
+  await output.start()
+  await source.add(silence)
+  silence.close()
+  await output.finalize()
 }
 
-type ExtractMp3Params = {
-  ffmpeg: FFmpeg
-  videoBlob: Blob
-}
-
-const FFMPEG_PROBE_FILE = 'probe.json'
-const FFMPEG_LOG_TAIL_LINES = 10
-const SILENT_AUDIO_SOURCE = 'anullsrc=channel_layout=stereo:sample_rate=44100'
-
-const PROBE_SCHEMA = z.object({
-  streams: z.array(z.object({ codec_type: z.string() })).default([]),
-  format: z.object({ duration: z.coerce.number().positive() })
-})
-
-export const VIDEO_PROBE_ARGS = [
-  '-v',
-  'error',
-  '-select_streams',
-  'a',
-  '-show_entries',
-  'stream=codec_type:format=duration',
-  '-of',
-  'json',
-  FFMPEG_INPUT_FILE
-] as const satisfies readonly string[]
-
-export const parseVideoProbe = (probeOutput: string): VideoProbe => {
-  const { streams, format } = PROBE_SCHEMA.parse(JSON.parse(probeOutput))
-
-  return { hasAudio: streams.length > 0, duration: format.duration }
-}
-
-const probeVideo = async (ffmpeg: FFmpeg) => {
-  await ffmpeg.ffprobe([...VIDEO_PROBE_ARGS, '-o', FFMPEG_PROBE_FILE])
-
-  const probeOutput = await ffmpeg.readFile(FFMPEG_PROBE_FILE, 'utf8')
-
-  if (typeof probeOutput !== 'string') {
-    throw new TypeError('Unexpected FFprobe output format')
+export const extractMp3 = async (video: Blob) => {
+  if (!(await canEncodeAudio('mp3'))) {
+    registerMp3Encoder()
   }
 
-  return parseVideoProbe(probeOutput)
-}
+  return readVideo(video, async (input) => {
+    const audioTrack = await input.getPrimaryAudioTrack()
+    const output = createBufferOutput(new Mp3OutputFormat())
 
-export const buildMp3InputArgs = ({ hasAudio, duration }: VideoProbe) => {
-  if (hasAudio) {
-    return ['-i', FFMPEG_INPUT_FILE, '-map', '0:a:0']
-  }
+    await (audioTrack === null
+      ? writeSilence(output, await input.computeDuration())
+      : convert({
+          input,
+          output,
+          video: { discard: true },
+          audio: MP3_ENCODING
+        }))
 
-  return ['-f', 'lavfi', '-t', String(duration), '-i', SILENT_AUDIO_SOURCE]
-}
-
-export const extractMp3 = async ({ ffmpeg, videoBlob }: ExtractMp3Params) => {
-  await ffmpeg.writeFile(FFMPEG_INPUT_FILE, await fetchFile(videoBlob))
-
-  const logs: string[] = []
-
-  const handleLog = ({ message }: LogEvent) => {
-    logs.push(message)
-  }
-
-  ffmpeg.on('log', handleLog)
-
-  try {
-    const probe = await probeVideo(ffmpeg)
-    const exitCode = await ffmpeg.exec([
-      ...buildMp3InputArgs(probe),
-      ...FFMPEG_MP3_ENCODING_ARGS
-    ])
-
-    if (exitCode !== 0) {
-      const lastLogs = logs.slice(-FFMPEG_LOG_TAIL_LINES).join('\n')
-      throw new Error(
-        `FFmpeg MP3 extraction failed (exit ${exitCode}):\n${lastLogs}`
-      )
-    }
-
-    return await readAndDeleteFFmpegOutput(ffmpeg, FFMPEG_AUDIO_OUTPUT)
-  } finally {
-    ffmpeg.off('log', handleLog)
-    await Promise.all([
-      ffmpeg.deleteFile(FFMPEG_INPUT_FILE),
-      ffmpeg.deleteFile(FFMPEG_PROBE_FILE)
-    ]).catch(() => {})
-  }
+    return readOutput(output, MEME_STORED_FILE_CONTENT_TYPES.mp3)
+  })
 }

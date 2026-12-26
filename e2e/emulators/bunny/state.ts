@@ -1,5 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
+import { buildWatermarkedFileName } from '~/constants/watermark'
 import {
   FIXTURE_STORED_FILES,
   FIXTURE_STREAM_FILES,
@@ -106,7 +107,10 @@ export const createBunnyState = async ({
     [
       filesZoneName,
       new Map([
-        [`${videoId}.mp4`, readFixtureFile(FIXTURE_STORED_FILES.mp4)],
+        [
+          buildWatermarkedFileName(videoId),
+          readFixtureFile(FIXTURE_STORED_FILES.mp4)
+        ],
         [`${videoId}.mp3`, readFixtureFile(FIXTURE_STORED_FILES.mp3)]
       ])
     ],

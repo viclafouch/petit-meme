@@ -6,7 +6,6 @@ import { useExportCap } from '~/components/meme/use-export-cap'
 import { LoadingSpinner } from '~/components/ui/spinner'
 import type { MemeExportMode } from '~/constants/meme'
 import { getErrorMessage } from '~/helpers/error'
-import type { InsightsTracking } from '~/lib/algolia-insights'
 import { exportMeme, type ExportableMeme } from '~/lib/meme-export'
 import { captureWithFeature } from '~/lib/sentry'
 import { m } from '~/paraglide/messages'
@@ -14,9 +13,10 @@ import { m } from '~/paraglide/messages'
 type WatermarkedVideoButtonProps = {
   meme: ExportableMeme
   mode: MemeExportMode
-  tracking: InsightsTracking
   label: string
+  onExportStart: () => void
   onExported: () => void
+  queryID?: string
 }
 
 const MODE_ICONS = {
@@ -27,15 +27,17 @@ const MODE_ICONS = {
 export const WatermarkedVideoButton = ({
   meme,
   mode,
-  tracking,
+  queryID,
   label,
+  onExportStart,
   onExported
 }: WatermarkedVideoButtonProps) => {
   const { inviteWhenCapReached } = useExportCap()
   const exportMutation = useMutation({
     mutationFn: () => {
-      return exportMeme({ meme, mode, format: 'mp4', tracking })
+      return exportMeme({ meme, mode, format: 'mp4', queryID })
     },
+    onMutate: onExportStart,
     onSuccess: (wasExported) => {
       if (wasExported) {
         onExported()

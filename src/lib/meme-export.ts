@@ -1,31 +1,18 @@
 import type { MemeDerivedFormat } from '~/constants/bunny'
 import type { MemeExportMode, MemeWithVideo } from '~/constants/meme'
 import {
-  sendConversionEvent,
-  type ConversionEventName,
-  type InsightsTracking
-} from '~/lib/algolia-insights'
-import {
   downloadBlob,
   matchIsBlobShareable,
   shareBlob,
   shareBlobOrThrow
 } from '~/lib/download'
-import { lowPriorityServerFnFetch } from '~/lib/server-fn-fetch'
+import { keepaliveServerFnFetch } from '~/lib/server-fn-fetch'
 import {
   getMemeExportFile,
   recordMemeExport
 } from '~/server/meme/meme.functions'
 
 export type ExportableMeme = Pick<MemeWithVideo, 'id' | 'title'>
-
-const EXPORT_CONVERSION_EVENT_NAMES = {
-  download: { mp4: 'Meme MP4 Downloaded', mp3: 'Meme MP3 Downloaded' },
-  share: { mp4: 'Meme MP4 Shared', mp3: 'Meme MP3 Shared' }
-} as const satisfies Record<
-  MemeExportMode,
-  Record<MemeDerivedFormat, ConversionEventName>
->
 
 type MemeExportParams = {
   meme: ExportableMeme
@@ -42,7 +29,7 @@ const fetchMemeExport = async ({ meme, mode, format }: MemeExportParams) => {
 }
 
 type ExportMemeParams = MemeExportParams & {
-  tracking: InsightsTracking
+  queryID?: string
   onFileRequested?: (filePromise: Promise<Blob>) => void
 }
 
@@ -77,7 +64,7 @@ export const exportMeme = async ({
   meme,
   mode,
   format,
-  tracking,
+  queryID,
   onFileRequested
 }: ExportMemeParams) => {
   const filePromise = fetchMemeExport({ meme, mode, format })
@@ -96,13 +83,12 @@ export const exportMeme = async ({
   }
 
   void recordMemeExport({
-    data: { memeId: meme.id, action: mode },
-    fetch: lowPriorityServerFnFetch
-  })
-  sendConversionEvent({
-    eventName: EXPORT_CONVERSION_EVENT_NAMES[deliveredMode][format],
-    objectID: meme.id,
-    ...tracking
+    data: {
+      memeId: meme.id,
+      action: mode,
+      conversion: { deliveredMode, format, queryID }
+    },
+    fetch: keepaliveServerFnFetch
   })
 
   return true

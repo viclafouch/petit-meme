@@ -44,6 +44,7 @@ import { findCachedSession } from '~/server/auth/auth.server'
 import { findExportCapState, throwCapReached } from '~/server/cap/cap.server'
 import { exportGuardMiddleware } from '~/server/export-guard/export-guard.middleware'
 import { readMeme } from '~/server/meme/cached-meme.server'
+import { recordExportConversion } from '~/server/meme/export-conversion.server'
 import { serveMemeExport } from '~/server/meme/meme-file.server'
 import { buildVisibleMemeWhere } from '~/server/meme/published-meme.server'
 import {
@@ -72,7 +73,14 @@ const MEME_EXPORT_FILE_SCHEMA = z.object({
 
 const MEME_EXPORT_SCHEMA = z.object({
   memeId: z.string(),
-  action: z.enum(MEME_EXPORT_MODES)
+  action: z.enum(MEME_EXPORT_MODES),
+  conversion: z
+    .object({
+      deliveredMode: z.enum(MEME_EXPORT_MODES),
+      format: z.enum(MEME_DERIVED_FORMATS),
+      queryID: z.string().optional()
+    })
+    .optional()
 })
 
 const MEME_VIEW_SCHEMA = z.object({
@@ -252,9 +260,13 @@ export const recordMemeExport = createServerFn({ method: 'POST' })
   })
   .middleware([createRateLimitMiddleware(RATE_LIMIT_TRACK)])
   .handler(async ({ data }) => {
-    const { memeId, action } = data
+    const { memeId, action, conversion } = data
     const countField = action === 'share' ? 'shareCount' : 'downloadCount'
     const day = truncateToUtcDay(new Date())
+
+    if (conversion) {
+      recordExportConversion({ memeId, ...conversion })
+    }
 
     await prismaClient.$transaction(async (transaction) => {
       const updated = await transaction.meme.updateMany({

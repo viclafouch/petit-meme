@@ -1,18 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { sendConversionEvent } from '~/lib/algolia-insights'
 import { downloadBlob, matchIsBlobShareable, shareBlob } from '~/lib/download'
 import { deliverMemeBlob, exportMeme } from '~/lib/meme-export'
-import { lowPriorityServerFnFetch } from '~/lib/server-fn-fetch'
+import { keepaliveServerFnFetch } from '~/lib/server-fn-fetch'
 import {
   getMemeExportFile,
   recordMemeExport
 } from '~/server/meme/meme.functions'
-
-vi.mock(import('~/lib/algolia-insights'), () => {
-  return {
-    sendConversionEvent: vi.fn<typeof sendConversionEvent>()
-  }
-})
 
 vi.mock(import('~/server/meme/meme.functions'), () => {
   return {
@@ -42,71 +35,51 @@ describe('exportMeme', () => {
     vi.mocked(getMemeExportFile).mockResolvedValue(new Response(BLOB))
   })
 
-  it('should send one conversion named after the format when a download is delivered', async () => {
-    await exportMeme({
-      meme: MEME,
-      mode: 'download',
-      format: 'mp3',
-      tracking: { queryID: 'query-1', authenticatedUserToken: 'user-1' }
-    })
-
-    expect(sendConversionEvent).toHaveBeenCalledExactlyOnceWith({
-      eventName: 'Meme MP3 Downloaded',
-      objectID: 'meme-1',
-      queryID: 'query-1',
-      authenticatedUserToken: 'user-1'
-    })
-  })
-
-  it('should send no conversion when the native share is cancelled', async () => {
-    vi.mocked(shareBlob).mockResolvedValueOnce(false)
-
-    await exportMeme({
-      meme: MEME,
-      mode: 'share',
-      format: 'mp4',
-      tracking: {}
-    })
-
-    expect(sendConversionEvent).not.toHaveBeenCalled()
-  })
-
-  it('should name the conversion a download when the share falls back to a download', async () => {
-    vi.mocked(matchIsBlobShareable).mockReturnValueOnce(false)
-
-    await exportMeme({
-      meme: MEME,
-      mode: 'share',
-      format: 'mp3',
-      tracking: {}
-    })
-
-    expect(sendConversionEvent).toHaveBeenCalledExactlyOnceWith({
-      eventName: 'Meme MP3 Downloaded',
-      objectID: 'meme-1'
-    })
-  })
-})
-
-describe('exportMeme counting', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    vi.mocked(getMemeExportFile).mockResolvedValue(new Response(BLOB))
-  })
-
   it('should count the export once it reaches the User', async () => {
     const wasExported = await exportMeme({
       meme: MEME,
       mode: 'download',
       format: 'mp4',
-      tracking: {}
+      queryID: 'query-1'
     })
 
     expect(wasExported).toBe(true)
     expect(recordMemeExport).toHaveBeenCalledExactlyOnceWith({
-      data: { memeId: 'meme-1', action: 'download' },
-      fetch: lowPriorityServerFnFetch
+      data: {
+        memeId: 'meme-1',
+        action: 'download',
+        conversion: {
+          deliveredMode: 'download',
+          format: 'mp4',
+          queryID: 'query-1'
+        }
+      },
+      fetch: keepaliveServerFnFetch
     })
+  })
+
+  it('should name the conversion a download when the share falls back to a download', async () => {
+    vi.mocked(matchIsBlobShareable).mockReturnValueOnce(false)
+
+    await exportMeme({ meme: MEME, mode: 'share', format: 'mp3' })
+
+    expect(recordMemeExport).toHaveBeenCalledExactlyOnceWith({
+      data: {
+        memeId: 'meme-1',
+        action: 'share',
+        conversion: { deliveredMode: 'download', format: 'mp3' }
+      },
+      fetch: keepaliveServerFnFetch
+    })
+  })
+
+  it('should count nothing when the file is refused', async () => {
+    vi.mocked(getMemeExportFile).mockRejectedValueOnce(new Error('refused'))
+
+    await expect(
+      exportMeme({ meme: MEME, mode: 'download', format: 'mp4' })
+    ).rejects.toThrow('refused')
+    expect(recordMemeExport).not.toHaveBeenCalled()
   })
 
   it('should count nothing when the User cancels the share', async () => {
@@ -115,8 +88,7 @@ describe('exportMeme counting', () => {
     const wasExported = await exportMeme({
       meme: MEME,
       mode: 'share',
-      format: 'mp4',
-      tracking: {}
+      format: 'mp4'
     })
 
     expect(wasExported).toBe(false)

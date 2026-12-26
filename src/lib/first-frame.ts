@@ -87,8 +87,12 @@ export const extractFirstFrame = ({
 }: ExtractFirstFrameParams) => {
   return readVideo(video, async (input) => {
     const { videoTrack, width, height } = await getVideoTrack(input)
-    const sample = await new VideoSampleSink(videoTrack).getSample(
+    const firstShownTimestamp = Math.max(
+      0,
       await videoTrack.getFirstTimestamp()
+    )
+    const sample = await new VideoSampleSink(videoTrack).getSample(
+      firstShownTimestamp
     )
 
     if (sample === null) {

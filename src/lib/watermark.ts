@@ -30,7 +30,7 @@ export const applyWatermark = ({
       resizeWidth: Math.round(minSide * WATERMARK_WIDTH_RATIO),
       resizeQuality: 'high'
     })
-    const { context, toVideoSample } = createFrameComposer({ width, height })
+    const { context, toFrame } = createFrameComposer({ width, height })
     const output = createBufferOutput(
       new Mp4OutputFormat({ fastStart: 'in-memory' })
     )
@@ -54,7 +54,7 @@ export const applyWatermark = ({
             height - mark.height - margin
           )
 
-          return toVideoSample(sample)
+          return toFrame(sample)
         }
       },
       onProgress

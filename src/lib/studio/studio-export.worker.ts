@@ -102,7 +102,7 @@ const render = async ({
   })
 
   try {
-    const { context, toVideoSample } = createFrameComposer({
+    const { context, toFrame } = createFrameComposer({
       width,
       height: outputHeight
     })
@@ -122,7 +122,7 @@ const render = async ({
           sample.draw(context, 0, videoTop, width, videoHeight)
           context.drawImage(overlay, 0, 0)
 
-          return toVideoSample(sample)
+          return toFrame(sample)
         }
       }
     })

@@ -2,89 +2,39 @@ import { z } from 'zod'
 import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
-import {
-  ACTIVITY_PAGE_SCHEMA,
-  ACTIVITY_RETENTION_DAYS
-} from '~/constants/activity'
-import { matchIsAuthProviderId, type AuthProviderId } from '~/constants/auth'
-import { BAN_REASONS, type BanReason } from '~/constants/ban'
-import { USER_EMAIL_RECIPIENT_SELECT } from '~/constants/user'
+import { ACTIVITY_PAGE_SCHEMA } from '~/constants/activity'
+import type { AuthProviderId } from '~/constants/auth'
+import { BAN_REASONS } from '~/constants/ban'
 import { prismaClient } from '~/db/client.server'
-import type { Prisma, User } from '~/db/generated/prisma/client'
-import { AccountBannedEmail } from '~/emails/account-banned-email'
+import type { Prisma } from '~/db/generated/prisma/client'
 import { AccountUnbannedEmail } from '~/emails/account-unbanned-email'
 import { PremiumGrantedEmail } from '~/emails/premium-granted-email'
 import { emailSubjects } from '~/emails/subjects'
 import { buildSubscriptionInfo, type SubscriptionInfo } from '~/helpers/premium'
 import { matchIsUserAdmin, matchIsUserBanned } from '~/helpers/role'
-import { matchIsPremiumSubscriptionStatus } from '~/helpers/subscription'
-import { buildSubscriptionHistory } from '~/helpers/subscription-history'
-import { adminLogger } from '~/lib/logger'
-import { captureWithFeature } from '~/lib/sentry'
 import {
-  buildRetainedActivityWhere,
   findActivityRows,
   findActivitySummary
 } from '~/server/admin/activity/activity.server'
 import {
-  logAuditAction,
-  type AuditAction
-} from '~/server/admin/audit/audit.server'
+  cancelSubscriptionAndNotifyBan,
+  findTargetUser,
+  recordUserAction
+} from '~/server/admin/user/user-moderation.server'
+import {
+  buildUserActivityWhere,
+  resolveAuthProvider,
+  SUBSCRIPTION_LIST_SELECT,
+  USER_DETAIL_SELECT,
+  USER_LIST_SELECT
+} from '~/server/admin/user/user-record.server'
 import { adminRequiredMiddleware } from '~/server/auth/auth.middleware'
 import { auth } from '~/server/auth/auth.server'
-import { throwNotFound, throwUnprocessable } from '~/server/http/http.server'
+import { throwUnprocessable } from '~/server/http/http.server'
 import { sendEmailInBackground } from '~/server/platforms/resend.server'
-import {
-  fetchCustomerBilling,
-  getStripeClient
-} from '~/server/platforms/stripe.server'
-import {
-  PREMIUM_SUBSCRIPTION_WHERE,
-  SUBSCRIPTION_STATE_SELECT
-} from '~/server/subscription/subscription.server'
+import { PREMIUM_SUBSCRIPTION_WHERE } from '~/server/subscription/subscription.server'
 
 const USER_IP_LIST_SIZE = 8
-
-const NO_STRIPE_BILLING = { subscriptions: [], invoices: [] }
-
-const USER_LIST_SELECT = {
-  id: true,
-  name: true,
-  email: true,
-  emailVerified: true,
-  image: true,
-  role: true,
-  banned: true,
-  lastActiveAt: true,
-  premiumGrantedAt: true
-} as const satisfies Prisma.UserSelect
-
-const SUBSCRIPTION_LIST_SELECT = {
-  ...SUBSCRIPTION_STATE_SELECT,
-  referenceId: true
-} as const satisfies Prisma.SubscriptionSelect
-
-const USER_DETAIL_SELECT = {
-  id: true,
-  name: true,
-  email: true,
-  emailVerified: true,
-  image: true,
-  role: true,
-  banned: true,
-  banReason: true,
-  createdAt: true,
-  lastActiveAt: true,
-  generationCount: true,
-  premiumGrantedAt: true
-} as const satisfies Prisma.UserSelect
-
-const TARGET_USER_SELECT = {
-  ...USER_EMAIL_RECIPIENT_SELECT,
-  role: true,
-  banned: true,
-  stripeCustomerId: true
-} as const satisfies Prisma.UserSelect
 
 const BAN_USER_SCHEMA = z.object({
   userId: z.string(),
@@ -103,115 +53,6 @@ export type AdminUserListItem = Prisma.UserGetPayload<{
 }
 
 export type AdminUserActivityFilters = z.infer<typeof USER_ACTIVITY_SCHEMA>
-
-type RecordUserActionParams = {
-  action: AuditAction
-  adminId: string
-  userId: string
-  message: string
-  banReason?: BanReason
-}
-
-type CancelSubscriptionAndNotifyBanParams = {
-  bannedUser: Pick<User, 'email' | 'name' | 'locale' | 'stripeCustomerId'>
-  banReason: BanReason
-}
-
-const resolveAuthProvider = (providerId?: string) => {
-  return providerId !== undefined && matchIsAuthProviderId(providerId)
-    ? providerId
-    : 'credential'
-}
-
-const buildUserActivityWhere = (userId: string) => {
-  return buildRetainedActivityWhere({ userId }, ACTIVITY_RETENTION_DAYS)
-}
-
-const findTargetUser = async (userId: string) => {
-  const user = await prismaClient.user.findUnique({
-    where: { id: userId },
-    select: TARGET_USER_SELECT
-  })
-
-  if (!user) {
-    return throwNotFound('Utilisateur introuvable')
-  }
-
-  return user
-}
-
-const recordUserAction = ({
-  action,
-  adminId,
-  userId,
-  message,
-  banReason
-}: RecordUserActionParams) => {
-  void logAuditAction({
-    action,
-    actingAdminId: adminId,
-    targetId: userId,
-    targetType: 'user',
-    metadata: banReason === undefined ? undefined : { banReason }
-  })
-
-  adminLogger.info({ userId, adminId, banReason }, message)
-}
-
-const cancelPremiumSubscription = async (stripeCustomerId: string | null) => {
-  if (!stripeCustomerId) {
-    return false
-  }
-
-  try {
-    const subscriptions = await getStripeClient().subscriptions.list({
-      customer: stripeCustomerId
-    })
-
-    const premiumSubscription = subscriptions.data.find((subscription) => {
-      return matchIsPremiumSubscriptionStatus(subscription.status)
-    })
-
-    if (!premiumSubscription) {
-      return false
-    }
-
-    await getStripeClient().subscriptions.update(premiumSubscription.id, {
-      cancel_at_period_end: true
-    })
-
-    return true
-  } catch (error) {
-    captureWithFeature(error, 'admin-ban')
-    adminLogger.error(
-      { error, stripeCustomerId },
-      'Failed to cancel Stripe subscription on ban'
-    )
-
-    return false
-  }
-}
-
-const cancelSubscriptionAndNotifyBan = async ({
-  bannedUser,
-  banReason
-}: CancelSubscriptionAndNotifyBanParams) => {
-  const hasActiveSubscription = await cancelPremiumSubscription(
-    bannedUser.stripeCustomerId
-  )
-
-  sendEmailInBackground({
-    to: bannedUser.email,
-    subject: emailSubjects[bannedUser.locale].accountBanned,
-    react: AccountBannedEmail({
-      username: bannedUser.name,
-      banReason,
-      hasActiveSubscription,
-      locale: bannedUser.locale
-    }),
-    logMessage: 'Sending ban notification email'
-  })
-}
 
 export const listAdminUsers = createServerFn({ method: 'GET' })
   .middleware([adminRequiredMiddleware])
@@ -331,32 +172,6 @@ export const listAdminUserActivity = createServerFn({ method: 'GET' })
       page: data.page
     })
   })
-
-export const getAdminUserSubscriptionHistory = createServerFn({
-  method: 'GET'
-})
-  .middleware([adminRequiredMiddleware])
-  .validator(z.string())
-  .handler(async ({ data: userId }) => {
-    const user = await prismaClient.user.findUnique({
-      where: { id: userId },
-      select: { stripeCustomerId: true }
-    })
-
-    if (!user) {
-      throw notFound()
-    }
-
-    const billing = user.stripeCustomerId
-      ? await fetchCustomerBilling(user.stripeCustomerId)
-      : NO_STRIPE_BILLING
-
-    return buildSubscriptionHistory(billing)
-  })
-
-export type AdminUserSubscriptionHistory = Awaited<
-  ReturnType<typeof getAdminUserSubscriptionHistory>
->
 
 export const banUser = createServerFn({ method: 'POST' })
   .middleware([adminRequiredMiddleware])

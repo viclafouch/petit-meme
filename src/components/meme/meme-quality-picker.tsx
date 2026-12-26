@@ -13,7 +13,7 @@ import {
   TooltipTrigger
 } from '~/components/ui/tooltip'
 import { AUTO_RENDITION, type RenditionChoice } from '~/constants/video'
-import { chooseVideoRendition } from '~/lib/video'
+import { chooseVideoRendition } from '~/lib/video-rendition'
 import { m } from '~/paraglide/messages'
 
 const KEYS_KEPT_FROM_PLAYER_HOTKEYS = {

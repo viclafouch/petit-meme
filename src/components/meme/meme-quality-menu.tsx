@@ -1,7 +1,10 @@
 import React from 'react'
 import { subscribeToNothing } from '~/helpers/external-store'
 import { lazyComponent } from '~/lib/lazy-component'
-import { readVideoRenditions, subscribeVideoRenditions } from '~/lib/video'
+import {
+  readVideoRenditions,
+  subscribeVideoRenditions
+} from '~/lib/video-rendition'
 
 const MIN_RENDITIONS_TO_CHOOSE = 2
 

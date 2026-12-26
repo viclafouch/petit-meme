@@ -7,7 +7,7 @@ import { prismaClient } from '~/db/client.server'
 import type { MemeStatus } from '~/db/generated/prisma/enums'
 import { processWithConcurrency } from '~/helpers/promise'
 import { fetchWithZod } from '~/server/http/fetch.server'
-import { replaceAllIndicesWithMemes } from '~/server/meme/meme-index.server'
+import { replaceAllIndicesWithMemes } from '~/server/meme/meme-index-sync.server'
 import {
   buildLibraryApiUrl,
   createVideo,

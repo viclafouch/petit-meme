@@ -1,6 +1,6 @@
 import { MEME_ALGOLIA_INCLUDE } from '~/constants/meme'
 import { prismaClient } from '~/db/client.server'
-import { replaceAllIndicesWithMemes } from '~/server/meme/meme-index.server'
+import { replaceAllIndicesWithMemes } from '~/server/meme/meme-index-sync.server'
 import { resolveAlgoliaIndexName } from '~/server/platforms/algolia.server'
 import { logEnvironmentInfo } from './lib/env-guard'
 

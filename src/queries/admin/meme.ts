@@ -9,10 +9,10 @@ import {
   getAdminMemeOriginal,
   getMissingMemeFiles
 } from '~/server/admin/meme/meme-file.functions'
+import { listAdminMemes } from '~/server/admin/meme/meme-list.functions'
 import {
   getAdminMeme,
-  getAdminVideoStatus,
-  listAdminMemes
+  getAdminVideoStatus
 } from '~/server/admin/meme/meme.functions'
 
 export const getAdminMemeQueryOpts = (memeId: Meme['id']) => {

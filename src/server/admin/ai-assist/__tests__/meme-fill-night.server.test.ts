@@ -13,15 +13,18 @@ import {
   stubDatabase
 } from '~/server/admin/ai-assist/__tests__/meme-fill.fakes'
 import { runMemeFillNight } from '~/server/admin/ai-assist/meme-fill-night.server'
-import { syncMemeToAllIndices } from '~/server/meme/meme-index.server'
+import { syncMemeToAllIndices } from '~/server/meme/meme-index-sync.server'
 import { sendEmail } from '~/server/platforms/resend.server'
 
-vi.mock(import('~/server/meme/meme-index.server'), async (importOriginal) => {
-  return {
-    ...(await importOriginal()),
-    syncMemeToAllIndices: vi.fn<typeof syncMemeToAllIndices>()
+vi.mock(
+  import('~/server/meme/meme-index-sync.server'),
+  async (importOriginal) => {
+    return {
+      ...(await importOriginal()),
+      syncMemeToAllIndices: vi.fn<typeof syncMemeToAllIndices>()
+    }
   }
-})
+)
 
 vi.mock(import('~/lib/sentry'), async (importOriginal) => {
   return {

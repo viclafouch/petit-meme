@@ -11,13 +11,8 @@
   "ai_search_error_unavailable": "La recherche IA se repose pour aujourd'hui. Réessaie demain.",
   "ai_search_remaining_searches": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} recherche restante ce mois-ci",
         "countPlural=other": "{count} recherches restantes ce mois-ci"
@@ -28,13 +23,8 @@
   "ai_search_placeholder": "Ex : un mème pour quand tu rates ton bus…",
   "ai_search_result_count": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} mème trouvé",
         "countPlural=other": "{count} mèmes trouvés"
@@ -231,13 +221,8 @@
   "meme_back_to_site": "Retour au site",
   "meme_bookmarks": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} bookmark",
         "countPlural=other": "{count} bookmarks"
@@ -248,13 +233,8 @@
   "meme_breadcrumb_home": "Accueil",
   "meme_categories": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} catégorie",
         "countPlural=other": "{count} catégories"
@@ -319,9 +299,7 @@
         "input formattedCount",
         "local countPlural = count: plural"
       ],
-      "selectors": [
-        "countPlural"
-      ],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{formattedCount} vue",
         "countPlural=other": "{formattedCount} vues"
@@ -534,9 +512,7 @@
         "input remaining",
         "local remainingPlural = remaining: plural"
       ],
-      "selectors": [
-        "remainingPlural"
-      ],
+      "selectors": ["remainingPlural"],
       "match": {
         "remainingPlural=one": "{remaining} proposition restante",
         "remainingPlural=other": "{remaining} propositions restantes"
@@ -632,9 +608,7 @@
         "input formattedCount",
         "local countPlural = count: plural"
       ],
-      "selectors": [
-        "countPlural"
-      ],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{formattedCount} mème",
         "countPlural=other": "{formattedCount} mèmes"
@@ -659,9 +633,7 @@
         "input formattedCount",
         "local countPlural = count: plural"
       ],
-      "selectors": [
-        "countPlural"
-      ],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{formattedCount} de plus",
         "countPlural=other": "{formattedCount} de plus"
@@ -690,9 +662,7 @@
         "input formattedCount",
         "local countPlural = count: plural"
       ],
-      "selectors": [
-        "countPlural"
-      ],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "Voir le résultat pour « {query} »",
         "countPlural=other": "Voir les {formattedCount} résultats pour « {query} »"
@@ -712,9 +682,7 @@
         "input examples",
         "local countPlural = count: plural"
       ],
-      "selectors": [
-        "countPlural"
-      ],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{formattedCount} mème {title} en vidéo : {examples}. À regarder, télécharger et partager gratuitement, sans compte.",
         "countPlural=other": "{formattedCount} mèmes {title} en vidéo, dont {examples}. À regarder, télécharger et partager gratuitement, sans compte."
@@ -729,9 +697,7 @@
         "input examples",
         "local countPlural = count: plural"
       ],
-      "selectors": [
-        "countPlural"
-      ],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{formattedCount} mème vidéo : {examples}. À regarder, télécharger et partager gratuitement, sans compte.",
         "countPlural=other": "{formattedCount} mèmes vidéo, dont {examples}. À regarder, télécharger et partager gratuitement, sans compte."

@@ -12,7 +12,7 @@ import { bunnyLogger } from '~/lib/logger'
 import { captureWithFeature } from '~/lib/sentry'
 import { fillMemeDraft } from '~/server/admin/ai-assist/meme-fill.server'
 import { refreshMemeInBackground } from '~/server/meme/cached-meme.server'
-import { syncMemeToAllIndices } from '~/server/meme/meme-index.server'
+import { syncMemeToAllIndices } from '~/server/meme/meme-index-sync.server'
 import { invalidateAlgoliaCache } from '~/server/platforms/algolia-cache.server'
 import { safeAlgoliaOp } from '~/server/platforms/algolia.server'
 import {

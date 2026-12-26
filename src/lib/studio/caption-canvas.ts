@@ -2,12 +2,14 @@ import { createClientOnlyFn } from '@tanstack/react-start'
 import { CAPTION_FONT_FILES, type Caption } from '~/constants/studio'
 import {
   buildCaptionFont,
-  getBlockTop,
   getCaptionLook,
-  getCaptionStrokeWidth,
+  getCaptionStrokeWidth
+} from '~/helpers/caption'
+import {
+  getBlockTop,
   type CaptionLayout,
   type MeasureText
-} from '~/helpers/caption'
+} from '~/helpers/caption-layout'
 
 const FONT_PROBE_SIZE = '32px'
 const FONT_PROBE_TEXT = 'Mg'

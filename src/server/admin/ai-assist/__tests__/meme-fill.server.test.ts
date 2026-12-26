@@ -24,14 +24,17 @@ import {
   fillMemeDraft,
   startMemeFill
 } from '~/server/admin/ai-assist/meme-fill.server'
-import { syncMemeToAllIndices } from '~/server/meme/meme-index.server'
+import { syncMemeToAllIndices } from '~/server/meme/meme-index-sync.server'
 
-vi.mock(import('~/server/meme/meme-index.server'), async (importOriginal) => {
-  return {
-    ...(await importOriginal()),
-    syncMemeToAllIndices: vi.fn<typeof syncMemeToAllIndices>()
+vi.mock(
+  import('~/server/meme/meme-index-sync.server'),
+  async (importOriginal) => {
+    return {
+      ...(await importOriginal()),
+      syncMemeToAllIndices: vi.fn<typeof syncMemeToAllIndices>()
+    }
   }
-})
+)
 
 vi.mock(import('@vercel/functions'), async (importOriginal) => {
   return {

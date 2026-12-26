@@ -1,18 +1,13 @@
-import { type ChildProcess, spawn } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { createWriteStream, existsSync } from 'node:fs'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { setTimeout as sleep } from 'node:timers/promises'
-import { parseArgs } from 'node:util'
+import { existsSync } from 'node:fs'
+import { readFile, writeFile } from 'node:fs/promises'
 import { z } from 'zod'
-import { OUTSIDE_SERVICES_READY } from '../e2e/emulators/emulator'
-import { E2E_ENV } from '../e2e/env'
 import {
   PERF_BASE_URL,
   PERF_REQUEST_SCHEMA,
   type PerfRequest,
   buildCatalogue,
-  buildEdgeCases,
   signInPerfUsers
 } from './catalogue'
 import {
@@ -22,15 +17,10 @@ import {
   verifyContract
 } from './contract'
 import { SIGNED_IN_USER_COUNT, readTodayUtcMidnight } from './dataset'
-import { startLatencyProxy } from './latency-proxy'
-import { seedPerfDatabase } from './seed'
+import { buildEdgeCases } from './edge-cases'
+import { buildDirectory, options, positionals } from './options'
+import { RUN_DIRECTORY, startStack, stopStack } from './stack'
 
-const PROXY_PORT = 3111
-const RUN_DIRECTORY = 'perf/.run'
-const APP_ENV_FILE = `${RUN_DIRECTORY}/app.env`
-const FRA1_TO_NEON_ONE_WAY_DELAY_MS = 1
-const APP_READY_ATTEMPTS = 120
-const APP_READY_POLL_MS = 250
 const PRINTED_FAILURES = 40
 const HTTP_SUCCESS_MIN = 200
 const HTTP_SUCCESS_END = 300
@@ -54,52 +44,7 @@ const ISOLATED_ENDPOINTS = [
   'ssrHome'
 ] as const
 
-const { values: options, positionals } = parseArgs({
-  allowPositionals: true,
-  options: {
-    build: { type: 'string', default: '.output' },
-    against: { type: 'string' },
-    'db-delay': {
-      type: 'string',
-      default: String(FRA1_TO_NEON_ONE_WAY_DELAY_MS)
-    }
-  }
-})
 const [command = 'verify', label = 'run'] = positionals
-const buildDirectory = options.build
-const oneWayDelayMs = Number(options['db-delay'])
-
-const children: ChildProcess[] = []
-
-const startInOwnGroup = (program: string, args: string[], logName: string) => {
-  const child = spawn(program, args, {
-    stdio: ['ignore', 'pipe', 'pipe'],
-    detached: true
-  })
-  const log = createWriteStream(`${RUN_DIRECTORY}/${logName}.log`)
-  child.stdout.pipe(log)
-  child.stderr.pipe(log)
-  children.push(child)
-
-  return child
-}
-
-const waitForLine = async (child: ChildProcess, line: string) => {
-  let output = ''
-
-  await new Promise<void>((resolve, reject) => {
-    child.stdout?.on('data', (chunk: Buffer) => {
-      output += chunk.toString()
-
-      if (output.includes(line)) {
-        resolve()
-      }
-    })
-    child.once('exit', (code) => {
-      reject(new Error(`Exited with ${code} before "${line}":\n${output}`))
-    })
-  })
-}
 
 const runToEnd = async (program: string, args: string[]) => {
   const child = spawn(program, args, { stdio: 'inherit' })
@@ -110,118 +55,6 @@ const runToEnd = async (program: string, args: string[]) => {
   if (code !== 0) {
     throw new Error(`${program} ${args.join(' ')} exited with ${code}`)
   }
-}
-
-const matchIsAppAnswering = async () => {
-  try {
-    const response = await fetch(`${PERF_BASE_URL}/health`)
-
-    return response.ok
-  } catch {
-    return false
-  }
-}
-
-const waitForApp = async (attemptsLeft = APP_READY_ATTEMPTS): Promise<void> => {
-  if (await matchIsAppAnswering()) {
-    return
-  }
-
-  if (attemptsLeft === 0) {
-    throw new Error('The app never answered /health')
-  }
-
-  await sleep(APP_READY_POLL_MS)
-
-  return waitForApp(attemptsLeft - 1)
-}
-
-const syncAlgolia = async () => {
-  const response = await fetch(`${PERF_BASE_URL}/api/cron/sync-algolia`, {
-    headers: { authorization: `Bearer ${E2E_ENV.CRON_SECRET}` }
-  })
-
-  if (!response.ok) {
-    throw new Error(`Algolia sync failed: ${response.status}`)
-  }
-}
-
-const VITE_NODE = [
-  'exec',
-  'vite-node',
-  '--config',
-  'e2e/emulators/vite.config.ts'
-]
-
-const writeAppEnvBehindProxy = async () => {
-  const proxiedDatabase = new URL(E2E_ENV.DATABASE_URL)
-  proxiedDatabase.port = String(PROXY_PORT)
-  const e2eEnv = await readFile('.env.e2e', 'utf8')
-
-  await mkdir(RUN_DIRECTORY, { recursive: true })
-  await writeFile(
-    APP_ENV_FILE,
-    e2eEnv.replace(
-      /^DATABASE_URL=.*$/mu,
-      `DATABASE_URL=${proxiedDatabase.href}`
-    )
-  )
-}
-
-const startStack = async () => {
-  await mkdir(RUN_DIRECTORY, { recursive: true })
-  const emulators = startInOwnGroup(
-    'pnpm',
-    [...VITE_NODE, 'e2e/emulators/index.ts'],
-    'emulators'
-  )
-  await waitForLine(emulators, OUTSIDE_SERVICES_READY)
-  await seedPerfDatabase()
-
-  const database = new URL(E2E_ENV.DATABASE_URL)
-  const proxy = await startLatencyProxy({
-    listenPort: PROXY_PORT,
-    target: { host: database.hostname, port: Number(database.port) },
-    oneWayDelayMs
-  })
-
-  await writeAppEnvBehindProxy()
-  startInOwnGroup(
-    'pnpm',
-    [
-      'exec',
-      'dotenv',
-      'run',
-      '--quiet',
-      '--override',
-      '-f',
-      APP_ENV_FILE,
-      '--',
-      'node',
-      '--import',
-      './e2e/network-guard.ts',
-      `${buildDirectory}/server/index.mjs`
-    ],
-    'app'
-  )
-  await waitForApp()
-  await syncAlgolia()
-
-  return proxy
-}
-
-const stopStack = async () => {
-  await Promise.all(
-    children.toReversed().map(async (child) => {
-      if (child.exitCode !== null || child.pid === undefined) {
-        return
-      }
-
-      const exited = once(child, 'exit')
-      process.kill(-child.pid, 'SIGTERM')
-      await exited
-    })
-  )
 }
 
 const LOCK_STATUS_SCHEMA = z.object({

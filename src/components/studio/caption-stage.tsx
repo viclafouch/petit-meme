@@ -12,15 +12,17 @@ import {
 } from '~/constants/studio'
 import { WATERMARK_ASSET_PATH } from '~/constants/watermark'
 import {
-  estimateCaptionText,
-  getBlockTop,
   getCaptionLook,
   getCaptionStrokeWidth,
+  listFilledCaptionSlots
+} from '~/helpers/caption'
+import {
+  estimateCaptionText,
+  getBlockTop,
   layoutCaption,
-  listFilledCaptionSlots,
   type CaptionBlockLayout,
   type CaptionLayout
-} from '~/helpers/caption'
+} from '~/helpers/caption-layout'
 import { getWatermarkBox } from '~/helpers/watermark'
 import { useResizeObserver } from '~/hooks/use-resize-observer'
 import { buildVideoImageUrl } from '~/lib/bunny-public-urls'

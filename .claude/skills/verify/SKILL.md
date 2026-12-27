@@ -68,6 +68,8 @@ pnpm exec playwright screenshot --browser=webkit --device="iPhone 15" --load-sto
 
 The banners stay in these captures.
 
+An email never opens in the held app. Render it as step 4 of `create-pull-request` shows, in both languages.
+
 The seeded library shows one three-second video under placeholder titles: that is the test data.
 
 Done when every view of the list has its screenshot read.
@@ -82,6 +84,6 @@ Done when a full pass finds nothing left to fix.
 
 Stop the background run, delete `e2e/evidence.spec.ts`, and close the pages you opened. Keep in `.artifacts/<branch>/` only the screenshots the pull request will show.
 
-Report the views seen, the surfaces above that applied, what you fixed, and what this app cannot show: a real phone's keyboard, touch and share sheet, or a real payment. For those, say what Victor should try, in order.
+Report the views seen, the surfaces above that applied, what you fixed, the pictures still to recapture once the change is live, and what this app cannot show: a real phone's keyboard, touch and share sheet, or a real payment. For those, say what Victor should try, in order.
 
 Done when the port is free and the report names every view.

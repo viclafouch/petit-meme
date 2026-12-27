@@ -109,10 +109,7 @@ export const NavbarSearch = () => {
           }}
         >
           <div className="relative flex h-10 items-center rounded-full bg-secondary inset-ring inset-ring-foreground/6 transition-[background-color,box-shadow] focus-within:bg-background focus-within:ring-4 focus-within:ring-ring/25 focus-within:inset-ring-ring">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute left-3.5 size-4 text-muted-foreground"
-            />
+            <Search className="pointer-events-none absolute left-3.5 size-4 text-muted-foreground" />
             <Autocomplete.Input
               ref={inputRef}
               type="search"
@@ -151,7 +148,7 @@ export const NavbarSearch = () => {
                   setInputValue('')
                 }}
               >
-                <X aria-hidden="true" />
+                <X />
               </Autocomplete.Clear>
             )}
           </div>

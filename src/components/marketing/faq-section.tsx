@@ -46,10 +46,7 @@ const FaqQuestion = ({ question, answer }: FaqQuestionProps) => {
           className="group flex w-full items-start justify-between gap-4 rounded-md py-4 text-left font-semibold focus-visible:focus-ring"
         >
           {question}
-          <ChevronDownIcon
-            aria-hidden="true"
-            className="size-4 shrink-0 translate-y-1 text-muted-foreground transition-transform duration-(--duration-fast) ease-out group-aria-expanded:rotate-180 motion-reduce:transition-none"
-          />
+          <ChevronDownIcon className="size-4 shrink-0 translate-y-1 text-muted-foreground transition-transform duration-(--duration-fast) ease-out group-aria-expanded:rotate-180 motion-reduce:transition-none" />
         </button>
       </h3>
       <div

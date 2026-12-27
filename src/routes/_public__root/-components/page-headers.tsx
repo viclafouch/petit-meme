@@ -51,7 +51,7 @@ export const PageHeading = ({
   return (
     <h1
       className={cn(
-        'font-bricolage text-foreground max-w-4xl text-center text-4xl leading-display font-semibold text-balance sm:text-5xl lg:text-6xl mx-auto',
+        'mx-auto max-w-4xl text-center font-bricolage text-4xl leading-display font-semibold text-balance text-foreground sm:text-5xl lg:text-6xl',
         className
       )}
       {...props}
@@ -71,7 +71,7 @@ export const PageDescription = ({
   return (
     <p
       className={cn(
-        'text-muted-foreground max-w-2xl text-center font-medium text-balance md:text-lg lg:text-xl mx-auto',
+        'mx-auto max-w-2xl text-center font-medium text-balance text-muted-foreground md:text-lg lg:text-xl',
         className
       )}
       {...props}

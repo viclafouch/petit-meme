@@ -27,7 +27,7 @@ const getColumns = (now: number) => {
       header: 'Prompt',
       cell: (info) => {
         return (
-          <p className="min-w-64 max-w-md text-sm whitespace-normal text-pretty wrap-break-word">
+          <p className="max-w-md min-w-64 text-sm text-pretty wrap-break-word whitespace-normal">
             {info.getValue()}
           </p>
         )
@@ -100,7 +100,7 @@ const StatCard = ({ label, value, icon }: StatCardProps) => {
       <div className="text-muted-foreground">{icon}</div>
       <div className="flex flex-col">
         <span className="text-2xl font-semibold tabular-nums">{value}</span>
-        <span className="text-muted-foreground text-xs">{label}</span>
+        <span className="text-xs text-muted-foreground">{label}</span>
       </div>
     </div>
   )
@@ -128,22 +128,22 @@ export const AiSearchPage = () => {
         <StatCard
           label="Total recherches"
           value={logsQuery.data.stats.totalCount}
-          icon={<Hash className="size-5" aria-hidden="true" />}
+          icon={<Hash className="size-5" />}
         />
         <StatCard
           label="Aujourd'hui"
           value={logsQuery.data.stats.todayCount}
-          icon={<Activity className="size-5" aria-hidden="true" />}
+          icon={<Activity className="size-5" />}
         />
         <StatCard
           label="Affichées"
           value={logsQuery.data.stats.displayedCount}
-          icon={<Search className="size-5" aria-hidden="true" />}
+          icon={<Search className="size-5" />}
         />
         <StatCard
           label="0 résultat"
           value={logsQuery.data.stats.zeroResultCount}
-          icon={<CircleX className="size-5" aria-hidden="true" />}
+          icon={<CircleX className="size-5" />}
         />
       </div>
       <AdminTable table={table} caption="Logs de recherche IA" />

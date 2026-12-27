@@ -29,9 +29,7 @@ const findLegacySort = (slug: string) => {
 export const Route = createFileRoute(
   '/_public__root/memes/_library/category/$slug'
 )({
-  validateSearch: (search) => {
-    return MEMES_SEARCH_SCHEMA.parse(search)
-  },
+  validateSearch: MEMES_SEARCH_SCHEMA,
   loaderDeps: ({ search }) => {
     return { query: search.query, page: search.page, sort: search.sort }
   },

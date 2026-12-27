@@ -43,7 +43,7 @@ const requestStatuses = (request: APIRequestContext) => {
   )
 }
 
-test.describe('the Creator', () => {
+test.describe('the Creator', { lock: '-exclusive-' }, () => {
   test.use({ storageState: resolveStorageStatePath('creator') })
 
   test('takes a Meme off the site at once, in both languages', async ({

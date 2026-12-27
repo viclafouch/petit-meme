@@ -70,7 +70,7 @@ const StudioHeader = ({ meme, titleId, onClose }: StudioHeaderProps) => {
         aria-label={m.studio_close()}
         className="icon-button icon-button-veil"
       >
-        <X aria-hidden="true" />
+        <X />
       </button>
     </div>
   )

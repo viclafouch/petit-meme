@@ -22,7 +22,7 @@ export const PathBreadcrumbs = ({ crumbMatches }: PathBreadcrumbsProps) => {
           <BreadcrumbLink
             render={<Link to="/admin" activeOptions={{ exact: true }} />}
           >
-            <House className="size-4" aria-hidden />
+            <House className="size-4" />
             <span className="sr-only">Accueil</span>
           </BreadcrumbLink>
         </BreadcrumbItem>
@@ -37,7 +37,7 @@ export const PathBreadcrumbs = ({ crumbMatches }: PathBreadcrumbsProps) => {
                   className="truncate"
                   render={<Link from={match.fullPath} />}
                 >
-                  {match.loaderData?.crumb}
+                  {match.crumb}
                 </BreadcrumbPage>
               ) : (
                 <BreadcrumbLink
@@ -49,7 +49,7 @@ export const PathBreadcrumbs = ({ crumbMatches }: PathBreadcrumbsProps) => {
                     />
                   }
                 >
-                  {match.loaderData?.crumb}
+                  {match.crumb}
                 </BreadcrumbLink>
               )}
             </BreadcrumbItem>

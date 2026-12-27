@@ -55,9 +55,7 @@ export const LanguageSwitcher = ({ className }: LanguageSwitcherProps) => {
                   {getLocaleDisplayName(locale, locale)}
                 </span>
               </span>
-              {isActive ? (
-                <Check className="size-3.5 text-primary" aria-hidden="true" />
-              ) : null}
+              {isActive ? <Check className="size-3.5 text-primary" /> : null}
             </DropdownMenuItem>
           )
         })}

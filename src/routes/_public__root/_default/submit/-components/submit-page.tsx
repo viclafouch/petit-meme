@@ -21,7 +21,7 @@ const NotLoggedIn = () => {
   return (
     <Card>
       <CardContent className="flex flex-col items-center gap-4 py-8">
-        <p className="text-sm text-muted-foreground text-center">
+        <p className="text-center text-sm text-muted-foreground">
           {m.submit_login_description()}
         </p>
         <Button
@@ -31,7 +31,7 @@ const NotLoggedIn = () => {
           }}
           {...dialogIntent('auth')}
         >
-          <LogIn aria-hidden="true" />
+          <LogIn />
           {m.submit_login_cta()}
         </Button>
       </CardContent>
@@ -48,7 +48,7 @@ const SubmitPageContent = () => {
   const hasProposals = proposalsQuery.data.proposals.length > 0
 
   return (
-    <div className="grid gap-6 lg:has-[>aside]:grid-cols-submit">
+    <div className="grid gap-6 lg:has-[>aside]:grid-cols-(--columns-submit)">
       <Card>
         <CardContent>
           {proposalsQuery.data.pendingCount < MAX_PENDING_PROPOSALS ? (
@@ -57,14 +57,14 @@ const SubmitPageContent = () => {
               sharedLink={sharedLink}
             />
           ) : (
-            <p className="text-sm text-muted-foreground text-center py-4">
+            <p className="py-4 text-center text-sm text-muted-foreground">
               {m.submit_error_limit_reached()}
             </p>
           )}
         </CardContent>
       </Card>
       {hasProposals ? (
-        <aside className="lg:row-span-2 lg:sticky lg:top-20 lg:self-start lg:max-h-sticky-aside lg:overflow-y-auto lg:overscroll-contain">
+        <aside className="lg:sticky lg:top-20 lg:row-span-2 lg:max-h-(--max-height-sticky-aside) lg:self-start lg:overflow-y-auto lg:overscroll-contain">
           <Card>
             <CardContent>
               <ProposalHistory />
@@ -80,7 +80,7 @@ export const SubmitPage = () => {
   const { user } = useRouteContext({ from: '__root__' })
 
   return (
-    <div className="mx-auto max-w-5xl flex flex-col gap-8">
+    <div className="mx-auto flex max-w-5xl flex-col gap-8">
       <div className="flex flex-col items-center gap-2">
         <PageHeading>{m.submit_heading()}</PageHeading>
         <PageDescription>{m.submit_page_intro()}</PageDescription>

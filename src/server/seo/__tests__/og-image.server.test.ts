@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 import { render } from 'takumi-js'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { HTTP_STATUS } from '~/constants/http'
 import { THUMBNAIL_RATIOS } from '~/constants/og'
 import { captureWithFeature } from '~/lib/sentry'
@@ -76,10 +76,6 @@ const serveBunnyThumbnail = (thumbnail: Uint8Array) => {
 }
 
 describe('the share images', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   it('should render a page image from the bundle, without a request', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
 

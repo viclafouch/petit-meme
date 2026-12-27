@@ -29,9 +29,7 @@ const MEME_RECORD_TRANSLATION_SCHEMA = z.object({
 
 export const translateMemeRecord = createServerFn({ method: 'POST' })
   .middleware([adminRequiredMiddleware])
-  .validator((data) => {
-    return MEME_RECORD_TRANSLATION_SCHEMA.parse(data)
-  })
+  .validator(MEME_RECORD_TRANSLATION_SCHEMA)
   .handler(async ({ data }) => {
     try {
       const translated = await translateMemeDraft({
@@ -102,11 +100,9 @@ export const getAdminMemeFill = createServerFn({ method: 'GET' })
   })
 
 export const keepMemeFillSuggestion = createServerFn({ method: 'POST' })
-  .validator((data) => {
-    return z
-      .object({ memeId: z.string(), suggestion: MEME_FILL_SUGGESTION_SCHEMA })
-      .parse(data)
-  })
+  .validator(
+    z.object({ memeId: z.string(), suggestion: MEME_FILL_SUGGESTION_SCHEMA })
+  )
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data }) => {
     await prismaClient.meme.updateMany({
@@ -116,9 +112,7 @@ export const keepMemeFillSuggestion = createServerFn({ method: 'POST' })
   })
 
 export const settleMemeFillSuggestion = createServerFn({ method: 'POST' })
-  .validator((data) => {
-    return z.object({ memeId: z.string(), isApplied: z.boolean() }).parse(data)
-  })
+  .validator(z.object({ memeId: z.string(), isApplied: z.boolean() }))
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data }) => {
     await prismaClient.meme.updateMany({

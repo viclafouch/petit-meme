@@ -1,19 +1,22 @@
 import React from 'react'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
+import { useCreateStore, useSelector } from '@tanstack/react-store'
 import {
-  createStore,
+  COMPLETE_PROGRESS,
+  createFileUploadActions,
   DROPZONE_NAME,
   FileUploadContext,
+  FileUploadStoreProvider,
+  INITIAL_FILE_UPLOAD_STATE,
   LIST_NAME,
-  StoreContext,
+  revokePreviewUrl,
   TRIGGER_NAME,
   useFileUploadContext,
-  useStore,
-  useStoreContext,
+  useFileUploadStore,
   type Direction,
-  type FileState,
-  type FileUploadContextValue
+  type FileUploadContextValue,
+  type FileUploadStore
 } from '~/components/ui/file-upload-store'
 import { cn } from '~/lib/utils'
 
@@ -57,10 +60,6 @@ type FileUploadRootProps = {
 } & Omit<React.ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'>
 
 const INVALID_FEEDBACK_MS = 2000
-
-const COMPLETE_PROGRESS = 100
-
-type FileUploadStore = ReturnType<typeof createStore>
 
 type FileRules = Pick<
   FileUploadRootProps,
@@ -149,11 +148,10 @@ const buildProgressReporter = (store: FileUploadStore) => {
 
     frame = requestAnimationFrame(() => {
       frame = 0
-      store.dispatch({
-        type: 'SET_PROGRESS',
+      store.actions.setProgress(
         file,
-        progress: Math.min(Math.max(0, progress), COMPLETE_PROGRESS)
-      })
+        Math.min(Math.max(0, progress), COMPLETE_PROGRESS)
+      )
     })
   }
 }
@@ -173,20 +171,14 @@ const uploadFiles = async ({
 }: UploadFilesParams) => {
   try {
     for (const file of files) {
-      store.dispatch({ type: 'SET_PROGRESS', file, progress: 0 })
+      store.actions.setProgress(file, 0)
     }
 
     await onUpload(files, {
       onProgress,
-      onSuccess: (file) => {
-        store.dispatch({ type: 'SET_SUCCESS', file })
-      },
+      onSuccess: store.actions.setSuccess,
       onError: (file, error) => {
-        store.dispatch({
-          type: 'SET_ERROR',
-          file,
-          error: error.message ?? 'Upload failed'
-        })
+        store.actions.setError(file, error.message ?? 'Upload failed')
       }
     })
   } catch (error) {
@@ -194,7 +186,7 @@ const uploadFiles = async ({
       error instanceof Error ? error.message : 'Upload failed'
 
     for (const file of files) {
-      store.dispatch({ type: 'SET_ERROR', file, error: errorMessage })
+      store.actions.setError(file, errorMessage)
     }
   }
 }
@@ -227,27 +219,16 @@ const FileUploadRoot = ({
   const listId = React.useId()
   const labelId = React.useId()
 
-  const listeners = React.useMemo(() => {
-    return new Set<() => void>()
-  }, [])
-  const storedFiles = React.useMemo(() => {
-    return new Map<File, FileState>()
-  }, [])
   const urlCache = React.useMemo(() => {
     return new WeakMap<File, string>()
   }, [])
   const inputRef = React.useRef<HTMLInputElement>(null)
   const isControlled = value !== undefined
 
-  const store = React.useMemo(() => {
-    return createStore({
-      listeners,
-      files: storedFiles,
-      urlCache,
-      invalid,
-      onValueChange
-    })
-  }, [listeners, storedFiles, invalid, onValueChange, urlCache])
+  const store = useCreateStore(
+    INITIAL_FILE_UPLOAD_STATE,
+    createFileUploadActions
+  )
 
   const acceptTypes = React.useMemo(() => {
     return (
@@ -263,43 +244,54 @@ const FileUploadRoot = ({
 
   React.useEffect(() => {
     if (isControlled) {
-      store.dispatch({ type: 'SET_FILES', files: value })
+      store.actions.setFiles(value)
     } else if (
       defaultValue &&
       defaultValue.length > 0 &&
-      store.getState().files.size === 0
+      store.get().files.size === 0
     ) {
-      store.dispatch({ type: 'SET_FILES', files: defaultValue })
+      store.actions.setFiles(defaultValue)
     }
   }, [value, defaultValue, isControlled, store])
 
   React.useEffect(() => {
     return () => {
-      for (const file of storedFiles.keys()) {
-        const cachedUrl = urlCache.get(file)
-
-        if (cachedUrl) {
-          URL.revokeObjectURL(cachedUrl)
-        }
+      for (const file of store.get().files.keys()) {
+        revokePreviewUrl(urlCache, file)
       }
     }
-  }, [storedFiles, urlCache])
+  }, [store, urlCache])
+
+  const changeFiles = (files: File[]) => {
+    store.actions.setFiles(files)
+    onValueChange?.(files)
+  }
+
+  const removeFile = (removedFile: File) => {
+    revokePreviewUrl(urlCache, removedFile)
+    changeFiles(
+      [...store.get().files.keys()].filter((file) => {
+        return file !== removedFile
+      })
+    )
+  }
 
   const onFilesChange = (originalFiles: File[]) => {
     if (disabled) {
       return
     }
 
+    const currentFiles = [...store.get().files.keys()]
     const { acceptedFiles, isInvalid } = sortFiles({
       files: originalFiles,
-      currentCount: store.getState().files.size,
+      currentCount: currentFiles.length,
       rules: { acceptTypes, maxFiles, maxSize, onFileValidate, onFileReject }
     })
 
     if (isInvalid) {
-      store.dispatch({ type: 'SET_INVALID', invalid: true })
+      store.actions.setHasRejectedFile(true)
       setTimeout(() => {
-        store.dispatch({ type: 'SET_INVALID', invalid: false })
+        store.actions.setHasRejectedFile(false)
       }, INVALID_FEEDBACK_MS)
     }
 
@@ -307,16 +299,7 @@ const FileUploadRoot = ({
       return
     }
 
-    store.dispatch({ type: 'ADD_FILES', files: acceptedFiles })
-
-    if (isControlled && onValueChange) {
-      onValueChange(
-        [...store.getState().files.values()].map((fileState) => {
-          return fileState.file
-        })
-      )
-    }
-
+    changeFiles([...currentFiles, ...acceptedFiles])
     onAccept?.(acceptedFiles)
 
     for (const file of acceptedFiles) {
@@ -335,21 +318,21 @@ const FileUploadRoot = ({
     event.target.value = ''
   }
 
-  const contextValue = React.useMemo<FileUploadContextValue>(() => {
-    return {
-      dropzoneId,
-      inputId,
-      listId,
-      labelId,
-      dir,
-      disabled,
-      inputRef,
-      urlCache
-    }
-  }, [dropzoneId, inputId, listId, labelId, dir, disabled, urlCache])
+  const contextValue: FileUploadContextValue = {
+    dropzoneId,
+    inputId,
+    listId,
+    labelId,
+    dir,
+    disabled,
+    invalid,
+    inputRef,
+    urlCache,
+    removeFile
+  }
 
   return (
-    <StoreContext value={store}>
+    <FileUploadStoreProvider value={store}>
       <FileUploadContext value={contextValue}>
         <div
           data-disabled={disabled ? '' : undefined}
@@ -365,6 +348,7 @@ const FileUploadRoot = ({
             id={inputId}
             aria-labelledby={labelId}
             aria-describedby={dropzoneId}
+            aria-invalid={invalid}
             ref={inputRef}
             tabIndex={-1}
             accept={accept}
@@ -380,7 +364,7 @@ const FileUploadRoot = ({
           </span>
         </div>
       </FileUploadContext>
-    </StoreContext>
+    </FileUploadStoreProvider>
   )
 }
 
@@ -394,17 +378,17 @@ const FileUploadDropzone = ({
   onDragLeave: onDragLeaveProp,
   onDrop: onDropProp,
   onPaste: onPasteProp,
-  onKeyDown: onKeyDownProp,
   ...dropzoneProps
 }: FileUploadDropzoneProps) => {
   const context = useFileUploadContext(DROPZONE_NAME)
-  const store = useStoreContext(DROPZONE_NAME)
-  const dragOver = useStore((state) => {
-    return state.dragOver
+  const store = useFileUploadStore()
+  const isDraggedOver = useSelector(store, (state) => {
+    return state.isDraggedOver
   })
-  const invalid = useStore((state) => {
-    return state.invalid
+  const hasRejectedFile = useSelector(store, (state) => {
+    return state.hasRejectedFile
   })
+  const isInvalid = context.invalid || hasRejectedFile
 
   const onClick = React.useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
@@ -436,7 +420,7 @@ const FileUploadDropzone = ({
       }
 
       event.preventDefault()
-      store.dispatch({ type: 'SET_DRAG_OVER', dragOver: true })
+      store.actions.setIsDraggedOver(true)
     },
     [store, onDragOverProp]
   )
@@ -450,7 +434,7 @@ const FileUploadDropzone = ({
       }
 
       event.preventDefault()
-      store.dispatch({ type: 'SET_DRAG_OVER', dragOver: true })
+      store.actions.setIsDraggedOver(true)
     },
     [store, onDragEnterProp]
   )
@@ -474,7 +458,7 @@ const FileUploadDropzone = ({
       }
 
       event.preventDefault()
-      store.dispatch({ type: 'SET_DRAG_OVER', dragOver: false })
+      store.actions.setIsDraggedOver(false)
     },
     [store, onDragLeaveProp]
   )
@@ -488,7 +472,7 @@ const FileUploadDropzone = ({
       }
 
       event.preventDefault()
-      store.dispatch({ type: 'SET_DRAG_OVER', dragOver: false })
+      store.actions.setIsDraggedOver(false)
 
       const files = [...event.dataTransfer.files]
       const inputElement = context.inputRef.current
@@ -511,7 +495,7 @@ const FileUploadDropzone = ({
       }
 
       event.preventDefault()
-      store.dispatch({ type: 'SET_DRAG_OVER', dragOver: false })
+      store.actions.setIsDraggedOver(false)
 
       const items = event.clipboardData?.items
 
@@ -544,40 +528,18 @@ const FileUploadDropzone = ({
     [store, context.inputRef, onPasteProp]
   )
 
-  const onKeyDown = React.useCallback(
-    (event: React.KeyboardEvent<HTMLDivElement>) => {
-      onKeyDownProp?.(event)
-
-      if (
-        !event.defaultPrevented &&
-        (event.key === 'Enter' || event.key === ' ')
-      ) {
-        event.preventDefault()
-        context.inputRef.current?.click()
-      }
-    },
-    [context.inputRef, onKeyDownProp]
-  )
-
   return (
     <div
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `section` would add a landmark to the outline, the dropzone stays a plain region inside the form
-      role="region"
+      role="presentation"
       id={context.dropzoneId}
-      aria-controls={`${context.inputId} ${context.listId}`}
-      // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- the dropzone mirrors the disabled state of the file input it controls
-      aria-disabled={context.disabled}
-      // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- the dropzone mirrors the rejected state of the file input it controls
-      aria-invalid={invalid}
       data-disabled={context.disabled ? '' : undefined}
-      data-dragging={dragOver ? '' : undefined}
-      data-invalid={invalid ? '' : undefined}
+      data-dragging={isDraggedOver ? '' : undefined}
+      data-invalid={isInvalid ? '' : undefined}
       data-slot="file-upload-dropzone"
       dir={context.dir}
-      tabIndex={context.disabled ? undefined : 0}
       {...dropzoneProps}
       className={cn(
-        'relative flex select-none flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 outline-none transition-colors hover:bg-accent/30 focus-visible:border-ring/50 data-[disabled]:pointer-events-none data-[dragging]:border-primary/30 data-[invalid]:border-destructive data-[dragging]:bg-accent/30 data-[invalid]:ring-destructive/20',
+        'relative flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 transition-colors select-none hover:bg-accent/30 data-dragging:border-primary/30 data-dragging:bg-accent/30 data-invalid:border-destructive data-invalid:ring-destructive/20 data-disabled:pointer-events-none',
         className
       )}
       onClick={onClick}
@@ -585,7 +547,6 @@ const FileUploadDropzone = ({
       onDragLeave={onDragLeave}
       onDragOver={onDragOver}
       onDrop={onDrop}
-      onKeyDown={onKeyDown}
       onPaste={onPaste}
     />
   )
@@ -640,7 +601,7 @@ const FileUploadList = ({
   ...listProps
 }: FileUploadListProps) => {
   const context = useFileUploadContext(LIST_NAME)
-  const fileCount = useStore((state) => {
+  const fileCount = useSelector(useFileUploadStore(), (state) => {
     return state.files.size
   })
   const shouldRender = forceMount || fileCount > 0
@@ -662,7 +623,7 @@ const FileUploadList = ({
       dir={context.dir}
       {...listProps}
       className={cn(
-        'data-[state=inactive]:fade-out-0 data-[state=active]:fade-in-0 data-[state=inactive]:slide-out-to-top-2 data-[state=active]:slide-in-from-top-2 flex flex-col gap-2 data-[state=active]:animate-in data-[state=inactive]:animate-out',
+        'flex flex-col gap-2 data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:slide-in-from-top-2 data-[state=inactive]:animate-out data-[state=inactive]:fade-out-0 data-[state=inactive]:slide-out-to-top-2',
         orientation === 'horizontal' && 'flex-row overflow-x-auto p-1.5',
         className
       )}

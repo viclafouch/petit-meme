@@ -11,7 +11,7 @@ export const UserCell = ({ user }: UserCellProps) => {
   return (
     <div className="flex items-center gap-2">
       <UserAvatar name={user.name} image={user.image} />
-      <span className="font-medium truncate max-w-24">{user.name}</span>
+      <span className="max-w-24 truncate font-medium">{user.name}</span>
     </div>
   )
 }

@@ -270,6 +270,32 @@ export const E2E_ROLES = {
     emailVerified: true,
     subscription: LEGACY_ANNUAL_PREMIUM_SUBSCRIPTION
   },
+  session: {
+    id: 'e2e-user-session',
+    name: 'E2E Session',
+    email: `e2e-session@${E2E_EMAIL_DOMAIN}`,
+    emailVerified: true
+  },
+  billing: {
+    id: 'e2e-user-billing',
+    name: 'E2E Billing',
+    email: `e2e-billing@${E2E_EMAIL_DOMAIN}`,
+    emailVerified: true,
+    hasStripeCustomer: true
+  },
+  banned: {
+    id: 'e2e-user-banned',
+    name: 'E2E Banned',
+    email: `e2e-banned@${E2E_EMAIL_DOMAIN}`,
+    emailVerified: true,
+    hasStripeCustomer: true
+  },
+  bannedDuringOutage: {
+    id: 'e2e-user-banned-during-outage',
+    name: 'E2E Banned During Outage',
+    email: `e2e-banned-during-outage@${E2E_EMAIL_DOMAIN}`,
+    emailVerified: true
+  },
   unverified: {
     id: 'e2e-user-unverified',
     name: 'E2E Unverified',
@@ -285,3 +311,5 @@ export const matchIsE2eRoleName = (name: string): name is E2eRoleName => {
 }
 
 export const STRIPE_TEST_PAYMENT_METHOD = 'pm_card_visa'
+
+export const STRIPE_OUTAGE_CUSTOMER_ID = 'cus_e2e_outage'

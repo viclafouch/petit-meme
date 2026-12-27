@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { ONE_HOUR_IN_SECONDS } from '~/constants/time'
+import type { User } from '~/db/generated/prisma/client'
 import { m } from '~/paraglide/messages'
 import { createEmailVerificationPath } from '~/server/auth/email-verification.server'
 import { E2E_AUTH_SECRET } from './env'
@@ -45,9 +46,9 @@ export const getAuthDialogSignInButton = (page: Page) => {
     .getByRole('button', { name: m.nav_sign_in() })
 }
 
-export const buildEmailVerificationUrl = (email: string) => {
+export const buildEmailVerificationUrl = (user: Pick<User, 'id' | 'email'>) => {
   return createEmailVerificationPath({
-    email,
+    user,
     secret: E2E_AUTH_SECRET,
     expiresInSeconds: ONE_HOUR_IN_SECONDS,
     locale: E2E_LOCALE

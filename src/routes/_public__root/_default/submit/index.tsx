@@ -11,9 +11,7 @@ import { SUBMIT_SEARCH_SCHEMA } from './-lib/submit-search'
 
 export const Route = createFileRoute('/_public__root/_default/submit/')({
   component: SubmitPage,
-  validateSearch: (search) => {
-    return SUBMIT_SEARCH_SCHEMA.parse(search)
-  },
+  validateSearch: SUBMIT_SEARCH_SCHEMA,
   loader: async ({ context }) => {
     if (context.user) {
       await context.queryClient.query({

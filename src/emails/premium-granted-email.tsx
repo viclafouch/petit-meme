@@ -49,20 +49,20 @@ export const PremiumGrantedEmail = ({
   return (
     <EmailLayout preview={tr.preview} heading={tr.heading} locale={locale}>
       <EmailParagraph>{tr.lead(username)}</EmailParagraph>
-      <Section className="my-6 border-0 border-b border-solid border-brand-border">
+      <Section className="border-brand-border my-6 border-0 border-b border-solid">
         {tr.perks.map((perk) => {
           return (
             <Row
               key={perk}
-              className="border-0 border-t border-solid border-brand-border"
+              className="border-brand-border border-0 border-t border-solid"
             >
               <Column className="w-6 py-3 align-top">
-                <Text className="m-0 text-sm leading-5 font-bold text-brand-success">
+                <Text className="text-brand-success m-0 text-sm leading-5 font-bold">
                   ✓
                 </Text>
               </Column>
               <Column className="py-3 align-top">
-                <Text className="m-0 text-sm leading-5 text-brand">{perk}</Text>
+                <Text className="text-brand m-0 text-sm leading-5">{perk}</Text>
               </Column>
             </Row>
           )

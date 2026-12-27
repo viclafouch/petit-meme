@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { matchIsVerifiedGooglebot } from '~/server/seo/googlebot.server'
 
 const GOOGLEBOT_IP_RANGES = {
@@ -23,10 +23,6 @@ const matchIsVerifiedGooglebotFrom = (ip: string) => {
 }
 
 describe('matchIsVerifiedGooglebot', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   it('should accept an IPv4 address inside a Googlebot range', async () => {
     expect(await matchIsVerifiedGooglebotFrom('192.178.4.31')).toBe(true)
   })

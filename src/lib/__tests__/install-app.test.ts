@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { promptNativeInstall } from '~/lib/install-app'
 import { captureWithFeature } from '~/lib/sentry'
 
@@ -22,11 +22,6 @@ const stubInstallApi = (install: () => Promise<void>) => {
 }
 
 describe('promptNativeInstall', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    vi.clearAllMocks()
-  })
-
   it('should report a dismissal without raising an error', async () => {
     stubInstallApi(async () => {
       throw new DOMException('Dismissed', 'AbortError')
@@ -55,11 +50,6 @@ const loadFreshInstallApp = async () => {
 }
 
 describe('getInstallMethod', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    vi.clearAllMocks()
-  })
-
   it('should report the app as installed once an install is accepted in this tab', async () => {
     stubInstallApi(async () => {})
     const installApp = await loadFreshInstallApp()

@@ -36,7 +36,7 @@ const PlanAccessCell = ({
             !isIncluded && 'bg-sale/15 text-sale'
           )}
         >
-          <Icon aria-hidden="true" className="size-3.5" strokeWidth={3} />
+          <Icon className="size-3.5" strokeWidth={3} />
         </span>
         <span className="sr-only">
           {isIncluded ? m.pricing_sr_included() : m.pricing_sr_not_included()}
@@ -79,10 +79,7 @@ export const PlanComparison = () => {
               className="rounded-t-2xl bg-premium-tint px-3 pt-4 pb-3 sm:px-5"
             >
               <span className="flex items-center justify-center gap-2 font-bricolage text-lg font-bold sm:justify-start">
-                <Crown
-                  aria-hidden="true"
-                  className="size-4.5 fill-current text-amber-500"
-                />
+                <Crown className="size-4.5 fill-current text-amber-500" />
                 {m.plan_premium_title()}
               </span>
             </th>

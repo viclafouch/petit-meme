@@ -52,13 +52,12 @@ vi.mock(import('~/server/meme/trending.server'), async (importOriginal) => {
     readTrendingMemes: vi.fn<typeof readTrendingMemes>()
   }
 })
-vi.stubEnv('VITE_ALGOLIA_APP_ID', 'app-id')
-vi.stubEnv('ALGOLIA_SEARCH_KEY', 'search-key')
 
-const getRecommendations = vi.spyOn(
-  getAlgoliaRecommendClient(),
-  'getRecommendations'
-)
+const spyOnRecommendations = () => {
+  return vi.spyOn(getAlgoliaRecommendClient(), 'getRecommendations')
+}
+
+let getRecommendations: ReturnType<typeof spyOnRecommendations>
 
 const TRENDING_IDS = Array.from({ length: 30 }, (_, index) => {
   return `trending-${index}`
@@ -91,6 +90,9 @@ const readFirstRequest = () => {
 
 describe('findRelatedMemes', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_ALGOLIA_APP_ID', 'app-id')
+    vi.stubEnv('ALGOLIA_SEARCH_KEY', 'search-key')
+    getRecommendations = spyOnRecommendations()
     storeInDatabase((id) => {
       return buildFakeMeme({ id })
     })
@@ -103,7 +105,6 @@ describe('findRelatedMemes', () => {
 
   afterEach(() => {
     reset()
-    vi.clearAllMocks()
   })
 
   it('should ask the French index for a French Meme opened in English', async () => {

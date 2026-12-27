@@ -1,5 +1,10 @@
 import React from 'react'
-import { Clock, LoaderCircle, Play, TriangleAlert } from 'lucide-react'
+import {
+  Clock,
+  LoaderCircle,
+  Play,
+  TriangleExclamationPoint
+} from 'lucide-react'
 import { MemePlayer } from '~/components/meme/meme-player'
 import { useMemeHls } from '~/components/meme/use-meme-hls'
 import { Card } from '~/components/ui/card'
@@ -67,18 +72,15 @@ const EncodingStage = ({
       >
         <span className="grid size-14 place-items-center rounded-full bg-black/60">
           {isPlayQueued ? (
-            <Clock aria-hidden className="size-6" />
+            <Clock className="size-6" />
           ) : (
-            <Play aria-hidden className="size-6 fill-current" />
+            <Play className="size-6 fill-current" />
           )}
         </span>
       </button>
       <output className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-0.5 bg-linear-to-t from-black/90 to-transparent p-4 pt-10 text-white">
         <span className="flex items-center gap-2 text-sm font-medium">
-          <LoaderCircle
-            aria-hidden
-            className="size-4 motion-safe:animate-spin"
-          />
+          <LoaderCircle className="size-4 motion-safe:animate-spin" />
           {resolveEncodingStepLabel(bunnyStatus)}
         </span>
         <span className="text-xs text-white/70">
@@ -109,7 +111,7 @@ const VideoErrorStage = ({ phase }: VideoErrorStageProps) => {
         'flex flex-col items-center justify-center gap-2 p-6 text-center text-white'
       )}
     >
-      <TriangleAlert aria-hidden className="size-6" />
+      <TriangleExclamationPoint className="size-6" />
       <p className="text-sm font-medium">{VIDEO_ERROR_TITLES[phase]}</p>
       <p className="text-xs text-white/70">
         Supprime ce Meme, puis importe la vidéo à nouveau.

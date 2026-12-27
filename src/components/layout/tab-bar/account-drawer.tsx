@@ -59,7 +59,7 @@ export const AccountDrawer = () => {
             />
           </span>
         ) : (
-          <CircleUser aria-hidden="true" />
+          <CircleUser />
         )}
         {m.nav_account()}
       </DrawerTrigger>

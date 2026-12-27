@@ -64,19 +64,19 @@ const StageItem = ({ stageKey, isReached, isCompleted }: StageItemProps) => {
             animate={{ scale: 1, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 500, damping: 20 }}
           >
-            <CheckIcon className="text-amber-500 size-4" strokeWidth={3} />
+            <CheckIcon className="size-4 text-amber-500" strokeWidth={3} />
           </motion.div>
         ) : (
           <motion.div
             key="spinner"
             exit={{ opacity: 0, transition: { duration: 0.1 } }}
           >
-            <LoadingSpinner className="text-amber-500 size-4" />
+            <LoadingSpinner className="size-4 text-amber-500" />
           </motion.div>
         )}
       </AnimatePresence>
       <span
-        className="text-muted-foreground text-sm transition-colors duration-300 data-[completed=true]:text-foreground"
+        className="text-sm text-muted-foreground transition-colors duration-300 data-[completed=true]:text-foreground"
         data-completed={isCompleted ? 'true' : undefined}
       >
         {STAGE_LABELS[stageKey]()}

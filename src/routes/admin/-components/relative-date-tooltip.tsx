@@ -23,7 +23,7 @@ export const RelativeDateTooltip = ({
 
   return (
     <Tooltip>
-      <TooltipTrigger render={<span className="text-sm cursor-default" />}>
+      <TooltipTrigger render={<span className="cursor-default text-sm" />}>
         {formatRelativeTime(date, locale, now)}
       </TooltipTrigger>
       <TooltipContent>

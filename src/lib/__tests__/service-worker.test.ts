@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { captureWithFeature } from '~/lib/sentry'
 import { registerServiceWorker } from '~/lib/service-worker'
 
@@ -29,12 +29,7 @@ const registerAfterLoad = async () => {
 
 describe('registerServiceWorker', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
     vi.stubGlobal('navigator', { serviceWorker: { register } })
-  })
-
-  afterEach(() => {
-    vi.unstubAllGlobals()
   })
 
   it.each([

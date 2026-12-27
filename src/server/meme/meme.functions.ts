@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { notFound } from '@tanstack/react-router'
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
+import { waitUntil } from '@vercel/functions'
 import { MEME_DERIVED_FORMATS } from '~/constants/bunny'
 import {
   MEME_BUNNY_ID_SELECT,
@@ -156,9 +157,7 @@ const RANDOM_MEME_SCHEMA = z.object({
 })
 
 export const getRandomMeme = createServerFn({ method: 'GET' })
-  .validator((data) => {
-    return RANDOM_MEME_SCHEMA.parse(data)
-  })
+  .validator(RANDOM_MEME_SCHEMA)
   .handler(async ({ data }) => {
     const whereCondition = {
       ...buildVisibleMemeWhere(VISIBLE_CONTENT_LOCALES[getLocale()]),
@@ -184,9 +183,7 @@ export const getRandomMeme = createServerFn({ method: 'GET' })
   })
 
 export const getMemeExportFile = createServerFn({ method: 'GET' })
-  .validator((data) => {
-    return MEME_EXPORT_FILE_SCHEMA.parse(data)
-  })
+  .validator(MEME_EXPORT_FILE_SCHEMA)
   .middleware([exportGuardMiddleware])
   .handler(async ({ data, context }) => {
     const { memeId, mode, format } = data
@@ -247,9 +244,7 @@ export const getMemeExportFile = createServerFn({ method: 'GET' })
   })
 
 export const recordMemeExport = createServerFn({ method: 'POST' })
-  .validator((data) => {
-    return MEME_EXPORT_SCHEMA.parse(data)
-  })
+  .validator(MEME_EXPORT_SCHEMA)
   .middleware([createRateLimitMiddleware(RATE_LIMIT_TRACK)])
   .handler(async ({ data }) => {
     const { memeId, action } = data
@@ -275,9 +270,7 @@ export const recordMemeExport = createServerFn({ method: 'POST' })
   })
 
 export const recordMemeView = createServerFn({ method: 'POST' })
-  .validator((data) => {
-    return MEME_VIEW_SCHEMA.parse(data)
-  })
+  .validator(MEME_VIEW_SCHEMA)
   .middleware([createRateLimitMiddleware(RATE_LIMIT_VIEW)])
   .handler(async ({ data }) => {
     const { memeId, watchMs } = data
@@ -320,19 +313,21 @@ export const recordMemeView = createServerFn({ method: 'POST' })
     })
 
     if (matchIsAnalyticsConsentGiven()) {
-      void safeAlgoliaOp(
-        getAlgoliaInsightsClient().pushEvents({
-          events: [
-            {
-              eventType: 'view',
-              eventName: 'Meme Viewed',
-              index: resolveAlgoliaIndexName(getLocale()),
-              objectIDs: [memeId],
-              userToken: ensureAlgoliaUserToken(),
-              authenticatedUserToken: session?.user.id
-            }
-          ]
-        })
+      waitUntil(
+        safeAlgoliaOp(
+          getAlgoliaInsightsClient().pushEvents({
+            events: [
+              {
+                eventType: 'view',
+                eventName: 'Meme Viewed',
+                index: resolveAlgoliaIndexName(getLocale()),
+                objectIDs: [memeId],
+                userToken: ensureAlgoliaUserToken(),
+                authenticatedUserToken: session?.user.id
+              }
+            ]
+          })
+        )
       )
     }
 

@@ -55,7 +55,8 @@ export const requestSearchKeywords = async ({
     outputSchema: AI_SEARCH_RESPONSE_SCHEMA,
     reasoning: 'off',
     modelOptions: { max_tokens: AI_SEARCH_MAX_OUTPUT_TOKENS },
-    abortController
+    abortController,
+    debug: false
   })
 
   return result.keywords.slice(0, AI_SEARCH_KEYWORDS_MAX_COUNT)

@@ -27,7 +27,7 @@ type UnverifiedUser = {
 
 const sendReminderToUser = async (user: UnverifiedUser) => {
   const verificationPath = await createEmailVerificationPath({
-    email: user.email,
+    user,
     secret: serverEnv.BETTER_AUTH_SECRET,
     expiresInSeconds: TOKEN_EXPIRY_IN_SECONDS,
     locale: user.locale

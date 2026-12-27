@@ -109,31 +109,31 @@ const Metric = ({
     )
   const detailText =
     detail === undefined ? null : (
-      <Text className="m-0 text-sm leading-5 text-brand-muted-dark">
+      <Text className="text-brand-muted-dark m-0 text-sm leading-5">
         {detail}
       </Text>
     )
 
   if (!cents) {
     return (
-      <Section className="border-0 border-b border-solid border-brand-border py-4">
+      <Section className="border-brand-border border-0 border-b border-solid py-4">
         <Row>
           <Column className="align-top">
-            <Text className="m-0 text-base leading-6 font-semibold text-brand">
+            <Text className="text-brand m-0 text-base leading-6 font-semibold">
               {name}
               {badge}
             </Text>
             {detailText}
           </Column>
           <Column
-            className="w-20 text-right align-top text-base leading-6 font-semibold text-brand"
+            className="text-brand w-20 text-right align-top text-base leading-6 font-semibold"
             style={TABULAR_STYLE}
           >
             {formatCount(count.current)}
           </Column>
         </Row>
         <Text
-          className="m-0 mt-1 text-xs leading-5 text-brand-muted-dark"
+          className="text-brand-muted-dark m-0 mt-1 text-xs leading-5"
           style={TABULAR_STYLE}
         >
           {previousLabel} : {formatCount(count.previous)}
@@ -143,38 +143,38 @@ const Metric = ({
   }
 
   return (
-    <Section className="border-0 border-b border-solid border-brand-border py-5">
-      <Text className="m-0 text-base leading-6 font-semibold text-brand">
+    <Section className="border-brand-border border-0 border-b border-solid py-5">
+      <Text className="text-brand m-0 text-base leading-6 font-semibold">
         {name}
         {badge}
       </Text>
       {detailText}
       <Row className="mt-3">
         <Column
-          className="text-base leading-6 text-brand"
+          className="text-brand text-base leading-6"
           style={TABULAR_STYLE}
         >
           {formatCount(count.current)}
         </Column>
         <Column
-          className="text-right text-base leading-6 font-semibold text-brand"
+          className="text-brand text-right text-base leading-6 font-semibold"
           style={TABULAR_STYLE}
         >
           {formatMoney(cents.current)}
         </Column>
       </Row>
-      <Text className="m-0 mt-3 text-xs leading-5 text-brand-muted-dark">
+      <Text className="text-brand-muted-dark m-0 mt-3 text-xs leading-5">
         {previousLabel}
       </Text>
       <Row>
         <Column
-          className="text-sm leading-5 text-brand-muted-dark"
+          className="text-brand-muted-dark text-sm leading-5"
           style={TABULAR_STYLE}
         >
           {formatCount(count.previous)}
         </Column>
         <Column
-          className="text-right text-sm leading-5 text-brand-muted-dark"
+          className="text-brand-muted-dark text-right text-sm leading-5"
           style={TABULAR_STYLE}
         >
           {formatMoney(cents.previous)}

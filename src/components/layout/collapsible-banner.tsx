@@ -13,7 +13,7 @@ export const CollapsibleBanner = ({
     <div
       data-site-banner
       data-collapsed={isCollapsed || undefined}
-      className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity,visibility] duration-(--duration-base) ease-(--ease-out-strong) motion-reduce:transition-none data-collapsed:invisible data-collapsed:grid-rows-[0fr] data-collapsed:opacity-0"
+      className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity,visibility] duration-(--duration-base) ease-out-strong data-collapsed:invisible data-collapsed:grid-rows-[0fr] data-collapsed:opacity-0 motion-reduce:transition-none"
     >
       <div className="min-h-0 overflow-hidden">{children}</div>
     </div>

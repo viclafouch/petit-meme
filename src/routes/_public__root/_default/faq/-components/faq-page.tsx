@@ -25,7 +25,7 @@ export const FaqPage = () => {
               <h2 className="font-bricolage text-xl font-semibold text-balance sm:text-2xl">
                 {item.question}
               </h2>
-              <p className="text-muted-foreground text-pretty sm:text-lg">
+              <p className="text-pretty text-muted-foreground sm:text-lg">
                 {item.answer}
               </p>
               {item.leadsToDmca ? (
@@ -34,7 +34,7 @@ export const FaqPage = () => {
                   className="inline-flex items-center gap-1 self-start rounded-sm font-semibold underline decoration-foreground/30 underline-offset-4 focus-visible:focus-ring mouse:hover:decoration-foreground"
                 >
                   {m.faq_takedown_link()}
-                  <ChevronRight aria-hidden="true" className="size-4" />
+                  <ChevronRight className="size-4" />
                 </Link>
               ) : null}
             </section>
@@ -44,7 +44,7 @@ export const FaqPage = () => {
       <Link
         to="/memes/category/$slug"
         params={{ slug: ALL_CATEGORY_SLUG }}
-        className="pill pill-brand self-center min-h-12 px-6 text-base"
+        className="pill pill-brand min-h-12 self-center px-6 text-base"
       >
         {m.home_hero_cta_discover()} {m.home_hero_cta_free()}
       </Link>

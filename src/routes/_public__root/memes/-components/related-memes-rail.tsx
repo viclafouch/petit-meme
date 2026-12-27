@@ -267,7 +267,7 @@ const RandomMemeButton = ({ memeId }: RandomMemeButtonProps) => {
       disabled={randomMemeMutation.isPending}
       onClick={handleClick}
     >
-      <Shuffle aria-hidden="true" className="size-4" />
+      <Shuffle className="size-4" />
       {m.meme_shuffle()}
     </button>
   )

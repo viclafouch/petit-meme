@@ -1,4 +1,4 @@
-import type { Stripe } from 'stripe'
+import { Stripe } from 'stripe'
 import { USER_EMAIL_RECIPIENT_SELECT } from '~/constants/user'
 import { prismaClient } from '~/db/client.server'
 import { ActivityEventType, type UserLocale } from '~/db/generated/prisma/enums'
@@ -86,16 +86,37 @@ const findEmailRecipient = (userId: string) => {
   })
 }
 
+const matchIsCustomerLoginRefused = (error: unknown) => {
+  return error instanceof Stripe.errors.StripeInvalidRequestError
+}
+
 const createBillingPortalUrl = async (
   customerId: string,
   locale: UserLocale
 ) => {
-  const portalSession = await getStripeClient().billingPortal.sessions.create({
+  const { sessions } = getStripeClient().billingPortal
+  const portal = {
     customer: customerId,
     return_url: buildUrl('/settings', locale)
-  })
+  } satisfies Stripe.BillingPortal.SessionCreateParams
 
-  return portalSession.url
+  try {
+    const { url } = await sessions.create({
+      ...portal,
+      after_expiration: { type: 'customer_login' }
+    })
+
+    return url
+  } catch (error) {
+    if (!matchIsCustomerLoginRefused(error)) {
+      throw error
+    }
+
+    captureWithFeature(error, 'stripe-billing-portal')
+    const { url } = await sessions.create(portal)
+
+    return url
+  }
 }
 
 const matchIsRetryOfFailedInvoice = (

@@ -4,7 +4,7 @@ import {
   Copy,
   Eye,
   Globe,
-  Link2,
+  LinkHorizontal,
   Shield,
   TrendingUp
 } from 'lucide-react'
@@ -30,7 +30,7 @@ const RULES = [
     }
   },
   {
-    icon: Link2,
+    icon: LinkHorizontal,
     getMessage: () => {
       return m.submit_rule_source()
     }
@@ -75,7 +75,7 @@ export const ProposalRules = () => {
                 key={Icon.displayName}
                 className="flex items-start gap-2 text-xs text-muted-foreground"
               >
-                <Icon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                <Icon className="mt-0.5 size-3.5 shrink-0" />
                 <span>{rule.getMessage()}</span>
               </li>
             )

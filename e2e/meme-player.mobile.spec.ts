@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test'
 import { m } from '~/paraglide/messages'
 import { E2E_NAMED_MEMES } from './content'
 import { test } from './fixtures'
-import { readVideoIsPaused, readVideoIsMuted } from './video'
+import { readVideoIsMuted } from './video'
 
 const MEME_PATHNAME = `/memes/${E2E_NAMED_MEMES.mostViewed.id}`
 
@@ -34,11 +34,7 @@ const tapRightOfCenter = async (page: Page, player: Locator) => {
 }
 
 const expectPaused = async (video: Locator, isPaused: boolean) => {
-  await expect
-    .poll(() => {
-      return readVideoIsPaused(video)
-    })
-    .toBe(isPaused)
+  await expect(video).toHaveJSProperty('paused', isPaused)
 }
 
 const expectShown = async (centerButton: Locator, isShown: boolean) => {

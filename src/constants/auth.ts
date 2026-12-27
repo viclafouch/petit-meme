@@ -45,48 +45,58 @@ export const UNVERIFIED_RETENTION_DAYS = 30
 export const INACTIVITY_ANONYMIZATION_YEARS = 3
 export const LAST_ACTIVE_AT_TRACKING_START = new Date('2026-04-06T21:57:05Z')
 
-export const getEmailSchema = () => {
-  return z.email({ error: m.validation_email_invalid() })
-}
+export const EMAIL_SCHEMA = z.email({
+  error: () => {
+    return m.validation_email_invalid()
+  }
+})
 
-export const getUserNameSchema = () => {
-  return z
-    .string()
-    .trim()
-    .min(1, { error: m.validation_name_required() })
-    .max(USER_NAME_MAX_LENGTH, {
-      error: m.validation_name_too_long({ maxLength: USER_NAME_MAX_LENGTH })
-    })
-}
+export const USER_NAME_SCHEMA = z
+  .string()
+  .trim()
+  .min(1, {
+    error: () => {
+      return m.validation_name_required()
+    }
+  })
+  .max(USER_NAME_MAX_LENGTH, {
+    error: () => {
+      return m.validation_name_too_long({ maxLength: USER_NAME_MAX_LENGTH })
+    }
+  })
 
-export const getPasswordSchema = () => {
-  return z
-    .string()
-    .min(PASSWORD_MIN_LENGTH, {
-      error: m.validation_password_too_short({
-        minLength: PASSWORD_MIN_LENGTH
-      })
-    })
-    .max(PASSWORD_MAX_LENGTH, {
-      error: m.validation_password_too_long({
-        maxLength: PASSWORD_MAX_LENGTH
-      })
-    })
-}
+export const CURRENT_PASSWORD_SCHEMA = z.string().min(1, {
+  error: () => {
+    return m.validation_required()
+  }
+})
 
-export const getPasswordWithConfirmationSchema = () => {
-  return z
-    .object({
-      password: getPasswordSchema(),
-      confirmPassword: getPasswordSchema()
-    })
-    .refine(
-      (data) => {
-        return data.password === data.confirmPassword
+export const NEW_PASSWORD_SCHEMA = z
+  .string()
+  .min(PASSWORD_MIN_LENGTH, {
+    error: () => {
+      return m.validation_password_too_short({ minLength: PASSWORD_MIN_LENGTH })
+    }
+  })
+  .max(PASSWORD_MAX_LENGTH, {
+    error: () => {
+      return m.validation_password_too_long({ maxLength: PASSWORD_MAX_LENGTH })
+    }
+  })
+
+export const PASSWORD_WITH_CONFIRMATION_SCHEMA = z
+  .object({
+    password: NEW_PASSWORD_SCHEMA,
+    confirmPassword: NEW_PASSWORD_SCHEMA
+  })
+  .refine(
+    (data) => {
+      return data.password === data.confirmPassword
+    },
+    {
+      error: () => {
+        return m.validation_passwords_dont_match()
       },
-      {
-        error: m.validation_passwords_dont_match(),
-        path: ['confirmPassword']
-      }
-    )
-}
+      path: ['confirmPassword']
+    }
+  )

@@ -28,7 +28,7 @@ export const BookmarkCardButton = ({
       aria-pressed={bookmark.isBookmarked}
       data-active={bookmark.isBookmarked || undefined}
       className={cn(
-        'bookmark-chip touch-manipulation transition duration-(--duration-fast) ease-out after:absolute after:-inset-1.5 focus-visible:focus-ring press motion-reduce:transition-none mouse:hover:bg-shade',
+        'bookmark-chip press touch-manipulation transition duration-(--duration-fast) ease-out after:absolute after:-inset-1.5 focus-visible:focus-ring motion-reduce:transition-none mouse:hover:bg-shade',
         className
       )}
       onClick={() => {

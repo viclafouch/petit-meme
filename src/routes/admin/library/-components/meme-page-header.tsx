@@ -45,7 +45,7 @@ export const MemePageHeader = ({ meme, publisher }: MemePageHeaderProps) => {
       <div className="flex shrink-0 items-center gap-2">
         <ViewMemeOnSiteButton meme={meme} publisher={publisher} />
         <DeleteMemeButton size="sm" variant="destructive" meme={meme}>
-          <Trash data-icon="inline-start" aria-hidden />
+          <Trash data-icon="inline-start" />
           Supprimer
         </DeleteMemeButton>
       </div>

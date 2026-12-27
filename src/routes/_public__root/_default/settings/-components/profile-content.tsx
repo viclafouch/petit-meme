@@ -43,10 +43,10 @@ type SettingsRowProps = {
 
 const SettingsRow = ({ label, description, action }: SettingsRowProps) => {
   return (
-    <div className="flex md:items-center justify-between gap-6 flex-col md:flex-row">
+    <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
       <div className="space-y-1">
         <Label className="text-base">{label}</Label>
-        <p className="text-muted-foreground text-sm">{description}</p>
+        <p className="text-sm text-muted-foreground">{description}</p>
       </div>
       {action}
     </div>

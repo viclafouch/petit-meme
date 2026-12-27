@@ -22,9 +22,7 @@ import { createRateLimitMiddleware } from '~/server/rate-limit/rate-limit.middle
 import { syncUserLocale } from '~/server/user/user.server'
 
 export const updateUserLocale = createServerFn({ method: 'POST' })
-  .validator((data) => {
-    return LOCALE_SCHEMA.parse(data)
-  })
+  .validator(LOCALE_SCHEMA)
   .handler(async ({ data }) => {
     const session = await findCachedSession(getRequest().headers)
 
@@ -66,9 +64,7 @@ const resolveNextAvatar = ({
 }
 
 export const updateUserAvatar = createServerFn({ method: 'POST' })
-  .validator((data) => {
-    return AVATAR_SELECTION_SCHEMA.parse(data)
-  })
+  .validator(AVATAR_SELECTION_SCHEMA)
   .middleware([
     userRequiredMiddleware,
     createRateLimitMiddleware(RATE_LIMIT_UPDATE_AVATAR)

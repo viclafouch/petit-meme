@@ -12,9 +12,7 @@ const SEARCH_SCHEMA = z.object({
 
 export const Route = createFileRoute('/admin/users/')({
   component: UsersPage,
-  validateSearch: (search) => {
-    return SEARCH_SCHEMA.parse(search)
-  },
+  validateSearch: SEARCH_SCHEMA,
   loader: async ({ context }) => {
     await context.queryClient.query({
       ...listAdminUsersQueryOpts(),

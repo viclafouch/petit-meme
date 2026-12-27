@@ -53,10 +53,7 @@ const ReelPlaybackStatus = ({
   return (
     <div className="pointer-events-none absolute inset-0 grid place-items-center">
       {isPausedByUser ? (
-        <Play
-          aria-hidden="true"
-          className="size-16 fill-white/90 text-white/90 drop-shadow-lg animate-in fade-in zoom-in-75 duration-150"
-        />
+        <Play className="size-16 animate-in fill-white/90 text-white/90 drop-shadow-lg duration-150 zoom-in-75 fade-in" />
       ) : (
         <output
           aria-label={m.common_loading()}
@@ -287,7 +284,7 @@ export const Reel = ({
         <Link
           to="/memes/$memeId"
           params={{ memeId: meme.id }}
-          className="pointer-events-auto mb-2 min-w-0 flex-1 rounded-sm font-bricolage text-lg leading-heading font-semibold text-balance text-white line-clamp-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="pointer-events-auto mb-2 line-clamp-3 min-w-0 flex-1 rounded-sm font-bricolage text-lg leading-heading font-semibold text-balance text-white outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {meme.title}
         </Link>
@@ -311,7 +308,7 @@ export const Reel = ({
               />
             }
           >
-            <Share2 aria-hidden="true" />
+            <Share2 />
           </MemeExportPanel>
           <MemeExportPanel
             mode="download"
@@ -328,7 +325,7 @@ export const Reel = ({
               />
             }
           >
-            <Download aria-hidden="true" />
+            <Download />
           </MemeExportPanel>
         </div>
       </div>

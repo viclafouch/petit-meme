@@ -7,10 +7,10 @@ import { TermsConsentLabel } from '~/components/form/terms-consent-label'
 import { useAppForm } from '~/components/form/use-app-form'
 import { LoadingButton } from '~/components/ui/loading-button'
 import {
-  getEmailSchema,
-  getPasswordWithConfirmationSchema,
-  getUserNameSchema,
-  USER_NAME_MAX_LENGTH
+  EMAIL_SCHEMA,
+  PASSWORD_WITH_CONFIRMATION_SCHEMA,
+  USER_NAME_MAX_LENGTH,
+  USER_NAME_SCHEMA
 } from '~/constants/auth'
 import { authClient } from '~/lib/auth-client'
 import {
@@ -22,32 +22,30 @@ import { focusFirstInvalidField } from '~/lib/form'
 import { m } from '~/paraglide/messages'
 import { localizeHref } from '~/paraglide/runtime'
 
-const getSignupSchema = () => {
-  return z
-    .object({
-      name: getUserNameSchema(),
-      email: getEmailSchema(),
-      acceptTerms: z.literal(true, {
-        error: m.validation_accept_terms()
-      })
+const SIGNUP_SCHEMA = z
+  .object({
+    name: USER_NAME_SCHEMA,
+    email: EMAIL_SCHEMA,
+    acceptTerms: z.literal(true, {
+      error: () => {
+        return m.validation_accept_terms()
+      }
     })
-    .and(getPasswordWithConfirmationSchema())
-}
-
-const getSignupFormOpts = () => {
-  return formOptions({
-    defaultValues: {
-      name: '',
-      email: '',
-      password: '',
-      confirmPassword: '',
-      acceptTerms: false
-    },
-    validators: {
-      onChange: getSignupSchema()
-    }
   })
-}
+  .and(PASSWORD_WITH_CONFIRMATION_SCHEMA)
+
+const SIGNUP_FORM_OPTIONS = formOptions({
+  defaultValues: {
+    name: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    acceptTerms: false
+  },
+  validators: {
+    onChange: SIGNUP_SCHEMA
+  }
+})
 
 export const SignupForm = () => {
   const signupMutation = useMutation({
@@ -78,7 +76,7 @@ export const SignupForm = () => {
   })
 
   const form = useAppForm({
-    ...getSignupFormOpts(),
+    ...SIGNUP_FORM_OPTIONS,
     onSubmitInvalid: focusFirstInvalidField,
     onSubmit: ({ value }) => {
       signupMutation.mutate({
@@ -91,7 +89,7 @@ export const SignupForm = () => {
 
   return (
     <form.AppForm>
-      <form.Form className="flex flex-col items-center gap-y-4 w-full">
+      <form.Form className="flex w-full flex-col items-center gap-y-4">
         <form.AppField
           name="name"
           children={(field) => {

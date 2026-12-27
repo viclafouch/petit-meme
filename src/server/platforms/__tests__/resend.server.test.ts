@@ -1,5 +1,5 @@
 import { createElement } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { HTTP_STATUS } from '~/constants/http'
 import { prismaClient } from '~/db/client.server'
 import { captureWithFeature } from '~/lib/sentry'
@@ -53,15 +53,8 @@ const sendPasswordChangedEmail = () => {
 
 describe('resend', () => {
   beforeEach(() => {
-    vi.restoreAllMocks()
-    vi.mocked(captureWithFeature).mockClear()
     stubSentEmailTable()
     Object.assign(resend, stubForgetfulResend())
-  })
-
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    vi.unstubAllEnvs()
   })
 
   describe('sendEmail', () => {

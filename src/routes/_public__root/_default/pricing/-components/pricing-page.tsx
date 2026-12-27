@@ -57,7 +57,7 @@ const PremiumOffer = () => {
               key={period}
               inert={!isShown}
               data-hidden={isShown ? undefined : ''}
-              className="[grid-area:1/1] transition-[opacity,filter,visibility] duration-(--duration-base) ease-(--ease-out-strong) data-hidden:invisible data-hidden:opacity-0 data-hidden:blur-swap"
+              className="transition-[opacity,filter,visibility] duration-(--duration-base) ease-out-strong [grid-area:1/1] data-hidden:invisible data-hidden:opacity-0 data-hidden:blur-swap"
             >
               <PremiumPrice
                 hasWelcomeOffer={hasWelcomeOffer}
@@ -76,11 +76,11 @@ const PremiumOffer = () => {
         }}
         {...signInIntent}
       >
-        <Crown aria-hidden="true" className="size-5" />
+        <Crown className="size-5" />
         {m.nav_upgrade_premium()}
       </button>
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
-        <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
+        <ShieldCheck className="size-4 shrink-0" />
         {m.pricing_guarantee_secure_payment()}
       </p>
     </div>
@@ -112,8 +112,8 @@ type PlanStatusProps = {
 
 const PlanStatus = ({ label }: PlanStatusProps) => {
   return (
-    <p className="amber-badge flex items-center gap-2 px-4 py-2 text-base">
-      <Crown aria-hidden="true" className="size-4.5 fill-current" />
+    <p className="flex items-center gap-2 amber-badge px-4 py-2 text-base">
+      <Crown className="size-4.5 fill-current" />
       {label}
     </p>
   )

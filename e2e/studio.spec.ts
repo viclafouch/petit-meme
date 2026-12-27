@@ -24,7 +24,7 @@ import {
   repeat,
   sendServerFunctionCallsAtOnce
 } from './server-functions'
-import { readVideoCurrentTime, readVideoIsPaused } from './video'
+import { readVideoCurrentTime } from './video'
 
 const STUDIO_MEME = E2E_NAMED_MEMES.mostViewed
 const MEME_PATHNAME = `/memes/${STUDIO_MEME.id}`
@@ -323,11 +323,7 @@ test.describe('an anonymous Visitor', () => {
         .click()
     }, getStudio(page))
 
-    await expect
-      .poll(() => {
-        return readVideoIsPaused(video)
-      })
-      .toBe(true)
+    await expect(video).toHaveJSProperty('paused', true)
 
     const pausedAt = await readVideoCurrentTime(video)
 
@@ -338,16 +334,8 @@ test.describe('an anonymous Visitor', () => {
     await expect(
       stage.getByRole('button', { name: m.meme_play_video(), exact: true })
     ).toBeAttached()
-    await expect
-      .poll(() => {
-        return readVideoIsPaused(video)
-      })
-      .toBe(true)
-    await expect
-      .poll(() => {
-        return readVideoCurrentTime(video)
-      })
-      .toBe(pausedAt)
+    await expect(video).toHaveJSProperty('paused', true)
+    await expect(video).toHaveJSProperty('currentTime', pausedAt)
   })
 
   test('closes the field with Escape, then the Studio', async ({ page }) => {

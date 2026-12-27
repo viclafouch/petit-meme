@@ -10,14 +10,12 @@ export const fetchBotVerdict = createServerOnlyFn(async () => {
     developmentOptions: { isDevelopment: !matchIsDeployed() }
   })
 
-  const isDetailed = 'verifiedBotName' in verdict
-
   return {
     isBot: IS_BOT_SCHEMA.parse(verdict.isBot),
     isHuman: verdict.isHuman,
     isVerifiedBot: verdict.isVerifiedBot,
     isBypassed: verdict.bypassed,
-    verifiedBotName: isDetailed ? verdict.verifiedBotName : undefined,
-    verifiedBotCategory: isDetailed ? verdict.verifiedBotCategory : undefined
+    verifiedBotName: verdict.verifiedBotName,
+    verifiedBotCategory: verdict.verifiedBotCategory
   }
 })

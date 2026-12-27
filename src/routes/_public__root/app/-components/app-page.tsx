@@ -55,10 +55,10 @@ const Hero = () => {
           <p className="max-w-[12ch] font-bricolage text-display leading-[0.95] font-bold tracking-tight text-balance">
             {m.app_page_heading()}
           </p>
-          <p className="max-w-[44ch] text-muted-foreground text-pretty pointer-coarse:order-last sm:text-lg">
+          <p className="max-w-[44ch] text-pretty text-muted-foreground sm:text-lg pointer-coarse:order-last">
             {m.app_page_lead()}
           </p>
-          <div className="flex items-center gap-3 pointer-coarse:order-last xl:hidden">
+          <div className="flex items-center gap-3 xl:hidden pointer-coarse:order-last">
             <span aria-hidden="true" className="flex -space-x-1.5">
               {MESSAGING_APPS.map((app) => {
                 return (
@@ -103,7 +103,7 @@ const Destinations = () => {
         <h2 className={SECTION_HEADING_CLASS_NAME}>
           {m.app_page_destinations_heading()}
         </h2>
-        <p className="max-w-[46ch] text-lg text-muted-foreground text-pretty">
+        <p className="max-w-[46ch] text-lg text-pretty text-muted-foreground">
           {m.app_page_destinations_description()}
         </p>
       </div>
@@ -158,9 +158,9 @@ const FeatureList = ({
               isEndAligned && 'lg:items-end lg:text-right'
             )}
           >
-            <Icon aria-hidden="true" className="size-5 text-amber-500" />
+            <Icon className="size-5 text-amber-500" />
             <h3 className="text-lg font-semibold">{title}</h3>
-            <p className="max-w-[30ch] text-muted-foreground text-pretty">
+            <p className="max-w-[30ch] text-pretty text-muted-foreground">
               {description}
             </p>
           </li>
@@ -203,7 +203,7 @@ const Platforms = () => {
         <h2 className={SECTION_HEADING_CLASS_NAME}>
           {m.app_page_platforms_heading()}
         </h2>
-        <p className="text-lg text-muted-foreground text-pretty">
+        <p className="text-lg text-pretty text-muted-foreground">
           {m.app_page_platforms_description()}
         </p>
       </div>
@@ -276,7 +276,7 @@ const InstallSteps = () => {
   }
 
   return (
-    <section className="flex flex-col items-center gap-12 [contain-intrinsic-size:auto_none_auto_450px] [content-visibility:auto] pointer-coarse:hidden lg:gap-14">
+    <section className="flex flex-col items-center gap-12 [contain-intrinsic-size:auto_none_auto_450px] [content-visibility:auto] lg:gap-14 pointer-coarse:hidden">
       <h2 className={cn(SECTION_HEADING_CLASS_NAME, 'text-center')}>
         {m.app_page_install_heading()}
       </h2>

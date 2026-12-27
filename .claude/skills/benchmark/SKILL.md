@@ -1,6 +1,6 @@
 ---
 name: benchmark
-description: Measure whether a change makes Petit Meme slower against main, on a phone or a desktop: frame rate, missed frames, first paint, video start. Use before shipping motion, decoration, a new layout or a heavier page, or when asked to compare performance, FPS or loading between two versions.
+description: 'Measure whether a change makes Petit Meme slower against main, on a phone or a desktop: frame rate, missed frames, first paint, video start. Use before shipping motion, decoration, a new layout or a heavier page, or when asked to compare performance, FPS or loading between two versions.'
 ---
 
 # Benchmark

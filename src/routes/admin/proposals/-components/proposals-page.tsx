@@ -64,7 +64,7 @@ const getColumns = (now: number) => {
       header: 'Titre',
       cell: (info) => {
         return (
-          <span className="font-medium truncate max-w-48 block">
+          <span className="block max-w-48 truncate font-medium">
             {info.getValue()}
           </span>
         )
@@ -84,11 +84,11 @@ const getColumns = (now: number) => {
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <Icon className="size-4 shrink-0" aria-hidden="true" />
-            <span className="truncate max-w-32">{config.label}</span>
-            <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+            <span className="max-w-32 truncate">{config.label}</span>
+            <ExternalLink className="size-3 shrink-0" />
           </a>
         )
       }
@@ -103,7 +103,7 @@ const getColumns = (now: number) => {
         return FlagComponent ? (
           <FlagComponent className={FLAG_ICON_CLASS} aria-label={locale} />
         ) : (
-          <span className="text-muted-foreground text-sm">{locale}</span>
+          <span className="text-sm text-muted-foreground">{locale}</span>
         )
       }
     }),
@@ -173,7 +173,7 @@ type EmptyStateProps = {
 const EmptyState = ({ hasFilter }: EmptyStateProps) => {
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center text-muted-foreground">
-      <Inbox className="size-12 mb-4 opacity-50" aria-hidden="true" />
+      <Inbox className="mb-4 size-12 opacity-50" />
       <p className="text-lg font-medium">Aucune proposition</p>
       <p className="text-sm">
         {hasFilter

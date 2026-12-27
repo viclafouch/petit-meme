@@ -54,7 +54,7 @@ export const MemeEditor = ({ meme }: MemeEditorProps) => {
       <MemePageHeader meme={meme} publisher={publisher} />
       <form
         noValidate
-        className="grid gap-6 lg:grid-cols-meme-editor"
+        className="grid gap-6 lg:grid-cols-(--columns-meme-editor)"
         onSubmit={handleNativeSubmit}
       >
         <form.Subscribe

@@ -146,6 +146,7 @@ The CLI outputs a webhook signing secret (`whsec_...`). Add it to your `.env.dev
 2. Add endpoint: `https://yourdomain.com/api/auth/stripe/webhook`
 3. Select the relevant subscription and checkout events
 4. Copy the signing secret to your production environment
+5. In Billing > Customer portal, turn on the customer login page. Without it, Stripe refuses the link of the "payment failed" email, and that email is not sent
 
 ## Available Scripts
 

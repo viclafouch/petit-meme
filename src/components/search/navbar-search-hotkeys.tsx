@@ -8,8 +8,9 @@ type NavbarSearchHotkeysProps = {
 export const NavbarSearchHotkeys = ({
   onFocusSearch
 }: NavbarSearchHotkeysProps) => {
-  useHotkey('/', onFocusSearch, { meta: { name: m.search_label() } })
-  useHotkey('Mod+K', onFocusSearch, { meta: { name: m.search_label() } })
+  useHotkey({ default: 'Mod+K', alternates: ['/'] }, onFocusSearch, {
+    meta: { name: m.search_label() }
+  })
 
   return null
 }

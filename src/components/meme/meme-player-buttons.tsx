@@ -134,11 +134,7 @@ export const CenterPlayButton = () => {
       aria-label={isPaused ? m.meme_play_video() : m.meme_pause_video()}
       onClick={togglePlay}
     >
-      {isPaused ? (
-        <Play aria-hidden="true" className="meme-player-center-play" />
-      ) : (
-        <Pause aria-hidden="true" />
-      )}
+      {isPaused ? <Play className="meme-player-center-play" /> : <Pause />}
     </button>
   )
 }

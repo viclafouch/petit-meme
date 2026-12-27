@@ -60,7 +60,7 @@ export const KeywordsField = ({
             disabled={keywordValue.trim() === ''}
             onClick={handleAddKeyword}
           >
-            <Plus data-icon="inline-start" aria-hidden />
+            <Plus data-icon="inline-start" />
             Ajouter
           </InputGroupButton>
         </InputGroupAddon>
@@ -80,7 +80,7 @@ export const KeywordsField = ({
                       handleRemoveKeyword(index)
                     }}
                   >
-                    <X className="size-3" aria-hidden />
+                    <X className="size-3" />
                   </button>
                 </Badge>
               </li>

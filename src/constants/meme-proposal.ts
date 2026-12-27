@@ -10,11 +10,11 @@ import {
 import { m } from '~/paraglide/messages'
 
 const detectUrlType = (url: string): MemeProposalUrlType | null => {
-  if (TWEET_LINK_SCHEMA.safeParse(url).success) {
+  if (TWEET_LINK_SCHEMA.validate(url)) {
     return MemeProposalUrlType.TWEET
   }
 
-  if (YOUTUBE_LINK_SCHEMA.safeParse(url).success) {
+  if (YOUTUBE_LINK_SCHEMA.validate(url)) {
     return MemeProposalUrlType.YOUTUBE
   }
 

@@ -21,8 +21,6 @@ describe('the AI search input schema', () => {
     ['text and a NUL byte', 'chat\u0000'],
     ['text and a C1 control character', 'chat\u0085']
   ])('should reject a prompt made of %s', (_, prompt) => {
-    const result = AI_SEARCH_INPUT_SCHEMA.safeParse({ prompt })
-
-    expect(result.success).toBe(false)
+    expect(AI_SEARCH_INPUT_SCHEMA.validate({ prompt })).toBe(false)
   })
 })

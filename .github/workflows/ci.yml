@@ -6,9 +6,12 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint:
@@ -16,23 +19,26 @@ jobs:
     timeout-minutes: 10
     steps:
       # The full history gives fallow audit the base of the change.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-      - uses: pnpm/setup@v3
+          persist-credentials: false
+      - uses: pnpm/setup@v3.2.0
         with:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
-      - uses: actions/cache@v6
+      - uses: actions/cache@v6.1.0
         with:
           path: .turbo/cache
           key: turbo-lint-${{ runner.os }}-${{ github.sha }}
           restore-keys: turbo-lint-${{ runner.os }}-
       - run: pnpm turbo run lint fallow
+      # A frozen install skips `strictPeerDependencies`.
+      - run: pnpm peers check --lockfile-only
       - name: Audit the change with Fallow
         env:
           BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
-        run: pnpm exec fallow audit --base "$BASE"
+        run: pnpm exec fallow audit --base "$BASE" --fail-on-weakening=test-weakened,threshold-lowered,suppression-added,security-check-removed,trusted-file-edited
       - run: pnpm run format:check
       - run: pnpm run env:check
 
@@ -40,12 +46,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/setup@v3
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@v3.2.0
         with:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
-      - uses: actions/cache@v6
+      - uses: actions/cache@v6.1.0
         with:
           path: .turbo/cache
           key: turbo-typecheck-${{ runner.os }}-${{ github.sha }}
@@ -56,12 +64,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/setup@v3
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@v3.2.0
         with:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
-      - uses: actions/cache@v6
+      - uses: actions/cache@v6.1.0
         with:
           path: .turbo/cache
           key: turbo-unit-${{ runner.os }}-${{ github.sha }}
@@ -82,10 +92,11 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       # The parent commit holds the budgets of main, to flag every one this change raises.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 2
-      - uses: pnpm/setup@v3
+          persist-credentials: false
+      - uses: pnpm/setup@v3.2.0
         with:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
@@ -146,7 +157,7 @@ jobs:
             gh pr comment "$PULL_REQUEST" --body-file .output/bundle-size/comment.md
           fi
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() && steps.measure.outcome != 'skipped' && github.event_name == 'push' }}
         with:
           name: bundle-size

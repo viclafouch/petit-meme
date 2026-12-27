@@ -7,7 +7,7 @@ import { AdminLayout } from '~/routes/admin/-components/admin-layout'
 export const Route = createFileRoute('/admin')({
   component: AdminLayout,
   errorComponent: ErrorComponent,
-  beforeLoad: async ({ context }) => {
+  beforeLoad: ({ context }) => {
     if (context.user?.role !== 'admin') {
       throw redirect({ to: '/' })
     }

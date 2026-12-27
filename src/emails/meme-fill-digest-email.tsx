@@ -40,12 +40,12 @@ export const MemeFillDigestEmail = ({ digest }: MemeFillDigestEmailProps) => {
               <EmailSectionItem key={draft.id}>
                 <Link
                   href={buildMemeEditUrl(draft.id)}
-                  className="text-sm leading-5 font-semibold text-brand underline"
+                  className="text-brand text-sm leading-5 font-semibold underline"
                 >
                   {draft.title}
                 </Link>
                 {draft.doubt === '' ? null : (
-                  <Text className="m-0 mt-1 text-xs leading-5 text-brand-muted-dark">
+                  <Text className="text-brand-muted-dark m-0 mt-1 text-xs leading-5">
                     Doute : {draft.doubt}
                   </Text>
                 )}
@@ -69,19 +69,19 @@ export const MemeFillDigestEmail = ({ digest }: MemeFillDigestEmailProps) => {
                   <Column className="align-top">
                     <Link
                       href={buildMemeEditUrl(failure.memeId)}
-                      className="text-sm leading-5 font-semibold text-brand underline"
+                      className="text-brand text-sm leading-5 font-semibold underline"
                     >
                       Ouvrir le mème
                     </Link>
                   </Column>
                   <Column
-                    className="text-right align-top text-xs leading-5 text-brand-muted-dark"
+                    className="text-brand-muted-dark text-right align-top text-xs leading-5"
                     style={TABULAR_STYLE}
                   >
                     Essai {failure.attempts} sur {MEME_FILL_MAX_ATTEMPTS}
                   </Column>
                 </Row>
-                <Text className="m-0 mt-1 text-xs leading-5 break-all text-brand-muted-dark">
+                <Text className="text-brand-muted-dark m-0 mt-1 text-xs leading-5 break-all">
                   {failure.reason}
                 </Text>
               </EmailSectionItem>

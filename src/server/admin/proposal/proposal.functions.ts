@@ -45,9 +45,7 @@ const ADMIN_PROPOSAL_STATUS_FILTER_SCHEMA = z
   .optional()
 
 export const listAdminProposals = createServerFn({ method: 'GET' })
-  .validator((data) => {
-    return ADMIN_PROPOSAL_STATUS_FILTER_SCHEMA.parse(data)
-  })
+  .validator(ADMIN_PROPOSAL_STATUS_FILTER_SCHEMA)
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: statusFilter }) => {
     const where: Prisma.MemeProposalWhereInput =
@@ -137,9 +135,7 @@ const buildProposalSettledEmail = (
 }
 
 export const updateProposalStatus = createServerFn({ method: 'POST' })
-  .validator((data) => {
-    return UPDATE_PROPOSAL_STATUS_SCHEMA.parse(data)
-  })
+  .validator(UPDATE_PROPOSAL_STATUS_SCHEMA)
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data, context }) => {
     const proposal = await prismaClient.$transaction(async (transaction) => {
@@ -193,7 +189,7 @@ export const updateProposalStatus = createServerFn({ method: 'POST' })
       ...buildProposalSettledEmail(data, proposal)
     })
 
-    void logAuditAction({
+    logAuditAction({
       action: 'status_change',
       actingAdminId: context.user.id,
       targetId: proposal.id,
@@ -235,7 +231,7 @@ export const deleteProposal = createServerFn({ method: 'POST' })
         throw error
       })
 
-    void logAuditAction({
+    logAuditAction({
       action: 'delete',
       actingAdminId: context.user.id,
       targetId: proposal.id,

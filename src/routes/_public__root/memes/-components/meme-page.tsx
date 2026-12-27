@@ -137,7 +137,7 @@ const MemeKeywords = ({ keywords }: MemeKeywordsProps) => {
   }
 
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
-    const { submitter } = event.nativeEvent
+    const { submitter } = event
 
     if (submitter instanceof HTMLButtonElement) {
       event.preventDefault()
@@ -175,7 +175,7 @@ const MemeKeywords = ({ keywords }: MemeKeywordsProps) => {
                   preloadResults(keyword)
                 }}
               >
-                <Search aria-hidden="true" />
+                <Search />
                 <span className="truncate">{keyword}</span>
               </button>
             </li>

@@ -34,10 +34,7 @@ export const CountryFlag = ({ countryCode, size = 'sm' }: CountryFlagProps) => {
           className={cn(boxClassName, 'object-contain')}
         />
       ) : (
-        <Globe
-          className={cn(boxClassName, 'p-px text-muted-foreground')}
-          aria-hidden
-        />
+        <Globe className={cn(boxClassName, 'p-px text-muted-foreground')} />
       )}
       <span className="sr-only">{label}</span>
     </span>

@@ -38,7 +38,6 @@ const BLOB = new Blob(['sound'], { type: 'audio/mpeg' })
 
 describe('exportMeme', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
     vi.mocked(getMemeExportFile).mockResolvedValue(new Response(BLOB))
   })
 
@@ -90,7 +89,6 @@ describe('exportMeme', () => {
 
 describe('exportMeme counting', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
     vi.mocked(getMemeExportFile).mockResolvedValue(new Response(BLOB))
   })
 
@@ -125,10 +123,6 @@ describe('exportMeme counting', () => {
 })
 
 describe('deliverMemeBlob', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
   it('should download the file when the browser cannot share it', async () => {
     vi.mocked(matchIsBlobShareable).mockReturnValueOnce(false)
 

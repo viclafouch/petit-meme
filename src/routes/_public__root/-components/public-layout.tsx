@@ -48,11 +48,11 @@ export const PublicLayout = () => {
     <StarsBackground auroraScene={auroraScene}>
       <div
         data-public-shell
-        className="z-10 relative min-h-dvh flex flex-col pt-[env(safe-area-inset-top,0px)] pb-(--tab-bar-space)"
+        className="relative z-10 flex min-h-dvh flex-col pt-safe-top pb-(--tab-bar-space)"
       >
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:z-60 focus:top-4 focus:left-4 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground focus:text-sm focus:font-medium"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-60 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
         >
           {m.common_skip_to_content()}
         </a>
@@ -60,10 +60,7 @@ export const PublicLayout = () => {
           suggestedLocale={_suggestedLocale}
           isOfferShown={_isOfferBannerShown}
         />
-        <div
-          data-public-navbar
-          className="sticky top-[env(safe-area-inset-top,0px)] z-50"
-        >
+        <div data-public-navbar className="sticky top-safe-top z-50">
           <Navbar
             isHomePage={isHomePage}
             isSolidOnPhone={memePageMatch !== undefined}

@@ -65,9 +65,7 @@ export const getAdminMeme = createServerFn({ method: 'GET' })
   })
 
 export const getAdminVideoStatus = createServerFn({ method: 'GET' })
-  .validator((data) => {
-    return z.number().parse(data)
-  })
+  .validator(z.number())
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: videoId }) => {
     const video = await prismaClient.video.findUnique({
@@ -83,9 +81,7 @@ export const getAdminVideoStatus = createServerFn({ method: 'GET' })
   })
 
 export const updateMeme = createServerFn({ method: 'POST' })
-  .validator((data) => {
-    return MEME_FORM_SCHEMA.extend({ id: z.string() }).parse(data)
-  })
+  .validator(MEME_FORM_SCHEMA.extend({ id: z.string() }))
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: values, context }) => {
     const meme = await prismaClient.meme.findUnique({
@@ -106,10 +102,7 @@ export const updateMeme = createServerFn({ method: 'POST' })
 
     const isPublished = meme.status === MemeStatus.PUBLISHED
 
-    if (
-      isPublished &&
-      !PUBLISHABLE_MEME_FORM_SCHEMA.safeParse(values).success
-    ) {
+    if (isPublished && !PUBLISHABLE_MEME_FORM_SCHEMA.validate(values)) {
       return throwUnprocessable(
         'Un Meme en ligne garde un titre dans chaque langue'
       )
@@ -189,7 +182,7 @@ export const updateMeme = createServerFn({ method: 'POST' })
       await Promise.all([invalidateAlgoliaCache(), invalidateCategoriesCache()])
     }
 
-    void logAuditAction({
+    logAuditAction({
       action: 'edit',
       actingAdminId: context.user.id,
       targetId: memeUpdated.id,
@@ -203,9 +196,7 @@ export const updateMeme = createServerFn({ method: 'POST' })
   })
 
 export const updateMemeStatus = createServerFn({ method: 'POST' })
-  .validator((data) => {
-    return z.object({ id: z.string(), status: z.enum(MemeStatus) }).parse(data)
-  })
+  .validator(z.object({ id: z.string(), status: z.enum(MemeStatus) }))
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data, context }) => {
     const meme = await prismaClient.meme.findUnique({
@@ -264,7 +255,7 @@ export const updateMemeStatus = createServerFn({ method: 'POST' })
       await safeAlgoliaOp(syncMemeToAllIndices(memeUpdated))
     }
 
-    void logAuditAction({
+    logAuditAction({
       action: 'status_change',
       actingAdminId: context.user.id,
       targetId: memeUpdated.id,
@@ -313,7 +304,7 @@ export const deleteMeme = createServerFn({ method: 'POST' })
       })
 
       if (!(await takeMemeOffSite(memeArchived))) {
-        void logAuditAction({
+        logAuditAction({
           action: 'status_change',
           actingAdminId: context.user.id,
           targetId: meme.id,
@@ -341,7 +332,7 @@ export const deleteMeme = createServerFn({ method: 'POST' })
 
     await Promise.all([invalidateAlgoliaCache(), invalidateCategoriesCache()])
 
-    void logAuditAction({
+    logAuditAction({
       action: 'delete',
       actingAdminId: context.user.id,
       targetId: meme.id,

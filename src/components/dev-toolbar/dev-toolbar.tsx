@@ -163,11 +163,7 @@ export const DevToolbar = () => {
           className="dev-toolbar-handle"
         >
           <span className="dev-toolbar-handle-icon">
-            {isCollapsed ? (
-              <Wrench aria-hidden="true" />
-            ) : (
-              <ChevronLeft aria-hidden="true" />
-            )}
+            {isCollapsed ? <Wrench /> : <ChevronLeft />}
           </span>
         </button>
         {isCollapsed ? null : (

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { clientEnvSchema } from '~/env/client-schema'
 
 const matchIsAcceptedBunnyOrigin = (value: string) => {
-  return clientEnvSchema.VITE_BUNNY_ORIGIN.safeParse(value).success
+  return clientEnvSchema.VITE_BUNNY_ORIGIN.validate(value)
 }
 
 describe('clientEnvSchema.VITE_BUNNY_ORIGIN', () => {

@@ -7,6 +7,7 @@ import {
 import { createEmailVerificationToken } from 'better-auth/api'
 import { verifyJWT } from 'better-auth/crypto'
 import { z } from 'zod'
+import type { User } from '~/db/generated/prisma/client'
 import type { UserLocale } from '~/db/generated/prisma/enums'
 import { localizeHref } from '~/paraglide/runtime'
 
@@ -16,7 +17,7 @@ type EmailVerificationPathParams = {
 }
 
 type SignedEmailVerificationPathParams = {
-  email: string
+  user: Pick<User, 'id' | 'email'>
   secret: string
   expiresInSeconds: number
   locale: UserLocale
@@ -51,16 +52,17 @@ export const buildEmailVerificationPath = ({
 }
 
 export const createEmailVerificationPath = async ({
-  email,
+  user,
   secret,
   expiresInSeconds,
   locale
 }: SignedEmailVerificationPathParams) => {
   const token = await createEmailVerificationToken(
     secret,
-    email,
+    user.email,
     undefined,
-    expiresInSeconds
+    expiresInSeconds,
+    { userId: user.id }
   )
 
   return buildEmailVerificationPath({ token, locale })

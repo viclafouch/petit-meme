@@ -265,13 +265,37 @@ const retrieveCheckoutSession = (state: StripeState) => {
   )
 }
 
+const readAfterExpiration = (fields: FormFields) => {
+  const afterExpiration = readFields(fields, 'after_expiration')
+
+  if (afterExpiration === undefined) {
+    return null
+  }
+
+  refuseUnhandledParams(
+    afterExpiration,
+    ['type'],
+    'the after_expiration of POST /v1/billing_portal/sessions'
+  )
+  const type = readRequiredString(afterExpiration, 'type')
+
+  if (type !== 'customer_login') {
+    throw invalidRequest(
+      `Invalid after_expiration[type]: must be customer_login`,
+      'after_expiration[type]'
+    )
+  }
+
+  return { type, customer_login: { expires_at: null } }
+}
+
 const createPortalSession = (state: StripeState) => {
   return http.post(
     '/v1/billing_portal/sessions',
     answerStripeCall(state, ({ fields }) => {
       refuseUnhandledParams(
         fields,
-        ['customer', 'return_url', 'locale'],
+        ['customer', 'return_url', 'locale', 'after_expiration'],
         'POST /v1/billing_portal/sessions'
       )
       const portalSession = toPortalSession({
@@ -282,6 +306,7 @@ const createPortalSession = (state: StripeState) => {
         ),
         returnUrl: readString(fields, 'return_url') ?? null,
         locale: readString(fields, 'locale') ?? null,
+        afterExpiration: readAfterExpiration(fields),
         configuration: state.portalConfigurationId
       })
       state.portalSessions.set(portalSession.id, portalSession)

@@ -29,10 +29,7 @@ export const ReelProgress = ({ video }: ReelProgressProps) => {
       aria-hidden="true"
       className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-white/20"
     >
-      <div
-        ref={barRef}
-        className="size-full origin-left bg-white [scale:0_1]"
-      />
+      <div ref={barRef} className="size-full origin-left scale-x-0 bg-white" />
     </div>
   )
 }

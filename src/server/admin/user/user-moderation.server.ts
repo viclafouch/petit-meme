@@ -1,4 +1,6 @@
+import type { Stripe } from 'stripe'
 import type { BanReason } from '~/constants/ban'
+import { SECOND } from '~/constants/time'
 import { USER_EMAIL_RECIPIENT_SELECT } from '~/constants/user'
 import { prismaClient } from '~/db/client.server'
 import type { Prisma, User } from '~/db/generated/prisma/client'
@@ -55,7 +57,7 @@ export const recordUserAction = ({
   message,
   banReason
 }: RecordUserActionParams) => {
-  void logAuditAction({
+  logAuditAction({
     action,
     actingAdminId: adminId,
     targetId: userId,
@@ -66,29 +68,43 @@ export const recordUserAction = ({
   adminLogger.info({ userId, adminId, banReason }, message)
 }
 
-const cancelPremiumSubscription = async (stripeCustomerId: string | null) => {
+const STRIPE_TIMEOUT_SECONDS = 10
+
+const STRIPE_CALL_LIMITS = {
+  timeout: STRIPE_TIMEOUT_SECONDS * SECOND,
+  maxNetworkRetries: 1
+} as const satisfies Stripe.RequestOptions
+
+type BannedSubscriptionOutcome = 'none' | 'ending' | 'failed'
+
+const cancelPremiumSubscription = async (
+  stripeCustomerId: string | null
+): Promise<BannedSubscriptionOutcome> => {
   if (!stripeCustomerId) {
-    return false
+    return 'none'
   }
 
   try {
-    const subscriptions = await getStripeClient().subscriptions.list({
-      customer: stripeCustomerId
-    })
+    const subscriptions = await getStripeClient().subscriptions.list(
+      { customer: stripeCustomerId },
+      STRIPE_CALL_LIMITS
+    )
 
     const premiumSubscription = subscriptions.data.find((subscription) => {
       return matchIsPremiumSubscriptionStatus(subscription.status)
     })
 
     if (!premiumSubscription) {
-      return false
+      return 'none'
     }
 
-    await getStripeClient().subscriptions.update(premiumSubscription.id, {
-      cancel_at_period_end: true
-    })
+    await getStripeClient().subscriptions.update(
+      premiumSubscription.id,
+      { cancel_at_period_end: true },
+      STRIPE_CALL_LIMITS
+    )
 
-    return true
+    return 'ending'
   } catch (error) {
     captureWithFeature(error, 'admin-ban')
     adminLogger.error(
@@ -96,7 +112,7 @@ const cancelPremiumSubscription = async (stripeCustomerId: string | null) => {
       'Failed to cancel Stripe subscription on ban'
     )
 
-    return false
+    return 'failed'
   }
 }
 
@@ -104,7 +120,7 @@ export const cancelSubscriptionAndNotifyBan = async ({
   bannedUser,
   banReason
 }: CancelSubscriptionAndNotifyBanParams) => {
-  const hasActiveSubscription = await cancelPremiumSubscription(
+  const subscriptionOutcome = await cancelPremiumSubscription(
     bannedUser.stripeCustomerId
   )
 
@@ -114,9 +130,11 @@ export const cancelSubscriptionAndNotifyBan = async ({
     react: AccountBannedEmail({
       username: bannedUser.name,
       banReason,
-      hasActiveSubscription,
+      hasActiveSubscription: subscriptionOutcome === 'ending',
       locale: bannedUser.locale
     }),
     logMessage: 'Sending ban notification email'
   })
+
+  return subscriptionOutcome
 }

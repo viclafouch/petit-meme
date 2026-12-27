@@ -32,14 +32,14 @@ export const PendingProposalsReminderEmail = ({
       <EmailParagraph>
         Ces mèmes attendent ta décision avant de rejoindre la bibliothèque.
       </EmailParagraph>
-      <Section className="mt-6 border-0 border-t border-solid border-brand-border">
+      <Section className="border-brand-border mt-6 border-0 border-t border-solid">
         {proposals.map((proposal) => {
           return (
             <EmailSectionItem key={proposal.id}>
-              <Text className="m-0 text-sm leading-5 font-semibold text-brand">
+              <Text className="text-brand m-0 text-sm leading-5 font-semibold">
                 {proposal.title}
               </Text>
-              <Text className="m-0 mt-1 text-xs leading-5 text-brand-muted-dark">
+              <Text className="text-brand-muted-dark m-0 mt-1 text-xs leading-5">
                 Proposé par {proposal.userName} le {proposal.createdAt}
               </Text>
             </EmailSectionItem>

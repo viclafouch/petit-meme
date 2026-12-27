@@ -93,7 +93,7 @@ const getColumns = (now: number) => {
           <Link
             to="/admin/users/$userId"
             params={{ userId: user.id }}
-            className="flex items-center gap-2 py-1 hover:text-primary transition-colors"
+            className="flex items-center gap-2 py-1 transition-colors hover:text-primary"
           >
             <UserAvatar
               name={user.name}
@@ -101,7 +101,7 @@ const getColumns = (now: number) => {
               email={user.email}
               className={user.banned === true ? 'ring-2 ring-destructive' : ''}
             />
-            <span className="font-medium truncate max-w-32">{user.name}</span>
+            <span className="max-w-32 truncate font-medium">{user.name}</span>
           </Link>
         )
       }
@@ -144,7 +144,7 @@ const getColumns = (now: number) => {
               subscription={subscription}
               emptyFallback={
                 <span className="text-muted-foreground">
-                  <Minus className="size-4" aria-hidden />
+                  <Minus className="size-4" />
                   <span className="sr-only">Aucun abonnement</span>
                 </span>
               }

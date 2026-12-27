@@ -52,7 +52,7 @@ const IconButtonStars = ({
               return (
                 <motion.div
                   key={star.angle}
-                  className="absolute w-1 h-1 rounded-full dark:bg-white bg-black"
+                  className="absolute h-1 w-1 rounded-full bg-black dark:bg-white"
                   initial={{ x: '50%', y: '50%', scale: 0, opacity: 0 }}
                   animate={{
                     x: `calc(50% + ${Math.cos(star.angle) * STAR_DISTANCE_PX}px)`,

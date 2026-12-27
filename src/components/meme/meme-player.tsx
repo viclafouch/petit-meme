@@ -220,7 +220,7 @@ const LoadingIndicator = ({ isAwaitingAutoplay }: LoadingIndicatorProps) => {
 
   return (
     <output className="meme-player-loading">
-      <LoaderCircle aria-hidden="true" />
+      <LoaderCircle />
       <span className="sr-only">{m.common_loading()}</span>
     </output>
   )

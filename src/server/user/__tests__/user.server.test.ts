@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { HTTP_STATUS } from '~/constants/http'
 import { prismaClient } from '~/db/client.server'
 import type { User } from '~/db/generated/prisma/client'
@@ -51,10 +51,6 @@ const stubStripe = (failure?: FakeStripeFailure) => {
 }
 
 describe('syncing the User locale', () => {
-  beforeEach(() => {
-    vi.restoreAllMocks()
-  })
-
   it('should give the new locale to the Stripe customer, then store it', async () => {
     const userUpdate = stubUser(FRENCH_USER)
     const { stripeRequests } = stubStripe()

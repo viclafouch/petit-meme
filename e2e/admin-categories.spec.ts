@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test'
+import { expect, type Locator } from '@playwright/test'
 import { prismaClient } from '~/db/client.server'
 import { E2E_CATEGORIES } from './content'
 import { resolveStorageStatePath } from './env'
@@ -27,6 +27,12 @@ const readCategory = () => {
 const countCategoryEdits = () => {
   return prismaClient.adminAuditLog.count({
     where: { action: 'edit', targetType: 'category', targetId: CATEGORY.id }
+  })
+}
+
+const readSortIcon = (sortButton: Locator) => {
+  return sortButton.evaluate((button) => {
+    return button.querySelector('svg')?.classList.value
   })
 }
 
@@ -63,5 +69,25 @@ test.describe('the Creator', () => {
     await expect(dialog).toBeHidden()
     await expect.poll(countCategoryEdits).toBe(editsBefore + 1)
     expect(await readCategory()).toStrictEqual(before)
+  })
+
+  test('reads the direction of a sort from the arrow of its column', async ({
+    page
+  }) => {
+    await page.goto('/admin/categories')
+
+    const sortButton = page
+      .getByRole('columnheader', { name: 'Titre' })
+      .getByRole('button', { name: 'Titre' })
+
+    await repeatUntilVisible(() => {
+      return sortButton.click()
+    }, page.getByText('Trié par Titre, croissant'))
+    expect(await readSortIcon(sortButton)).toContain('lucide-arrow-up ')
+
+    await sortButton.click()
+
+    await expect(page.getByText('Trié par Titre, décroissant')).toBeVisible()
+    expect(await readSortIcon(sortButton)).toContain('lucide-arrow-down ')
   })
 })

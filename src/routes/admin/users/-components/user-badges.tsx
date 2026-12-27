@@ -114,7 +114,7 @@ const AdminPremiumBadge = () => {
     <Tooltip>
       <TooltipTrigger className="cursor-default rounded-md">
         <Badge size="sm">
-          <ShieldCheck className="size-3" aria-hidden />
+          <ShieldCheck className="size-3" />
           Admin
         </Badge>
       </TooltipTrigger>
@@ -136,7 +136,7 @@ const GrantedPremiumBadge = ({ grantedAt }: GrantedPremiumBadgeProps) => {
           size="sm"
           className="border-amber-500/70 text-amber-600 dark:text-amber-400"
         >
-          <Gift className="size-3" aria-hidden />
+          <Gift className="size-3" />
           Offert
         </Badge>
       </TooltipTrigger>
@@ -178,7 +178,7 @@ export const PremiumBadges = ({
           ending={subscription.state === 'failing' ? null : subscription.ending}
         >
           <Badge variant="amber" size="sm">
-            <Crown className="size-3" aria-hidden />
+            <Crown className="size-3" />
             {subscription.billingPeriod === null
               ? 'Premium'
               : PREMIUM_PLAN_LABELS[subscription.billingPeriod]}

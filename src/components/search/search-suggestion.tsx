@@ -70,7 +70,7 @@ export const SearchSuggestionContent = ({
     return (
       <>
         <span className={cn(SUGGESTION_ICON_CLASS_NAME, 'bg-bookmark-surface')}>
-          <Sparkles aria-hidden="true" />
+          <Sparkles />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate">
@@ -89,7 +89,7 @@ export const SearchSuggestionContent = ({
   return (
     <>
       <span className={cn(SUGGESTION_ICON_CLASS_NAME, 'bg-foreground/10')}>
-        <Search aria-hidden="true" />
+        <Search />
       </span>
       <span className="min-w-0 flex-1 truncate">
         {m.search_see_all_count({

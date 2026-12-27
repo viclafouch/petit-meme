@@ -74,7 +74,7 @@ export const getActivityColumns = (now: number) => {
           <Link
             to="/admin/users/$userId"
             params={{ userId: user.id }}
-            className="flex items-center gap-2 py-1 hover:text-primary transition-colors"
+            className="flex items-center gap-2 py-1 transition-colors hover:text-primary"
           >
             <UserAvatar
               name={user.name}
@@ -105,7 +105,7 @@ export const getActivityColumns = (now: number) => {
           <Link
             to="/admin/library/$memeId"
             params={{ memeId: meme.id }}
-            className="block max-w-40 truncate py-1 text-sm hover:text-primary transition-colors"
+            className="block max-w-40 truncate py-1 text-sm transition-colors hover:text-primary"
           >
             {meme.title}
           </Link>

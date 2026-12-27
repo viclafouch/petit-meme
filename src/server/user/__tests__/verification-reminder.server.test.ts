@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import type { AuthProviderId } from '~/constants/auth'
 import { HTTP_STATUS } from '~/constants/http'
@@ -117,15 +117,6 @@ const startReminderTest = () => {
 }
 
 describe('runVerificationReminders', () => {
-  beforeEach(() => {
-    vi.restoreAllMocks()
-  })
-
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    vi.unstubAllEnvs()
-  })
-
   it('should remind a User once, whatever the hour they signed up', async () => {
     const { readRecipients } = startReminderTest()
     const emails = stubUnverifiedUsers(HOURLY_SIGN_UPS)

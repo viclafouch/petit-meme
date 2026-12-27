@@ -121,7 +121,7 @@ export const PhoneFrame = ({
         <div className={cn('size-full bg-black', design.bezelClassName)}>
           <div
             className={cn(
-              'relative isolate size-full overflow-hidden bg-neutral-950 text-white [contain:paint] select-none',
+              'relative isolate size-full overflow-hidden bg-neutral-950 text-white contain-paint select-none',
               design.screenClassName,
               screenClassName
             )}

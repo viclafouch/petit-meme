@@ -140,12 +140,10 @@ const buildUserCreateData = <
   }
 }
 
-const CHECKOUT_BODY_SCHEMA = z.object({ annual: z.boolean().optional() })
+const YEARLY_CHECKOUT_BODY_SCHEMA = z.object({ annual: z.literal(true) })
 
 const toCheckoutBillingPeriod = (body: unknown): BillingPeriod => {
-  const result = CHECKOUT_BODY_SCHEMA.safeParse(body)
-
-  return result.success && result.data.annual ? 'yearly' : 'monthly'
+  return YEARLY_CHECKOUT_BODY_SCHEMA.validate(body) ? 'yearly' : 'monthly'
 }
 
 const getAuthConfig = createServerOnlyFn(() => {
@@ -154,7 +152,7 @@ const getAuthConfig = createServerOnlyFn(() => {
     baseURL: serverEnv.VITE_SITE_URL,
     basePath: AUTH_BASE_PATH,
     secret: serverEnv.BETTER_AUTH_SECRET,
-    disabledPaths: ['/update-user', '/verify-email'],
+    disabledPaths: ['/update-user', '/verify-email', '/link-social'],
     hooks: {
       before: guardAuthEndpoints,
       after: identifySentryUser

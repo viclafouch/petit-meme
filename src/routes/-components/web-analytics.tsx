@@ -7,12 +7,11 @@ import { scrubAnalyticsEvent, toAnalyticsPageView } from '~/lib/web-analytics'
 import { getLocale } from '~/paraglide/runtime'
 
 export const WebAnalytics = () => {
-  const leafMatch = useMatches({
+  const pageView = useMatches({
     select: (matches) => {
-      return matches.at(-1)
+      return toAnalyticsPageView(matches.at(-1), getLocale())
     }
   })
-  const pageView = toAnalyticsPageView(leafMatch, getLocale())
 
   React.useEffect(() => {
     return trackAppInstallation()

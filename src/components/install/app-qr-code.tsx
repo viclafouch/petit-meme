@@ -57,7 +57,7 @@ export const AppQrCode = ({ className }: AppQrCodeProps) => {
         <p className="font-bricolage text-xl leading-heading font-semibold text-balance">
           {m.app_page_qr_title()}
         </p>
-        <p className="text-sm text-muted-foreground text-pretty">
+        <p className="text-sm text-pretty text-muted-foreground">
           {m.app_page_qr_description()}
         </p>
         <ComputerInstallAction />

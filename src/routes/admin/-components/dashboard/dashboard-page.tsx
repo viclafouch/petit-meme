@@ -111,10 +111,10 @@ export const DashboardPage = () => {
           action={
             <Link
               to="/admin/activity"
-              className="flex items-center gap-1 py-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-1 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
             >
               Tout voir
-              <ArrowRight className="size-3" aria-hidden />
+              <ArrowRight className="size-3" />
             </Link>
           }
         >

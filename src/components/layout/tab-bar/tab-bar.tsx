@@ -14,17 +14,16 @@ export const TabBar = () => {
     <nav
       data-testid="tab-bar"
       aria-label={m.nav_tabs()}
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background pr-[env(safe-area-inset-right,0px)] pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background pr-safe-right pb-safe-bottom pl-safe-left lg:hidden"
     >
       <ul className="grid h-(--tab-bar-height) grid-cols-5">
         <li>
           <Link
             to="/"
-            preload="intent"
             activeOptions={{ exact: true }}
             className={TAB_ITEM_CLASS}
           >
-            <House aria-hidden="true" />
+            <House />
             {m.nav_home()}
           </Link>
         </li>
@@ -32,17 +31,16 @@ export const TabBar = () => {
           <Link
             to="/memes/category/$slug"
             params={{ slug: ALL_CATEGORY_SLUG }}
-            preload="intent"
             className={TAB_ITEM_CLASS}
             aria-current={isLibraryActive ? 'page' : undefined}
           >
-            <LayoutGrid aria-hidden="true" />
+            <LayoutGrid />
             {m.nav_memes()}
           </Link>
         </li>
         <li>
-          <Link to="/reels" preload="intent" className={TAB_ITEM_CLASS}>
-            <Clapperboard aria-hidden="true" />
+          <Link to="/reels" className={TAB_ITEM_CLASS}>
+            <Clapperboard />
             {m.nav_reels()}
           </Link>
         </li>

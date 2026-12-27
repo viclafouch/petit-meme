@@ -15,7 +15,7 @@ import { FormErrorAlert, FormSuccessAlert } from '~/components/form/form-alerts'
 import { NewPasswordFields } from '~/components/form/new-password-fields'
 import { useAppForm } from '~/components/form/use-app-form'
 import { LoadingButton } from '~/components/ui/loading-button'
-import { getPasswordSchema } from '~/constants/auth'
+import { CURRENT_PASSWORD_SCHEMA, NEW_PASSWORD_SCHEMA } from '~/constants/auth'
 import { authClient } from '~/lib/auth-client'
 import {
   captureUnexpectedAuthError,
@@ -25,38 +25,34 @@ import {
 import { focusFirstInvalidField } from '~/lib/form'
 import { m } from '~/paraglide/messages'
 
-const getUpdatePasswordSchema = () => {
-  const passwordField = getPasswordSchema()
-
-  return z
-    .object({
-      currentPassword: z.string().min(1, { error: m.validation_required() }),
-      newPassword: passwordField,
-      confirmPassword: passwordField
-    })
-    .refine(
-      (data) => {
-        return data.newPassword === data.confirmPassword
-      },
-      {
-        error: m.validation_passwords_dont_match(),
-        path: ['confirmPassword']
-      }
-    )
-}
-
-const getUpdatePasswordFormOpts = () => {
-  return formOptions({
-    defaultValues: {
-      currentPassword: '',
-      newPassword: '',
-      confirmPassword: ''
-    },
-    validators: {
-      onChange: getUpdatePasswordSchema()
-    }
+const UPDATE_PASSWORD_SCHEMA = z
+  .object({
+    currentPassword: CURRENT_PASSWORD_SCHEMA,
+    newPassword: NEW_PASSWORD_SCHEMA,
+    confirmPassword: NEW_PASSWORD_SCHEMA
   })
-}
+  .refine(
+    (data) => {
+      return data.newPassword === data.confirmPassword
+    },
+    {
+      error: () => {
+        return m.validation_passwords_dont_match()
+      },
+      path: ['confirmPassword']
+    }
+  )
+
+const UPDATE_PASSWORD_FORM_OPTIONS = formOptions({
+  defaultValues: {
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+  },
+  validators: {
+    onChange: UPDATE_PASSWORD_SCHEMA
+  }
+})
 
 type UpdatePasswordFormProps = {
   email: string
@@ -88,7 +84,7 @@ const UpdatePasswordForm = ({ email }: UpdatePasswordFormProps) => {
   })
 
   const form = useAppForm({
-    ...getUpdatePasswordFormOpts(),
+    ...UPDATE_PASSWORD_FORM_OPTIONS,
     onSubmitInvalid: focusFirstInvalidField,
     onSubmit: ({ value }) => {
       updatePasswordMutation.mutate({
@@ -100,9 +96,9 @@ const UpdatePasswordForm = ({ email }: UpdatePasswordFormProps) => {
 
   return (
     <form.AppForm>
-      <form.Form className="flex flex-col items-center gap-y-6 w-full">
+      <form.Form className="flex w-full flex-col items-center gap-y-6">
         <HiddenUsernameInput email={email} />
-        <div className="flex flex-col items-center gap-y-4 w-full">
+        <div className="flex w-full flex-col items-center gap-y-4">
           <form.AppField
             name="currentPassword"
             children={(field) => {

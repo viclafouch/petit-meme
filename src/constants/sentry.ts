@@ -1,8 +1,6 @@
-import type * as Sentry from '@sentry/tanstackstart-react'
+import type { ExhaustiveDataCollection } from '@sentry/tanstackstart-react'
 
-type SentryDataCollection = NonNullable<
-  Parameters<typeof Sentry.init>[0]['dataCollection']
->
+const STACK_FRAME_CONTEXT_LINES = 5
 
 const PII_KEY_DENYLIST = ['forwarded', '-ip', 'remote-', 'via', '-user']
 
@@ -17,8 +15,12 @@ export const SENTRY_DATA_COLLECTION = {
   urlQueryParams: { deny: PII_KEY_DENYLIST },
   genAI: { inputs: false, outputs: false },
   databaseQueryData: false,
-  graphQL: { document: false, variables: false }
-} satisfies SentryDataCollection
+  graphQL: { document: false, variables: false },
+  mcp: { inputs: false, outputs: false },
+  queues: false,
+  stackFrameVariables: false,
+  frameContextLines: STACK_FRAME_CONTEXT_LINES
+} satisfies ExhaustiveDataCollection
 
 export const SENTRY_ORG = 'viclafouch'
 

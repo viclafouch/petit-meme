@@ -29,7 +29,14 @@ const createInstance = (database: ReturnType<typeof createSharedDatabase>) => {
     baseURL: BASE_URL,
     basePath: AUTH_BASE_PATH,
     database: memoryAdapter(database),
-    emailAndPassword: { enabled: true, password: INSTANT_PASSWORD_HASHING },
+    emailAndPassword: {
+      enabled: true,
+      password: INSTANT_PASSWORD_HASHING,
+      sendResetPassword: () => {
+        return Promise.resolve()
+      }
+    },
+    logger: { level: 'error' },
     rateLimit: { ...AUTH_RATE_LIMIT, enabled: true }
   })
 }

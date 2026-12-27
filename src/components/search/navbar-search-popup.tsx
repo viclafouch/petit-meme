@@ -23,7 +23,7 @@ export const NavbarSearchPopup = ({ onSelect }: NavbarSearchPopupProps) => {
         sideOffset={8}
         align="start"
       >
-        <Autocomplete.Popup className="max-h-[min(35rem,var(--available-height))] origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-2xl bg-popover p-2 text-popover-foreground shadow-(--shadow-sheet) ring-1 ring-foreground/10 transition-[opacity,scale] duration-150 ease-(--ease-out-strong) data-ending-style:scale-98 data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0 motion-reduce:data-ending-style:scale-100 motion-reduce:data-starting-style:scale-100">
+        <Autocomplete.Popup className="max-h-[min(35rem,var(--available-height))] origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-2xl bg-popover p-2 text-popover-foreground shadow-(--shadow-sheet) ring-1 ring-foreground/10 transition-[opacity,scale] duration-150 ease-out-strong data-ending-style:scale-98 data-ending-style:opacity-0 data-instant:transition-none data-starting-style:scale-98 data-starting-style:opacity-0 motion-reduce:data-ending-style:scale-100 motion-reduce:data-starting-style:scale-100">
           <Autocomplete.List>
             {(group: SearchSuggestionGroup) => {
               return (

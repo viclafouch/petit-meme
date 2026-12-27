@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { BUNNY_STATUS } from '~/constants/bunny'
 import { HTTP_STATUS } from '~/constants/http'
 import { prismaClient } from '~/db/client.server'
@@ -32,7 +32,9 @@ vi.mock(
 
 vi.mock(import('~/server/admin/ai-assist/meme-fill.server'), () => {
   return {
-    fillMemeDraft: vi.fn<typeof fillMemeDraft>()
+    fillMemeDraft: vi.fn<typeof fillMemeDraft>(() => {
+      return Promise.resolve()
+    })
   }
 })
 
@@ -116,13 +118,6 @@ describe('handleBunnyWebhook', () => {
     vi.stubEnv('BUNNY_LIBRARY_ID', String(LIBRARY_ID))
     stubBunnyPlayData()
     vi.spyOn(prismaClient.video, 'findUnique').mockResolvedValue(FINISHED_VIDEO)
-  })
-
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    vi.unstubAllEnvs()
-    vi.restoreAllMocks()
-    vi.clearAllMocks()
   })
 
   it('should store the duration and the dimensions of the video from an older status', async () => {
@@ -299,8 +294,9 @@ describe('handleBunnyWebhook', () => {
       }
       vi.spyOn(prismaClient.video, 'update').mockResolvedValue(finishedVideo)
 
-      await postWebhook({ status })
+      const response = await postWebhook({ status })
 
+      expect(response.status).toBe(HTTP_STATUS.OK)
       expect(fillMemeDraft).toHaveBeenCalledExactlyOnceWith(MEME_ID)
     }
   )

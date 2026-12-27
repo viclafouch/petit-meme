@@ -44,7 +44,7 @@ export const HomeShowcaseSection = ({
         >
           {title}
         </h2>
-        <p className="max-w-[48ch] text-lg text-muted-foreground text-pretty">
+        <p className="max-w-[48ch] text-lg text-pretty text-muted-foreground">
           {lead}
         </p>
         {children}

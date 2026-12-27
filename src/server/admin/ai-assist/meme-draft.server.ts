@@ -10,6 +10,7 @@ import {
   uploadGeminiFile
 } from '@tanstack/ai-gemini'
 import { googleSearchTool } from '@tanstack/ai-gemini/tools'
+import { waitUntil } from '@vercel/functions'
 import { HTTP_STATUS } from '~/constants/http'
 import { MEME_FILL_TRANSLATION_SCHEMA } from '~/constants/meme-fill-suggestion'
 import { MemeContentLocale } from '~/db/generated/prisma/enums'
@@ -28,19 +29,7 @@ const GEMINI_VIDEO_FPS = 2
 const GEMINI_FILE_POLL_INTERVAL_MS = 2000
 
 const GEMINI_CLIENT_CONFIG = {
-  httpOptions: {
-    retryOptions: {
-      attempts: 5,
-      httpStatusCodes: [
-        HTTP_STATUS.REQUEST_TIMEOUT,
-        HTTP_STATUS.TOO_MANY_REQUESTS,
-        HTTP_STATUS.INTERNAL_SERVER_ERROR,
-        HTTP_STATUS.BAD_GATEWAY,
-        HTTP_STATUS.SERVICE_UNAVAILABLE,
-        HTTP_STATUS.GATEWAY_TIMEOUT
-      ]
-    }
-  }
+  httpOptions: { retryOptions: {} }
 } as const satisfies Omit<GeminiTextConfig, 'apiKey'>
 
 const MEME_DRAFT_KEYWORDS_MIN = 5
@@ -200,10 +189,11 @@ export const writeMemeDraft = async ({
               return slug
             })
           ),
-          abortController
+          abortController,
+          debug: false
         })
       } finally {
-        void deleteGeminiFile(geminiFile)
+        waitUntil(deleteGeminiFile(geminiFile))
       }
     },
     timeoutMs,
@@ -282,7 +272,8 @@ export const translateMemeDraft = async ({
         threadId: crypto.randomUUID(),
         reasoning: 'minimal',
         outputSchema: buildTranslationResponseSchema(translation.targetLocales),
-        abortController
+        abortController,
+        debug: false
       })
     },
     timeoutMs,

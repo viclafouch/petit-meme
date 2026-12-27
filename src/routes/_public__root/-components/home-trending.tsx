@@ -27,7 +27,7 @@ export const HomeTrending = () => {
         >
           {m.home_trending_title()}
         </h2>
-        <p className="max-w-[56ch] text-muted-foreground text-pretty sm:text-lg">
+        <p className="max-w-[56ch] text-pretty text-muted-foreground sm:text-lg">
           {m.home_trending_description()}
         </p>
       </div>
@@ -38,7 +38,7 @@ export const HomeTrending = () => {
         className="pill pill-sm max-sm:order-last max-sm:w-full"
       >
         {m.meme_all_memes()}
-        <ChevronRight aria-hidden="true" className="max-sm:hidden" />
+        <ChevronRight className="max-sm:hidden" />
       </Link>
       <div className="sm:col-span-2">
         <MemeCardGrid

@@ -29,7 +29,7 @@ const routeApi = getRouteApi('/admin/activity/$ip')
 const VisitorEmptyState = () => {
   return (
     <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-10 text-center">
-      <EyeOff className="size-6 text-muted-foreground" aria-hidden />
+      <EyeOff className="size-6 text-muted-foreground" />
       <p className="text-sm font-medium">Aucun événement pour cette adresse</p>
       <p className="max-w-md text-sm text-muted-foreground">
         Les adresses IP sont purgées automatiquement après{' '}

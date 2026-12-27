@@ -22,7 +22,7 @@ export const VisitorMemeList = ({ memes }: VisitorMemeListProps) => {
             <Link
               to="/admin/library/$memeId"
               params={{ memeId: entry.meme.id }}
-              className="truncate py-1 text-sm hover:text-primary transition-colors"
+              className="truncate py-1 text-sm transition-colors hover:text-primary"
             >
               {entry.meme.title}
             </Link>
@@ -78,7 +78,7 @@ export const VisitorAccountList = ({ users, now }: VisitorAccountListProps) => {
             <Link
               to="/admin/users/$userId"
               params={{ userId: entry.user.id }}
-              className="flex items-center gap-2 py-1 hover:text-primary transition-colors"
+              className="flex items-center gap-2 py-1 transition-colors hover:text-primary"
             >
               <UserAvatar
                 name={entry.user.name}

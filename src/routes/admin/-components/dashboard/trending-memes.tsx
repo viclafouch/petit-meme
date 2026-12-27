@@ -18,27 +18,27 @@ type SignalKey = keyof Omit<TrendingMeme, 'meme' | 'rank' | 'score'>
 const SIGNAL_CONFIGS = [
   {
     key: 'views',
-    icon: <Eye className="size-3" aria-hidden />,
+    icon: <Eye className="size-3" />,
     label: 'vues'
   },
   {
     key: 'bookmarks',
-    icon: <Bookmark className="size-3" aria-hidden />,
+    icon: <Bookmark className="size-3" />,
     label: 'favoris'
   },
   {
     key: 'downloads',
-    icon: <Download className="size-3" aria-hidden />,
+    icon: <Download className="size-3" />,
     label: 'téléchargements'
   },
   {
     key: 'generations',
-    icon: <Sparkles className="size-3" aria-hidden />,
+    icon: <Sparkles className="size-3" />,
     label: 'générations'
   },
   {
     key: 'shares',
-    icon: <Share2 className="size-3" aria-hidden />,
+    icon: <Share2 className="size-3" />,
     label: 'partages'
   }
 ] as const satisfies readonly IconConfig<SignalKey>[]
@@ -66,7 +66,7 @@ export const TrendingMemes = ({ entries }: TrendingMemesProps) => {
   if (entries.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
-        <TrendingUp className="size-5 text-muted-foreground" aria-hidden />
+        <TrendingUp className="size-5 text-muted-foreground" />
         <p className="text-sm text-muted-foreground">
           Aucune tendance cette semaine
         </p>
@@ -86,7 +86,7 @@ export const TrendingMemes = ({ entries }: TrendingMemesProps) => {
             key={entry.meme.id}
             to="/admin/library/$memeId"
             params={{ memeId: entry.meme.id }}
-            className="flex items-center gap-3 py-3 hover:bg-accent/50 -mx-2 px-2 transition-colors"
+            className="-mx-2 flex items-center gap-3 px-2 py-3 transition-colors hover:bg-accent/50"
           >
             <img
               src={buildVideoImageUrl(entry.meme.video.bunnyId)}
@@ -127,7 +127,7 @@ export const TrendingMemes = ({ entries }: TrendingMemesProps) => {
                 aria-label={podium.label}
               />
             ) : (
-              <span className="flex size-5 shrink-0 items-center justify-center text-xs font-medium tabular-nums text-muted-foreground">
+              <span className="flex size-5 shrink-0 items-center justify-center text-xs font-medium text-muted-foreground tabular-nums">
                 {entry.rank}
               </span>
             )}

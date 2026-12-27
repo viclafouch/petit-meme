@@ -7,10 +7,10 @@ type ForgotPasswordLinkProps = {
 
 export const ForgotPasswordLink = ({ onClick }: ForgotPasswordLinkProps) => {
   return (
-    <div className="w-full flex justify-end">
+    <div className="flex w-full justify-end">
       <Link
         to="/password/reset"
-        className="underline text-xs text-muted-foreground py-2"
+        className="py-2 text-xs text-muted-foreground underline"
         onClick={onClick}
       >
         {m.auth_forgot_password()}

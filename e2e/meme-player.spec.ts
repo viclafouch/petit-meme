@@ -3,7 +3,6 @@ import { m } from '~/paraglide/messages'
 import { E2E_NAMED_MEMES } from './content'
 import { test } from './fixtures'
 import { getFirstMemeCardLink } from './library'
-import { readVideoIsPaused } from './video'
 
 const LIBRARY_PATHNAME = '/memes/category/all'
 const PLAYABLE_MEME = E2E_NAMED_MEMES.mostViewed
@@ -49,27 +48,15 @@ test.describe('the player', () => {
     const video = player.getByTestId('meme-video')
 
     await expect(player.getByTestId('meme-poster')).toHaveCSS('opacity', '0')
-    await expect
-      .poll(() => {
-        return readVideoIsPaused(video)
-      })
-      .toBe(false)
+    await expect(video).toHaveJSProperty('paused', false)
 
     await video.click()
 
-    await expect
-      .poll(() => {
-        return readVideoIsPaused(video)
-      })
-      .toBe(true)
+    await expect(video).toHaveJSProperty('paused', true)
 
     await video.click()
 
-    await expect
-      .poll(() => {
-        return readVideoIsPaused(video)
-      })
-      .toBe(false)
+    await expect(video).toHaveJSProperty('paused', false)
   })
 
   test('a Video paused the instant it starts shows its frame and plays again on a click', async ({
@@ -95,11 +82,7 @@ test.describe('the player', () => {
 
     await video.click()
 
-    await expect
-      .poll(() => {
-        return readVideoIsPaused(video)
-      })
-      .toBe(false)
+    await expect(video).toHaveJSProperty('paused', false)
   })
 
   test('shows the controls of a paused Video only under the mouse, with nothing in the middle', async ({

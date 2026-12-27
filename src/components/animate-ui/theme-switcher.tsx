@@ -58,7 +58,7 @@ export const ThemeSwitcher = ({ id, className }: ThemeSwitcherProps) => {
       }
       data-slot="switch"
       className={cn(
-        'relative flex p-0.75 h-6 w-10 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-disabled:cursor-not-allowed data-disabled:opacity-50 data-checked:bg-primary data-unchecked:bg-input data-checked:justify-end data-unchecked:justify-start',
+        'relative flex h-6 w-10 shrink-0 items-center rounded-full p-0.75 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-checked:justify-end data-checked:bg-primary data-unchecked:justify-start data-unchecked:bg-input data-disabled:cursor-not-allowed data-disabled:opacity-50',
         className
       )}
     >
@@ -67,7 +67,7 @@ export const ThemeSwitcher = ({ id, className }: ThemeSwitcherProps) => {
         data-slot="switch-left-icon"
         animate={isDark ? VISIBLE : HIDDEN}
         transition={SPRING_NO_BOUNCE}
-        className="absolute [&_svg]:size-3 left-1 top-1/2 -translate-y-1/2 dark:text-neutral-500 text-neutral-400"
+        className="absolute top-1/2 left-1 -translate-y-1/2 text-neutral-400 dark:text-neutral-500 [&_svg]:size-3"
       >
         <Sun />
       </motion.div>
@@ -75,7 +75,7 @@ export const ThemeSwitcher = ({ id, className }: ThemeSwitcherProps) => {
         data-slot="switch-right-icon"
         animate={isDark ? HIDDEN : VISIBLE}
         transition={SPRING_NO_BOUNCE}
-        className="absolute [&_svg]:size-3 right-1 top-1/2 -translate-y-1/2 dark:text-neutral-400 text-neutral-500"
+        className="absolute top-1/2 right-1 -translate-y-1/2 text-neutral-500 dark:text-neutral-400 [&_svg]:size-3"
       >
         <Moon />
       </motion.div>

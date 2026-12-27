@@ -106,8 +106,6 @@ describe('reloadOnStaleChunk', () => {
   })
 
   afterEach(() => {
-    vi.unstubAllGlobals()
-    vi.clearAllMocks()
     steps.length = 0
   })
 

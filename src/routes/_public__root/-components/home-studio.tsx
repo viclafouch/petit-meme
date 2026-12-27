@@ -52,13 +52,10 @@ export const HomeStudio = () => {
           return (
             <li key={title} className="flex flex-col gap-1.5">
               <h3 className="flex items-center gap-2 text-base font-semibold">
-                <Icon
-                  aria-hidden="true"
-                  className="size-4.5 shrink-0 text-brand-violet"
-                />
+                <Icon className="size-4.5 shrink-0 text-brand-violet" />
                 {title}
               </h3>
-              <p className="text-muted-foreground text-pretty">{text}</p>
+              <p className="text-pretty text-muted-foreground">{text}</p>
             </li>
           )
         })}

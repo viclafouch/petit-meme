@@ -16,8 +16,8 @@ export const DefaultLoading = ({
       )}
       {...restProps}
     >
-      <LoadingSpinner className="text-muted-foreground size-6" />
-      <p className="text-muted-foreground text-sm">{m.common_loading()}</p>
+      <LoadingSpinner className="size-6 text-muted-foreground" />
+      <p className="text-sm text-muted-foreground">{m.common_loading()}</p>
     </div>
   )
 }

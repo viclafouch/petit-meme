@@ -37,31 +37,41 @@ const fillTheDayUpTo = async (searchCount: number) => {
   })
 }
 
-test.describe('a Premium searching when the day nears its global cap', () => {
-  test.use({ storageState: resolveStorageStatePath('aiSearchGlobalCap') })
+test.describe(
+  'a Premium searching when the day nears its global cap',
+  { lock: '-exclusive-' },
+  () => {
+    test.use({ storageState: resolveStorageStatePath('aiSearchGlobalCap') })
 
-  test('gets the last searches of the day and not one more', async ({
-    page
-  }) => {
-    await fillTheDayUpTo(DAILY_GLOBAL_AI_SEARCH_CAP - SEARCHES_LEFT_TODAY)
-    await page.goto(AI_SEARCH_PATH)
-
-    const call = await holdServerFunctionCall(page, () => {
-      return submitPrompt(page, E2E_UNIQUE_SEARCH_WORD)
-    })
-    const statuses = await sendServerFunctionCallsAtOnce({
-      page,
-      call,
-      bodies: repeat(call.body, CONCURRENT_SEARCH_COUNT),
-      clientIp: 'e2e-ai-search-global-cap'
+    test.afterEach(async () => {
+      await prismaClient.aiSearchLog.deleteMany({
+        where: { userId: E2E_ROLES.aiSearchGlobalCap.id }
+      })
     })
 
-    expect(statuses).toStrictEqual([
-      ...repeat(HTTP_STATUS.OK, SEARCHES_LEFT_TODAY),
-      ...repeat(
-        HTTP_STATUS.TOO_MANY_REQUESTS,
-        CONCURRENT_SEARCH_COUNT - SEARCHES_LEFT_TODAY
-      )
-    ])
-  })
-})
+    test('gets the last searches of the day and not one more', async ({
+      page
+    }) => {
+      await fillTheDayUpTo(DAILY_GLOBAL_AI_SEARCH_CAP - SEARCHES_LEFT_TODAY)
+      await page.goto(AI_SEARCH_PATH)
+
+      const call = await holdServerFunctionCall(page, () => {
+        return submitPrompt(page, E2E_UNIQUE_SEARCH_WORD)
+      })
+      const statuses = await sendServerFunctionCallsAtOnce({
+        page,
+        call,
+        bodies: repeat(call.body, CONCURRENT_SEARCH_COUNT),
+        clientIp: 'e2e-ai-search-global-cap'
+      })
+
+      expect(statuses).toStrictEqual([
+        ...repeat(HTTP_STATUS.OK, SEARCHES_LEFT_TODAY),
+        ...repeat(
+          HTTP_STATUS.TOO_MANY_REQUESTS,
+          CONCURRENT_SEARCH_COUNT - SEARCHES_LEFT_TODAY
+        )
+      ])
+    })
+  }
+)

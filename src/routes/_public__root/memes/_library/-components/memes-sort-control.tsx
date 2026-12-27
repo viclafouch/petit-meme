@@ -69,7 +69,7 @@ export const MemesSortControl = () => {
       aria-label={m.meme_sort_label()}
       value={sort}
       onValueChange={handleValueChange}
-      className="scrollbar-hidden isolate inline-flex max-w-full overflow-x-auto rounded-full bg-secondary p-0.5"
+      className="isolate no-scrollbar inline-flex max-w-full overflow-x-auto rounded-full bg-secondary p-0.5"
     >
       {sorts.map((option) => {
         return (

@@ -106,7 +106,6 @@ describe('the cached lists', () => {
   afterEach(async () => {
     await invalidateCategoriesCache()
     reset()
-    vi.restoreAllMocks()
     vi.useRealTimers()
   })
 

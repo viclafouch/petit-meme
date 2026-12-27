@@ -92,7 +92,7 @@ const BookmarkButton = ({ meme }: BookmarkButtonProps) => {
       {...bookmark.toggleIntent}
     >
       <span className="relative grid place-items-center">
-        <Star aria-hidden="true" />
+        <Star />
         {bookmark.isBookmarked && burstCount > 0 ? (
           <span
             key={burstCount}
@@ -148,7 +148,7 @@ export const MemeActions = ({
         className="pill pill-brand"
         onClick={onPause}
       >
-        <Clapperboard aria-hidden="true" />
+        <Clapperboard />
         {m.meme_studio()}
       </Link>
       <MemeExportPanel
@@ -166,7 +166,7 @@ export const MemeActions = ({
           />
         }
       >
-        <Download aria-hidden="true" />
+        <Download />
         {m.meme_download()}
       </MemeExportPanel>
       <BookmarkButton meme={meme} />
@@ -177,7 +177,7 @@ export const MemeActions = ({
           className="pill meme-pill-edit"
           aria-label={m.meme_edit_aria()}
         >
-          <Pencil aria-hidden="true" />
+          <Pencil />
         </Link>
       ) : null}
     </div>

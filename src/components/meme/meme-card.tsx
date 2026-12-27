@@ -146,7 +146,7 @@ const MemeCardMenu = ({
           />
         }
       >
-        <EllipsisVertical aria-hidden="true" />
+        <EllipsisVertical />
       </MemeActionsSheet>
     )
   }
@@ -157,7 +157,7 @@ const MemeCardMenu = ({
         className={MEME_CARD_MENU_CLASS_NAME}
         aria-label={optionsLabel}
       >
-        <EllipsisVertical aria-hidden="true" />
+        <EllipsisVertical />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-auto min-w-56" align="end">
         <MemeExportSubmenu
@@ -237,7 +237,7 @@ export const MemeCard = React.memo(
               aria-hidden="true"
               loading={toThumbnailLoadingProps(priority).loading}
               decoding="async"
-              className="scale-120 object-cover [filter:var(--filter-backdrop-thumb)]"
+              className="scale-120 object-cover filter-(--filter-backdrop-thumb)"
             />
           )}
           <img
@@ -271,7 +271,7 @@ export const MemeCard = React.memo(
                 className={MEME_CARD_BADGE_CLASS_NAME}
                 title={m.meme_format_mobile()}
               >
-                <Smartphone aria-hidden="true" />
+                <Smartphone />
                 <span className="sr-only">{m.meme_format_mobile()}</span>
               </span>
             ) : null}

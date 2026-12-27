@@ -78,7 +78,6 @@ describe('the cached Meme', () => {
 
   afterEach(() => {
     reset()
-    vi.clearAllMocks()
     vi.useRealTimers()
   })
 
@@ -186,7 +185,6 @@ describe('an archived Meme', () => {
 
   afterEach(() => {
     reset()
-    vi.clearAllMocks()
     vi.useRealTimers()
   })
 

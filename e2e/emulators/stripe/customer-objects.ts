@@ -118,6 +118,7 @@ type ToPortalSessionParams = {
   customer: Stripe.Customer
   returnUrl: string | null
   locale: Stripe.BillingPortal.Session.Locale | null
+  afterExpiration: Stripe.BillingPortal.Session.AfterExpiration | null
   configuration: string
 }
 
@@ -125,6 +126,7 @@ export const toPortalSession = ({
   customer,
   returnUrl,
   locale,
+  afterExpiration,
   configuration
 }: ToPortalSessionParams) => {
   const id = buildId('bps_1')
@@ -132,6 +134,7 @@ export const toPortalSession = ({
   return {
     id,
     object: 'billing_portal.session',
+    after_expiration: afterExpiration,
     configuration,
     created: nowInSeconds(),
     customer: customer.id,

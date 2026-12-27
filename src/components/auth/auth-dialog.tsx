@@ -1,5 +1,5 @@
 import React from 'react'
-import { CircleAlert } from 'lucide-react'
+import { CircleExclamationPoint } from 'lucide-react'
 import type { WithDialog } from '~/@types/dialog'
 import {
   Dialog,
@@ -112,15 +112,15 @@ export const AuthDialog = ({ open, onOpenChange }: AuthDialogProps) => {
         onOpenChange(nextOpen)
       }}
     >
-      <DialogContent className="max-w-lg max-h-dvh-90 overflow-y-auto overscroll-contain p-4 sm:p-6">
-        <div className="flex flex-col items-center gap-y-3 sm:gap-y-5 w-full">
+      <DialogContent className="max-h-(--max-height-dvh-90) max-w-lg overflow-y-auto overscroll-contain p-4 sm:p-6">
+        <div className="flex w-full flex-col items-center gap-y-3 sm:gap-y-5">
           <img
             src="/images/petit-meme-logo.png"
             alt=""
             className="size-10 sm:size-14"
             aria-hidden="true"
           />
-          <DialogTitle className="text-lg sm:text-xl font-semibold text-center tracking-normal text-foreground">
+          <DialogTitle className="text-center text-lg font-semibold tracking-normal text-foreground sm:text-xl">
             {m.auth_welcome_title()}
           </DialogTitle>
           <Tabs
@@ -141,11 +141,9 @@ export const AuthDialog = ({ open, onOpenChange }: AuthDialogProps) => {
                 {m.auth_create_account()}
               </TabsTrigger>
             </TabsList>
-            <div className="grid interpolate-size-keywords pt-4">
+            <div className="grid pt-4 interpolate-size-keywords">
               <TabsContent
                 keepMounted
-                inert={authType !== 'login'}
-                aria-hidden={authType !== 'login'}
                 value="login"
                 className={ANIMATED_TAB_CONTENT_CLASS}
               >
@@ -156,8 +154,6 @@ export const AuthDialog = ({ open, onOpenChange }: AuthDialogProps) => {
               </TabsContent>
               <TabsContent
                 keepMounted
-                inert={authType !== 'signup'}
-                aria-hidden={authType !== 'signup'}
                 value="signup"
                 className={ANIMATED_TAB_CONTENT_CLASS}
               >
@@ -165,12 +161,12 @@ export const AuthDialog = ({ open, onOpenChange }: AuthDialogProps) => {
               </TabsContent>
             </div>
           </Tabs>
-          <div className="after:border-border relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t w-full">
-            <span className="bg-background text-muted-foreground relative z-10 px-2">
+          <div className="relative w-full text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border">
+            <span className="relative z-10 bg-background px-2 text-muted-foreground">
               {m.auth_or()}
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+          <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
             {SOCIAL_PROVIDERS.map((provider) => {
               const isLastUsed = lastLoginMethod === provider.id
 
@@ -178,7 +174,7 @@ export const AuthDialog = ({ open, onOpenChange }: AuthDialogProps) => {
                 <Button
                   key={provider.id}
                   variant="outline"
-                  className="w-full relative"
+                  className="relative w-full"
                   onClick={() => {
                     void handleSocialSignIn(provider)
                   }}
@@ -192,7 +188,7 @@ export const AuthDialog = ({ open, onOpenChange }: AuthDialogProps) => {
           </div>
           {socialErrorMessage ? (
             <Alert variant="destructive">
-              <CircleAlert aria-hidden="true" />
+              <CircleExclamationPoint />
               <AlertDescription>{socialErrorMessage}</AlertDescription>
             </Alert>
           ) : null}

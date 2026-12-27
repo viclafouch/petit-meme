@@ -67,7 +67,7 @@ export const WatermarkedVideoButton = ({
         {exportMutation.isPending ? (
           <LoadingSpinner aria-hidden="true" />
         ) : (
-          <ModeIcon aria-hidden="true" />
+          <ModeIcon />
         )}
         {label}
       </button>

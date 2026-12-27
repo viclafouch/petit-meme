@@ -63,7 +63,7 @@ const recordCategoryChange = async ({
   await invalidateCategoriesCache()
   refreshMemesInBackground(publishedMemeIds)
 
-  void logAuditAction({
+  logAuditAction({
     action,
     actingAdminId: adminId,
     targetId: category.id,
@@ -85,9 +85,7 @@ export const listAdminCategories = createServerFn({ method: 'GET' })
 
 export const createCategory = createServerFn({ method: 'POST' })
   .middleware([adminRequiredMiddleware])
-  .validator((data) => {
-    return CATEGORY_FORM_SCHEMA.parse(data)
-  })
+  .validator(CATEGORY_FORM_SCHEMA)
   .handler(async ({ data, context }) => {
     const sourceTranslation = data.translations[baseLocale]
 
@@ -116,9 +114,7 @@ export const createCategory = createServerFn({ method: 'POST' })
 
 export const updateCategory = createServerFn({ method: 'POST' })
   .middleware([adminRequiredMiddleware])
-  .validator((data) => {
-    return UPDATE_CATEGORY_SCHEMA.parse(data)
-  })
+  .validator(UPDATE_CATEGORY_SCHEMA)
   .handler(async ({ data, context }) => {
     const { id, slug, family, emoji, translations } = data
     const sourceTranslation = translations[baseLocale]

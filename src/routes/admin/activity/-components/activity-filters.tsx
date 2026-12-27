@@ -112,7 +112,7 @@ const ActivityTypeFilter = ({
               }}
             >
               <span className="flex items-center gap-1.5">
-                <Icon className="size-3.5" aria-hidden />
+                <Icon className="size-3.5" />
                 {pluralLabel}
               </span>
             </DropdownMenuCheckboxItem>

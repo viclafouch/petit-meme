@@ -25,21 +25,29 @@ describe('buildEmailVerificationPath', () => {
   })
 })
 
+const readPathToken = (path: string) => {
+  const { token } = VERIFICATION_QUERY_SCHEMA.parse(
+    Object.fromEntries(new URL(path, ORIGIN).searchParams)
+  )
+
+  return token
+}
+
 describe('createEmailVerificationPath', () => {
-  it('should sign a token better-auth verifies for the lowercased email', async () => {
+  it('should sign a token better-auth verifies for the User and their lowercased email', async () => {
     const path = await createEmailVerificationPath({
-      email: 'Victor@Example.com',
+      user: { id: 'user-id', email: 'Victor@Example.com' },
       secret: SECRET,
       expiresInSeconds: ONE_DAY_IN_SECONDS,
       locale: 'fr'
     })
-    const { token } = VERIFICATION_QUERY_SCHEMA.parse(
-      Object.fromEntries(new URL(path, ORIGIN).searchParams)
+
+    await expect(verifyJWT(readPathToken(path), SECRET)).resolves.toMatchObject(
+      {
+        email: 'victor@example.com',
+        userId: 'user-id'
+      }
     )
-
-    const payload = await verifyJWT<{ email: string }>(token, SECRET)
-
-    expect(payload?.email).toBe('victor@example.com')
   })
 })
 
@@ -80,14 +88,61 @@ const signUp = async (
   return createEmailVerificationToken(TEST_SECRET, OWNER_EMAIL)
 }
 
+const createReminderToken = async (userId: string) => {
+  return readPathToken(
+    await createEmailVerificationPath({
+      user: { id: userId, email: OWNER_EMAIL },
+      secret: TEST_SECRET,
+      expiresInSeconds: ONE_DAY_IN_SECONDS,
+      locale: 'fr'
+    })
+  )
+}
+
 const findOwner = async (auth: ReturnType<typeof createTestAuth>) => {
   const context = await auth.$context
+  const owner = await context.internalAdapter.findUserByEmail(OWNER_EMAIL)
 
-  return context.internalAdapter.findUserByEmail(OWNER_EMAIL)
+  if (!owner) {
+    throw new Error(`${OWNER_EMAIL} has no account`)
+  }
+
+  return owner
 }
 
 describe('verifyEmailWithPassword', () => {
-  it('should verify the email when the password matches', async () => {
+  it('should verify the email from the link of a reminder', async () => {
+    const auth = createTestAuth()
+    await signUp(auth, OWNER_PASSWORD)
+    const signedUpOwner = await findOwner(auth)
+
+    await verifyEmailWithPassword(auth, {
+      token: await createReminderToken(signedUpOwner.user.id),
+      password: OWNER_PASSWORD,
+      headers: new Headers()
+    })
+
+    const owner = await findOwner(auth)
+
+    expect(owner.user.emailVerified).toBe(true)
+  })
+
+  it('should refuse a reminder sent to another account that held the address', async () => {
+    const auth = createTestAuth()
+    await signUp(auth, OWNER_PASSWORD)
+
+    const verification = verifyEmailWithPassword(auth, {
+      token: await createReminderToken('former-owner-id'),
+      password: OWNER_PASSWORD,
+      headers: new Headers()
+    })
+
+    await expect(verification).rejects.toMatchObject({
+      body: { code: 'INVALID_TOKEN' }
+    })
+  })
+
+  it('should verify the email from a link signed without the User, when the password matches', async () => {
     const auth = createTestAuth()
     const token = await signUp(auth, OWNER_PASSWORD)
 
@@ -99,7 +154,7 @@ describe('verifyEmailWithPassword', () => {
 
     const owner = await findOwner(auth)
 
-    expect(owner?.user.emailVerified).toBe(true)
+    expect(owner.user.emailVerified).toBe(true)
   })
 
   it('should keep the email unverified when the password differs', async () => {
@@ -116,7 +171,7 @@ describe('verifyEmailWithPassword', () => {
 
     const owner = await findOwner(auth)
 
-    expect(owner?.user.emailVerified).toBe(false)
+    expect(owner.user.emailVerified).toBe(false)
   })
 
   it('should refuse an expired link as an invalid token', async () => {

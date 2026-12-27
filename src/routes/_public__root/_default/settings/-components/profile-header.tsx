@@ -45,7 +45,7 @@ export const ProfileHeader = ({ user }: ProfileHeaderProps) => {
                 />
                 <span
                   aria-hidden="true"
-                  className="border-card bg-primary text-primary-foreground absolute right-0 bottom-0 flex size-8 items-center justify-center rounded-full border-2"
+                  className="absolute right-0 bottom-0 flex size-8 items-center justify-center rounded-full border-2 border-card bg-primary text-primary-foreground"
                 >
                   <Pencil className="size-4" />
                 </span>
@@ -61,7 +61,7 @@ export const ProfileHeader = ({ user }: ProfileHeaderProps) => {
                 <Badge variant="secondary">{m.settings_badge_tester()}</Badge>
               )}
             </div>
-            <div className="text-muted-foreground flex flex-wrap gap-4 text-sm">
+            <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
               <div className="flex items-center gap-1">
                 <Mail className="size-4" />
                 {user.email}

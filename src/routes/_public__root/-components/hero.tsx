@@ -26,14 +26,11 @@ const BADGE_THUMBNAIL_COUNT = 3
 const RISE_IN_CLASS_NAME =
   'animate-in fade-in slide-in-from-bottom-5 fill-mode-both motion-reduce:animate-none intro-seen:animate-none'
 
-const ENTRANCE_CLASS_NAME = cn(
-  RISE_IN_CLASS_NAME,
-  'blur-in-[15px] duration-600'
-)
+const ENTRANCE_CLASS_NAME = cn(RISE_IN_CLASS_NAME, 'duration-600 blur-in-15')
 
 const HEADING_WORD_CLASS_NAME = cn(
   RISE_IN_CLASS_NAME,
-  'inline-block whitespace-pre blur-in-[12px] duration-1000'
+  'inline-block whitespace-pre duration-1000 blur-in-md'
 )
 
 const HeroHeading = () => {
@@ -97,7 +94,7 @@ const NewMemesBadge = () => {
       to="/memes/category/$slug"
       params={{ slug: ALL_CATEGORY_SLUG }}
       search={{ sort: 'new' }}
-      className="new-memes-badge group relative isolate inline-flex touch-manipulation overflow-hidden rounded-full p-[1.5px] transition-[scale] duration-(--duration-press) ease-(--ease-out-strong) select-none focus-visible:focus-ring active:scale-(--scale-press)"
+      className="new-memes-badge group relative isolate inline-flex touch-manipulation overflow-hidden rounded-full p-[1.5px] transition-[scale] duration-(--duration-press) ease-out-strong select-none focus-visible:focus-ring active:scale-(--scale-press)"
     >
       <span className="relative isolate flex items-center gap-2.5 overflow-hidden rounded-full bg-background/85 py-1 ps-1.5 pe-3.5 text-sm font-semibold whitespace-nowrap">
         <span
@@ -128,10 +125,7 @@ const NewMemesBadge = () => {
             {m.home_hero_new_memes_added()}
           </span>
         </span>
-        <ChevronRight
-          aria-hidden="true"
-          className="size-4 text-muted-foreground transition-transform duration-(--duration-fast) mouse:group-hover:translate-x-0.5"
-        />
+        <ChevronRight className="size-4 text-muted-foreground transition-transform duration-(--duration-fast) mouse:group-hover:translate-x-0.5" />
       </span>
     </Link>
   )
@@ -145,7 +139,7 @@ export const Hero = () => {
       as="div"
       ref={introRef}
       suppressHydrationWarning
-      className="container isolate min-h-content-screen justify-center pt-10 pb-20 lg:py-16"
+      className="isolate container min-h-content-screen justify-center pt-10 pb-20 lg:py-16"
     >
       <IntroOncePerSessionScript introKey={HERO_INTRO_KEY} />
       <div className="relative flex w-full flex-col items-center gap-6">
@@ -181,7 +175,7 @@ export const Hero = () => {
               className="pill pill-premium min-h-13 px-7 text-base shadow-(--shadow-premium-edge) mouse:hover:shadow-(--shadow-premium-edge-hover)"
               to="/pricing"
             >
-              <Crown aria-hidden="true" className="size-5" />
+              <Crown className="size-5" />
               {m.home_hero_cta_premium()}
             </Link>
           </div>

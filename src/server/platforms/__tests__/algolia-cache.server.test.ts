@@ -29,12 +29,10 @@ const readQuery = (
 describe('createAlgoliaCache', () => {
   beforeEach(() => {
     vi.useFakeTimers()
-    vi.stubEnv('RUNTIME_CACHE_DISABLE_BUILD_CACHE', 'true')
   })
 
   afterEach(async () => {
     await invalidateAlgoliaCache()
-    vi.unstubAllEnvs()
     vi.useRealTimers()
   })
 

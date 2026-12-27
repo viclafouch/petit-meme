@@ -10,14 +10,10 @@ import { PHONE_VIEWPORT } from './viewports'
 
 const MEME_PATHNAME = `/memes/${E2E_NAMED_MEMES.mostViewed.id}`
 
-const forgetFollowUps = (page: Page, storageKeys: string[]) => {
-  return page.addInitScript((keys) => {
-    if (window === window.top) {
-      for (const key of keys) {
-        localStorage.removeItem(key)
-      }
-    }
-  }, storageKeys)
+const dropInstallApi = (page: Page) => {
+  return page.addInitScript(() => {
+    Reflect.deleteProperty(Navigator.prototype, 'install')
+  })
 }
 
 const downloadVideo = async (page: Page) => {
@@ -59,8 +55,8 @@ test.describe('after an export', () => {
   test('keeps Premium quiet until a download, then takes no for an answer', async ({
     page
   }) => {
-    await forgetFollowUps(page, [PREMIUM_REMINDER_STORAGE_KEY])
     await page.goto(MEME_PATHNAME)
+    await page.localStorage.removeItem(PREMIUM_REMINDER_STORAGE_KEY)
 
     const premiumDialog = getPremiumDialog(page)
 
@@ -82,11 +78,9 @@ test.describe('after an export', () => {
   test('offers Premium first, and never the app on a computer', async ({
     page
   }) => {
-    await forgetFollowUps(page, [
-      PREMIUM_REMINDER_STORAGE_KEY,
-      INSTALL_OFFER_STORAGE_KEY
-    ])
     await page.goto(MEME_PATHNAME)
+    await page.localStorage.removeItem(PREMIUM_REMINDER_STORAGE_KEY)
+    await page.localStorage.removeItem(INSTALL_OFFER_STORAGE_KEY)
 
     await downloadVideo(page)
 
@@ -105,8 +99,9 @@ test.describe('after an export', () => {
     test('offers the app once Premium has spoken, and leads to the install guide', async ({
       page
     }) => {
-      await forgetFollowUps(page, [INSTALL_OFFER_STORAGE_KEY])
+      await dropInstallApi(page)
       await page.goto(MEME_PATHNAME)
+      await page.localStorage.removeItem(INSTALL_OFFER_STORAGE_KEY)
 
       await downloadVideo(page)
 

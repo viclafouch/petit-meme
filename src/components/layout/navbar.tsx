@@ -43,7 +43,7 @@ const NavigationLinks = () => {
           </Link>
         </li>
         <li>
-          <Link to="/app" preload="intent" className={NAVBAR_LINK_CLASS_NAME}>
+          <Link to="/app" className={NAVBAR_LINK_CLASS_NAME}>
             {m.nav_app()}
           </Link>
         </li>
@@ -78,7 +78,7 @@ const AccountAction = () => {
       variant="default"
       size="lg"
     >
-      <User aria-hidden="true" />
+      <User />
       {m.nav_sign_in()}
     </Button>
   )
@@ -93,7 +93,7 @@ export const Navbar = ({ isHomePage, isSolidOnPhone }: NavbarProps) => {
   const needsFallback = useNeedsCssFallback(SCROLL_TIMELINE_SUPPORT)
 
   return (
-    <header className="relative h-(--navbar-height) pr-[env(safe-area-inset-right,0px)] pl-[env(safe-area-inset-left,0px)]">
+    <header className="relative h-(--navbar-height) pr-safe-right pl-safe-left">
       {isSolidOnPhone ? (
         <div
           className="absolute inset-0 bg-background lg:hidden"

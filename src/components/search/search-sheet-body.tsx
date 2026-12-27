@@ -52,10 +52,7 @@ export const SearchSheetBody = ({
           }}
         >
           <div className="relative flex flex-1 items-center">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute left-3.5 size-4 text-muted-foreground"
-            />
+            <Search className="pointer-events-none absolute left-3.5 size-4 text-muted-foreground" />
             <Input
               ref={inputRef}
               className="h-11 rounded-full border-0 bg-secondary pr-4 pl-10 text-base text-foreground shadow-none focus-visible:ring-0 focus-visible:inset-ring focus-visible:inset-ring-ring dark:bg-secondary"

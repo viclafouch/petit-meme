@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { shareBlob } from '~/lib/download'
 import { captureWithFeature } from '~/lib/sentry'
 
@@ -12,12 +12,7 @@ const share = vi.fn<(data: ShareData) => Promise<void>>()
 
 describe('shareBlob', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
     vi.stubGlobal('navigator', { share })
-  })
-
-  afterEach(() => {
-    vi.unstubAllGlobals()
   })
 
   it('should share the file with the bare MIME type of its format', async () => {

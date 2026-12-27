@@ -26,7 +26,7 @@ import { m } from '~/paraglide/messages'
 import { useUpdateAvatar } from '~/routes/_public__root/_default/settings/-components/use-update-avatar'
 
 const AVATAR_TILE_CLASS_NAME = cn(
-  'size-auto aspect-square min-w-11 flex-none rounded-full p-0 first-of-type:rounded-full last-of-type:rounded-full',
+  'aspect-square size-auto min-w-11 flex-none rounded-full p-0 first-of-type:rounded-full last-of-type:rounded-full',
   SELECTED_TILE_RING_CLASS_NAME
 )
 
@@ -38,7 +38,7 @@ type AvatarSectionProps = {
 const AvatarSection = ({ label, children }: AvatarSectionProps) => {
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-muted-foreground text-xs">{label}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
       <div className="grid grid-cols-4 gap-3 sm:grid-cols-6">{children}</div>
     </div>
   )
@@ -120,7 +120,7 @@ export const AvatarPickerDialog = ({
           }}
           aria-label={m.settings_avatar_change()}
           aria-busy={updateAvatarMutation.isPending}
-          className="flex max-h-dvh-60 w-full flex-col items-stretch gap-4 overflow-y-auto overscroll-contain p-1"
+          className="flex max-h-(--max-height-dvh-60) w-full flex-col items-stretch gap-4 overflow-y-auto overscroll-contain p-1"
         >
           {providerAvatar ? (
             <>

@@ -51,7 +51,7 @@ export const StudioDemo = ({ meme }: StudioDemoProps) => {
         aria-hidden="true"
         className="flex flex-col gap-4 rounded-4xl border bg-card p-3 shadow-(--shadow-stage) sm:p-4"
       >
-        <div className="grid aspect-4/3 overflow-hidden rounded-xl bg-black [container-type:size]">
+        <div className="@container-size grid aspect-4/3 overflow-hidden rounded-xl bg-black">
           {STAGE_LOOKS.map((look) => {
             return (
               <div
@@ -104,7 +104,7 @@ export const StudioDemo = ({ meme }: StudioDemoProps) => {
             )
           })}
         </div>
-        <span className="studio-demo-download relative grid h-12 place-items-center overflow-hidden rounded-full bg-(image:--gradient-brand) text-md font-bold text-(--color-brand-foreground)">
+        <span className="studio-demo-download relative grid h-12 place-items-center overflow-hidden rounded-full bg-(image:--gradient-brand) text-md font-bold text-brand-foreground">
           <span className="studio-demo-progress absolute inset-0 origin-left scale-x-0 bg-veil-dense" />
           <span
             className="studio-demo-label col-start-1 row-start-1 inline-flex items-center gap-2"

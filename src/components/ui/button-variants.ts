@@ -8,7 +8,7 @@ export const buttonVariants = cva(
       variant: {
         default:
           'bg-primary text-primary-foreground shadow-xs hover:bg-primary/80',
-        defaultWithOutline: `before:-translate-x-1/2 before:-translate-y-1/2 before:-z-10 before:absolute before:bg-primary before:content-[""] before:h-[calc(100%-6px)] before:left-1/2 before:rounded-sm before:top-1/2 before:transition-colors before:w-[calc(100%-6px)] bg-transparent border-border dark:bg-input/30 dark:border-input dark:hover:bg-input/50 dark:hover:border-foreground dark:text-primary-foreground duration-500 hover:border-foreground text-primary-foreground`,
+        defaultWithOutline: `border-border bg-transparent text-primary-foreground duration-500 before:absolute before:top-1/2 before:left-1/2 before:-z-10 before:h-[calc(100%-6px)] before:w-[calc(100%-6px)] before:-translate-x-1/2 before:-translate-y-1/2 before:rounded-sm before:bg-primary before:transition-colors before:content-[""] hover:border-foreground dark:border-input dark:bg-input/30 dark:text-primary-foreground dark:hover:border-foreground dark:hover:bg-input/50`,
         destructive:
           'bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40',
         success: `${STATUS_TONE_CLASS.success} hover:bg-success/90`,

@@ -16,7 +16,7 @@ export const SearchInput = React.memo(
     })
 
     return (
-      <search className="flex w-full sm:max-w-xs items-center gap-2">
+      <search className="flex w-full items-center gap-2 sm:max-w-xs">
         <Input
           ref={inputRef}
           defaultValue={defaultValue}

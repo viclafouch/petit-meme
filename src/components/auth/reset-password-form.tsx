@@ -4,7 +4,7 @@ import { useMutation } from '@tanstack/react-query'
 import { FormErrorAlert, FormSuccessAlert } from '~/components/form/form-alerts'
 import { useAppForm } from '~/components/form/use-app-form'
 import { LoadingButton } from '~/components/ui/loading-button'
-import { getEmailSchema } from '~/constants/auth'
+import { EMAIL_SCHEMA } from '~/constants/auth'
 import { authClient } from '~/lib/auth-client'
 import {
   captureUnexpectedAuthError,
@@ -15,22 +15,14 @@ import { focusFirstInvalidField } from '~/lib/form'
 import { m } from '~/paraglide/messages'
 import { localizeHref } from '~/paraglide/runtime'
 
-const getResetPasswordSchema = () => {
-  return z.object({
-    email: getEmailSchema()
-  })
-}
-
-const getResetPasswordFormOpts = () => {
-  return formOptions({
-    defaultValues: {
-      email: ''
-    },
-    validators: {
-      onChange: getResetPasswordSchema()
-    }
-  })
-}
+const RESET_PASSWORD_FORM_OPTIONS = formOptions({
+  defaultValues: {
+    email: ''
+  },
+  validators: {
+    onChange: z.object({ email: EMAIL_SCHEMA })
+  }
+})
 
 export const ResetPasswordForm = () => {
   const resetPasswordMutation = useMutation({
@@ -51,7 +43,7 @@ export const ResetPasswordForm = () => {
   })
 
   const form = useAppForm({
-    ...getResetPasswordFormOpts(),
+    ...RESET_PASSWORD_FORM_OPTIONS,
     onSubmitInvalid: focusFirstInvalidField,
     onSubmit: ({ value }) => {
       resetPasswordMutation.mutate({ email: value.email })
@@ -60,11 +52,11 @@ export const ResetPasswordForm = () => {
 
   return (
     <form.AppForm>
-      <form.Form className="flex flex-col items-center gap-y-6 w-full">
-        <h1 className="text-xl font-semibold text-center text-balance max-w-sm mx-center">
+      <form.Form className="flex w-full flex-col items-center gap-y-6">
+        <h1 className="mx-center max-w-sm text-center text-xl font-semibold text-balance">
           {m.auth_reset_password_heading()}
         </h1>
-        <div className="flex flex-col items-center gap-y-4 w-full">
+        <div className="flex w-full flex-col items-center gap-y-4">
           <form.AppField
             name="email"
             children={(field) => {

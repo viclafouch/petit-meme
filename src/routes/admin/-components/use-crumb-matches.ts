@@ -1,17 +1,23 @@
 import { isMatch, useMatches } from '@tanstack/react-router'
 
 export const useCrumbMatches = () => {
-  const matches = useMatches()
+  return useMatches({
+    select: (matches) => {
+      const isPending = matches.some((match) => {
+        return match.status === 'pending'
+      })
 
-  const isPending = matches.some((match) => {
-    return match.status === 'pending'
-  })
+      if (isPending) {
+        return []
+      }
 
-  if (isPending) {
-    return []
-  }
-
-  return matches.filter((match) => {
-    return isMatch(match, 'loaderData.crumb')
+      return matches
+        .filter((match) => {
+          return isMatch(match, 'loaderData.crumb')
+        })
+        .map((match) => {
+          return { fullPath: match.fullPath, crumb: match.loaderData?.crumb }
+        })
+    }
   })
 }

@@ -245,10 +245,6 @@ export const startFillTest = (now: Date) => {
 
 export const resetFillTest = () => {
   vi.useRealTimers()
-  vi.unstubAllGlobals()
-  vi.unstubAllEnvs()
-  vi.restoreAllMocks()
-  vi.clearAllMocks()
 }
 
 type DatabaseStubParams = {

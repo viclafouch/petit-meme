@@ -28,7 +28,7 @@ export const InstallAppButton = ({
       }}
       {...installIntent}
     >
-      <MonitorDown aria-hidden="true" />
+      <MonitorDown />
       {m.install_cta()}
     </Button>
   )

@@ -39,18 +39,18 @@ export const ProposalHistory = () => {
               {index > 0 ? <Separator /> : null}
               <div className="flex items-start justify-between gap-3 py-3">
                 <div className="flex min-w-0 flex-col gap-1">
-                  <p className="text-sm font-medium truncate">
+                  <p className="truncate text-sm font-medium">
                     {proposal.title}
                   </p>
                   <a
                     href={proposal.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-muted-foreground hover:text-foreground truncate"
+                    className="truncate text-xs text-muted-foreground hover:text-foreground"
                   >
                     {formatDisplayUrl(proposal.url)}
                   </a>
-                  <div className="flex items-center gap-2 mt-0.5">
+                  <div className="mt-0.5 flex items-center gap-2">
                     <Badge
                       variant={PROPOSAL_STATUS_BADGE_VARIANT[proposal.status]}
                       size="sm"
@@ -75,9 +75,9 @@ export const ProposalHistory = () => {
                   <Link
                     to="/memes/$memeId"
                     params={{ memeId: proposal.memeId }}
-                    className="text-sm text-info hover:text-foreground shrink-0 flex items-center gap-1"
+                    className="flex shrink-0 items-center gap-1 text-sm text-info hover:text-foreground"
                   >
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                    <ArrowRight className="size-3.5" />
                     {m.submit_history_view_meme()}
                   </Link>
                 ) : null}

@@ -1,15 +1,17 @@
 import { z } from 'zod'
 import { createServerOnlyFn } from '@tanstack/react-start'
 import { waitUntil } from '@vercel/functions'
-import { FIVE_MINUTES_IN_SECONDS, ONE_DAY_IN_SECONDS } from '~/constants/time'
+import { FIVE_MINUTES_IN_SECONDS } from '~/constants/time'
 import { MemeStatus } from '~/db/generated/prisma/enums'
 import { processWithConcurrency } from '~/helpers/promise'
 import { captureWithFeature } from '~/lib/sentry'
 import { locales } from '~/paraglide/runtime'
 import {
   getLibraryCache,
-  MEME_PAGE_SCHEMA
+  MEME_PAGE_SCHEMA,
+  TWO_NIGHTLY_SYNCS_TTL
 } from '~/server/meme/library-cache.server'
+import { toLibraryIndexCacheKey } from '~/server/meme/library-index.server'
 import {
   findMemePageData,
   type MemePageData
@@ -24,7 +26,6 @@ import {
 
 const MEME_ID_PATTERN = /^[\da-z-]{1,64}$/u
 
-const TWO_NIGHTLY_SYNCS_TTL = 2 * ONE_DAY_IN_SECONDS
 const NOT_FOUND_TTL = 2 * FIVE_MINUTES_IN_SECONDS
 
 const REFRESH_CONCURRENCY = 5
@@ -87,7 +88,11 @@ export const refreshMemes = createServerOnlyFn(async (memeIds: string[]) => {
 const expireKeysShowingMeme = (memeId: string) => {
   return expireRuntimeCacheKeys({
     cache: getLibraryCache(),
-    keys: [toMemeCacheKey(memeId), ...locales.map(toTrendingCacheKey)]
+    keys: [
+      toMemeCacheKey(memeId),
+      ...locales.map(toTrendingCacheKey),
+      ...locales.map(toLibraryIndexCacheKey)
+    ]
   })
 }
 

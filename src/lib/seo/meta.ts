@@ -1,8 +1,10 @@
 import type { AnyRouteMatch } from '@tanstack/react-router'
 import { ADMIN_SITE_NAME, SITE_NAME } from '~/constants/branding'
+import { MARKDOWN_MEDIA_TYPE } from '~/constants/http'
 import type { MemeWithCategories, MemeWithVideo } from '~/constants/meme'
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '~/constants/og'
 import { MemeStatus } from '~/db/generated/prisma/enums'
+import { buildMarkdownPathname } from '~/helpers/markdown'
 import { buildPageTitle } from '~/helpers/page-title'
 import { buildMemePathname } from '~/helpers/pathname'
 import {
@@ -54,6 +56,7 @@ type SeoParams = {
   noindex?: boolean
   canonicalPathname?: string
   ogType?: 'website' | 'video.other'
+  markdownPathname?: string
 }
 
 type SeoResult = {
@@ -70,7 +73,8 @@ export const buildSeo = ({
   pathname = '/',
   noindex = false,
   canonicalPathname,
-  ogType = 'website'
+  ogType = 'website',
+  markdownPathname
 }: SeoParams): SeoResult => {
   const locale = getLocale()
   const pageTitle = buildPageTitle(title, isAdmin ? ADMIN_SITE_NAME : SITE_NAME)
@@ -139,7 +143,16 @@ export const buildSeo = ({
           rel: 'alternate',
           hrefLang: 'x-default',
           href: buildUrl(canonicalBase, baseLocale)
-        }
+        },
+        ...(markdownPathname === undefined || noindex
+          ? []
+          : [
+              {
+                rel: 'alternate',
+                type: MARKDOWN_MEDIA_TYPE,
+                href: buildUrl(buildMarkdownPathname(markdownPathname), locale)
+              }
+            ])
       ]
 
   return { meta, links }
@@ -157,6 +170,7 @@ type PageSeoParams = {
   description: string
   pathname: string
   keywords?: string
+  markdownPathname?: string
 }
 
 export const buildPageSeo = ({
@@ -164,7 +178,8 @@ export const buildPageSeo = ({
   title,
   description,
   pathname,
-  keywords
+  keywords,
+  markdownPathname
 }: PageSeoParams) => {
   const locale = getLocale()
 
@@ -173,6 +188,7 @@ export const buildPageSeo = ({
     pathname,
     description,
     keywords,
+    markdownPathname,
     image: buildOgImage(
       ogType === 'legal'
         ? { type: ogType, title, subtitle: description, locale }
@@ -211,6 +227,7 @@ export const buildMemeSeo = (
       : undefined,
     description: buildDescription(meme),
     ogType: 'video.other',
+    markdownPathname: buildMemePathname(meme.id),
     ...overrideOptions
   })
 

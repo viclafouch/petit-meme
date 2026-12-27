@@ -19,6 +19,7 @@ import { listCategoriesQueryOpts } from '~/queries/category'
 import { listLibraryPagesQueryOpts } from '~/queries/meme'
 import { buildLibraryDescription } from '~/routes/_public__root/memes/-lib/library'
 import { MemesLibraryPage } from '~/routes/_public__root/memes/_library/-components/memes-library-page'
+import { markdownMiddleware } from '~/server/seo/markdown.middleware'
 
 const findLegacySort = (slug: string) => {
   return Object.entries(LEGACY_SORT_CATEGORY_SLUGS).find(([legacySlug]) => {
@@ -29,6 +30,7 @@ const findLegacySort = (slug: string) => {
 export const Route = createFileRoute(
   '/_public__root/memes/_library/category/$slug'
 )({
+  server: { middleware: [markdownMiddleware] },
   validateSearch: MEMES_SEARCH_SCHEMA,
   loaderDeps: ({ search }) => {
     return { query: search.query, page: search.page, sort: search.sort }
@@ -105,11 +107,16 @@ export const Route = createFileRoute(
         : ''
     const ogTitle = category?.title ?? m.meme_seo_library_title()
 
+    const categoryPathname = buildCategoryPathname(
+      category?.slug ?? ALL_CATEGORY_SLUG
+    )
+
     return buildSeo({
       title: category
         ? m.meme_seo_category_title({ title: category.title })
         : ogTitle,
-      pathname: `${buildCategoryPathname(category?.slug ?? ALL_CATEGORY_SLUG)}${pageSuffix}`,
+      pathname: `${categoryPathname}${pageSuffix}`,
+      markdownPathname: categoryPathname,
       description: loaderData?.description,
       noindex: isSearch || loaderData?.isEmpty,
       keywords: category?.keywords.join(', '),

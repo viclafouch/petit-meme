@@ -11,7 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as Public__rootRouteRouteImport } from './routes/_public__root/route'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
+import { Route as FaqDotmdRouteImport } from './routes/faq[.]md'
 import { Route as HealthRouteImport } from './routes/health'
+import { Route as IndexDotmdRouteImport } from './routes/index[.]md'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as ManifestDotjsonRouteImport } from './routes/manifest[.]json'
 import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as ReelsRouteRouteImport } from './routes/reels/route'
@@ -31,6 +34,7 @@ import { Route as ApiMemeFillRouteImport } from './routes/api/meme-fill'
 import { Route as ApiOembedRouteImport } from './routes/api/oembed'
 import { Route as ApiOgRouteImport } from './routes/api/og'
 import { Route as EmbedMemeIdRouteImport } from './routes/embed/$memeId'
+import { Route as MemesChar123memeIdChar125DotmdRouteImport } from './routes/memes.{$memeId}[.]md'
 import { Route as Public__rootDefaultDmcaRouteImport } from './routes/_public__root/_default/dmca'
 import { Route as Public__rootDefaultMentionsLegalesRouteImport } from './routes/_public__root/_default/mentions-legales'
 import { Route as Public__rootDefaultPrivacyRouteImport } from './routes/_public__root/_default/privacy'
@@ -58,6 +62,7 @@ import { Route as ApiCronSyncAlgoliaRouteImport } from './routes/api/cron/sync-a
 import { Route as ApiCronSyncBunnyTitlesRouteImport } from './routes/api/cron/sync-bunny-titles'
 import { Route as ApiCronVerificationReminderRouteImport } from './routes/api/cron/verification-reminder'
 import { Route as ApiCronWeeklyRecapRouteImport } from './routes/api/cron/weekly-recap'
+import { Route as MemesCategoryChar123slugChar125DotmdRouteImport } from './routes/memes.category.{$slug}[.]md'
 import { Route as Public__rootDefaultCheckoutSuccessRouteImport } from './routes/_public__root/_default/checkout.success'
 import { Route as Public__rootDefaultFaqIndexRouteImport } from './routes/_public__root/_default/faq/index'
 import { Route as Public__rootDefaultMemesAiSearchRouteImport } from './routes/_public__root/_default/memes/ai-search'
@@ -80,9 +85,24 @@ const AdminRouteRoute = AdminRouteRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FaqDotmdRoute = FaqDotmdRouteImport.update({
+  id: '/faq.md',
+  path: '/faq.md',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HealthRoute = HealthRouteImport.update({
   id: '/health',
   path: '/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexDotmdRoute = IndexDotmdRouteImport.update({
+  id: '/index.md',
+  path: '/index.md',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ManifestDotjsonRoute = ManifestDotjsonRouteImport.update({
@@ -180,6 +200,12 @@ const EmbedMemeIdRoute = EmbedMemeIdRouteImport.update({
   path: '/embed/$memeId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MemesChar123memeIdChar125DotmdRoute =
+  MemesChar123memeIdChar125DotmdRouteImport.update({
+    id: '/memes/{$memeId}.md',
+    path: '/memes/{$memeId}.md',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const Public__rootDefaultDmcaRoute = Public__rootDefaultDmcaRouteImport.update({
   id: '/dmca',
   path: '/dmca',
@@ -323,6 +349,12 @@ const ApiCronWeeklyRecapRoute = ApiCronWeeklyRecapRouteImport.update({
   path: '/api/cron/weekly-recap',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MemesCategoryChar123slugChar125DotmdRoute =
+  MemesCategoryChar123slugChar125DotmdRouteImport.update({
+    id: '/memes/category/{$slug}.md',
+    path: '/memes/category/{$slug}.md',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const Public__rootDefaultCheckoutSuccessRoute =
   Public__rootDefaultCheckoutSuccessRouteImport.update({
     id: '/checkout/success',
@@ -400,7 +432,10 @@ export interface FileRoutesByFullPath {
   '/': typeof Public__rootIndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/reels': typeof ReelsRouteRoute
+  '/faq.md': typeof FaqDotmdRoute
   '/health': typeof HealthRoute
+  '/index.md': typeof IndexDotmdRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/manifest.json': typeof ManifestDotjsonRoute
   '/offline': typeof OfflineRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -416,6 +451,7 @@ export interface FileRoutesByFullPath {
   '/api/oembed': typeof ApiOembedRoute
   '/api/og': typeof ApiOgRoute
   '/embed/$memeId': typeof EmbedMemeIdRoute
+  '/memes/{$memeId}.md': typeof MemesChar123memeIdChar125DotmdRoute
   '/admin/': typeof AdminIndexRoute
   '/settings': typeof Public__rootDefaultSettingsRouteRouteWithChildren
   '/dmca': typeof Public__rootDefaultDmcaRoute
@@ -436,6 +472,7 @@ export interface FileRoutesByFullPath {
   '/api/cron/sync-bunny-titles': typeof ApiCronSyncBunnyTitlesRoute
   '/api/cron/verification-reminder': typeof ApiCronVerificationReminderRoute
   '/api/cron/weekly-recap': typeof ApiCronWeeklyRecapRoute
+  '/memes/category/{$slug}.md': typeof MemesCategoryChar123slugChar125DotmdRoute
   '/app/': typeof Public__rootAppIndexRoute
   '/memes/': typeof Public__rootMemesIndexRoute
   '/admin/activity/': typeof AdminActivityIndexRoute
@@ -459,7 +496,10 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/reels': typeof ReelsRouteRoute
+  '/faq.md': typeof FaqDotmdRoute
   '/health': typeof HealthRoute
+  '/index.md': typeof IndexDotmdRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/manifest.json': typeof ManifestDotjsonRoute
   '/offline': typeof OfflineRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -476,6 +516,7 @@ export interface FileRoutesByTo {
   '/api/oembed': typeof ApiOembedRoute
   '/api/og': typeof ApiOgRoute
   '/embed/$memeId': typeof EmbedMemeIdRoute
+  '/memes/{$memeId}.md': typeof MemesChar123memeIdChar125DotmdRoute
   '/admin': typeof AdminIndexRoute
   '/dmca': typeof Public__rootDefaultDmcaRoute
   '/mentions-legales': typeof Public__rootDefaultMentionsLegalesRoute
@@ -495,6 +536,7 @@ export interface FileRoutesByTo {
   '/api/cron/sync-bunny-titles': typeof ApiCronSyncBunnyTitlesRoute
   '/api/cron/verification-reminder': typeof ApiCronVerificationReminderRoute
   '/api/cron/weekly-recap': typeof ApiCronWeeklyRecapRoute
+  '/memes/category/{$slug}.md': typeof MemesCategoryChar123slugChar125DotmdRoute
   '/app': typeof Public__rootAppIndexRoute
   '/admin/activity': typeof AdminActivityIndexRoute
   '/admin/ai-search': typeof AdminAiSearchIndexRoute
@@ -520,7 +562,10 @@ export interface FileRoutesById {
   '/_public__root': typeof Public__rootRouteRouteWithChildren
   '/admin': typeof AdminRouteRouteWithChildren
   '/reels': typeof ReelsRouteRoute
+  '/faq.md': typeof FaqDotmdRoute
   '/health': typeof HealthRoute
+  '/index.md': typeof IndexDotmdRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/manifest.json': typeof ManifestDotjsonRoute
   '/offline': typeof OfflineRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -537,6 +582,7 @@ export interface FileRoutesById {
   '/api/oembed': typeof ApiOembedRoute
   '/api/og': typeof ApiOgRoute
   '/embed/$memeId': typeof EmbedMemeIdRoute
+  '/memes/{$memeId}.md': typeof MemesChar123memeIdChar125DotmdRoute
   '/_public__root/': typeof Public__rootIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/_public__root/_default/settings': typeof Public__rootDefaultSettingsRouteRouteWithChildren
@@ -558,6 +604,7 @@ export interface FileRoutesById {
   '/api/cron/sync-bunny-titles': typeof ApiCronSyncBunnyTitlesRoute
   '/api/cron/verification-reminder': typeof ApiCronVerificationReminderRoute
   '/api/cron/weekly-recap': typeof ApiCronWeeklyRecapRoute
+  '/memes/category/{$slug}.md': typeof MemesCategoryChar123slugChar125DotmdRoute
   '/_public__root/app/': typeof Public__rootAppIndexRoute
   '/_public__root/memes/': typeof Public__rootMemesIndexRoute
   '/admin/activity/': typeof AdminActivityIndexRoute
@@ -585,7 +632,10 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/reels'
+    | '/faq.md'
     | '/health'
+    | '/index.md'
+    | '/llms.txt'
     | '/manifest.json'
     | '/offline'
     | '/robots.txt'
@@ -601,6 +651,7 @@ export interface FileRouteTypes {
     | '/api/oembed'
     | '/api/og'
     | '/embed/$memeId'
+    | '/memes/{$memeId}.md'
     | '/admin/'
     | '/settings'
     | '/dmca'
@@ -621,6 +672,7 @@ export interface FileRouteTypes {
     | '/api/cron/sync-bunny-titles'
     | '/api/cron/verification-reminder'
     | '/api/cron/weekly-recap'
+    | '/memes/category/{$slug}.md'
     | '/app/'
     | '/memes/'
     | '/admin/activity/'
@@ -644,7 +696,10 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/reels'
+    | '/faq.md'
     | '/health'
+    | '/index.md'
+    | '/llms.txt'
     | '/manifest.json'
     | '/offline'
     | '/robots.txt'
@@ -661,6 +716,7 @@ export interface FileRouteTypes {
     | '/api/oembed'
     | '/api/og'
     | '/embed/$memeId'
+    | '/memes/{$memeId}.md'
     | '/admin'
     | '/dmca'
     | '/mentions-legales'
@@ -680,6 +736,7 @@ export interface FileRouteTypes {
     | '/api/cron/sync-bunny-titles'
     | '/api/cron/verification-reminder'
     | '/api/cron/weekly-recap'
+    | '/memes/category/{$slug}.md'
     | '/app'
     | '/admin/activity'
     | '/admin/ai-search'
@@ -704,7 +761,10 @@ export interface FileRouteTypes {
     | '/_public__root'
     | '/admin'
     | '/reels'
+    | '/faq.md'
     | '/health'
+    | '/index.md'
+    | '/llms.txt'
     | '/manifest.json'
     | '/offline'
     | '/robots.txt'
@@ -721,6 +781,7 @@ export interface FileRouteTypes {
     | '/api/oembed'
     | '/api/og'
     | '/embed/$memeId'
+    | '/memes/{$memeId}.md'
     | '/_public__root/'
     | '/admin/'
     | '/_public__root/_default/settings'
@@ -742,6 +803,7 @@ export interface FileRouteTypes {
     | '/api/cron/sync-bunny-titles'
     | '/api/cron/verification-reminder'
     | '/api/cron/weekly-recap'
+    | '/memes/category/{$slug}.md'
     | '/_public__root/app/'
     | '/_public__root/memes/'
     | '/admin/activity/'
@@ -768,7 +830,10 @@ export interface RootRouteChildren {
   Public__rootRouteRoute: typeof Public__rootRouteRouteWithChildren
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   ReelsRouteRoute: typeof ReelsRouteRoute
+  FaqDotmdRoute: typeof FaqDotmdRoute
   HealthRoute: typeof HealthRoute
+  IndexDotmdRoute: typeof IndexDotmdRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   ManifestDotjsonRoute: typeof ManifestDotjsonRoute
   OfflineRoute: typeof OfflineRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -781,6 +846,7 @@ export interface RootRouteChildren {
   ApiOembedRoute: typeof ApiOembedRoute
   ApiOgRoute: typeof ApiOgRoute
   EmbedMemeIdRoute: typeof EmbedMemeIdRoute
+  MemesChar123memeIdChar125DotmdRoute: typeof MemesChar123memeIdChar125DotmdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiCronAiFillRoute: typeof ApiCronAiFillRoute
   ApiCronCleanupRoute: typeof ApiCronCleanupRoute
@@ -789,6 +855,7 @@ export interface RootRouteChildren {
   ApiCronSyncBunnyTitlesRoute: typeof ApiCronSyncBunnyTitlesRoute
   ApiCronVerificationReminderRoute: typeof ApiCronVerificationReminderRoute
   ApiCronWeeklyRecapRoute: typeof ApiCronWeeklyRecapRoute
+  MemesCategoryChar123slugChar125DotmdRoute: typeof MemesCategoryChar123slugChar125DotmdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -807,11 +874,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/faq.md': {
+      id: '/faq.md'
+      path: '/faq.md'
+      fullPath: '/faq.md'
+      preLoaderRoute: typeof FaqDotmdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/health': {
       id: '/health'
       path: '/health'
       fullPath: '/health'
       preLoaderRoute: typeof HealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/index.md': {
+      id: '/index.md'
+      path: '/index.md'
+      fullPath: '/index.md'
+      preLoaderRoute: typeof IndexDotmdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/manifest.json': {
@@ -945,6 +1033,13 @@ declare module '@tanstack/react-router' {
       path: '/embed/$memeId'
       fullPath: '/embed/$memeId'
       preLoaderRoute: typeof EmbedMemeIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/memes/{$memeId}.md': {
+      id: '/memes/{$memeId}.md'
+      path: '/memes/{$memeId}.md'
+      fullPath: '/memes/{$memeId}.md'
+      preLoaderRoute: typeof MemesChar123memeIdChar125DotmdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_public__root/_default/dmca': {
@@ -1134,6 +1229,13 @@ declare module '@tanstack/react-router' {
       path: '/api/cron/weekly-recap'
       fullPath: '/api/cron/weekly-recap'
       preLoaderRoute: typeof ApiCronWeeklyRecapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/memes/category/{$slug}.md': {
+      id: '/memes/category/{$slug}.md'
+      path: '/memes/category/{$slug}.md'
+      fullPath: '/memes/category/{$slug}.md'
+      preLoaderRoute: typeof MemesCategoryChar123slugChar125DotmdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_public__root/_default/checkout/success': {
@@ -1377,7 +1479,10 @@ const rootRouteChildren: RootRouteChildren = {
   Public__rootRouteRoute: Public__rootRouteRouteWithChildren,
   AdminRouteRoute: AdminRouteRouteWithChildren,
   ReelsRouteRoute: ReelsRouteRoute,
+  FaqDotmdRoute: FaqDotmdRoute,
   HealthRoute: HealthRoute,
+  IndexDotmdRoute: IndexDotmdRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   ManifestDotjsonRoute: ManifestDotjsonRoute,
   OfflineRoute: OfflineRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
@@ -1390,6 +1495,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiOembedRoute: ApiOembedRoute,
   ApiOgRoute: ApiOgRoute,
   EmbedMemeIdRoute: EmbedMemeIdRoute,
+  MemesChar123memeIdChar125DotmdRoute: MemesChar123memeIdChar125DotmdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiCronAiFillRoute: ApiCronAiFillRoute,
   ApiCronCleanupRoute: ApiCronCleanupRoute,
@@ -1398,6 +1504,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCronSyncBunnyTitlesRoute: ApiCronSyncBunnyTitlesRoute,
   ApiCronVerificationReminderRoute: ApiCronVerificationReminderRoute,
   ApiCronWeeklyRecapRoute: ApiCronWeeklyRecapRoute,
+  MemesCategoryChar123slugChar125DotmdRoute:
+    MemesCategoryChar123slugChar125DotmdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

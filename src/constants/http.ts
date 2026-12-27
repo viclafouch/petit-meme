@@ -22,6 +22,8 @@ export const UNCACHED_CDN_HEADERS = {
   [CDN_CACHE_CONTROL_HEADER]: NO_STORE_CACHE_CONTROL
 }
 
+export const MARKDOWN_MEDIA_TYPE = 'text/markdown'
+
 export const HTTP_STATUS = {
   OK: 200,
   CREATED: 201,

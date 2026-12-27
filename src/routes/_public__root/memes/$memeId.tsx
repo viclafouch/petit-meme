@@ -19,6 +19,7 @@ import {
 } from '~/queries/meme'
 import { getMemeJsonLd } from '~/routes/_public__root/memes/-lib/meme-json-ld'
 import { readSeenMemeIds } from '~/routes/_public__root/memes/-lib/seen-memes'
+import { markdownMiddleware } from '~/server/seo/markdown.middleware'
 import { MemePage } from './-components/meme-page'
 import memePageCss from './-components/meme-page.css?url'
 
@@ -81,6 +82,7 @@ const buildMemePageLinks = () => {
 }
 
 export const Route = createFileRoute('/_public__root/memes/$memeId')({
+  server: { middleware: [markdownMiddleware] },
   staticData: { auroraScene: 'meme' },
   component: MemePage,
   pendingMs: 1000,

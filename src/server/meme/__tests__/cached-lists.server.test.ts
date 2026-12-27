@@ -11,6 +11,10 @@ import {
 import { buildFakeMeme } from '~/server/meme/__tests__/meme.fakes'
 import { withdrawMeme } from '~/server/meme/cached-meme.server'
 import {
+  readLibraryIndex,
+  refreshLibraryIndex
+} from '~/server/meme/library-index.server'
+import {
   readTrendingMemes,
   refreshTrendingMemes
 } from '~/server/meme/trending.server'
@@ -56,11 +60,12 @@ const spyOnSqlStatements = () => {
   const queryRaw = vi
     .spyOn(prismaClient, '$queryRaw')
     .mockReturnValue(resolveLikePrisma([buildTrendingRow()]))
+  const findMemes = vi
+    .spyOn(prismaClient.meme, 'findMany')
+    .mockReturnValue(resolveLikePrisma([]))
   const spies = [
     queryRaw,
-    vi
-      .spyOn(prismaClient.meme, 'findMany')
-      .mockReturnValue(resolveLikePrisma([])),
+    findMemes,
     vi.spyOn(prismaClient.meme, 'count').mockReturnValue(resolveLikePrisma(1)),
     vi
       .spyOn(prismaClient.category, 'findMany')
@@ -74,6 +79,7 @@ const spyOnSqlStatements = () => {
 
   return {
     queryRaw,
+    findMemes,
     count: () => {
       return spies.reduce((total, spy) => {
         return total + spy.mock.calls.length
@@ -128,9 +134,11 @@ describe('the cached lists', () => {
     async (locale) => {
       await refreshTrendingMemes()
       await refreshCategoriesCache()
+      await refreshLibraryIndex()
       sql.clear()
 
       await readPublicLists(locale)
+      await readLibraryIndex(locale)
 
       expect(sql.count()).toBe(0)
     }
@@ -182,4 +190,38 @@ describe('the cached lists', () => {
       expect(await withdrawal).toBe(true)
     }
   )
+
+  it.each(['fr', 'en'] as const)(
+    'should drop an archived Meme from the library index, in %s',
+    async (locale) => {
+      sql.findMemes.mockReturnValue(
+        resolveLikePrisma([buildFakeMeme({ id: MEME_ID })])
+      )
+
+      expect(await readLibraryIndex(locale)).toHaveLength(1)
+
+      sql.findMemes.mockReturnValue(resolveLikePrisma([]))
+
+      const withdrawal = withdrawMeme(MEME_ID)
+      await vi.advanceTimersByTimeAsync(0)
+
+      expect(await readLibraryIndex(locale)).toStrictEqual([])
+
+      await vi.runAllTimersAsync()
+
+      expect(await withdrawal).toBe(true)
+    }
+  )
+
+  it('should read the library index once, then again after a Category edit', async () => {
+    await readLibraryIndex('fr')
+    await readLibraryIndex('fr')
+
+    expect(sql.findMemes).toHaveBeenCalledTimes(1)
+
+    await invalidateCategoriesCache()
+    await readLibraryIndex('fr')
+
+    expect(sql.findMemes).toHaveBeenCalledTimes(2)
+  })
 })

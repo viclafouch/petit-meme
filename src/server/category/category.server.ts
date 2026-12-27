@@ -48,7 +48,7 @@ const CATEGORY_MEME_COUNTS_SCHEMA = z.object({
   byCategoryId: z.record(z.string(), z.number())
 })
 
-const CATEGORIES_CACHE_TAG = 'categories'
+export const CATEGORIES_CACHE_TAG = 'categories'
 
 const toCategoriesCacheOptions = () => {
   return { ttl: ONE_DAY_IN_SECONDS, tags: [CATEGORIES_CACHE_TAG] }

@@ -64,5 +64,6 @@ Every picture of a page of Petit Meme, link previews and screenshots alike, show
 - **Keep people watching.** There is always a new Meme to watch next.
 - **More Memes, with less effort.** Publication by default: see [the life of a Meme](meme-lifecycle.md#where-it-goes).
 - **Found on Google.** Many sites compete for the same memes, and video search brings people in.
+- **Found by AI assistants.** They read every public page, and send people to the site to watch and take away.
 - **More subscribers.** Premium grows by being worth it. Free keeps the whole library to watch, and a daily share of it to take away.
 - **Still simple.** Growth adds Memes and comfort, never friction on the way to the video.

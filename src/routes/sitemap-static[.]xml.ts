@@ -12,7 +12,7 @@ type PageOfTheSite = Exclude<
   | `/admin${string}`
   | `/api/${string}`
   | `${string}$${string}`
-  | `${string}.${'json' | 'txt' | 'xml'}`
+  | `${string}.${'json' | 'md' | 'txt' | 'xml'}`
 >
 
 const IS_IN_SITEMAP = {

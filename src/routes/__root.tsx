@@ -9,6 +9,7 @@ import {
   VIEWPORT_CONTENT,
   WEB_APP_THEME_COLOR
 } from '~/constants/pwa'
+import { LLMS_PATHNAME } from '~/constants/seo'
 import { buildAppIconPathname, buildAppIconSizes } from '~/helpers/app-icon'
 import { matchIsAnalyticsConsented } from '~/helpers/cookie-consent'
 import { buildSplashScreenSize } from '~/helpers/web-app-assets'
@@ -72,16 +73,11 @@ export const Route = createRootRouteWithContext<{
         },
         {
           name: 'robots',
-          content:
-            'index,follow,max-video-preview:-1,max-image-preview:large,noai,noimageai'
+          content: 'index,follow,max-video-preview:-1,max-image-preview:large'
         },
         {
           httpEquiv: 'Content-Language',
           content: getLocale()
-        },
-        {
-          httpEquiv: 'X-Robots-Tag',
-          content: 'noai,noimageai'
         },
         {
           name: 'mobile-web-app-capable',
@@ -97,6 +93,11 @@ export const Route = createRootRouteWithContext<{
       ],
       links: [
         { rel: 'stylesheet', href: appCss },
+        {
+          rel: 'describedby',
+          type: 'text/plain',
+          href: localizeHref(LLMS_PATHNAME)
+        },
         { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
         {
           rel: 'icon',

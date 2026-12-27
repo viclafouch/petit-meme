@@ -1,15 +1,25 @@
 import { z } from 'zod'
+import { ONE_DAY_IN_SECONDS } from '~/constants/time'
 import {
   CategoryFamily,
   MemeContentLocale,
   MemeStatus
 } from '~/db/generated/prisma/enums'
+import { type Locale, locales } from '~/paraglide/runtime'
 import { openRuntimeCache } from '~/server/platforms/vercel-runtime-cache.server'
+
+export const TWO_NIGHTLY_SYNCS_TTL = 2 * ONE_DAY_IN_SECONDS
 
 const NEVER_REUSED_SHAPE_VERSION = 1
 
 export const getLibraryCache = () => {
   return openRuntimeCache(`library-v${NEVER_REUSED_SHAPE_VERSION}`)
+}
+
+export const refreshEveryLocale = async (
+  refresh: (locale: Locale) => Promise<void>
+) => {
+  await Promise.all(locales.map(refresh))
 }
 
 const DATES = { createdAt: z.coerce.date(), updatedAt: z.coerce.date() }

@@ -6,10 +6,12 @@ import {
 } from '~/lib/seo/page-json-ld'
 import { m } from '~/paraglide/messages'
 import { getLocale } from '~/paraglide/runtime'
+import { markdownMiddleware } from '~/server/seo/markdown.middleware'
 import { FaqPage } from './-components/faq-page'
 import { listFaqItems } from './-server/faq.functions'
 
 export const Route = createFileRoute('/_public__root/_default/faq/')({
+  server: { middleware: [markdownMiddleware] },
   component: FaqPage,
   staleTime: Infinity,
   preloadStaleTime: Infinity,
@@ -28,7 +30,8 @@ export const Route = createFileRoute('/_public__root/_default/faq/')({
       ogType: 'faq',
       title: m.seo_faq_title(),
       description: m.seo_faq_description(),
-      pathname: '/faq'
+      pathname: '/faq',
+      markdownPathname: '/faq'
     })
   }
 })

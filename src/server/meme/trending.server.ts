@@ -14,9 +14,10 @@ import { Prisma } from '~/db/generated/prisma/client'
 import { type MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
 import { orderByIds } from '~/helpers/array'
 import { localizeMemes, VISIBLE_CONTENT_LOCALES } from '~/helpers/i18n-content'
-import { type Locale, locales } from '~/paraglide/runtime'
+import type { Locale } from '~/paraglide/runtime'
 import {
   getLibraryCache,
+  refreshEveryLocale,
   MEME_CARD_SCHEMA
 } from '~/server/meme/library-cache.server'
 import { buildVisibleMemeWhere } from '~/server/meme/published-meme.server'
@@ -209,10 +210,8 @@ export const readTrendingMemes = createServerOnlyFn((locale: Locale) => {
   return fetchThroughRuntimeCache(buildTrendingCacheEntry(locale))
 })
 
-export const refreshTrendingMemes = createServerOnlyFn(async () => {
-  await Promise.all(
-    locales.map((locale) => {
-      return refreshRuntimeCache(buildTrendingCacheEntry(locale))
-    })
-  )
+export const refreshTrendingMemes = createServerOnlyFn(() => {
+  return refreshEveryLocale((locale) => {
+    return refreshRuntimeCache(buildTrendingCacheEntry(locale))
+  })
 })

@@ -5,6 +5,7 @@ import { cronLogger } from '~/lib/logger'
 import { refreshCategoriesCache } from '~/server/category/category.server'
 import { buildCronHandler } from '~/server/http/cron-handler.server'
 import { refreshMemes } from '~/server/meme/cached-meme.server'
+import { refreshLibraryIndex } from '~/server/meme/library-index.server'
 import { replaceAllIndicesWithMemes } from '~/server/meme/meme-index-sync.server'
 import { refreshTrendingMemes } from '~/server/meme/trending.server'
 import { invalidateAlgoliaCache } from '~/server/platforms/algolia-cache.server'
@@ -45,7 +46,11 @@ const refreshLibraryCache = async (memes: MemeAlgoliaData[]) => {
       return id
     })
   )
-  await Promise.all([refreshTrendingMemes(), refreshCategoriesCache()])
+  await Promise.all([
+    refreshTrendingMemes(),
+    refreshCategoriesCache(),
+    refreshLibraryIndex()
+  ])
 }
 
 export const Route = createFileRoute('/api/cron/sync-algolia')({

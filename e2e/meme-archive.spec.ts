@@ -11,7 +11,9 @@ const PUBLIC_PATHS = [
   `/memes/${ARCHIVED_MEME_ID}`,
   `/en/memes/${ARCHIVED_MEME_ID}`,
   `/embed/${ARCHIVED_MEME_ID}`,
-  `/en/embed/${ARCHIVED_MEME_ID}`
+  `/en/embed/${ARCHIVED_MEME_ID}`,
+  `/memes/${ARCHIVED_MEME_ID}.md`,
+  `/en/memes/${ARCHIVED_MEME_ID}.md`
 ] as const satisfies readonly string[]
 
 const createPublishedMeme = async () => {

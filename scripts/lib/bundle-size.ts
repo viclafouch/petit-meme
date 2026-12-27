@@ -4,11 +4,13 @@ import type { StartupHrefs } from './bundle-size-startup-files.ts'
 
 const BYTES_PER_KB = 1000
 const BUDGET_HEADROOM_KB = 5
+const BUDGET_GROWTH_KB = 0.5
 const CHUNK_HASH_SUFFIX = /-[\w-]{8}\.js$/u
 
 export const BUDGET_FILE = 'bundle-budget.json'
 export const KB_UNIT = '\u00A0kB'
 export const BUDGET_HEADROOM = `${BUDGET_HEADROOM_KB}${KB_UNIT}`
+export const BUDGET_GROWTH = `${BUDGET_GROWTH_KB}${KB_UNIT}`
 
 const bytesSchema = z.number().int().nonnegative()
 
@@ -205,7 +207,7 @@ export const buildBudget = ({
     }
 
     return allowGrowth && matchIsOverBudget(bytes, budgetKb)
-      ? tightBudgetKb
+      ? budgetKb + BUDGET_GROWTH_KB
       : Math.min(budgetKb, tightBudgetKb)
   }
 

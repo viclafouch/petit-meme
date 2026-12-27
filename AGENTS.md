@@ -34,7 +34,7 @@ Raw video URLs stay out of the DOM, the sitemap, the structured data and every A
 
 Before anything that runs on a schedule, holds a connection or calls a paid API on a hot path, answer out loud: does the database still sleep, and how many calls a month does it cost. Cache before paying per call.
 
-Each route ships the least JS and CSS it can. A budget in `bundle-budget.json` rises by 0.5 kB at most when the change earns it; a bigger rise waits for Victor's word.
+Each route ships the least JS and CSS it can.
 
 ## Environments
 
@@ -53,6 +53,6 @@ The most common defect here is a change that works on the tested path and is mis
 - **Both locales**, emails, metadata and legal pages included.
 - **Every audience**: Visitor, User, Premium, and Victor in the administration. A gate for one needs a state for the others.
 - **Both directions**: a way in comes with the way out. A dialog that opens meets one already open.
-- **Discoverability**: a new public route needs its sitemap entry, metadata, structured data and OG image.
+- **Discoverability**: a new public route needs its metadata, structured data and OG image.
 - **Pictures of Petit Meme**: the OG images, the phones on `/app` and the home, the install dialog screenshots and the Studio demo all show the site. A page whose look changes gets every picture of it matched to production, in both locales: redrawn in code (OG images with `OG_VERSION` bumped), or recaptured with `pnpm screens` once the change is live.
 - **Emails**: a flow that changes an account state usually sends one.

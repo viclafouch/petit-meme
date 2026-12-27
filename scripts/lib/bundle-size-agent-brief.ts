@@ -2,6 +2,7 @@ import type { BaseReport, ChunkChange } from './bundle-size-chunk-changes.ts'
 import type { RouteChange, Verdict } from './bundle-size-verdict.ts'
 import {
   BUDGET_FILE,
+  BUDGET_GROWTH,
   BUDGET_HEADROOM,
   type BudgetViolation,
   type RaisedBudget
@@ -121,7 +122,7 @@ export const formatAgentBrief = ({
     '',
     '**What this measures.** The Brotli size of each JS file the server-rendered page of a route modulepreloads, read from the TanStack Start manifest of `pnpm run build:e2e`. The shell is what the root route preloads on every page. Route JS is what a route adds on top, each file counted once. Startup JS is both, and every comparison with main runs on it: Rolldown moves code between the shell and the routes from one build to the next, and only the startup JS of a page tells what its visitor downloads. Sizes in the data are bytes.',
     '',
-    `**Rules.** Budgets live in \`${BUDGET_FILE}\` as a one-way ratchet: the size when last updated, plus ${BUDGET_HEADROOM}. \`${UPDATE_COMMAND}\` only lowers them, and \`${ALLOW_GROWTH_FLAG}\` raises them, flagged in red against main. Never raise one to turn the check green. Chunk names drop the Rolldown hash: \`meme-card\` stands for \`meme-card-<hash>.js\`. Two chunks with the same name add up, and a chunk loaded by every route reads \`every route\`. A chunk that grows while no route loading it gets heavier shows ⚪, with \`isRegression: false\`: Rolldown renamed or merged it, and only red chunks explain a heavier route. A chunk Rolldown renamed reads \`old\` → \`new\`, with \`renamedFrom\`. First-view CSS is gated apart, by \`e2e/first-view.spec.ts\` against \`firstViewCss\`.`,
+    `**Rules.** Budgets live in \`${BUDGET_FILE}\` as a one-way ratchet: the size when last updated, plus ${BUDGET_HEADROOM}. \`${UPDATE_COMMAND}\` only lowers them, and \`${ALLOW_GROWTH_FLAG}\` raises them by ${BUDGET_GROWTH}, flagged in red against main. Never raise one to turn the check green: a bigger rise waits for the word of Victor. Chunk names drop the Rolldown hash: \`meme-card\` stands for \`meme-card-<hash>.js\`. Two chunks with the same name add up, and a chunk loaded by every route reads \`every route\`. A chunk that grows while no route loading it gets heavier shows ⚪, with \`isRegression: false\`: Rolldown renamed or merged it, and only red chunks explain a heavier route. A chunk Rolldown renamed reads \`old\` → \`new\`, with \`renamedFrom\`. First-view CSS is gated apart, by \`e2e/first-view.spec.ts\` against \`firstViewCss\`.`,
     '',
     '**Reproduce**',
     '',

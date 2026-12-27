@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
+import { useSelector } from '@tanstack/react-store'
 import {
   FileUploadItemContext,
   type FileUploadItemContextValue,
@@ -19,8 +20,7 @@ import {
   ITEM_PREVIEW_NAME,
   useFileUploadContext,
   useFileUploadItemContext,
-  useStore,
-  useStoreContext
+  useFileUploadStore
 } from '~/components/ui/file-upload-store'
 import { cn } from '~/lib/utils'
 
@@ -55,13 +55,14 @@ const FileUploadItem = ({
   const messageId = `${id}-message`
 
   const context = useFileUploadContext(ITEM_NAME)
-  const fileState = useStore((state) => {
+  const store = useFileUploadStore()
+  const fileState = useSelector(store, (state) => {
     return state.files.get(value)
   })
-  const fileCount = useStore((state) => {
+  const fileCount = useSelector(store, (state) => {
     return state.files.size
   })
-  const fileIndex = useStore((state) => {
+  const fileIndex = useSelector(store, (state) => {
     const files = [...state.files.keys()]
 
     return files.indexOf(value) + 1
@@ -278,8 +279,8 @@ const FileUploadItemMetadata = ({
           <span
             id={itemContext.nameId}
             className={cn(
-              'truncate font-medium text-sm',
-              size === 'sm' && 'font-normal text-label leading-snug'
+              'truncate text-sm font-medium',
+              size === 'sm' && 'text-label leading-snug font-normal'
             )}
           >
             {itemContext.fileState.file.name}
@@ -287,7 +288,7 @@ const FileUploadItemMetadata = ({
           <span
             id={itemContext.sizeId}
             className={cn(
-              'truncate text-muted-foreground text-xs',
+              'truncate text-xs text-muted-foreground',
               size === 'sm' && 'text-caption leading-snug'
             )}
           >
@@ -296,7 +297,7 @@ const FileUploadItemMetadata = ({
           {itemContext.fileState.error ? (
             <span
               id={itemContext.messageId}
-              className="text-destructive text-xs"
+              className="text-xs text-destructive"
             >
               {itemContext.fileState.error}
             </span>
@@ -314,7 +315,7 @@ const FileUploadItemDelete = ({
   onClick: onClickProp,
   ...deleteProps
 }: FileUploadItemDeleteProps) => {
-  const store = useStoreContext(ITEM_DELETE_NAME)
+  const context = useFileUploadContext(ITEM_DELETE_NAME)
   const itemContext = useFileUploadItemContext(ITEM_DELETE_NAME)
 
   const onClick = React.useCallback(
@@ -325,12 +326,9 @@ const FileUploadItemDelete = ({
         return
       }
 
-      store.dispatch({
-        type: 'REMOVE_FILE',
-        file: itemContext.fileState.file
-      })
+      context.removeFile(itemContext.fileState.file)
     },
-    [store, itemContext.fileState, onClickProp]
+    [context, itemContext.fileState, onClickProp]
   )
 
   return useRender({

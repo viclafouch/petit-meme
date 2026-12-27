@@ -109,10 +109,7 @@ export const ServiceCard = ({ service }: ServiceCardProps) => {
         <Icon className="size-4" aria-hidden />
       </div>
       <span className="flex-1 text-sm font-medium">{service.label}</span>
-      <ExternalLink
-        className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
-        aria-hidden
-      />
+      <ExternalLink className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
     </a>
   )
 }

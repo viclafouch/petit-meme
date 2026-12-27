@@ -57,10 +57,7 @@ const CookieSettingsContent = () => {
       <DialogHeader>
         <div className="sm:flex sm:items-center sm:gap-3">
           <div className="hidden size-10 items-center justify-center rounded-full bg-muted sm:flex">
-            <Shield
-              className="size-5 text-muted-foreground"
-              aria-hidden="true"
-            />
+            <Shield className="size-5 text-muted-foreground" />
           </div>
           <div className="text-center sm:text-left">
             <DialogTitle>{m.cookie_settings_title()}</DialogTitle>
@@ -90,12 +87,12 @@ const CookieSettingsContent = () => {
                     {category.label}
                   </Label>
                   {isRequired ? (
-                    <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">
+                    <span className="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">
                       {m.cookie_required()}
                     </span>
                   ) : null}
                 </div>
-                <p className="text-sm text-muted-foreground leading-relaxed">
+                <p className="text-sm leading-relaxed text-muted-foreground">
                   {category.description}
                 </p>
               </div>
@@ -130,15 +127,15 @@ const CookieSettingsContent = () => {
           {m.cookie_accept_all()}
         </Button>
         <Button size="sm" onClick={handleSave} className="w-full sm:w-auto">
-          <Check className="size-4" aria-hidden="true" />
+          <Check className="size-4" />
           {m.cookie_save_preferences()}
         </Button>
       </DialogFooter>
-      <p className="text-xs text-center text-muted-foreground">
+      <p className="text-center text-xs text-muted-foreground">
         {m.cookie_read_our()}{' '}
         <Link
           to="/privacy"
-          className="underline underline-offset-4 hover:text-foreground transition-colors"
+          className="underline underline-offset-4 transition-colors hover:text-foreground"
         >
           {m.cookie_privacy_policy()}
         </Link>

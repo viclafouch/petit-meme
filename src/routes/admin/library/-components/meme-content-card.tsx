@@ -106,7 +106,7 @@ export const MemeContentCard = ({
                 variant="outline"
                 disabled={isRunning}
               >
-                <Sparkles data-icon="inline-start" aria-hidden />
+                <Sparkles data-icon="inline-start" />
                 AI Assist
               </Button>
             }

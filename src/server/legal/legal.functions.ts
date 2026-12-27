@@ -43,9 +43,7 @@ const LEGAL_MARKDOWN = {
 const LEGAL_PAGE_SCHEMA = z.object({ page: z.enum(LEGAL_PAGE_SLUGS) })
 
 export const getLegalMarkdown = createServerFn({ method: 'GET' })
-  .validator((data: unknown) => {
-    return LEGAL_PAGE_SCHEMA.parse(data)
-  })
+  .validator(LEGAL_PAGE_SCHEMA)
   .handler(async ({ data }) => {
     const module = await LEGAL_MARKDOWN[data.page][getLocale()]()
 

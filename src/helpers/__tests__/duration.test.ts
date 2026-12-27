@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { formatClockDuration } from '~/helpers/duration'
 
 const TWO_MINUTES_FIVE_SECONDS_AND_A_FRACTION = 125.8
@@ -6,10 +6,6 @@ const ONE_MINUTE_FIVE_SECONDS = 65
 const FIVE_SECONDS = 5
 
 describe('formatClockDuration', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals()
-  })
-
   it('should split a duration into whole minutes and seconds', () => {
     expect(
       formatClockDuration(TWO_MINUTES_FIVE_SECONDS_AND_A_FRACTION, 'fr')

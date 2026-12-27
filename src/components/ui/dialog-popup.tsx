@@ -36,7 +36,7 @@ export const DialogPopup = ({
         data-slot="dialog-content"
         className={cn(
           MODAL_SURFACE_CLASS,
-          'max-h-dialog max-w-[calc(100%-2rem)] overflow-y-auto overscroll-contain text-sm sm:max-w-md',
+          'max-h-(--max-height-dialog) max-w-[calc(100%-2rem)] overflow-y-auto overscroll-contain text-sm sm:max-w-md',
           className
         )}
         {...props}

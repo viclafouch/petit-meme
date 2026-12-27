@@ -56,7 +56,7 @@ export const DashboardFeed = ({
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <div className="flex min-w-0 items-center gap-2">
-                <p className="text-sm leading-snug truncate">{entry.text}</p>
+                <p className="truncate text-sm leading-snug">{entry.text}</p>
                 {entry.badge}
               </div>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">

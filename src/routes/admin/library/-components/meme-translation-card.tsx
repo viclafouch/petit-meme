@@ -152,7 +152,7 @@ export const MemeTranslationCard = ({
                   loadingText="Traduction..."
                   onClick={onTranslate}
                 >
-                  <Languages data-icon="inline-start" aria-hidden />
+                  <Languages data-icon="inline-start" />
                   Traduire vers les autres langues
                 </LoadingButton>
               </CardFooter>

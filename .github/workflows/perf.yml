@@ -7,6 +7,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 concurrency:
   group: perf-${{ github.sha }}
   cancel-in-progress: false
@@ -22,10 +25,11 @@ jobs:
       matrix:
         side: [before, after]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ matrix.side == 'before' && github.event.before || github.sha }}
-      - uses: pnpm/setup@v3
+          persist-credentials: false
+      - uses: pnpm/setup@v3.2.0
         with:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
@@ -34,7 +38,7 @@ jobs:
       # input never sends a build requests it refuses. A commit older than
       # this command gets the requests of the new one.
       - run: if grep -q saveLoadRequestsInBuild perf/run.ts; then pnpm perf requests; fi
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: perf-build-${{ matrix.side }}
           path: .output/
@@ -48,19 +52,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/setup@v3
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@v3.2.0
         with:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
-      - uses: grafana/setup-k6-action@v1
+      - uses: grafana/setup-k6-action@v1.3.0
         with:
           k6-version: '2.4.0'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8.0.2
         with:
           name: perf-build-before
           path: .output-before/
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8.0.2
         with:
           name: perf-build-after
           path: .output/

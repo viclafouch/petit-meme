@@ -28,7 +28,7 @@ type ViewMemeOnSiteButtonProps = {
 const ViewOnSiteLabel = () => {
   return (
     <>
-      <ExternalLink data-icon="inline-start" aria-hidden />
+      <ExternalLink data-icon="inline-start" />
       Voir sur le site
     </>
   )

@@ -170,7 +170,7 @@ const RunResult = ({ run, meme, onRetry }: RunResultProps) => {
   if (run.outcome === 'failed') {
     return (
       <Alert variant="destructive">
-        <CircleX aria-hidden />
+        <CircleX />
         <AlertTitle>Échec : {STEP_LABELS[run.step]}</AlertTitle>
         <AlertDescription className="flex flex-col items-start gap-2">
           {run.error}
@@ -186,7 +186,7 @@ const RunResult = ({ run, meme, onRetry }: RunResultProps) => {
 
   return (
     <Alert variant="success">
-      <CircleCheck aria-hidden />
+      <CircleCheck />
       <AlertTitle>{message.title}</AlertTitle>
       <AlertDescription className="flex flex-col items-start gap-2">
         {message.description}
@@ -197,7 +197,7 @@ const RunResult = ({ run, meme, onRetry }: RunResultProps) => {
             className={cn(buttonVariants({ variant: 'link' }), 'h-auto p-0')}
           >
             Voir sur le site
-            <ExternalLink data-icon="inline-end" aria-hidden />
+            <ExternalLink data-icon="inline-end" />
           </Link>
         ) : null}
       </AlertDescription>

@@ -228,7 +228,7 @@ const StagePlayback = ({
           hasControls={false}
           onVideoChange={videoCallbackRef}
           playbackFailure={playbackFailure}
-          className="studio-player"
+          className="studio-player absolute inset-0 size-full"
         >
           {watermark}
         </MemePlayer>
@@ -354,7 +354,7 @@ export const CaptionStage = ({
             <img
               src={buildVideoImageUrl(meme.bunnyId)}
               alt=""
-              className="studio-video-poster"
+              className="studio-video-poster absolute inset-0 size-full"
               decoding="async"
             />
             {previewUrl === undefined ? null : (
@@ -362,7 +362,7 @@ export const CaptionStage = ({
                 loading="lazy"
                 src={previewUrl}
                 alt=""
-                className="studio-video-poster motion-reduce:hidden"
+                className="studio-video-poster absolute inset-0 size-full motion-reduce:hidden"
                 decoding="async"
               />
             )}

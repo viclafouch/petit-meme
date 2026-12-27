@@ -6,7 +6,7 @@ import { FormErrorAlert } from '~/components/form/form-alerts'
 import { NewPasswordFields } from '~/components/form/new-password-fields'
 import { useAppForm } from '~/components/form/use-app-form'
 import { LoadingButton } from '~/components/ui/loading-button'
-import { getPasswordWithConfirmationSchema } from '~/constants/auth'
+import { PASSWORD_WITH_CONFIRMATION_SCHEMA } from '~/constants/auth'
 import { authClient } from '~/lib/auth-client'
 import {
   captureUnexpectedAuthError,
@@ -16,17 +16,15 @@ import {
 import { focusFirstInvalidField } from '~/lib/form'
 import { m } from '~/paraglide/messages'
 
-const getCreateNewPasswordFormOpts = () => {
-  return formOptions({
-    defaultValues: {
-      password: '',
-      confirmPassword: ''
-    },
-    validators: {
-      onChange: getPasswordWithConfirmationSchema()
-    }
-  })
-}
+const CREATE_NEW_PASSWORD_FORM_OPTIONS = formOptions({
+  defaultValues: {
+    password: '',
+    confirmPassword: ''
+  },
+  validators: {
+    onChange: PASSWORD_WITH_CONFIRMATION_SCHEMA
+  }
+})
 
 type CreateNewPasswordFormProps = {
   token: string
@@ -51,7 +49,7 @@ export const CreateNewPasswordForm = ({
   })
 
   const form = useAppForm({
-    ...getCreateNewPasswordFormOpts(),
+    ...CREATE_NEW_PASSWORD_FORM_OPTIONS,
     onSubmitInvalid: focusFirstInvalidField,
     onSubmit: ({ value }) => {
       resetPasswordMutation.mutate({ newPassword: value.password })
@@ -60,8 +58,8 @@ export const CreateNewPasswordForm = ({
 
   return (
     <form.AppForm>
-      <form.Form className="flex flex-col items-center gap-y-4 w-full">
-        <h1 className="text-xl font-semibold text-center text-balance">
+      <form.Form className="flex w-full flex-col items-center gap-y-4">
+        <h1 className="text-center text-xl font-semibold text-balance">
           {m.auth_create_new_password_heading()}
         </h1>
         <NewPasswordFields

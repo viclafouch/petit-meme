@@ -134,7 +134,7 @@ export const CategoryForm = ({
     <form.AppForm>
       <form.Form
         id={`${type}-category-form`}
-        className="w-full flex flex-col gap-6"
+        className="flex w-full flex-col gap-6"
         onBeforeSubmit={() => {
           for (const locale of locales) {
             keywordsFields[locale].handleAddKeyword()

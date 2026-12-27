@@ -1,6 +1,6 @@
 ---
 name: bunny
-description: Use whenever you work with Bunny (bunny.net) in any way, in development, e2e or production, before the first command or dashboard step. Covers how Petit Meme delivers video and images through Bunny and how to read or change its live setup with the `bunny` CLI and API: Stream libraries, pull zones, Edge Rules, delivery hostnames, token authentication, signed URLs, Bunny Storage and Bunny webhooks.
+description: 'Use whenever you work with Bunny (bunny.net) in any way, in development, e2e or production, before the first command or dashboard step. Covers how Petit Meme delivers video and images through Bunny and how to read or change its live setup with the `bunny` CLI and API: Stream libraries, pull zones, Edge Rules, delivery hostnames, token authentication, signed URLs, Bunny Storage and Bunny webhooks.'
 ---
 
 # Bunny in Petit Meme

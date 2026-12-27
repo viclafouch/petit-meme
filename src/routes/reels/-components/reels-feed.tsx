@@ -1,11 +1,11 @@
 import React from 'react'
-import { useHotkeys } from '@tanstack/react-hotkeys'
 import { useDebouncedCallback } from '@tanstack/react-pacer'
 import { useSuspenseInfiniteQuery } from '@tanstack/react-query'
 import { Button } from '~/components/ui/button'
 import { useAnimationFrameCallback } from '~/hooks/use-animation-frame-callback'
 import { useSaveData } from '~/hooks/use-save-data'
 import { buildVideoFirstFrameUrl } from '~/lib/bunny-public-urls'
+import { lazyComponent } from '~/lib/lazy-component'
 import { m } from '~/paraglide/messages'
 import { listReelsQueryOpts } from '~/queries/meme'
 import { findReelSnapshotImage } from '~/routes/reels/-lib/reel-snapshot'
@@ -13,6 +13,12 @@ import type { ReelsSound } from '~/routes/reels/-lib/reels-playback'
 import { rememberNextUnseenReel } from '~/routes/reels/-lib/reels-position'
 import { Reel, type ReelLoading } from './reel'
 import { ReelsTopBar } from './reels-top-bar'
+
+const LazyReelsHotkeys = lazyComponent(async () => {
+  const { ReelsHotkeys } = await import('./reels-hotkeys')
+
+  return ReelsHotkeys
+})
 
 const SCROLL_SETTLE_FALLBACK_MS = 150
 
@@ -28,13 +34,6 @@ const NEXT_PAGE_DISTANCE = 6
 const THUMBNAILS_BEFORE = 2
 
 const THUMBNAILS_AFTER = 6
-
-const FEED_HOTKEYS = [
-  { hotkey: 'ArrowDown', step: 1 },
-  { hotkey: 'PageDown', step: 1 },
-  { hotkey: 'ArrowUp', step: -1 },
-  { hotkey: 'PageUp', step: -1 }
-] as const
 
 const resumeIndexByFeed = new WeakMap<object, number>()
 
@@ -204,28 +203,6 @@ export const ReelsFeed = () => {
     }
   }
 
-  useHotkeys(
-    FEED_HOTKEYS.map(({ hotkey, step }) => {
-      return {
-        hotkey,
-        callback: (event) => {
-          const feed = feedRef.current
-          const isFeedFocused =
-            document.activeElement === document.body ||
-            Boolean(feed?.contains(document.activeElement))
-
-          if (!isFeedFocused) {
-            return
-          }
-
-          event.preventDefault()
-          scrollFeedBy(step)
-        },
-        options: { preventDefault: false, stopPropagation: false }
-      }
-    })
-  )
-
   if (reels.length === 0) {
     return (
       <p className="grid h-full place-items-center p-6 text-center text-muted-foreground">
@@ -236,6 +213,9 @@ export const ReelsFeed = () => {
 
   return (
     <>
+      <React.Suspense fallback={null}>
+        <LazyReelsHotkeys feedRef={feedRef} onStep={scrollFeedBy} />
+      </React.Suspense>
       <div
         ref={feedRef}
         role="feed"

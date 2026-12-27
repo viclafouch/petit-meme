@@ -184,7 +184,7 @@ const SentryLinks = ({ userId }: SentryLinksProps) => {
             aria-label={`${link.label} Sentry (ouvre dans un nouvel onglet)`}
             className={buttonVariants({ variant: 'outline', size: 'sm' })}
           >
-            <ExternalLink data-icon="inline-start" aria-hidden />
+            <ExternalLink data-icon="inline-start" />
             {link.label}
           </a>
         )

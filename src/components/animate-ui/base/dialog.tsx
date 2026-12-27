@@ -125,7 +125,7 @@ const DialogFooter = ({ className, ...props }: DialogFooterProps) => {
     <div
       data-slot="dialog-footer"
       className={cn(
-        'flex flex-col-reverse sm:flex-row sm:justify-end gap-2',
+        'flex flex-col-reverse gap-2 sm:flex-row sm:justify-end',
         className
       )}
       {...props}
@@ -140,7 +140,7 @@ const DialogTitle = ({ className, ...props }: DialogTitleProps) => {
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        'text-lg font-semibold leading-none tracking-tight text-primary',
+        'text-lg leading-none font-semibold tracking-tight text-primary',
         className
       )}
       {...props}

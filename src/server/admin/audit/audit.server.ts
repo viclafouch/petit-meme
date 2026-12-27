@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { waitUntil } from '@vercel/functions'
 import { prismaClient } from '~/db/client.server'
 import { adminLogger } from '~/lib/logger'
 
@@ -36,7 +37,7 @@ type LogAuditActionParams = {
   metadata?: AuditMetadata
 }
 
-export const logAuditAction = async ({
+const createAuditLine = async ({
   action,
   actingAdminId,
   targetId,
@@ -59,4 +60,8 @@ export const logAuditAction = async ({
       'Failed to write audit log'
     )
   }
+}
+
+export const logAuditAction = (params: LogAuditActionParams) => {
+  waitUntil(createAuditLine(params))
 }

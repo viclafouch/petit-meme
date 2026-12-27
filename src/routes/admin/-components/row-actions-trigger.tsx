@@ -16,7 +16,7 @@ export const RowActionsTrigger = ({
         <Button
           variant="ghost"
           className={cn(
-            'data-popup-open:bg-muted text-muted-foreground flex',
+            'flex text-muted-foreground data-popup-open:bg-muted',
             className
           )}
           size="icon"

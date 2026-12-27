@@ -204,9 +204,7 @@ const findChartData = async ({
 }
 
 export const getAdminDashboardChart = createServerFn({ method: 'GET' })
-  .validator((data) => {
-    return PERIOD_SCHEMA.parse(data)
-  })
+  .validator(PERIOD_SCHEMA)
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: period }) => {
     const days = PERIOD_DAYS[period]

@@ -21,13 +21,13 @@ export const ClipboardPasteInput = ({
       <FormControl render={<Input className="pr-9" {...inputProps} />} />
       <IconButtonStars
         active={clipboard.isActive}
-        className="absolute right-1 top-1/2 -translate-y-1/2 size-7 text-muted-foreground hover:text-foreground"
+        className="absolute top-1/2 right-1 size-7 -translate-y-1/2 text-muted-foreground hover:text-foreground"
         onClick={clipboard.handlePaste}
         type="button"
         onlyStars
         aria-label={m.clipboard_paste_aria_label()}
       >
-        <ClipboardPaste aria-hidden="true" />
+        <ClipboardPaste />
       </IconButtonStars>
     </div>
   )

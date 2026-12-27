@@ -15,7 +15,7 @@ export const BannerCloseButton = ({ onClick }: BannerCloseButtonProps) => {
       aria-label={m.common_close()}
       className="absolute right-1 shrink-0 text-foreground/60 hover:bg-transparent hover:text-foreground"
     >
-      <X className="size-3.5" aria-hidden="true" />
+      <X className="size-3.5" />
     </Button>
   )
 }

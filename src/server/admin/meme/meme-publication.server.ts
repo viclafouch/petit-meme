@@ -40,9 +40,9 @@ export const ensureMemeIsPublishable = async (meme: PublishableMeme) => {
   ].filter((locale) => {
     const translation = findTranslationByLocale(meme.translations, locale)
 
-    return !REQUIRED_MEME_TRANSLATION_SCHEMA.shape.title.safeParse(
+    return !REQUIRED_MEME_TRANSLATION_SCHEMA.shape.title.validate(
       translation?.title
-    ).success
+    )
   })
 
   if (untitledLocales.length > 0) {

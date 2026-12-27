@@ -18,7 +18,7 @@ export const ReelsTopBar = ({ sound, onSoundChange }: ReelsTopBarProps) => {
     <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-linear-to-b from-black/50 to-transparent px-2 pt-[calc(env(safe-area-inset-top,0px)+0.5rem)] pb-6">
       <Link
         to="/"
-        className="pointer-events-auto grid size-12 place-items-center rounded-full touch-tap outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="pointer-events-auto grid size-12 touch-tap place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <img
           src={SMALL_LOGO_PATH}
@@ -32,7 +32,7 @@ export const ReelsTopBar = ({ sound, onSoundChange }: ReelsTopBarProps) => {
         variant="ghost"
         aria-label={sound === 'blocked' ? undefined : m.meme_mute()}
         aria-pressed={sound === 'blocked' ? undefined : !isSoundOn}
-        className="pointer-events-auto h-12 min-w-12 rounded-full px-3 text-white touch-tap [&>svg]:size-6! [&>svg]:drop-shadow-md"
+        className="pointer-events-auto h-12 min-w-12 touch-tap rounded-full px-3 text-white [&>svg]:size-6! [&>svg]:drop-shadow-md"
         onClick={() => {
           onSoundChange(isSoundOn ? 'muted' : 'on')
         }}
@@ -42,7 +42,7 @@ export const ReelsTopBar = ({ sound, onSoundChange }: ReelsTopBarProps) => {
             {m.meme_unmute()}
           </span>
         ) : null}
-        <SoundIcon aria-hidden="true" />
+        <SoundIcon />
       </Button>
     </div>
   )

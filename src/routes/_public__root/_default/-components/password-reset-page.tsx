@@ -2,8 +2,8 @@ import { ResetPasswordForm } from '~/components/auth/reset-password-form'
 
 export const PasswordResetPage = () => {
   return (
-    <div className="flex justify-center w-full sm:py-20">
-      <div className="border-muted bg-background flex sm:max-w-md flex-col items-center gap-y-4 rounded-md border px-6 py-8 shadow-md w-full">
+    <div className="flex w-full justify-center sm:py-20">
+      <div className="flex w-full flex-col items-center gap-y-4 rounded-md border border-muted bg-background px-6 py-8 shadow-md sm:max-w-md">
         <ResetPasswordForm />
       </div>
     </div>

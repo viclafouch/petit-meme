@@ -1,26 +1,4 @@
-import { createCn, validators } from 'cn/config'
+import { createCn } from 'cn/engine'
+import tables from './cn-tables'
 
-export const cn = createCn({
-  extend: {
-    classGroups: {
-      'font-size': [{ text: ['caption', 'label'] }],
-      leading: [{ leading: ['display', 'heading'] }],
-      'max-h': [
-        {
-          'max-h': [
-            'dialog',
-            'sticky-aside',
-            'banner',
-            { dvh: [validators.isInteger] }
-          ]
-        }
-      ],
-      w: [{ w: ['banner'] }],
-      'grid-cols': [{ 'grid-cols': ['submit'] }],
-      rounded: [{ rounded: ['swatch'] }],
-      'rounded-bl': [{ 'rounded-bl': ['banner'] }],
-      'rounded-br': [{ 'rounded-br': ['banner'] }],
-      pb: [{ pb: ['banner-safe'] }]
-    }
-  }
-})
+export const cn = createCn(tables)

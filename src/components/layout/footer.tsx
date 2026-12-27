@@ -125,7 +125,7 @@ export const Footer = ({ className }: FooterProps) => {
       >
         <div className="flex max-w-xs flex-col gap-3 sm:col-span-2 lg:col-span-1">
           <AppIcon size={96} className="size-10" />
-          <p className="text-sm text-muted-foreground text-pretty">
+          <p className="text-sm text-pretty text-muted-foreground">
             {m.footer_tagline()}
           </p>
         </div>

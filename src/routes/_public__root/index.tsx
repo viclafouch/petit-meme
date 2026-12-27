@@ -14,7 +14,6 @@ import { getHomeJsonLd } from './-lib/home-json-ld'
 export const Route = createFileRoute('/_public__root/')({
   staticData: { auroraScene: 'home' },
   component: HomePage,
-  pendingMs: 3000,
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.query({

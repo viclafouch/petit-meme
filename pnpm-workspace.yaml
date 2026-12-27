@@ -1,7 +1,5 @@
-publicHoistPattern:
-  - '@takumi-rs/core-*'
-
 optimisticRepeatInstall: false
+engineStrict: true
 strictPeerDependencies: true
 
 trustPolicy: no-downgrade
@@ -12,26 +10,35 @@ trustPolicyExclude:
   - '@vercel/functions@3.10.1'
   - '@vercel/oidc@4.0.1'
   - 'prisma@7.10.1'
-  - 'semver@6.3.1'
 
 minimumReleaseAgeStrict: true
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - '@viclafouch/*'
 
-allowBuilds:
-  '@embedded-postgres/darwin-arm64': true
-  '@embedded-postgres/linux-arm64': true
-  '@embedded-postgres/linux-x64': true
-  '@google/genai': true
-  '@prisma/engines': true
-  esbuild: true
-  lefthook: true
-  msw: true
-  node-av: false
-  prisma: true
-  protobufjs: true
-  sharp: true
+permissions:
+  unused: prune
+  rules:
+    '@embedded-postgres/darwin-arm64':
+      build: true
+    '@embedded-postgres/linux-arm64':
+      build: true
+    '@embedded-postgres/linux-x64':
+      build: true
+    '@google/genai':
+      build: false
+    '@prisma/engines':
+      build: true
+    esbuild:
+      build: true
+    lefthook:
+      build: true
+    node-av:
+      build: false
+    prisma:
+      build: true
+    protobufjs:
+      build: false
 
 skills:
   dirs: []

@@ -60,27 +60,27 @@ const METRIC_SUMMARIES = [
   {
     key: 'views',
     label: 'Vues',
-    icon: <Eye className="size-4" aria-hidden />
+    icon: <Eye className="size-4" />
   },
   {
     key: 'studioGenerations',
     label: 'Générations',
-    icon: <Sparkles className="size-4" aria-hidden />
+    icon: <Sparkles className="size-4" />
   },
   {
     key: 'shares',
     label: 'Partages',
-    icon: <Share2 className="size-4" aria-hidden />
+    icon: <Share2 className="size-4" />
   },
   {
     key: 'downloads',
     label: 'Téléchargements',
-    icon: <Download className="size-4" aria-hidden />
+    icon: <Download className="size-4" />
   },
   {
     key: 'aiSearches',
     label: 'Recherches IA',
-    icon: <BrainCircuit className="size-4" aria-hidden />
+    icon: <BrainCircuit className="size-4" />
   }
 ] as const satisfies readonly IconConfig<MetricKey>[]
 
@@ -278,7 +278,7 @@ export const TrendsChart = ({ data, period }: TrendsChartProps) => {
                   aria-pressed={!isHidden}
                 >
                   <span
-                    className="size-2 shrink-0 rounded-swatch"
+                    className="size-2 shrink-0 rounded-xs"
                     style={{ backgroundColor: CHART_CONFIG[key].color }}
                   />
                   {CHART_CONFIG[key].label}
@@ -289,7 +289,7 @@ export const TrendsChart = ({ data, period }: TrendsChartProps) => {
           <Chart
             definition={definition}
             height={CHART_HEIGHT}
-            className="chart-tooltip-popover text-xs text-muted-foreground"
+            className="text-xs text-muted-foreground chart-tooltip-popover"
             ariaLabel={`Graphique des tendances, ${PERIOD_DESCRIPTIONS[period]}`}
           />
           <p className="sr-only">
@@ -313,7 +313,7 @@ export const TrendsChart = ({ data, period }: TrendsChartProps) => {
                 </span>
                 <span className="text-muted-foreground">{metric.icon}</span>
               </div>
-              <span className="text-2xl font-bold tabular-nums tracking-tight">
+              <span className="text-2xl font-bold tracking-tight tabular-nums">
                 {totals[metric.key].toLocaleString(locale)}
               </span>
             </div>

@@ -54,10 +54,8 @@ const InputGroupAddon = ({
   ...props
 }: InputGroupAddonProps) => {
   return (
-    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- a pointer shortcut to the input, which keyboard users reach directly by Tab
     <div
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a `fieldset` brings its own border and min-width, the addon must render as a plain flex box
-      role="group"
+      role="presentation"
       data-slot="input-group-addon"
       data-align={align}
       className={cn(inputGroupAddonVariants({ align }), className)}
@@ -65,7 +63,9 @@ const InputGroupAddon = ({
         if (event.target instanceof Element && event.target.closest('button')) {
           return
         }
-        event.currentTarget.parentElement?.querySelector('input')?.focus()
+        event.currentTarget.parentElement
+          ?.querySelector<HTMLElement>('[data-slot=input-group-control]')
+          ?.focus()
       }}
       {...props}
     />
@@ -155,7 +155,7 @@ const InputGroupTextarea = ({
     <Textarea
       data-slot="input-group-control"
       className={cn(
-        'flex-1 resize-y supports-[field-sizing:content]:resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent',
+        'flex-1 resize-y rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 supports-[field-sizing:content]:resize-none dark:bg-transparent',
         className
       )}
       {...props}

@@ -1,6 +1,5 @@
 import React from 'react'
 import { Bookmark, Eye, type LucideIcon, Tag } from 'lucide-react'
-import * as motion from 'motion/react-m'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Badge } from '~/components/ui/badge'
@@ -70,14 +69,14 @@ export const MemeListItem = React.memo(({ meme }: MemeListItemProps) => {
       : m.meme_categories({ count: meme.categoryCount })
 
   return (
-    <motion.div className="group relative flex w-full flex-col gap-2 text-sm sm:min-w-0">
-      <motion.div className="group bg-muted relative aspect-video w-full overflow-hidden rounded-lg border border-white/10 text-sm">
+    <div className="group relative flex w-full flex-col gap-2 text-sm sm:min-w-0">
+      <div className="group relative aspect-video w-full overflow-hidden rounded-lg border border-white/10 bg-muted text-sm">
         {isPlayable ? (
-          <motion.div
-            initial={{ opacity: isInitiallyPlayable ? 1 : 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 2 }}
-            className="relative size-full"
+          <div
+            className={cn(
+              'relative size-full',
+              !isInitiallyPlayable && 'animate-in duration-2000 fade-in'
+            )}
           >
             <MemeVideoThumbnail
               bunnyId={meme.video.bunnyId}
@@ -85,12 +84,12 @@ export const MemeListItem = React.memo(({ meme }: MemeListItemProps) => {
             >
               <Link
                 to="/admin/library/$memeId"
-                className="size-full place-items-center text-white/80 transition-all delay-75 md:opacity-0 grid group-hover:opacity-100 group-focus-within:opacity-100"
+                className="grid size-full place-items-center text-white/80 transition-all delay-75 group-focus-within:opacity-100 group-hover:opacity-100 md:opacity-0"
                 params={{ memeId: meme.id }}
                 aria-label={`Voir ${meme.title}`}
               />
             </MemeVideoThumbnail>
-          </motion.div>
+          </div>
         ) : (
           <div className="relative flex size-full items-center justify-center">
             <Skeleton className="absolute inset-0 size-full bg-muted" />
@@ -104,7 +103,7 @@ export const MemeListItem = React.memo(({ meme }: MemeListItemProps) => {
             {statusMeta.label}
           </Badge>
         </div>
-      </motion.div>
+      </div>
       <div className="flex w-full items-start justify-between gap-3">
         <div className="flex w-full flex-col gap-1.5">
           <Link
@@ -112,7 +111,7 @@ export const MemeListItem = React.memo(({ meme }: MemeListItemProps) => {
             params={{ memeId: meme.id }}
             title={meme.title}
             className={cn(
-              'line-clamp-1 font-medium leading-none text-foreground',
+              'line-clamp-1 leading-none font-medium text-foreground',
               hasPlaceholderTitle && 'text-destructive-foreground'
             )}
           >
@@ -144,7 +143,7 @@ export const MemeListItem = React.memo(({ meme }: MemeListItemProps) => {
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   )
 })
 

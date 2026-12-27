@@ -71,7 +71,7 @@ export const AiAssistStartDialog = ({
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="size-5" aria-hidden />
+            <Sparkles className="size-5" />
             AI Assist
           </DialogTitle>
           <DialogDescription>
@@ -109,7 +109,7 @@ export const AiAssistStartDialog = ({
             loadingText="Lancement..."
             onClick={handleStart}
           >
-            <Sparkles aria-hidden />
+            <Sparkles />
             Lancer l’analyse
           </LoadingButton>
         </DialogFooter>
@@ -281,10 +281,10 @@ export const AiAssistReviewDialog = ({
 }: AiAssistReviewDialogProps) => {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-dialog overflow-y-auto overscroll-contain sm:max-w-xl">
+      <DialogContent className="max-h-(--max-height-dialog) overflow-y-auto overscroll-contain sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="size-5" aria-hidden />
+            <Sparkles className="size-5" />
             Proposition de l’IA
           </DialogTitle>
           <DialogDescription>

@@ -28,7 +28,7 @@ export const PremiumUpgradeLink = ({
         onNavigate()
       }}
     >
-      <Crown aria-hidden="true" className="size-4.5" />
+      <Crown className="size-4.5" />
       {m.nav_upgrade_premium()}
     </Link>
   )

@@ -8,6 +8,7 @@ import { useResetAccountData } from '~/components/auth/use-reset-account-data'
 import { FormErrorAlert } from '~/components/form/form-alerts'
 import { useAppForm } from '~/components/form/use-app-form'
 import { LoadingButton } from '~/components/ui/loading-button'
+import { CURRENT_PASSWORD_SCHEMA } from '~/constants/auth'
 import { getErrorMessage, matchIsRateLimitError } from '~/helpers/error'
 import { toAuthErrorMessage } from '~/lib/auth-errors'
 import { matchHasCheckoutIntent } from '~/lib/checkout-intent'
@@ -16,18 +17,14 @@ import { captureWithFeature } from '~/lib/sentry'
 import { m } from '~/paraglide/messages'
 import { verifyEmail } from '~/server/auth/email-verification.functions'
 
-const getVerifyEmailFormOpts = () => {
-  return formOptions({
-    defaultValues: {
-      password: ''
-    },
-    validators: {
-      onChange: z.object({
-        password: z.string().min(1, { error: m.validation_required() })
-      })
-    }
-  })
-}
+const VERIFY_EMAIL_FORM_OPTIONS = formOptions({
+  defaultValues: {
+    password: ''
+  },
+  validators: {
+    onChange: z.object({ password: CURRENT_PASSWORD_SCHEMA })
+  }
+})
 
 type VerifyEmailFormProps = {
   token: string
@@ -54,7 +51,7 @@ export const VerifyEmailForm = ({ token }: VerifyEmailFormProps) => {
   })
 
   const form = useAppForm({
-    ...getVerifyEmailFormOpts(),
+    ...VERIFY_EMAIL_FORM_OPTIONS,
     onSubmitInvalid: focusFirstInvalidField,
     onSubmit: ({ value }) => {
       verifyEmailMutation.mutate({ password: value.password })
@@ -63,11 +60,11 @@ export const VerifyEmailForm = ({ token }: VerifyEmailFormProps) => {
 
   return (
     <form.AppForm>
-      <form.Form className="flex flex-col items-center gap-y-4 w-full">
-        <h1 className="text-xl font-semibold text-center text-balance">
+      <form.Form className="flex w-full flex-col items-center gap-y-4">
+        <h1 className="text-center text-xl font-semibold text-balance">
           {m.auth_verify_email_heading()}
         </h1>
-        <p className="text-sm text-muted-foreground text-center text-pretty">
+        <p className="text-center text-sm text-pretty text-muted-foreground">
           {m.auth_verify_email_description()}
         </p>
         <form.AppField

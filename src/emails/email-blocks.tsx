@@ -52,7 +52,7 @@ type EmailParagraphProps = {
 
 export const EmailParagraph = ({ children }: EmailParagraphProps) => {
   return (
-    <Text className="m-0 mb-4 text-sm leading-6 text-brand">{children}</Text>
+    <Text className="text-brand m-0 mb-4 text-sm leading-6">{children}</Text>
   )
 }
 
@@ -62,7 +62,7 @@ type EmailNoteProps = {
 
 export const EmailNote = ({ children }: EmailNoteProps) => {
   return (
-    <Text className="m-0 mt-6 text-xs leading-5 text-brand-muted-dark">
+    <Text className="text-brand-muted-dark m-0 mt-6 text-xs leading-5">
       {children}
     </Text>
   )
@@ -125,7 +125,7 @@ export const EmailButton = ({ href, children }: EmailButtonProps) => {
     <Section className="my-8 text-center">
       <Button
         href={href}
-        className="box-border inline-block rounded-md bg-brand-button px-6 py-3 text-center text-sm font-semibold text-brand-button-foreground no-underline"
+        className="bg-brand-button text-brand-button-foreground box-border inline-block rounded-md px-6 py-3 text-center text-sm font-semibold no-underline"
       >
         {children}
       </Button>
@@ -141,7 +141,7 @@ type EmailFallbackLinkProps = {
 const EmailFallbackLink = ({ href, locale }: EmailFallbackLinkProps) => {
   return (
     <>
-      <Text className="m-0 text-xs leading-5 text-brand-muted-dark">
+      <Text className="text-brand-muted-dark m-0 text-xs leading-5">
         {blockTranslations[locale].fallbackLink}
       </Text>
       <Row>
@@ -193,18 +193,18 @@ type EmailDetailsProps = {
 
 export const EmailDetails = ({ details }: EmailDetailsProps) => {
   return (
-    <Section className="my-6 border-0 border-b border-solid border-brand-border">
+    <Section className="border-brand-border my-6 border-0 border-b border-solid">
       {details.map(({ label, value }) => {
         return (
           <Row
             key={label}
-            className="border-0 border-t border-solid border-brand-border"
+            className="border-brand-border border-0 border-t border-solid"
           >
-            <Column className="py-3 pr-4 align-top text-sm leading-5 text-brand-muted-dark">
+            <Column className="text-brand-muted-dark py-3 pr-4 align-top text-sm leading-5">
               {label}
             </Column>
             <Column
-              className="py-3 text-right align-top text-sm leading-5 font-semibold text-brand"
+              className="text-brand py-3 text-right align-top text-sm leading-5 font-semibold"
               style={TABULAR_STYLE}
             >
               {value}
@@ -229,12 +229,12 @@ export const EmailSection = ({
 }: EmailSectionProps) => {
   return (
     <Section className="mt-10">
-      <Section className="border-0 border-b border-solid border-brand-border pb-3">
-        <Text className="m-0 text-base leading-6 font-semibold text-brand">
+      <Section className="border-brand-border border-0 border-b border-solid pb-3">
+        <Text className="text-brand m-0 text-base leading-6 font-semibold">
           {title}
         </Text>
         {caption === undefined ? null : (
-          <Text className="m-0 mt-1 text-xs leading-5 text-brand-muted-dark">
+          <Text className="text-brand-muted-dark m-0 mt-1 text-xs leading-5">
             {caption}
           </Text>
         )}
@@ -250,7 +250,7 @@ type EmailSectionItemProps = {
 
 export const EmailSectionItem = ({ children }: EmailSectionItemProps) => {
   return (
-    <Section className="border-0 border-b border-solid border-brand-border py-4">
+    <Section className="border-brand-border border-0 border-b border-solid py-4">
       {children}
     </Section>
   )

@@ -1,4 +1,8 @@
-import { CENTS_PER_EURO, CURRENCY } from '~/constants/number'
+import {
+  BYTES_PER_MEGABYTE,
+  CENTS_PER_EURO,
+  CURRENCY
+} from '~/constants/number'
 import type { Locale } from '~/paraglide/runtime'
 
 type FormatCurrencyParams = {
@@ -73,4 +77,12 @@ export const formatDiscount = (share: number, locale: Locale) => {
     style: 'percent',
     signDisplay: 'negative'
   }).format(-share)
+}
+
+export const formatMegabytes = (bytes: number, locale: Locale) => {
+  return new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit: 'megabyte',
+    maximumFractionDigits: 1
+  }).format(bytes / BYTES_PER_MEGABYTE)
 }

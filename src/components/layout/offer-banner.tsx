@@ -36,7 +36,7 @@ export const OfferBanner = ({ onDismiss }: OfferBannerProps) => {
             trackPremiumLinkClicked('offer-banner')
           }}
         >
-          <span className="pill pill-premium min-h-7 px-3 text-xs shadow-premium-edge">
+          <span className="pill pill-premium shadow-premium-edge min-h-7 px-3 text-xs">
             {m.nav_upgrade_premium()}
           </span>
         </Link>

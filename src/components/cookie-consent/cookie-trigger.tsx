@@ -11,7 +11,7 @@ export const CookieTrigger = () => {
       variant="link"
       onClick={openSettings}
       {...DialogContent.intent}
-      className="text-xs text-muted-foreground h-auto p-0 underline decoration-muted-foreground/40 underline-offset-4 hover:text-foreground hover:no-underline"
+      className="h-auto p-0 text-xs text-muted-foreground underline decoration-muted-foreground/40 underline-offset-4 hover:text-foreground hover:no-underline"
     >
       {m.cookie_manage()}
     </Button>

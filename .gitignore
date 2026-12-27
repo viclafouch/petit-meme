@@ -44,6 +44,9 @@ certificates
 # Paraglide JS (generated at build time)
 src/paraglide/
 
+# Class-merge tables (generated at build time)
+src/lib/cn-tables.ts
+
 backup.*
 backups/
 

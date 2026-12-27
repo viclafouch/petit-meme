@@ -7,7 +7,7 @@ export const PricingFaq = () => {
     <FaqSection
       items={getPricingFaqItems()}
       heading={m.common_faq_heading()}
-      className="w-full max-w-2xl mx-auto"
+      className="mx-auto w-full max-w-2xl"
       headingClassName="font-bricolage text-2xl font-semibold text-center mb-8 sm:text-3xl"
     />
   )

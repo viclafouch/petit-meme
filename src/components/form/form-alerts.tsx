@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheckBig } from 'lucide-react'
+import { CircleExclamationPoint, CircleCheckBig } from 'lucide-react'
 import { useErrorFocus } from '~/components/form/use-error-focus'
 import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert'
 
@@ -16,7 +16,7 @@ export const FormErrorAlert = ({ error, getMessage }: FormErrorAlertProps) => {
 
   return (
     <Alert ref={errorRef} variant="destructive" role="alert" tabIndex={-1}>
-      <CircleAlert aria-hidden="true" />
+      <CircleExclamationPoint />
       <AlertDescription>{getMessage(error)}</AlertDescription>
     </Alert>
   )
@@ -33,7 +33,7 @@ export const FormSuccessAlert = ({
 }: FormSuccessAlertProps) => {
   return (
     <Alert variant="success" className="mt-4">
-      <CircleCheckBig aria-hidden="true" />
+      <CircleCheckBig />
       <AlertTitle>{title}</AlertTitle>
       <AlertDescription>{description}</AlertDescription>
     </Alert>

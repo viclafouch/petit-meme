@@ -1,6 +1,6 @@
 import React from 'react'
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
-import { RefreshCw, TriangleAlert } from 'lucide-react'
+import { RefreshCw, TriangleExclamationPoint } from 'lucide-react'
 import { Button } from '~/components/ui/button'
 import { captureWithFeature } from '~/lib/sentry'
 
@@ -11,7 +11,7 @@ const SectionErrorFallback = ({
 }: SectionErrorFallbackProps) => {
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed p-6">
-      <TriangleAlert className="size-5 text-muted-foreground" aria-hidden />
+      <TriangleExclamationPoint className="size-5 text-muted-foreground" />
       <p className="text-sm text-muted-foreground">
         Impossible de charger les données
       </p>

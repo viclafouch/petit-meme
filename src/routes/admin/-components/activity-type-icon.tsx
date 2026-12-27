@@ -12,5 +12,5 @@ export const ActivityTypeIcon = ({
 }: ActivityTypeIconProps) => {
   const Icon = ACTIVITY_TYPE_DISPLAY[type].icon
 
-  return <Icon className={className} aria-hidden />
+  return <Icon className={className} />
 }

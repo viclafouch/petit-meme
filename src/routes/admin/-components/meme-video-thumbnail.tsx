@@ -24,20 +24,20 @@ export const MemeVideoThumbnail = ({
   children
 }: MemeVideoThumbnailProps) => {
   return (
-    <div className="relative size-full isolate">
+    <div className="relative isolate size-full">
       <img
         src={buildVideoImageUrl(bunnyId)}
         alt=""
         {...toThumbnailLoadingProps(priority)}
         decoding="async"
-        className="absolute size-full inset-0 object-cover"
+        className="absolute inset-0 size-full object-cover"
       />
       <img
         src={buildVideoPreviewUrl(bunnyId)}
         alt=""
         loading="lazy"
         decoding="async"
-        className="absolute size-full inset-0 z-10 object-cover hidden opacity-0 transition-[opacity,display] transition-discrete duration-600 group-hover:block group-hover:opacity-100 group-hover:starting:opacity-0 group-focus-within:block group-focus-within:opacity-100 group-focus-within:starting:opacity-0"
+        className="absolute inset-0 z-10 hidden size-full object-cover opacity-0 transition-[opacity,display] transition-discrete duration-600 group-focus-within:block group-focus-within:opacity-100 group-hover:block group-hover:opacity-100 group-focus-within:starting:opacity-0 group-hover:starting:opacity-0"
       />
       <div className="absolute bottom-1 left-1 z-30">
         <Badge size="sm" variant="black">

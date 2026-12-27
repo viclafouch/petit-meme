@@ -1,25 +1,18 @@
-import { randomUUID } from 'node:crypto'
 import type { Stripe } from 'stripe'
-import { expect, type Page, request } from '@playwright/test'
-import { STRIPE_API_VERSION } from '~/constants/stripe'
+import { expect, type Page } from '@playwright/test'
 import { prismaClient } from '~/db/client.server'
-import { toUnixSeconds } from '~/helpers/date'
 import { m } from '~/paraglide/messages'
 import type { Locale } from '~/paraglide/runtime'
 import { getStripeClient } from '~/server/platforms/stripe.server'
-import { STRIPE_TEST_PAYMENT_METHOD } from './constants'
-import {
-  E2E_BASE_URL,
-  E2E_STRIPE_ORIGIN,
-  E2E_STRIPE_WEBHOOK_SECRET
-} from './env'
+import { E2E_STRIPE_ORIGIN } from './env'
 import { repeatUntilRequested } from './hydration'
 import { E2E_LOCALE } from './locales'
+import { createStripeSubscription } from './stripe-customer'
+import { sendStripeEvent } from './stripe-event'
 
 const SUBSCRIPTION_WRITE_TIMEOUT_MS = 15_000
 const CHECKOUT_SESSION_ID = /\/(?<checkoutSessionId>cs_test_\w+)/u
 const CHECKOUT_SESSION_ID_TEMPLATE = '{CHECKOUT_SESSION_ID}'
-const STRIPE_WEBHOOK_PATHNAME = '/api/auth/stripe/webhook'
 
 export const findSubscription = (referenceId: string) => {
   return prismaClient.subscription.findFirst({ where: { referenceId } })
@@ -81,43 +74,10 @@ export const expectCheckoutSession = async (
   })
 }
 
-const sendCheckoutCompletedEvent = async (
-  completedCheckoutSession: Stripe.Checkout.Session
-) => {
-  const payload = JSON.stringify({
-    id: `evt_e2e_${randomUUID()}`,
-    object: 'event',
-    type: 'checkout.session.completed',
-    api_version: STRIPE_API_VERSION,
-    created: toUnixSeconds(new Date()),
-    livemode: false,
-    data: { object: completedCheckoutSession }
-  })
-
-  const stripeRequest = await request.newContext({
-    baseURL: E2E_BASE_URL,
-    storageState: { cookies: [], origins: [] }
-  })
-  const response = await stripeRequest.post(STRIPE_WEBHOOK_PATHNAME, {
-    headers: {
-      'content-type': 'application/json',
-      'stripe-signature': getStripeClient().webhooks.generateTestHeaderString({
-        payload,
-        secret: E2E_STRIPE_WEBHOOK_SECRET
-      })
-    },
-    data: payload
-  })
-
-  expect(response.ok(), await response.text()).toBe(true)
-  await stripeRequest.dispose()
-}
-
 export const completeCheckout = async (
   page: Page,
   checkoutSession: Stripe.Checkout.Session
 ) => {
-  const stripeClient = getStripeClient()
   const { customer: customerId, success_url: successUrl } = checkoutSession
   const priceId = checkoutSession.line_items?.data[0]?.price?.id
 
@@ -125,18 +85,13 @@ export const completeCheckout = async (
     throw new Error(`Checkout Session ${checkoutSession.id} is incomplete`)
   }
 
-  const paymentMethod = await stripeClient.paymentMethods.attach(
-    STRIPE_TEST_PAYMENT_METHOD,
-    { customer: customerId }
-  )
-  const stripeSubscription = await stripeClient.subscriptions.create({
-    customer: customerId,
-    items: [{ price: priceId }],
-    default_payment_method: paymentMethod.id,
+  const stripeSubscription = await createStripeSubscription({
+    customerId,
+    priceId,
     metadata: checkoutSession.metadata ?? {}
   })
 
-  await sendCheckoutCompletedEvent({
+  await sendStripeEvent('checkout.session.completed', {
     ...checkoutSession,
     status: 'complete',
     payment_status: 'paid',

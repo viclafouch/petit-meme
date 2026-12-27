@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { HTTP_STATUS } from '~/constants/http'
 import type { Locale } from '~/paraglide/runtime'
@@ -58,10 +58,6 @@ const requestOembed = (params: Record<string, string>) => {
 }
 
 describe('the oEmbed endpoint', () => {
-  afterEach(() => {
-    vi.clearAllMocks()
-  })
-
   it.each(['en'] as const)(
     'should answer a Published Meme page with its /embed player, in %s',
     async (locale) => {

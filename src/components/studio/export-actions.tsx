@@ -110,7 +110,7 @@ const ExportCelebration = ({
         aria-label={m.common_close()}
         onClick={onDismiss}
       >
-        <X aria-hidden="true" />
+        <X />
       </button>
       <span className="studio-done-timer" aria-hidden="true">
         <span />
@@ -190,10 +190,8 @@ const ExportButton = ({
           hasLabel={!isCompact}
         />
       ) : null}
-      {isDone ? (
-        <Check className="studio-done-check" aria-hidden="true" />
-      ) : null}
-      {isPending || isDone ? null : <Icon aria-hidden="true" />}
+      {isDone ? <Check className="studio-done-check" /> : null}
+      {isPending || isDone ? null : <Icon />}
       {isLabelHidden ? null : getLabel()}
     </button>
   )

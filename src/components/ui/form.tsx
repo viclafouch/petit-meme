@@ -1,5 +1,5 @@
 import React from 'react'
-import { CircleAlert } from 'lucide-react'
+import { CircleExclamationPoint } from 'lucide-react'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import { Label } from '~/components/ui/label'
@@ -53,7 +53,7 @@ const FormItem = ({ className, error, ...props }: FormItemProps) => {
     <FormItemContext value={value}>
       <div
         data-slot="form-item"
-        className={cn('grid gap-1.5 w-full', className)}
+        className={cn('grid w-full gap-1.5', className)}
         {...props}
       />
     </FormItemContext>
@@ -125,7 +125,7 @@ const FormDescription = ({ className, ...props }: FormDescriptionProps) => {
     <p
       data-slot="form-description"
       id={formDescriptionId}
-      className={cn('text-muted-foreground text-sm', className)}
+      className={cn('text-sm text-muted-foreground', className)}
       {...props}
     />
   )
@@ -146,12 +146,12 @@ const FormMessage = ({ className, ...props }: FormMessageProps) => {
       data-slot="form-message"
       id={formMessageId}
       className={cn(
-        'text-destructive text-sm flex items-start gap-1.5',
+        'flex items-start gap-1.5 text-sm text-destructive',
         className
       )}
       {...props}
     >
-      <CircleAlert aria-hidden="true" className="size-3.5 mt-[3px] shrink-0" />
+      <CircleExclamationPoint className="mt-[3px] size-3.5 shrink-0" />
       {body}
     </p>
   )

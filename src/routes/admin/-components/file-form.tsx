@@ -1,4 +1,4 @@
-import { FileVideo, X } from 'lucide-react'
+import { FilePlay, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAppForm } from '~/components/form/use-app-form'
 import { Button } from '~/components/ui/button'
@@ -83,13 +83,10 @@ export const FileForm = ({ onImported }: FileFormProps) => {
                   }}
                   onFileReject={handleFileReject}
                 >
-                  <FileUploadDropzone aria-invalid={isInvalid}>
+                  <FileUploadDropzone>
                     <div className="flex flex-col items-center gap-1 text-center">
                       <div className="flex items-center justify-center rounded-full border p-2.5">
-                        <FileVideo
-                          className="size-6 text-muted-foreground"
-                          aria-hidden
-                        />
+                        <FilePlay className="size-6 text-muted-foreground" />
                       </div>
                       <p className="text-sm font-medium">
                         Glisser une vidéo MP4 ici
@@ -122,7 +119,7 @@ export const FileForm = ({ onImported }: FileFormProps) => {
                             <Button type="button" variant="ghost" size="icon" />
                           }
                         >
-                          <X aria-hidden />
+                          <X />
                         </FileUploadItemDelete>
                       </FileUploadItem>
                     )}

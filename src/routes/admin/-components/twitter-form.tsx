@@ -90,7 +90,7 @@ export const TwitterForm = ({ onImported }: TwitterFormProps) => {
                       aria-label="Coller depuis le presse-papiers"
                       onClick={clipboard.handlePaste}
                     >
-                      <ClipboardPaste aria-hidden />
+                      <ClipboardPaste />
                     </InputGroupButton>
                   </InputGroupAddon>
                 </InputGroup>

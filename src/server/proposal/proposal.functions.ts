@@ -36,9 +36,7 @@ const USER_PROPOSAL_SELECT = {
 } as const satisfies Prisma.MemeProposalSelect
 
 export const createProposal = createServerFn({ method: 'POST' })
-  .validator((data) => {
-    return MEME_PROPOSAL_SCHEMA.parse(data)
-  })
+  .validator(MEME_PROPOSAL_SCHEMA)
   .middleware([createUserRateLimitMiddleware(RATE_LIMIT_SUBMIT_MEME)])
   .handler(async ({ data, context }) => {
     const userId = context.user.id

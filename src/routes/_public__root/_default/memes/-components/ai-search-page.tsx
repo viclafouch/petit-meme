@@ -211,7 +211,7 @@ export const AiSearchPage = () => {
                     aria-label={m.ai_search_title()}
                   />
                   <span
-                    className="text-muted-foreground pointer-events-none absolute right-3 bottom-3 text-xs"
+                    className="pointer-events-none absolute right-3 bottom-3 text-xs text-muted-foreground"
                     aria-hidden="true"
                   >
                     {field.state.value.length}/{MAX_PROMPT_LENGTH}
@@ -237,7 +237,7 @@ export const AiSearchPage = () => {
               }
               aria-busy={searchMutation.isPending}
             >
-              <SparklesIcon aria-hidden="true" />
+              <SparklesIcon />
               {m.ai_search_submit()}
             </Button>
           </div>
@@ -284,7 +284,7 @@ type RemainingSearchesProps = {
 
 const RemainingSearches = ({ remainingSearches }: RemainingSearchesProps) => {
   return (
-    <output className="block text-muted-foreground text-sm">
+    <output className="block text-sm text-muted-foreground">
       {m.ai_search_remaining_searches({ count: remainingSearches })}
     </output>
   )
@@ -322,7 +322,7 @@ const AiSearchResults = ({ result }: AiSearchResultsProps) => {
   if (result.memes.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed p-12">
-        <p className="text-muted-foreground text-center text-sm">
+        <p className="text-center text-sm text-muted-foreground">
           {getResultSummary(result)}
         </p>
       </div>
@@ -333,7 +333,7 @@ const AiSearchResults = ({ result }: AiSearchResultsProps) => {
     <div className="flex flex-col gap-y-8">
       <div className="flex flex-col gap-y-4">
         <Separator />
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           {getResultSummary(result)}
         </p>
       </div>

@@ -31,6 +31,7 @@ import {
   SUB_SITEMAP_PATHNAMES
 } from './src/constants/seo.ts'
 import { applyDeploymentSiteUrl } from './src/env/deployment-url.ts'
+import { classTables } from './vite-plugins/class-tables.ts'
 import { hlsChunkUrl } from './vite-plugins/hls-chunk-url.ts'
 import { nativeUrlPattern } from './vite-plugins/native-url-pattern.ts'
 import { scrollDrivenCssGuard } from './vite-plugins/scroll-driven-css-guard.ts'
@@ -247,9 +248,9 @@ export default defineConfig(async ({ command, mode }) => {
     optimizeDeps: {
       exclude: ['hls.js']
     },
-    assetsInclude: ['**/*.md'],
     plugins: [
       tailwindcss(),
+      classTables(),
       scrollDrivenCssGuard(),
       nativeUrlPattern(),
       hlsChunkUrl(),
@@ -271,8 +272,6 @@ export default defineConfig(async ({ command, mode }) => {
           }
         },
         router: {
-          quoteStyle: 'single',
-          semicolons: false,
           codeSplittingOptions: {
             splitBehavior: ({ routeId }) => {
               if (!routeId.startsWith(ADMIN_ROUTE_ID_PREFIX)) {
@@ -294,7 +293,6 @@ export default defineConfig(async ({ command, mode }) => {
       }),
       nitro({
         preset: mode === 'e2e' ? 'node-server' : 'vercel',
-        sourcemap: true,
         exportConditions: ['!unwasm'],
         vercel: {
           functionRules: {
@@ -347,13 +345,10 @@ export default defineConfig(async ({ command, mode }) => {
               ? E2E_SENTRY_RELEASE
               : serverEnv.VERCEL_GIT_COMMIT_SHA
         },
-        sourcemaps: {
-          filesToDeleteAfterUpload: ['.vercel/output/**/*.map']
-        },
         bundleSizeOptimizations: {
           excludeChannelInjection: true
         },
-        autoInstrumentMiddleware: false,
+        autoInstrument: { middleware: false },
         telemetry: mode !== 'e2e'
       })
     ]

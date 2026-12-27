@@ -7,9 +7,7 @@ import {
 } from '~/server/category/category.server'
 
 export const listCategories = createServerFn({ method: 'GET' })
-  .validator((data: unknown) => {
-    return LOCALE_SCHEMA.parse(data)
-  })
+  .validator(LOCALE_SCHEMA)
   .handler(async ({ data }) => {
     const [categories, memeCounts] = await Promise.all([
       readCachedCategories(),

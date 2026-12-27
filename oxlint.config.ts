@@ -10,7 +10,8 @@ import {
   vitest,
   imports,
   playwright,
-  createNodeFilesOverride
+  createNodeFilesOverride,
+  createTerminalFilesOverride
 } from '@viclafouch/oxc-config'
 
 const TAKUMI_TAILWIND_PROP = 'tw'
@@ -27,6 +28,7 @@ const FILES_RUN_BY_NODE = [
   'e2e/loopback.ts',
   'vite.config.ts',
   'vite-plugins/*.ts',
+  'vitest.config.ts',
   'pwa-assets.config.ts',
   'src/constants/env.ts',
   'src/constants/export-guard.ts',
@@ -95,13 +97,7 @@ export default defineConfig({
         'import/no-relative-parent-imports': 'off'
       }
     },
-    {
-      // They run in a terminal, and print there what they do
-      files: ['perf/**', 'prisma/**', 'e2e/emulators/**'],
-      rules: {
-        'no-console': 'off'
-      }
-    },
+    createTerminalFilesOverride(['perf/**', 'prisma/**', 'e2e/emulators/**']),
     {
       // Commands start the emulators and their fixture generator, and each process loads the network guard first: none of them holds a test
       files: ['e2e/emulators/**', 'e2e/network-guard.ts'],
@@ -134,7 +130,7 @@ export default defineConfig({
       // These two are still over 400 lines. The ceiling only goes down
       files: ['src/components/ui/{file-upload,sidebar}.tsx'],
       rules: {
-        'max-lines': ['error', { max: 680 }]
+        'max-lines': ['error', { max: 670 }]
       }
     },
     {

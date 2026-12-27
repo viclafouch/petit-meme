@@ -7,7 +7,7 @@ export const POPUP_SIDE_SLIDE_CLASS =
   'data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2'
 
 export const POPUP_SURFACE_CLASS =
-  'origin-(--transform-origin) rounded-md bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100'
+  'origin-(--transform-origin) rounded-md bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-instant:animate-none data-instant:transition-none'
 
 export const MODAL_OVERLAY_CLASS = `fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs ${POPUP_FADE_CLASS}`
 

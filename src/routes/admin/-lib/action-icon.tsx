@@ -13,43 +13,43 @@ import {
 export function getActionIcon(action: string) {
   switch (action) {
     case 'create': {
-      return <FilePlus className="size-4" aria-hidden />
+      return <FilePlus className="size-4" />
     }
 
     case 'edit': {
-      return <SquarePen className="size-4" aria-hidden />
+      return <SquarePen className="size-4" />
     }
 
     case 'delete': {
-      return <Trash className="size-4" aria-hidden />
+      return <Trash className="size-4" />
     }
 
     case 'ban': {
-      return <Ban className="size-4" aria-hidden />
+      return <Ban className="size-4" />
     }
 
     case 'unban': {
-      return <ShieldOff className="size-4" aria-hidden />
+      return <ShieldOff className="size-4" />
     }
 
     case 'status_change': {
-      return <RefreshCw className="size-4" aria-hidden />
+      return <RefreshCw className="size-4" />
     }
 
     case 'watermark_upload': {
-      return <Upload className="size-4" aria-hidden />
+      return <Upload className="size-4" />
     }
 
     case 'premium_grant': {
-      return <Gift className="size-4" aria-hidden />
+      return <Gift className="size-4" />
     }
 
     case 'premium_revoke': {
-      return <CircleSlash className="size-4" aria-hidden />
+      return <CircleSlash className="size-4" />
     }
 
     default: {
-      return <SquarePen className="size-4" aria-hidden />
+      return <SquarePen className="size-4" />
     }
   }
 }

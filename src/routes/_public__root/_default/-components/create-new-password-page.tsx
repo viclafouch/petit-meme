@@ -14,7 +14,7 @@ export const CreateNewPasswordPage = () => {
 
   if (search.error === 'INVALID_TOKEN') {
     return (
-      <div className="max-w-lg mx-auto">
+      <div className="mx-auto max-w-lg">
         <Alert variant="destructive">
           <Ban />
           <AlertTitle>{m.auth_invalid_link_title()}</AlertTitle>

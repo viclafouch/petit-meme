@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { X_TSS_SERIALIZED } from '@tanstack/react-start'
 import { AppError } from '~/constants/error'
 import { HTTP_STATUS } from '~/constants/http'
@@ -18,10 +18,6 @@ const stubFetchResponse = (response: Response) => {
 }
 
 describe('serverFnFetch', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals()
-  })
-
   it('should turn a plain text 429 from the edge into a rate limit AppError', async () => {
     stubFetchResponse(
       new Response('Too Many Requests\n\nToo Many Requests\ncdg1::abc', {

@@ -6,7 +6,7 @@ type SectionHeadingProps = {
 export const SectionHeading = ({ title, action }: SectionHeadingProps) => {
   return (
     <div className="mb-3 flex min-h-8 items-center justify-between gap-2">
-      <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+      <h2 className="text-sm font-medium tracking-wider text-muted-foreground uppercase">
         {title}
       </h2>
       {action}

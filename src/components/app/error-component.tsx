@@ -1,5 +1,5 @@
 import React from 'react'
-import { ChevronDownIcon, TriangleAlertIcon } from 'lucide-react'
+import { ChevronDownIcon, TriangleExclamationPointIcon } from 'lucide-react'
 import { useQueryErrorResetBoundary } from '@tanstack/react-query'
 import {
   type ErrorComponentProps as RouterErrorComponentProps,
@@ -31,7 +31,7 @@ export const ErrorComponent = ({ error }: ErrorComponentProps) => {
     <div className="mt-8 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <Alert variant="destructive">
-          <TriangleAlertIcon className="size-4" />
+          <TriangleExclamationPointIcon className="size-4" />
           <AlertTitle>{m.error_title()}</AlertTitle>
           <AlertDescription>{m.error_description()}</AlertDescription>
         </Alert>
@@ -64,7 +64,7 @@ export const ErrorComponent = ({ error }: ErrorComponentProps) => {
                 </h3>
                 <p className="mb-4 text-sm">{error.message}</p>
                 <h3 className="mb-2 font-semibold">{m.error_trace_label()}</h3>
-                <pre className="overflow-x-auto whitespace-pre-wrap text-xs">
+                <pre className="overflow-x-auto text-xs whitespace-pre-wrap">
                   {error.stack}
                 </pre>
               </div>

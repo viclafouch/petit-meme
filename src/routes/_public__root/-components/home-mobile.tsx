@@ -37,7 +37,7 @@ export const HomeMobile = () => {
       visual={
         <div className="relative mx-auto w-64 sm:w-72 lg:w-80 lg:perspective-[112.5rem]">
           <ShareDestinations className="inset-y-[8%] left-full ms-2 w-[clamp(8rem,11vw,13rem)]" />
-          <ShareDemo className="lg:rotate-x-6 lg:rotate-y-20 lg:-rotate-3" />
+          <ShareDemo className="lg:-rotate-3 lg:rotate-x-6 lg:rotate-y-20" />
         </div>
       }
     >
@@ -47,13 +47,13 @@ export const HomeMobile = () => {
             <li key={step.title} className="flex gap-4">
               <span
                 aria-hidden="true"
-                className="grid size-9 shrink-0 place-items-center rounded-full bg-(image:--gradient-brand) font-bricolage font-bold text-(--color-brand-foreground)"
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-(image:--gradient-brand) font-bricolage font-bold text-brand-foreground"
               >
                 {index + 1}
               </span>
               <span className="flex flex-col gap-1">
                 <h3 className="text-base font-semibold">{step.title}</h3>
-                <p className="max-w-[42ch] text-muted-foreground text-pretty">
+                <p className="max-w-[42ch] text-pretty text-muted-foreground">
                   {step.text}
                 </p>
               </span>

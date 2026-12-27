@@ -6,18 +6,20 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 # Each run owns its outside world: Postgres and every emulator start with it
 # and die with it, so runs of different branches overlap freely. A new push on
 # a pull request cancels its previous run. Pushes on main never cancel each
 # other: each one gates its own production deployment.
 concurrency:
-  group: e2e-${{ github.event_name == 'pull_request' && github.head_ref || github.sha }}
+  group: e2e-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Each shard is a whole e2e world of its own: its build, its Postgres, its
-  # emulators, its seed. Playwright runs the setup and the global cap teardown
-  # in every shard. A phone browser takes a shard of its own: Safari runs its
+  # emulators, its seed. A phone browser takes a shard of its own: Safari runs its
   # scenarios twice as slowly as Chromium, so a split by count left one shard
   # with four times the work of another.
   e2e-shard:
@@ -25,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     container:
-      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --user 1001
     strategy:
       fail-fast: false
@@ -40,9 +42,11 @@ jobs:
           - name: mobile-chrome
             scenarios: --project=mobile-chrome
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: pnpm/setup@v3
+      - uses: pnpm/setup@v3.2.0
         with:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
@@ -53,7 +57,7 @@ jobs:
 
       # The repository is public: traces carry session cookies, so they only
       # leave the runner when something failed, and not for long.
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7.0.2
         if: failure()
         with:
           name: playwright-report-${{ matrix.name }}
@@ -75,14 +79,16 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: pnpm/setup@v3
+      - uses: pnpm/setup@v3.2.0
         with:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
 
-      - uses: grafana/setup-k6-action@v1
+      - uses: grafana/setup-k6-action@v1.3.0
         with:
           k6-version: '2.4.0'
 
@@ -92,7 +98,7 @@ jobs:
 
       # The bodies of the paths that broke, to diff against the lock, and the
       # logs of the app and the emulators that answered them
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7.0.2
         if: failure()
         with:
           name: contract-run

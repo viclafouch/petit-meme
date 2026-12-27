@@ -56,7 +56,7 @@ const EmptyLibrary = () => {
           </Link>
         ) : null}
         <Link to="/memes/ai-search" className="pill pill-sm pill-brand">
-          <Sparkles aria-hidden="true" />
+          <Sparkles />
           {m.search_ask_ai()}
         </Link>
       </div>

@@ -63,7 +63,7 @@ export const SearchSheet = () => {
       onOpenChange={setIsOpen}
       onOpenChangeComplete={(hasOpened) => {
         if (hasOpened) {
-          inputRef.current?.focus()
+          inputRef.current?.focus({ preventScroll: true })
         }
       }}
     >
@@ -71,7 +71,7 @@ export const SearchSheet = () => {
         className={TAB_ITEM_CLASS}
         {...preloadOnIntent(LazySearchSheetBody.preload)}
       >
-        <Search aria-hidden="true" />
+        <Search />
         {m.nav_search()}
       </DrawerTrigger>
       <DrawerPrimitive.VirtualKeyboardProvider>

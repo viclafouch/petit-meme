@@ -1,9 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { Readable } from 'node:stream'
+import { describe, expect, it, vi } from 'vitest'
 import { createAnthropicChatWithClient } from '@tanstack/ai-anthropic'
 import { AI_SEARCH_MODEL } from '~/constants/ai-search'
 import { requestSearchKeywords } from '~/server/ai-search/ai-search.server'
-
-const REQUEST_CAPTURED_MESSAGE = 'request captured'
 
 const UNSUPPORTED_SCHEMA_KEYWORDS = [
   'minLength',
@@ -33,39 +32,46 @@ const findUnsupportedSchemaKeywords = (value: unknown): string[] => {
   })
 }
 
-const captureAnthropicRequest = async (prompt: string) => {
-  let sentRequest: unknown
+const KEYWORDS_ANSWER = [
+  {
+    type: 'content_block_start',
+    index: 0,
+    content_block: { type: 'text', text: '' }
+  },
+  {
+    type: 'content_block_delta',
+    index: 0,
+    delta: { type: 'text_delta', text: '{"keywords":["chat"]}' }
+  },
+  { type: 'content_block_stop', index: 0 },
+  { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: {} },
+  { type: 'message_stop' }
+]
 
-  const adapter = createAnthropicChatWithClient(AI_SEARCH_MODEL, {
-    beta: {
-      messages: {
-        create: (request: unknown) => {
-          sentRequest = request
-          throw new Error(REQUEST_CAPTURED_MESSAGE)
-        }
-      }
-    }
-  })
+type SearchWithAnthropicParams = {
+  create: (request: unknown) => Promise<Readable>
+  prompt: string
+}
 
-  await requestSearchKeywords({
-    adapter,
+const searchWithAnthropic = ({ create, prompt }: SearchWithAnthropicParams) => {
+  return requestSearchKeywords({
+    adapter: createAnthropicChatWithClient(AI_SEARCH_MODEL, {
+      beta: { messages: { create } }
+    }),
     prompt,
     locale: 'fr',
     abortController: new AbortController()
-  }).catch((error: unknown) => {
-    if (
-      !(error instanceof Error) ||
-      error.message !== REQUEST_CAPTURED_MESSAGE
-    ) {
-      throw error
-    }
+  })
+}
+
+const captureAnthropicRequest = async (prompt: string) => {
+  const create = vi.fn<(request: unknown) => Promise<Readable>>(async () => {
+    return Readable.from(KEYWORDS_ANSWER)
   })
 
-  if (sentRequest === undefined) {
-    throw new Error('No request reached the Anthropic client')
-  }
+  await searchWithAnthropic({ create, prompt })
 
-  return sentRequest
+  return create.mock.lastCall?.[0]
 }
 
 describe('requestSearchKeywords', () => {
@@ -84,5 +90,15 @@ describe('requestSearchKeywords', () => {
     const sentRequest = await captureAnthropicRequest('un chat qui dort')
 
     expect(findUnsupportedSchemaKeywords(sentRequest)).toStrictEqual([])
+  })
+
+  it('should hand a failure of Anthropic to its caller, and print nothing itself', async () => {
+    const create = vi
+      .fn<(request: unknown) => Promise<Readable>>()
+      .mockRejectedValue(new Error('Overloaded'))
+
+    await expect(
+      searchWithAnthropic({ create, prompt: 'chat' })
+    ).rejects.toThrow('Overloaded')
   })
 })

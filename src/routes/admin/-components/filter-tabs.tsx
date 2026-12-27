@@ -16,7 +16,7 @@ export const FilterTabAnchor = ({
   return (
     <a
       className={cn(
-        'relative shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-colors aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-sm text-muted-foreground hover:text-foreground',
+        'relative shrink-0 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-sm',
         className
       )}
       {...props}
@@ -34,7 +34,7 @@ type FilterTabsProps = {
 
 export const FilterTabs = ({ children }: FilterTabsProps) => {
   return (
-    <div className="flex gap-1 rounded-lg bg-muted p-1 overflow-x-auto">
+    <div className="flex gap-1 overflow-x-auto rounded-lg bg-muted p-1">
       {children}
     </div>
   )

@@ -5,9 +5,7 @@ import { LibraryPage } from '~/routes/admin/library/-components/library-page'
 
 export const Route = createFileRoute('/admin/library/')({
   component: LibraryPage,
-  validateSearch: (search) => {
-    return ADMIN_MEMES_FILTERS_SCHEMA.parse(search)
-  },
+  validateSearch: ADMIN_MEMES_FILTERS_SCHEMA,
   loader: () => {
     return {
       crumb: 'Librairie'

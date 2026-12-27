@@ -56,7 +56,6 @@ describe('matchIsAlgoliaSearchCapped', () => {
 
   beforeEach(() => {
     vi.useFakeTimers({ now: NOW })
-    vi.stubEnv('RUNTIME_CACHE_DISABLE_BUILD_CACHE', 'true')
     vi.stubGlobal('fetch', fetchUsage)
     vi.mocked(matchIsProductionDeployment).mockReturnValue(true)
   })
@@ -65,8 +64,6 @@ describe('matchIsAlgoliaSearchCapped', () => {
     await invalidateAlgoliaCache()
     fetchUsage.mockReset()
     vi.mocked(sendEmailInBackground).mockReset()
-    vi.unstubAllGlobals()
-    vi.unstubAllEnvs()
     vi.useRealTimers()
   })
 

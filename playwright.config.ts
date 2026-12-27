@@ -20,7 +20,7 @@ export default defineConfig({
   forbidOnly: IS_CI,
   workers: 3,
   reporter: IS_CI
-    ? [['list'], ['html', { open: 'never' }], ['github']]
+    ? [['list'], ['html', { open: 'never', onlyFailures: true }], ['github']]
     : [['list']],
   use: {
     baseURL: E2E_BASE_URL,
@@ -52,13 +52,12 @@ export default defineConfig({
     {
       name: 'auth',
       testMatch: '**/auth.setup.ts',
-      dependencies: ['seed'],
-      teardown: 'last'
+      dependencies: ['seed']
     },
     {
       name: 'chromium',
       testMatch: '**/*.spec.ts',
-      testIgnore: ['**/*.mobile.spec.ts', '**/*.last.spec.ts'],
+      testIgnore: '**/*.mobile.spec.ts',
       use: { ...devices['Desktop Chrome'], locale: 'fr-FR' },
       dependencies: ['auth']
     },
@@ -73,11 +72,6 @@ export default defineConfig({
       testMatch: '**/{meme-files,phone-journey}.mobile.spec.ts',
       use: { ...devices['Pixel 7'], locale: 'fr-FR' },
       dependencies: ['auth']
-    },
-    {
-      name: 'last',
-      testMatch: '**/*.last.spec.ts',
-      use: { ...devices['Desktop Chrome'], locale: 'fr-FR' }
     }
   ]
 })

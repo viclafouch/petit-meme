@@ -43,7 +43,7 @@ export const CheckoutSuccessPage = () => {
     <motion.div
       initial={isReducedMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex flex-col gap-8 items-center pt-20"
+      className="flex flex-col items-center gap-8 pt-20"
     >
       <PageHeading>{m.checkout_success_heading()}</PageHeading>
       <PageDescription>{m.checkout_success_description()}</PageDescription>
@@ -58,7 +58,7 @@ export const CheckoutSuccessPage = () => {
       </Link>
       <canvas
         ref={canvasRef}
-        className="fixed size-full inset-0 -z-10"
+        className="fixed inset-0 -z-10 size-full"
         aria-hidden="true"
       />
     </motion.div>

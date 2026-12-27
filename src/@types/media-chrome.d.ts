@@ -7,7 +7,6 @@ type MediaControllerAttributes = React.HTMLAttributes<HTMLElement> & {
 
 declare module 'react' {
   namespace JSX {
-    // oxlint-disable-next-line typescript/consistent-type-definitions -- only an interface merges into React's JSX element map
     interface IntrinsicElements {
       'media-controller': MediaControllerAttributes
     }

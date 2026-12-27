@@ -15,7 +15,7 @@ export const StatTiles = ({ tiles }: StatTilesProps) => {
   const locale = getLocale()
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-stat-tiles sm:gap-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-(--columns-stat-tiles) sm:gap-4">
       {tiles.map((tile) => {
         return (
           <div

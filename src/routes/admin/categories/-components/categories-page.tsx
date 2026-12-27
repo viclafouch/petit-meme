@@ -48,7 +48,7 @@ const columns = columnHelper.columns([
     header: 'Slug',
     cell: (info) => {
       return (
-        <span className="text-muted-foreground font-mono text-sm">
+        <span className="font-mono text-sm text-muted-foreground">
           /{info.getValue()}
         </span>
       )

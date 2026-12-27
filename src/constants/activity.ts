@@ -18,7 +18,7 @@ export type ActivityScope = (typeof ACTIVITY_SCOPES)[number]
 
 export const ACTIVITY_PAGE_SCHEMA = z.object({
   page: z.coerce
-    .number()
+    .number<number>()
     .int()
     .min(1)
     .max(SEARCH_PARAM_MAX_PAGE)

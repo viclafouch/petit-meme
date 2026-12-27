@@ -1,11 +1,11 @@
 import {
   CircleCheckBig,
   LoaderCircle,
-  MessageCircleQuestion,
+  MessageCircleQuestionMark,
   MoonStar,
   RefreshCw,
   Sparkles,
-  TriangleAlert
+  TriangleExclamationPoint
 } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert'
 import { Badge } from '~/components/ui/badge'
@@ -43,7 +43,7 @@ const FillStatusRow = ({ memeFill, onReview }: FillStatusRowProps) => {
     return (
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="secondary" size="md">
-          <MoonStar aria-hidden />
+          <MoonStar />
           {label}
         </Badge>
         <p className="text-sm text-muted-foreground">{description}</p>
@@ -55,7 +55,7 @@ const FillStatusRow = ({ memeFill, onReview }: FillStatusRowProps) => {
     return (
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="warning" size="md">
-          <TriangleAlert aria-hidden />
+          <TriangleExclamationPoint />
           AI Assist a échoué
         </Badge>
         <LoadingButton
@@ -69,7 +69,7 @@ const FillStatusRow = ({ memeFill, onReview }: FillStatusRowProps) => {
             start.mutate('')
           }}
         >
-          <RefreshCw aria-hidden />
+          <RefreshCw />
           Réessayer
         </LoadingButton>
       </div>
@@ -80,7 +80,7 @@ const FillStatusRow = ({ memeFill, onReview }: FillStatusRowProps) => {
     return (
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="secondary" size="md">
-          <LoaderCircle className="motion-safe:animate-spin" aria-hidden />
+          <LoaderCircle className="motion-safe:animate-spin" />
           En attente de la vidéo
         </Badge>
         <p className="text-sm text-muted-foreground">
@@ -94,7 +94,7 @@ const FillStatusRow = ({ memeFill, onReview }: FillStatusRowProps) => {
     return (
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="secondary" size="md">
-          <LoaderCircle className="motion-safe:animate-spin" aria-hidden />
+          <LoaderCircle className="motion-safe:animate-spin" />
           Analyse en cours
         </Badge>
         <p className="text-sm text-muted-foreground">
@@ -108,7 +108,7 @@ const FillStatusRow = ({ memeFill, onReview }: FillStatusRowProps) => {
     return (
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="info" size="md">
-          <Sparkles aria-hidden />
+          <Sparkles />
           Proposition prête
         </Badge>
         <Button
@@ -127,7 +127,7 @@ const FillStatusRow = ({ memeFill, onReview }: FillStatusRowProps) => {
 
   return (
     <Badge variant="success" size="md">
-      <CircleCheckBig aria-hidden />
+      <CircleCheckBig />
       Rempli par l’IA
     </Badge>
   )
@@ -144,7 +144,7 @@ export const MemeFillNotice = ({ memeFill, onReview }: MemeFillNoticeProps) => {
       <FillStatusRow memeFill={memeFill} onReview={onReview} />
       {hasDoubt ? (
         <Alert variant="warning">
-          <MessageCircleQuestion aria-hidden />
+          <MessageCircleQuestionMark />
           <AlertTitle>Doute de l’IA</AlertTitle>
           <AlertDescription>{fill.doubt}</AlertDescription>
         </Alert>

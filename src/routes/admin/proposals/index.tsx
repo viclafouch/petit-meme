@@ -12,9 +12,7 @@ const SEARCH_SCHEMA = z.object({
 
 export const Route = createFileRoute('/admin/proposals/')({
   component: ProposalsPage,
-  validateSearch: (search) => {
-    return SEARCH_SCHEMA.parse(search)
-  },
+  validateSearch: SEARCH_SCHEMA,
   loaderDeps: ({ search }) => {
     return { proposalStatus: search.proposalStatus }
   },

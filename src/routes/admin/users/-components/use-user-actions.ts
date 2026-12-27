@@ -140,13 +140,24 @@ export const useUserActions = ({ userId, onDeleted }: UseUserActionsParams) => {
     },
     onSuccess: (_result, dialog) => {
       closeDialog()
+
+      if (dialog === 'delete') {
+        onDeleted?.()
+      }
+    },
+    onError: (error, dialog) => {
+      if (dialog === 'ban') {
+        closeDialog()
+      }
+
+      captureWithFeature(error, USER_ACTIONS[dialog].feature)
+    },
+    onSettled: (_result, error, dialog) => {
       const usersListInvalidation = queryClient.invalidateQueries({
         queryKey: listAdminUsersQueryOpts.all
       })
 
-      if (dialog === 'delete') {
-        onDeleted?.()
-
+      if (dialog === 'delete' && error === null) {
         return usersListInvalidation
       }
 
@@ -157,9 +168,6 @@ export const useUserActions = ({ userId, onDeleted }: UseUserActionsParams) => {
           getAdminUserSubscriptionHistoryQueryOpts(userId)
         )
       ])
-    },
-    onError: (error, dialog) => {
-      captureWithFeature(error, USER_ACTIONS[dialog].feature)
     }
   })
 

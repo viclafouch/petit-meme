@@ -65,10 +65,7 @@ const BookmarksLink = ({ onNavigate }: BookmarksLinkProps) => {
       className={DIRECTORY_LINK_CLASS_NAME}
       onClick={onNavigate}
     >
-      <Star
-        aria-hidden="true"
-        className="size-5 fill-bookmark-fill stroke-bookmark-stroke p-0.5"
-      />
+      <Star className="size-5 fill-bookmark-fill stroke-bookmark-stroke p-0.5" />
       <span className="min-w-0 flex-1 truncate">{m.nav_my_bookmarks()}</span>
       {count === undefined ? null : (
         <span
@@ -232,7 +229,7 @@ const CategoriesDrawer = () => {
   return (
     <Drawer open={isOpen} onOpenChange={setIsOpen} showSwipeHandle>
       <DrawerTrigger className="pill pill-sm">
-        <LayoutGrid aria-hidden="true" />
+        <LayoutGrid />
         {m.meme_categories_label()}
       </DrawerTrigger>
       <DrawerContent showCloseButton={false}>
@@ -268,7 +265,7 @@ export const QuickCategories = () => {
 
   return (
     <ul
-      className="scrollbar-hidden -mx-3 flex scroll-px-3 gap-1.5 overflow-x-auto overscroll-x-contain px-3 py-1 sm:-mx-4 sm:px-4 [&>li]:shrink-0"
+      className="-mx-3 no-scrollbar flex scroll-px-3 gap-1.5 overflow-x-auto overscroll-x-contain px-3 py-1 sm:-mx-4 sm:px-4 [&>li]:shrink-0"
       aria-label={m.meme_categories_label()}
     >
       <li>
@@ -280,10 +277,7 @@ export const QuickCategories = () => {
           activeProps={{ 'data-active': true }}
           className="pill pill-sm"
         >
-          <Star
-            aria-hidden="true"
-            className="fill-bookmark-fill stroke-bookmark-stroke"
-          />
+          <Star className="fill-bookmark-fill stroke-bookmark-stroke" />
           {m.bookmark_strip_label()}
         </Link>
       </li>

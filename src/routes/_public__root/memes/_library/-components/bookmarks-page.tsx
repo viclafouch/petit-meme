@@ -56,7 +56,7 @@ const CapReachedNotice = () => {
       aria-labelledby={titleId}
       className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-secondary px-4 py-3.5 sm:px-5"
     >
-      <Crown aria-hidden="true" className="size-6 shrink-0" />
+      <Crown className="size-6 shrink-0" />
       <div className="min-w-0 grow basis-56">
         <h2 id={titleId} className="font-bricolage font-semibold">
           {m.bookmark_cap_reached_title({ cap: FREE_CAPS.bookmark })}
@@ -90,7 +90,7 @@ const DemoCard = () => {
             decoding="async"
             className="size-full object-cover"
           />
-          <span className="bookmark-chip absolute top-2 right-2">
+          <span className="absolute top-2 right-2 bookmark-chip">
             <Star className="size-4" />
             <Star className="bookmark-demo-star-on absolute size-4 fill-bookmark-fill stroke-bookmark-stroke" />
             {Array.from({ length: DEMO_SPARK_COUNT }, (_, index) => {

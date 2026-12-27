@@ -3,10 +3,12 @@ import { oxfmtConfig } from '@viclafouch/oxc-config/formatting'
 
 export default defineConfig({
   ...oxfmtConfig,
+  sortTailwindcss: {
+    stylesheet: './src/styles.css',
+    functions: ['cn', 'cva']
+  },
   ignorePatterns: [
     ...oxfmtConfig.ignorePatterns,
-    // Written by TanStack Router
-    'src/routeTree.gen.ts',
     // Written by `perf/contract.ts`, one answer per line
     'perf/contract.lock.json',
     // Written by Prisma

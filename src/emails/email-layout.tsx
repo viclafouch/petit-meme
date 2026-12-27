@@ -58,7 +58,7 @@ export const EmailLayout = ({
         </Head>
         <Body className="m-0 bg-white px-2 font-sans">
           <Preview>{preview}</Preview>
-          <Container className="mx-auto my-10 max-w-140 rounded-lg border border-solid border-brand-border px-6 py-8">
+          <Container className="border-brand-border mx-auto my-10 max-w-140 rounded-lg border border-solid px-6 py-8">
             <Section className="text-center">
               <Link href={buildUrl('/', locale)}>
                 <Img
@@ -70,15 +70,15 @@ export const EmailLayout = ({
                 />
               </Link>
             </Section>
-            <Heading className="mx-0 mt-8 mb-6 p-0 text-center text-2xl leading-8 font-semibold tracking-tight text-brand">
+            <Heading className="text-brand mx-0 mt-8 mb-6 p-0 text-center text-2xl leading-8 font-semibold tracking-tight">
               {heading}
             </Heading>
             {children}
-            <Hr className="mt-8 mb-6 border-brand-border" />
-            <Text className="m-0 text-xs leading-5 text-brand-muted-dark">
+            <Hr className="border-brand-border mt-8 mb-6" />
+            <Text className="text-brand-muted-dark m-0 text-xs leading-5">
               © {getCurrentYear()} Petit Meme. {tr.allRightsReserved}
             </Text>
-            <Text className="m-0 text-xs leading-5 text-brand-muted-dark">
+            <Text className="text-brand-muted-dark m-0 text-xs leading-5">
               <Link
                 href={buildUrl('/', locale)}
                 className="text-brand-muted-dark underline"

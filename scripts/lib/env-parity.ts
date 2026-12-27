@@ -1,4 +1,4 @@
-import type { z } from 'zod'
+import { z } from 'zod'
 
 const TOOLING_KEYS = new Set([
   'TZ',
@@ -20,8 +20,7 @@ const matchIsKnownOutsideSchema = (key: string) => {
 }
 
 const matchIsRequired = (keySchema: z.ZodType) => {
-  // oxlint-disable-next-line unicorn/no-useless-undefined -- undefined stands for the absent key, safeParse() without it fails to typecheck
-  return !keySchema.safeParse(undefined).success
+  return !z.object({ key: keySchema }).validate({})
 }
 
 export const compareEnvKeys = ({

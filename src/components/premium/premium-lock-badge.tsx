@@ -5,7 +5,7 @@ import { m } from '~/paraglide/messages'
 export const PremiumLockBadge = () => {
   return (
     <Badge variant="amber" size="md" className="rounded-full">
-      <Lock aria-hidden="true" />
+      <Lock />
       {m.premium_badge()}
     </Badge>
   )

@@ -3,9 +3,7 @@ import { HTTP_STATUS } from '~/constants/http'
 import { ALL_CATEGORY_SLUG, MEMES_SEARCH_SCHEMA } from '~/constants/meme'
 
 export const Route = createFileRoute('/_public__root/memes/')({
-  validateSearch: (search) => {
-    return MEMES_SEARCH_SCHEMA.parse(search)
-  },
+  validateSearch: MEMES_SEARCH_SCHEMA,
   beforeLoad: ({ search }) => {
     throw redirect({
       to: '/memes/category/$slug',

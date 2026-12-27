@@ -1,4 +1,3 @@
-import { filesize } from 'filesize'
 import { z } from 'zod'
 import { createServerFn } from '@tanstack/react-start'
 import { HTTP_STATUS } from '~/constants/http'
@@ -16,6 +15,7 @@ import {
   MemeStatus
 } from '~/db/generated/prisma/enums'
 import { matchIsPrismaError } from '~/db/prisma-error.server'
+import { formatMegabytes } from '~/helpers/number'
 import { extractTweetIdFromUrl } from '~/helpers/tweet-url'
 import { adminLogger } from '~/lib/logger'
 import { captureWithFeature } from '~/lib/sentry'
@@ -174,7 +174,7 @@ const createMemeWithVideo = async ({
 
   await invalidateAlgoliaCache()
 
-  void logAuditAction({
+  logAuditAction({
     action: 'create',
     actingAdminId: adminId,
     targetId: meme.id,
@@ -191,9 +191,7 @@ const createMemeWithVideo = async ({
 }
 
 export const getTweet = createServerFn({ method: 'GET' })
-  .validator((url: string) => {
-    return TWEET_LINK_SCHEMA.parse(url)
-  })
+  .validator(TWEET_LINK_SCHEMA)
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: url }) => {
     try {
@@ -207,18 +205,14 @@ export const getTweet = createServerFn({ method: 'GET' })
   })
 
 export const getTweetVideo = createServerFn({ method: 'GET' })
-  .validator((data) => {
-    return TWEET_VIDEO_SCHEMA.parse(data)
-  })
+  .validator(TWEET_VIDEO_SCHEMA)
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data }) => {
     return fetchAsBase64(data.videoUrl)
   })
 
 export const createMemeFromTweet = createServerFn({ method: 'POST' })
-  .validator((url: string) => {
-    return TWEET_LINK_SCHEMA.parse(url)
-  })
+  .validator(TWEET_LINK_SCHEMA)
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: url, context }): Promise<ImportedMeme> => {
     const tweetId = extractTweetIdFromUrl(url)
@@ -235,7 +229,7 @@ export const createMemeFromTweet = createServerFn({ method: 'POST' })
 
     const tweet = await getTweetByUrl(url)
     const media = await getTweetMedia(tweet.video.url, tweet.poster.url)
-    const videoSize = filesize(media.video.blob.size)
+    const videoSize = formatMegabytes(media.video.blob.size, baseLocale)
 
     if (media.video.blob.size > MAX_SIZE_MEME_IN_BYTES) {
       adminLogger.warn(

@@ -6,3 +6,4 @@
 - Each role is one shared account, so `--repeat-each` runs with `--workers=1`.
 - `seed.setup.ts` prepares the database and runs before everything else.
 - Reduced motion stays on: it keeps the suite fast.
+- A failed run is read with `pnpm exec playwright trace open <trace.zip>`, then `pnpm exec playwright trace actions --errors-only`. The trace sits in `e2e/.results/<test>/`.

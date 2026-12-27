@@ -46,7 +46,7 @@ const MemesListWrapper = () => {
           )
         })}
       </ul>
-      <div className="flex justify-end z-0">
+      <div className="z-0 flex justify-end">
         <Paginator
           currentPage={(memesListQuery.data.page ?? 0) + 1}
           totalPages={memesListQuery.data.totalPages ?? 0}
@@ -226,7 +226,7 @@ export const LibraryPage = () => {
         title="Memes"
         action={
           <NewMemeButton>
-            <Plus aria-hidden="true" /> Ajouter un mème
+            <Plus /> Ajouter un mème
           </NewMemeButton>
         }
       />
@@ -235,7 +235,7 @@ export const LibraryPage = () => {
           <div aria-live="polite" className="sr-only">
             {VIEW_ANNOUNCEMENTS[activeView]}
           </div>
-          <div className="border-b border-muted pb-4 flex flex-col gap-3">
+          <div className="flex flex-col gap-3 border-b border-muted pb-4">
             <ViewToggle
               activeView={activeView}
               options={viewOptions}

@@ -131,7 +131,7 @@ const SlotRow = ({
           )}
           data-action={isOpen ? 'remove' : 'add'}
         >
-          {isOpen ? <X aria-hidden="true" /> : <Plus aria-hidden="true" />}
+          {isOpen ? <X /> : <Plus />}
           {isOpen ? REMOVE_SLOT_LABELS[slot]() : CAPTION_SLOT_LABELS[slot]()}
         </button>
       )}

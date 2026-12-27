@@ -36,7 +36,7 @@ export const MemeCardGrid = ({
     <div className="meme-grid-wrap">
       <link rel="stylesheet" href={memeCardCss} precedence="default" />
       <ul
-        className="meme-grid scrollbar-hidden"
+        className="meme-grid no-scrollbar"
         data-layout={layout}
         aria-label={label}
       >

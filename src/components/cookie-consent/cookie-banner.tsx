@@ -41,7 +41,7 @@ const BannerMedia = ({ isStill }: BannerMediaProps) => {
         <img
           src={BANNER_POSTER_SRC}
           alt=""
-          className="aspect-4/3 max-h-dvh-40 w-full object-cover object-top"
+          className="aspect-4/3 max-h-(--max-height-dvh-40) w-full object-cover object-top"
         />
       ) : (
         <video
@@ -51,7 +51,7 @@ const BannerMedia = ({ isStill }: BannerMediaProps) => {
           playsInline
           preload="metadata"
           poster={BANNER_POSTER_SRC}
-          className="aspect-4/3 max-h-dvh-40 w-full object-cover object-top sm:rounded-t-(--banner-radius)"
+          className="aspect-4/3 max-h-(--max-height-dvh-40) w-full object-cover object-top sm:rounded-t-(--banner-radius)"
           src={BANNER_VIDEO_SRC}
           aria-hidden="true"
         />
@@ -127,21 +127,18 @@ export const CookieBanner = () => {
             aria-label={m.cookie_title()}
           >
             <div
-              className="flex max-h-dvh flex-col overflow-hidden bg-card shadow-2xl sm:max-h-banner sm:rounded-(--banner-radius) sm:ring-1 sm:ring-border/30"
+              className="flex max-h-dvh flex-col overflow-hidden bg-card shadow-2xl sm:max-h-(--max-height-banner) sm:rounded-(--banner-radius) sm:ring-1 sm:ring-border/30"
               style={{ '--banner-radius': '1.5rem' }}
             >
               <BannerMedia isStill={isMobile || isReducedMotion === true} />
-              <div className="flex flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-7 pb-5 pt-1">
+              <div className="flex flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-7 pt-1 pb-5">
                 <div className="space-y-0.5">
                   <p className="text-sm text-muted-foreground">
                     {m.cookie_greeting()}
                   </p>
                   <h2 className="text-2xl font-extrabold tracking-tight">
                     {m.cookie_title()}{' '}
-                    <Cookie
-                      className="mb-0.5 inline size-6"
-                      aria-hidden="true"
-                    />
+                    <Cookie className="mb-0.5 inline size-6" />
                   </h2>
                 </div>
                 <p className="text-label leading-relaxed text-muted-foreground">
@@ -154,18 +151,18 @@ export const CookieBanner = () => {
                   </Link>
                 </p>
               </div>
-              <div className="flex items-center max-sm:pb-banner-safe banner-gap">
+              <div className="flex items-center banner-gap max-sm:pb-banner-safe">
                 <Button
                   variant="outline"
                   onClick={openSettings}
                   {...DialogContent.intent}
-                  className="flex-1 rounded-none sm:rounded-bl-banner border-x-0 border-b-0 text-muted-foreground shadow-none hover:text-foreground"
+                  className="flex-1 rounded-none border-x-0 border-b-0 text-muted-foreground shadow-none hover:text-foreground sm:rounded-bl-banner"
                 >
                   {m.cookie_customize()}
                 </Button>
                 <Button
                   onClick={acceptAll}
-                  className="flex-1 rounded-none sm:rounded-br-banner font-bold"
+                  className="flex-1 rounded-none font-bold sm:rounded-br-banner"
                 >
                   {m.cookie_accept()}
                 </Button>

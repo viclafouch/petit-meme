@@ -58,7 +58,7 @@ export function useMemeAutosave(meme: MemeFullData) {
   })
 
   const save = (values: MemeFormValues) => {
-    if (!getMemeFormSchema(readSavedStatus()).safeParse(values).success) {
+    if (!getMemeFormSchema(readSavedStatus()).validate(values)) {
       toast.warning('Non enregistré', {
         id: toastId,
         description: 'Un champ est invalide.',

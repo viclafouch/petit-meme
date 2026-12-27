@@ -16,9 +16,7 @@ const VERIFY_EMAIL_SCHEMA = z.object({
 
 export const verifyEmail = createServerFn({ method: 'POST' })
   .middleware([createRateLimitMiddleware(RATE_LIMIT_VERIFY_EMAIL)])
-  .validator((data) => {
-    return VERIFY_EMAIL_SCHEMA.parse(data)
-  })
+  .validator(VERIFY_EMAIL_SCHEMA)
   .handler(async ({ data }) => {
     const { headers } = getRequest()
 

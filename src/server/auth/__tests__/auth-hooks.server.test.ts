@@ -1,15 +1,27 @@
 import { betterAuth } from 'better-auth'
 import { memoryAdapter } from 'better-auth/adapters/memory'
 import { convertSetCookieToCookie } from 'better-auth/test'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { stripe, type Subscription } from '@better-auth/stripe'
+import { setUser } from '@sentry/tanstackstart-react'
 import { USER_NAME_MAX_LENGTH } from '~/constants/auth'
 import {
   ALREADY_SUBSCRIBED_ERROR_CODE,
   PREMIUM_PLAN_NAME
 } from '~/constants/plan'
-import { guardAuthEndpoints } from '~/server/auth/auth-hooks.server'
+import { FIVE_MINUTES_IN_SECONDS } from '~/constants/time'
+import {
+  guardAuthEndpoints,
+  identifySentryUser
+} from '~/server/auth/auth-hooks.server'
 import { createFakeStripeClient } from '~/server/platforms/__tests__/stripe.fakes'
+
+vi.mock(import('@sentry/tanstackstart-react'), async (importOriginal) => {
+  return {
+    ...(await importOriginal()),
+    setUser: vi.fn<typeof setUser>()
+  }
+})
 
 const VALID_SIGN_UP_BODY = {
   name: 'Alan',
@@ -200,5 +212,83 @@ describe('upgrading to Premium', () => {
     })
 
     expect(checkout.url).toBe(CHECKOUT_URL)
+  })
+})
+
+const signUpWithCookieCache = async () => {
+  const session: { expiresAt: Date }[] = []
+  const database = { user: [], session, account: [] }
+  const auth = betterAuth({
+    secret: 'auth-guard-test-secret-0000000001',
+    baseURL: 'http://localhost:3000',
+    database: memoryAdapter(database),
+    emailAndPassword: { enabled: true },
+    session: {
+      cookieCache: { enabled: true, maxAge: FIVE_MINUTES_IN_SECONDS }
+    },
+    hooks: { after: identifySentryUser }
+  })
+  const { headers, response } = await auth.api.signUpEmail({
+    body: VALID_SIGN_UP_BODY,
+    returnHeaders: true
+  })
+
+  return {
+    auth,
+    database,
+    headers: convertSetCookieToCookie(headers),
+    userId: response.user.id
+  }
+}
+
+const withoutCookieCache = (headers: Headers) => {
+  const cookies = (headers.get('cookie') ?? '').split('; ').filter((cookie) => {
+    return !cookie.startsWith('better-auth.session_data=')
+  })
+
+  return new Headers({ cookie: cookies.join('; ') })
+}
+
+describe('naming the User in Sentry', () => {
+  beforeEach(() => {
+    vi.mocked(setUser).mockReset()
+  })
+
+  it('should name the User who signs up', async () => {
+    const { userId } = await signUpWithCookieCache()
+
+    expect(setUser).toHaveBeenCalledExactlyOnceWith({ id: userId })
+  })
+
+  it('should name the User whose session comes from the cookie cache', async () => {
+    const { auth, database, headers, userId } = await signUpWithCookieCache()
+    vi.mocked(setUser).mockReset()
+    database.session = []
+
+    await auth.api.getSession({ headers })
+
+    expect(setUser).toHaveBeenCalledExactlyOnceWith({ id: userId })
+  })
+
+  it('should name the User whose session comes from the database', async () => {
+    const { auth, headers, userId } = await signUpWithCookieCache()
+    vi.mocked(setUser).mockReset()
+
+    await auth.api.getSession({ headers: withoutCookieCache(headers) })
+
+    expect(setUser).toHaveBeenCalledExactlyOnceWith({ id: userId })
+  })
+
+  it('should name nobody once the session has expired', async () => {
+    const { auth, database, headers } = await signUpWithCookieCache()
+    vi.mocked(setUser).mockReset()
+
+    database.session = database.session.map((session) => {
+      return { ...session, expiresAt: new Date(0) }
+    })
+
+    await auth.api.getSession({ headers: withoutCookieCache(headers) })
+
+    expect(setUser).not.toHaveBeenCalled()
   })
 })

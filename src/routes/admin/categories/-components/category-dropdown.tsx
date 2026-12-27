@@ -46,7 +46,7 @@ export const CategoryDropdown = ({ category }: CategoryDropdownProps) => {
   return (
     <>
       <DropdownMenu>
-        <RowActionsTrigger className="size-9 float-right" />
+        <RowActionsTrigger className="float-right size-9" />
         <DropdownMenuContent align="end" className="w-32">
           <DropdownMenuItem
             onClick={() => {

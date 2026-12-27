@@ -29,7 +29,7 @@ export const InstallOfferDialog = ({
             void install('export-dialog')
           }}
         >
-          <MonitorDown aria-hidden="true" />
+          <MonitorDown />
           {m.install_cta()}
         </button>
         <PictureDialogDismiss />

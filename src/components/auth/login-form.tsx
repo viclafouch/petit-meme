@@ -1,4 +1,4 @@
-import { CircleAlert } from 'lucide-react'
+import { CircleExclamationPoint } from 'lucide-react'
 import { z } from 'zod'
 import { formOptions } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
@@ -9,7 +9,7 @@ import { FormErrorAlert } from '~/components/form/form-alerts'
 import { useAppForm } from '~/components/form/use-app-form'
 import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert'
 import { LoadingButton } from '~/components/ui/loading-button'
-import { getEmailSchema } from '~/constants/auth'
+import { CURRENT_PASSWORD_SCHEMA, EMAIL_SCHEMA } from '~/constants/auth'
 import { authClient } from '~/lib/auth-client'
 import {
   captureUnexpectedAuthError,
@@ -24,24 +24,20 @@ type LoginFormProps = {
   onOpenChange?: (open: boolean) => void
 }
 
-const getLoginSchema = () => {
-  return z.object({
-    email: getEmailSchema(),
-    password: z.string().min(1, { error: m.validation_required() })
-  })
-}
+const LOGIN_SCHEMA = z.object({
+  email: EMAIL_SCHEMA,
+  password: CURRENT_PASSWORD_SCHEMA
+})
 
-const getLoginFormOpts = () => {
-  return formOptions({
-    defaultValues: {
-      email: '',
-      password: ''
-    },
-    validators: {
-      onChange: getLoginSchema()
-    }
-  })
-}
+const LOGIN_FORM_OPTIONS = formOptions({
+  defaultValues: {
+    email: '',
+    password: ''
+  },
+  validators: {
+    onChange: LOGIN_SCHEMA
+  }
+})
 
 export const LoginForm = ({
   onOpenChange,
@@ -73,7 +69,7 @@ export const LoginForm = ({
     signInMutation.error?.message === 'EMAIL_NOT_VERIFIED'
 
   const form = useAppForm({
-    ...getLoginFormOpts(),
+    ...LOGIN_FORM_OPTIONS,
     onSubmitInvalid: focusFirstInvalidField,
     onSubmit: ({ value }) => {
       signInMutation.mutate({
@@ -87,7 +83,7 @@ export const LoginForm = ({
 
   return (
     <form.AppForm>
-      <form.Form className="flex flex-col items-center gap-y-4 w-full">
+      <form.Form className="flex w-full flex-col items-center gap-y-4">
         <form.AppField
           name="email"
           children={(field) => {
@@ -110,7 +106,7 @@ export const LoginForm = ({
         <LoadingButton
           isLoading={signInMutation.isPending}
           type="submit"
-          className="w-full relative"
+          className="relative w-full"
         >
           {m.nav_sign_in()}
           {isLastLoginEmail ? <LastLoginBadge /> : null}
@@ -121,7 +117,7 @@ export const LoginForm = ({
         />
         {isEmailNotVerified ? (
           <Alert variant="destructive" role="alert">
-            <CircleAlert aria-hidden="true" />
+            <CircleExclamationPoint />
             <AlertTitle>{m.auth_email_not_verified_title()}</AlertTitle>
             <AlertDescription>
               {m.auth_email_not_verified_description()}

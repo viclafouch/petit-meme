@@ -84,7 +84,6 @@ const unexpectedErrorLogMiddleware = createMiddleware({
 
 export const startInstance = createStart(() => {
   return {
-    defaultSsr: true,
     serializationAdapters: [appErrorAdapter],
     serverFns: { fetch: serverFnFetch },
     requestMiddleware: [

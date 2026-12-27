@@ -1,6 +1,7 @@
 import { http } from 'msw/http'
 import type { Stripe } from 'stripe'
 import { HTTP_STATUS } from '~/constants/http'
+import { STRIPE_OUTAGE_CUSTOMER_ID } from '../../constants'
 import { answerStripeCall, readPathParam } from './call'
 import { nowInSeconds } from './clock'
 import {
@@ -190,6 +191,14 @@ const listSubscriptions = (state: StripeState) => {
         'GET /v1/subscriptions'
       )
       const customerId = readString(fields, 'customer')
+
+      if (customerId === STRIPE_OUTAGE_CUSTOMER_ID) {
+        throw new StripeEmulatorError(HTTP_STATUS.INTERNAL_SERVER_ERROR, {
+          type: 'api_error',
+          message: 'An unknown error occurred'
+        })
+      }
+
       const status = readString(fields, 'status')
       const subscriptions = [...state.subscriptions.values()].filter(
         (subscription) => {

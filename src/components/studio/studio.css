@@ -372,14 +372,6 @@ html:has(.studio[open]) {
   }
 
   .studio-video-poster,
-  .studio-player {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .studio-video-poster,
   .studio-player :is(.meme-player-video, .meme-player-poster) {
     object-fit: cover;
   }

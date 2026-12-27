@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { cn } from '~/lib/utils'
 
 const SOURCE_DIRECTORY = path.resolve(import.meta.dirname, '../..')
-const CN_SOURCE_FILE = path.join('lib', 'utils.ts')
+const CN_SOURCE_FILES = [
+  path.join('lib', 'utils.ts'),
+  path.join('lib', 'cn-tables.ts')
+]
 const CN_PACKAGE_IMPORT = /from\s+["']cn(?:\/[^"']*)?["']/u
 
 const CONFLICTING_CLASSES = [
@@ -12,16 +15,15 @@ const CONFLICTING_CLASSES = [
   ['text-label', 'text-xs'],
   ['leading-display', 'leading-none'],
   ['leading-heading', 'leading-tight'],
-  ['max-h-dialog', 'max-h-40'],
-  ['max-h-sticky-aside', 'max-h-screen'],
-  ['max-h-banner', 'max-h-full'],
-  ['max-h-dvh-80', 'max-h-40'],
   ['w-banner', 'w-full'],
-  ['grid-cols-submit', 'grid-cols-2'],
-  ['rounded-swatch', 'rounded-md'],
   ['rounded-bl-banner', 'rounded-bl-lg'],
   ['rounded-br-banner', 'rounded-br-lg'],
-  ['pb-banner-safe', 'pb-4']
+  ['pb-banner-safe', 'pb-4'],
+  ['max-h-(--max-height-dialog)', 'max-h-40'],
+  ['max-h-(--max-height-sticky-aside)', 'max-h-screen'],
+  ['max-h-(--max-height-banner)', 'max-h-full'],
+  ['max-h-(--max-height-dvh-90)', 'max-h-40'],
+  ['grid-cols-(--columns-submit)', 'grid-cols-2']
 ] as const satisfies readonly (readonly [string, string])[]
 
 describe('cn', () => {
@@ -48,7 +50,7 @@ describe('cn imports', () => {
   it('go through ~/lib/utils in every file, so a shadcn add keeps the project classes', () => {
     const sourceFiles = globSync('**/*.{ts,tsx}', {
       cwd: SOURCE_DIRECTORY,
-      exclude: [CN_SOURCE_FILE]
+      exclude: CN_SOURCE_FILES
     })
 
     const filesImportingCnPackage = sourceFiles.filter((sourceFile) => {

@@ -47,9 +47,7 @@ export const listBookmarkIds = createServerFn({ method: 'GET' })
   })
 
 export const listBookmarks = createServerFn({ method: 'GET' })
-  .validator((data) => {
-    return BOOKMARKS_PAGE_SCHEMA.parse(data)
-  })
+  .validator(BOOKMARKS_PAGE_SCHEMA)
   .middleware([userRequiredMiddleware])
   .handler(async ({ data: { page, after }, context }) => {
     const where = buildVisibleBookmarksWhere(context.user.id)
@@ -139,9 +137,7 @@ const createUserBookmark = createServerOnlyFn(
 )
 
 export const updateBookmark = createServerFn({ method: 'POST' })
-  .validator((data) => {
-    return BOOKMARK_UPDATE_SCHEMA.parse(data)
-  })
+  .validator(BOOKMARK_UPDATE_SCHEMA)
   .middleware([userRequiredMiddleware])
   .handler(async ({ data: { memeId, isBookmarked }, context }) => {
     if (!isBookmarked) {

@@ -30,7 +30,7 @@ export const CheckboxField = ({ label }: CheckboxFieldProps) => {
         />
         <label
           htmlFor={checkboxId}
-          className="text-xs text-muted-foreground leading-snug"
+          className="text-xs leading-snug text-muted-foreground"
         >
           {label}
         </label>

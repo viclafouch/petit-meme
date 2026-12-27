@@ -27,14 +27,14 @@ type SortIconProps = {
 
 const SortIcon = ({ direction }: SortIconProps) => {
   if (direction === 'asc') {
-    return <ArrowUp className="size-4" aria-hidden />
+    return <ArrowUp className="size-4" />
   }
 
   if (direction === 'desc') {
-    return <ArrowDown className="size-4" aria-hidden />
+    return <ArrowDown className="size-4" />
   }
 
-  return <ArrowUpDown className="size-4 opacity-50" aria-hidden />
+  return <ArrowUpDown className="size-4 opacity-50" />
 }
 
 const SORT_ARIA_MAP = {
@@ -85,10 +85,12 @@ const getSortAnnouncement = <TData extends RowData>(
 
 type SortableHeaderProps<TData extends RowData> = {
   header: Header<AdminTableFeatures, TData>
+  sortDirection: SortDirection | false
 }
 
 const SortableHeader = <TData extends RowData>({
-  header
+  header,
+  sortDirection
 }: SortableHeaderProps<TData>) => {
   const canSort = header.column.getCanSort()
 
@@ -96,12 +98,10 @@ const SortableHeader = <TData extends RowData>({
     return <FlexRender header={header} />
   }
 
-  const sortDirection = header.column.getIsSorted()
-
   return (
     <button
       type="button"
-      className="flex min-h-11 items-center gap-1 py-2 hover:text-foreground transition-colors"
+      className="flex min-h-11 items-center gap-1 py-2 transition-colors hover:text-foreground"
       onClick={header.column.getToggleSortingHandler()}
     >
       <FlexRender header={header} />
@@ -196,7 +196,10 @@ export const AdminTable = <TData extends RowData>({
                       aria-sort={getAriaSortValue(header)}
                     >
                       {header.isPlaceholder ? null : (
-                        <SortableHeader header={header} />
+                        <SortableHeader
+                          header={header}
+                          sortDirection={header.column.getIsSorted()}
+                        />
                       )}
                     </TableHead>
                   )

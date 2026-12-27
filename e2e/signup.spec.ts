@@ -16,7 +16,9 @@ const IMPOSTOR_NAME = 'E2E Impostor'
 const IMPOSTOR_PASSWORD = 'e2e-impostor-password'
 
 const findSignupUser = () => {
-  return prismaClient.user.findUnique({ where: { email: SIGNUP_USER.email } })
+  return prismaClient.user.findUniqueOrThrow({
+    where: { email: SIGNUP_USER.email }
+  })
 }
 
 const openSignupPanel = async (page: Page) => {
@@ -24,7 +26,7 @@ const openSignupPanel = async (page: Page) => {
 
   await dialog.getByRole('tab', { name: m.auth_create_account() }).click()
 
-  return dialog.getByRole('tabpanel')
+  return dialog.getByRole('tabpanel', { name: m.auth_create_account() })
 }
 
 const fillSignupForm = async (panel: Locator, name: string, email: string) => {
@@ -62,9 +64,9 @@ test.describe('the sign up', () => {
       termsAcceptedAt: expect.any(Date),
       privacyAcceptedAt: expect.any(Date)
     })
-    expect(createdUser?.image).toBeTruthy()
+    expect(createdUser.image).toBeTruthy()
 
-    const verificationUrl = await buildEmailVerificationUrl(SIGNUP_USER.email)
+    const verificationUrl = await buildEmailVerificationUrl(createdUser)
 
     await page.goto(verificationUrl)
 
@@ -87,7 +89,7 @@ test.describe('the sign up', () => {
   test('the activation link refuses a password that is not the account one', async ({
     page
   }) => {
-    await page.goto(await buildEmailVerificationUrl(E2E_ROLES.unverified.email))
+    await page.goto(await buildEmailVerificationUrl(E2E_ROLES.unverified))
 
     await repeatUntilVisible(async () => {
       const passwordField = page.getByLabel(m.common_password())

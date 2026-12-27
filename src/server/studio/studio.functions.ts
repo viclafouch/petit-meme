@@ -19,9 +19,7 @@ export const getGenerationQuota = createServerFn({ method: 'GET' })
   })
 
 export const createGeneration = createServerFn({ method: 'POST' })
-  .validator((data) => {
-    return z.object({ memeId: z.string() }).parse(data)
-  })
+  .validator(z.object({ memeId: z.string() }))
   .middleware([userRequiredMiddleware])
   .handler(async ({ data, context }) => {
     const userId = context.user.id

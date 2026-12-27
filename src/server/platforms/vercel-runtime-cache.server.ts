@@ -91,7 +91,7 @@ type ExpireKeysParams = {
 }
 
 const matchHoldsExpiredMarker = async (cache: RuntimeCache, key: string) => {
-  return EXPIRED_MARKER_SCHEMA.safeParse(await cache.get(key)).success
+  return EXPIRED_MARKER_SCHEMA.validate(await cache.get(key))
 }
 
 const expireKeyUntilReadBack = async (

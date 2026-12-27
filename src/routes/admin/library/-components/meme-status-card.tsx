@@ -1,5 +1,9 @@
 import React from 'react'
-import { CircleCheckBig, RefreshCw, TriangleAlert } from 'lucide-react'
+import {
+  CircleCheckBig,
+  RefreshCw,
+  TriangleExclamationPoint
+} from 'lucide-react'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import {
@@ -106,7 +110,7 @@ export const FileBadge = ({ file, missingFiles }: FileBadgeProps) => {
   if (missingFiles.includes(file)) {
     return (
       <Badge variant="warning" size="md">
-        <TriangleAlert aria-hidden />
+        <TriangleExclamationPoint />
         {labels.missing}
       </Badge>
     )
@@ -114,7 +118,7 @@ export const FileBadge = ({ file, missingFiles }: FileBadgeProps) => {
 
   return (
     <Badge variant="success" size="md">
-      <CircleCheckBig aria-hidden />
+      <CircleCheckBig />
       {labels.ready}
     </Badge>
   )
@@ -170,7 +174,7 @@ export const MemeStatusCard = ({
               disabled={isBusy || !missingFiles}
               onClick={handleRegenerate}
             >
-              <RefreshCw data-icon="inline-start" aria-hidden />
+              <RefreshCw data-icon="inline-start" />
               Régénérer
             </Button>
           ) : null}

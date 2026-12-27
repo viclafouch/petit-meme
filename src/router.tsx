@@ -6,7 +6,6 @@ import { DefaultLoading } from '~/components/app/default-loading'
 import { ErrorComponent } from '~/components/app/error-component'
 import { NotFound } from '~/components/app/not-found'
 import { IS_PRODUCTION } from '~/constants/env'
-import { FIVE_MINUTES_MS } from '~/constants/time'
 import { trackRouterNavigation } from '~/lib/sentry-client'
 import {
   deLocalizeUrl,
@@ -22,13 +21,8 @@ export function getRouter() {
     defaultOptions: {
       queries: {
         staleTime: QUERY_STALE_TIME_MS,
-        gcTime: FIVE_MINUTES_MS,
         refetchOnWindowFocus: IS_PRODUCTION,
         retry: false
-      },
-      mutations: {
-        retry: false,
-        gcTime: FIVE_MINUTES_MS
       }
     }
   })
@@ -49,19 +43,17 @@ export function getRouter() {
       }
     },
     defaultPreloadStaleTime: 0,
-    defaultStaleReloadMode: 'background',
     defaultPendingComponent: () => {
       return <DefaultLoading className="flex-1" />
     },
     defaultPendingMs: 3000,
-    defaultPendingMinMs: 500,
-    defaultPreloadDelay: 50,
     notFoundMode: 'root',
     defaultNotFoundComponent: NotFound,
     defaultErrorComponent: ({ error }) => {
       return <ErrorComponent error={error} />
     },
     defaultPreload: 'intent',
+    defaultStructuralSharing: true,
     scrollRestoration: true
   })
 

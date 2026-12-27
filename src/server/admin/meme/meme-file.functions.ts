@@ -52,7 +52,7 @@ export const storeMemeFiles = createServerFn({ method: 'POST' })
       })
     )
 
-    void logAuditAction({
+    logAuditAction({
       action: 'watermark_upload',
       actingAdminId: context.user.id,
       targetId: memeId,

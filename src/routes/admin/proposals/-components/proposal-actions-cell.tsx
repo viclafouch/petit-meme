@@ -143,7 +143,7 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <ExternalLink className="size-4" aria-hidden="true" />
+            <ExternalLink className="size-4" />
             Ouvrir le lien
           </DropdownMenuLinkItem>
           {isApproved && proposal.memeId !== null ? (
@@ -155,7 +155,7 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
                 />
               }
             >
-              <Eye className="size-4" aria-hidden="true" />
+              <Eye className="size-4" />
               Voir le mème
             </DropdownMenuLinkItem>
           ) : null}
@@ -169,7 +169,7 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
                   }}
                   {...AlertDialogContent.intent}
                 >
-                  <Check className="size-4" aria-hidden="true" />
+                  <Check className="size-4" />
                   Approuver (Twitter)
                 </DropdownMenuItem>
               ) : null}
@@ -179,7 +179,7 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
                 }}
                 {...AlertDialogContent.intent}
               >
-                <X className="size-4" aria-hidden="true" />
+                <X className="size-4" />
                 Rejeter
               </DropdownMenuItem>
             </>
@@ -192,7 +192,7 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
             }}
             {...AlertDialogContent.intent}
           >
-            <Trash className="size-4" aria-hidden="true" />
+            <Trash className="size-4" />
             Supprimer
           </DropdownMenuItem>
         </DropdownMenuContent>

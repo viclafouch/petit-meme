@@ -79,7 +79,7 @@ export const AdminSidebar = ({ ...props }: AdminSidebarProps) => {
                   <span>Propositions</span>
                 </SidebarMenuButton>
                 {pendingCount > 0 ? (
-                  <SidebarMenuBadge className="bg-warning text-warning-foreground font-medium">
+                  <SidebarMenuBadge className="bg-warning font-medium text-warning-foreground">
                     {pendingCount}
                   </SidebarMenuBadge>
                 ) : null}

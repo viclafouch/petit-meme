@@ -56,7 +56,7 @@ type EmailTopicProps = {
 const EmailTopic = ({ title, children }: EmailTopicProps) => {
   return (
     <>
-      <Text className="m-0 mt-6 mb-2 text-sm leading-6 font-semibold text-brand">
+      <Text className="text-brand m-0 mt-6 mb-2 text-sm leading-6 font-semibold">
         {title}
       </Text>
       {children}

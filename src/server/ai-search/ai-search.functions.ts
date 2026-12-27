@@ -157,9 +157,7 @@ const completeAiSearchLog = async (
 }
 
 export const searchMemesWithAi = createServerFn({ method: 'POST' })
-  .validator((data) => {
-    return AI_SEARCH_INPUT_SCHEMA.parse(data)
-  })
+  .validator(AI_SEARCH_INPUT_SCHEMA)
   .middleware([
     createRateLimitMiddleware(RATE_LIMIT_AI_SEARCH),
     createUserRateLimitMiddleware(RATE_LIMIT_AI_SEARCH)

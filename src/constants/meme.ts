@@ -154,7 +154,7 @@ const SEARCH_QUERY_SCHEMA = z
   .catch(undefined)
 
 const SEARCH_PAGE_SCHEMA = z.coerce
-  .number()
+  .number<number>()
   .int()
   .min(1)
   .max(SEARCH_PARAM_MAX_PAGE)

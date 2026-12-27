@@ -57,7 +57,7 @@ export const ComputerInstallAction = () => {
       }}
       {...installIntent}
     >
-      <MonitorDown aria-hidden="true" />
+      <MonitorDown />
       {m.app_page_install_computer()}
     </Button>
   )

@@ -49,7 +49,7 @@ export const PremiumReasons = () => {
                 alt=""
                 loading="lazy"
                 decoding="async"
-                className="absolute -top-16 left-4 h-36 w-44 -rotate-3 object-contain object-left-bottom drop-shadow-lg group-even/reason:rotate-3"
+                className="absolute -top-16 left-4 h-36 w-44 -rotate-3 object-contain object-bottom-left drop-shadow-lg group-even/reason:rotate-3"
               />
               <h3 className="font-bricolage text-xl font-bold">{title}</h3>
               <p className="text-pretty text-muted-foreground max-xs:text-sm">

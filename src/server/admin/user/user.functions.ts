@@ -5,6 +5,7 @@ import { getRequest } from '@tanstack/react-start/server'
 import { ACTIVITY_PAGE_SCHEMA } from '~/constants/activity'
 import type { AuthProviderId } from '~/constants/auth'
 import { BAN_REASONS } from '~/constants/ban'
+import { HTTP_STATUS } from '~/constants/http'
 import { prismaClient } from '~/db/client.server'
 import type { Prisma } from '~/db/generated/prisma/client'
 import { AccountUnbannedEmail } from '~/emails/account-unbanned-email'
@@ -30,7 +31,7 @@ import {
 } from '~/server/admin/user/user-record.server'
 import { adminRequiredMiddleware } from '~/server/auth/auth.middleware'
 import { auth } from '~/server/auth/auth.server'
-import { throwUnprocessable } from '~/server/http/http.server'
+import { throwUnprocessable, throwWithStatus } from '~/server/http/http.server'
 import { sendEmailInBackground } from '~/server/platforms/resend.server'
 import { PREMIUM_SUBSCRIPTION_WHERE } from '~/server/subscription/subscription.server'
 
@@ -191,22 +192,9 @@ export const banUser = createServerFn({ method: 'POST' })
       return throwUnprocessable('Impossible de bannir un administrateur')
     }
 
-    const { headers } = getRequest()
-
-    await Promise.all([
-      auth.api.banUser({
-        body: { userId: data.userId, banReason: data.banReason },
-        headers
-      }),
-      auth.api.revokeUserSessions({
-        body: { userId: data.userId },
-        headers
-      })
-    ])
-
-    void cancelSubscriptionAndNotifyBan({
-      bannedUser: targetUser,
-      banReason: data.banReason
+    await auth.api.banUser({
+      body: { userId: data.userId, banReason: data.banReason },
+      headers: getRequest().headers
     })
 
     recordUserAction({
@@ -216,6 +204,20 @@ export const banUser = createServerFn({ method: 'POST' })
       banReason: data.banReason,
       message: 'User banned by admin'
     })
+
+    const subscriptionOutcome = await cancelSubscriptionAndNotifyBan({
+      bannedUser: targetUser,
+      banReason: data.banReason
+    })
+
+    if (subscriptionOutcome === 'failed') {
+      return throwWithStatus(
+        HTTP_STATUS.BAD_GATEWAY,
+        new Error(
+          "Utilisateur banni, mais l'arrêt de son abonnement a échoué : vérifiez-le dans Stripe"
+        )
+      )
+    }
 
     return { success: true }
   })

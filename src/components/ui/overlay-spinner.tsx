@@ -7,7 +7,7 @@ export const OverlaySpinner = (props: OverlaySpinnerProps) => {
   return (
     <div
       aria-hidden="true"
-      className="animate-in fade-in fixed inset-0 z-50 bg-black/50 flex items-center justify-center"
+      className="fixed inset-0 z-50 flex animate-in items-center justify-center bg-black/50 fade-in"
       {...props}
     >
       <LoadingSpinner />

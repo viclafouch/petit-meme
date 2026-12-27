@@ -30,7 +30,7 @@ export const PictureDialog = ({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="block max-h-dialog max-w-sm overflow-x-hidden overflow-y-auto overscroll-contain p-0"
+        className="block max-h-(--max-height-dialog) max-w-sm overflow-x-hidden overflow-y-auto overscroll-contain p-0"
         closeClassName="top-3 right-3 grid size-8 place-items-center rounded-full bg-black/55 text-white opacity-100 after:absolute after:-inset-1.5"
       >
         <div
@@ -45,7 +45,7 @@ export const PictureDialog = ({
           />
           {pictureOverlay}
         </div>
-        <div className="flex flex-col gap-4 xs:gap-5 px-5 pt-5 pb-4">
+        <div className="flex flex-col gap-4 px-5 pt-5 pb-4 xs:gap-5">
           <DialogHeader className="gap-1 space-y-0 text-left">
             <DialogTitle className="font-bricolage text-dialog-title leading-heading font-bold tracking-tight text-balance">
               {title}

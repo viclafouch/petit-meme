@@ -16,7 +16,7 @@ export const MemePendingBanner = ({ memeId }: MemePendingBannerProps) => {
     >
       <div aria-hidden className="absolute inset-0 -z-10 bg-hatch" />
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 md:px-5">
-        <EyeOff className="size-6 shrink-0" aria-hidden />
+        <EyeOff className="size-6 shrink-0" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2
             id="meme-pending-banner-title"
@@ -33,7 +33,7 @@ export const MemePendingBanner = ({ memeId }: MemePendingBannerProps) => {
           params={{ memeId }}
           className={buttonVariants({ variant: 'secondary', size: 'sm' })}
         >
-          <Pencil aria-hidden />
+          <Pencil />
           {m.meme_pending_banner_edit()}
         </Link>
       </div>

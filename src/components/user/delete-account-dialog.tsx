@@ -1,6 +1,6 @@
 import React from 'react'
 import type { User } from 'better-auth'
-import { MessageCircleWarning } from 'lucide-react'
+import { MessageCircleExclamationPoint } from 'lucide-react'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { formOptions } from '@tanstack/react-form'
@@ -21,6 +21,7 @@ import { useAppForm } from '~/components/form/use-app-form'
 import { Alert, AlertDescription } from '~/components/ui/alert'
 import { Button } from '~/components/ui/button'
 import { LoadingButton } from '~/components/ui/loading-button'
+import { CURRENT_PASSWORD_SCHEMA } from '~/constants/auth'
 import { authClient } from '~/lib/auth-client'
 import {
   captureUnexpectedAuthError,
@@ -30,22 +31,14 @@ import {
 import { focusFirstInvalidField } from '~/lib/form'
 import { m } from '~/paraglide/messages'
 
-const getDeleteAccountSchema = () => {
-  return z.object({
-    currentPassword: z.string().min(1, { error: m.validation_required() })
-  })
-}
-
-const getDeleteAccountFormOpts = () => {
-  return formOptions({
-    defaultValues: {
-      currentPassword: ''
-    },
-    validators: {
-      onChange: getDeleteAccountSchema()
-    }
-  })
-}
+const DELETE_ACCOUNT_FORM_OPTIONS = formOptions({
+  defaultValues: {
+    currentPassword: ''
+  },
+  validators: {
+    onChange: z.object({ currentPassword: CURRENT_PASSWORD_SCHEMA })
+  }
+})
 
 type DeleteAccountFormProps = {
   email: string
@@ -73,24 +66,24 @@ const DeleteAccountForm = ({ email, onCancel }: DeleteAccountFormProps) => {
   })
 
   const form = useAppForm({
-    ...getDeleteAccountFormOpts(),
+    ...DELETE_ACCOUNT_FORM_OPTIONS,
     onSubmitInvalid: focusFirstInvalidField
   })
 
   return (
     <form.AppForm>
-      <form.Form className="flex flex-col items-center gap-y-6 w-full">
+      <form.Form className="flex w-full flex-col items-center gap-y-6">
         <HiddenUsernameInput email={email} />
-        <div className="flex flex-col items-center gap-y-4 w-full">
+        <div className="flex w-full flex-col items-center gap-y-4">
           <form.Subscribe
             selector={(state) => {
               return [state.isSubmitted, state.values.currentPassword] as const
             }}
             children={([isSubmitted, currentPassword]) => {
               return isSubmitted ? (
-                <div className="flex flex-col items-center gap-y-4 w-full">
+                <div className="flex w-full flex-col items-center gap-y-4">
                   <Alert variant="default">
-                    <MessageCircleWarning />
+                    <MessageCircleExclamationPoint />
                     <AlertDescription>
                       {m.auth_delete_confirm_warning()}
                     </AlertDescription>
@@ -125,7 +118,7 @@ const DeleteAccountForm = ({ email, onCancel }: DeleteAccountFormProps) => {
                   />
                 </div>
               ) : (
-                <div className="flex flex-col items-center gap-y-4 w-full">
+                <div className="flex w-full flex-col items-center gap-y-4">
                   <form.AppField
                     name="currentPassword"
                     children={(field) => {

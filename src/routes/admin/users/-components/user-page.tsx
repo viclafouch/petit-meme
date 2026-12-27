@@ -98,7 +98,7 @@ export const UserPage = () => {
           user={detailQuery.data.user}
           subscription={detailQuery.data.subscription}
         />
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-detail-aside lg:items-start lg:gap-8">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-(--columns-detail-aside) lg:items-start lg:gap-8">
           <div className="lg:col-start-2 lg:row-start-1">
             <UserAccountPanel
               user={detailQuery.data.user}

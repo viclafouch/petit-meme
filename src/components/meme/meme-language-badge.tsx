@@ -16,7 +16,7 @@ export const MemeLanguageBadge = ({
   const Flag = CONTENT_LOCALE_FLAGS[contentLocale]
 
   return (
-    <span className="inline-flex items-center gap-1 text-muted-foreground text-xs">
+    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
       <Flag aria-hidden="true" className="size-3.5 shrink-0 rounded-sm" />
       {showLabel ? <span aria-hidden="true">{label}</span> : null}
       <span className="sr-only">

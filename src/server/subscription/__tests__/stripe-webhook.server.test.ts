@@ -1,4 +1,4 @@
-import type { Stripe } from 'stripe'
+import { Stripe } from 'stripe'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { waitUntil } from '@vercel/functions'
 import { resolveLikePrisma } from '~/db/__tests__/prisma.fakes'
@@ -43,7 +43,7 @@ vi.mock(import('~/server/platforms/stripe.server'), async (importOriginal) => {
 const MONTHLY_PRICE_CENTS = 399
 const MONTHLY_PRICE = formatPaymentAmount(MONTHLY_PRICE_CENTS)
 
-const { stripeClient } = createFakeStripeClient({
+const { stripeClient, stripeRequests } = createFakeStripeClient({
   responses: {
     'POST /v1/billing_portal/sessions': {
       id: 'bps_test',
@@ -151,8 +151,8 @@ const stubSubscriptionRow = (status: string | null) => {
 }
 
 const startFromScratch = () => {
-  vi.restoreAllMocks()
   backgroundWork.length = 0
+  stripeRequests.length = 0
   vi.mocked(getStripeClient).mockReturnValue(stripeClient)
   stubUser('fr')
   stubCustomerBilling([])
@@ -335,10 +335,7 @@ describe('notifying from a Stripe webhook', () => {
     startFromScratch()
   })
 
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    vi.unstubAllEnvs()
-  })
+  afterEach(settleBackgroundWork)
 
   describe('a failed invoice payment', () => {
     it.each([
@@ -356,6 +353,55 @@ describe('notifying from a Stripe webhook', () => {
         ])
       }
     )
+
+    it.each([
+      ['fr', 'https://www.petit-meme.io/settings'],
+      ['en', 'https://www.petit-meme.io/en/settings']
+    ] as const)(
+      'should link the %s email to a portal that signs the User in again once the link has expired',
+      async (locale, returnUrl) => {
+        stubUser(locale)
+
+        await failFirstPayment()
+
+        expect(stripeRequests).toStrictEqual([
+          {
+            route: 'POST /v1/billing_portal/sessions',
+            body: new URLSearchParams({
+              customer: 'cus_test',
+              return_url: returnUrl,
+              'after_expiration[type]': 'customer_login'
+            })
+          }
+        ])
+      }
+    )
+
+    it('should still send the email when Stripe refuses to renew an expired link', async () => {
+      vi.spyOn(
+        stripeClient.billingPortal.sessions,
+        'create'
+      ).mockRejectedValueOnce(
+        new Stripe.errors.StripeInvalidRequestError({
+          type: 'invalid_request_error',
+          message: 'Enable customer login'
+        })
+      )
+
+      await failFirstPayment()
+      await settleBackgroundWork()
+
+      expect(sideEffects.deliveredEmails).toHaveLength(1)
+      expect(stripeRequests).toStrictEqual([
+        {
+          route: 'POST /v1/billing_portal/sessions',
+          body: new URLSearchParams({
+            customer: 'cus_test',
+            return_url: 'https://www.petit-meme.io/settings'
+          })
+        }
+      ])
+    })
 
     it('should send nothing on a retry of the same invoice', async () => {
       await notifyStripeEvent(

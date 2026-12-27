@@ -1,5 +1,5 @@
 import type React from 'react'
-import { Clapperboard, Link2 } from 'lucide-react'
+import { Clapperboard, LinkHorizontal } from 'lucide-react'
 import { toast } from 'sonner'
 import { MessagingAppIcon } from '~/components/icon/messaging-app-icon'
 import {
@@ -107,14 +107,12 @@ const FormatRows = ({ mode, isPending, onSelect }: FormatRowsProps) => {
           >
             <span className={FORMAT_ROW_ICON_CLASS_NAME}>
               <FormatIcon
-                aria-hidden="true"
                 className={
                   HoverIcon ? FORMAT_ROW_RESTING_ICON_CLASS_NAME : undefined
                 }
               />
               {HoverIcon ? (
                 <HoverIcon
-                  aria-hidden="true"
                   data-hover-icon=""
                   className={FORMAT_ROW_HOVER_ICON_CLASS_NAME}
                 />
@@ -162,13 +160,10 @@ const CopyLinkField = ({ meme, onDone }: CopyLinkFieldProps) => {
   return (
     <button
       type="button"
-      className="flex min-h-12 w-full items-center gap-2 rounded-[0.875rem] bg-secondary py-1.5 pr-1.5 pl-3 text-start text-[0.8125rem] touch-tap outline-none transition-[background-color,scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] mouse:hover:bg-[color-mix(in_oklab,var(--secondary),var(--foreground)_6%)]"
+      className="flex min-h-12 w-full touch-tap items-center gap-2 rounded-xl bg-secondary py-1.5 pr-1.5 pl-3 text-start text-label transition-[background-color,scale] duration-150 ease-out outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] mouse:hover:bg-[color-mix(in_oklab,var(--secondary),var(--foreground)_6%)]"
       onClick={handleCopyLink}
     >
-      <Link2
-        aria-hidden="true"
-        className="size-4 shrink-0 text-muted-foreground"
-      />
+      <LinkHorizontal className="size-4 shrink-0 text-muted-foreground" />
       <span className="min-w-0 flex-1 truncate text-muted-foreground">
         {memeUrl.replace(/^https?:\/\//u, '')}
       </span>

@@ -21,7 +21,7 @@ export default defineConfig({
   workers: 3,
   reporter: IS_CI
     ? [['list'], ['html', { open: 'never', onlyFailures: true }], ['github']]
-    : [['list']],
+    : [['failures']],
   use: {
     baseURL: E2E_BASE_URL,
     trace: 'retain-on-failure',

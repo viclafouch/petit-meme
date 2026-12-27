@@ -8,6 +8,7 @@ import {
 } from './lib/bundle-size-startup-files.ts'
 import {
   BUDGET_FILE,
+  BUDGET_GROWTH,
   buildBudget,
   bundleReportSchema,
   checkBudget,
@@ -64,11 +65,11 @@ if (options.update) {
   } else {
     console.error(
       [
-        `${BUDGET_FILE} keeps ${keptViolations.length === 1 ? 'a budget' : 'budgets'} below the measured size, since --update only lowers them:`,
+        `${BUDGET_FILE} keeps ${keptViolations.length === 1 ? 'a budget' : 'budgets'} below the measured size, since --update only lowers them, and --allow-growth adds ${BUDGET_GROWTH}:`,
         ...keptViolations.map((violation) => {
           return `  ${violation.name}: ${formatKb(violation.bytes)} measured, ${violation.budgetKb}${KB_UNIT} budget`
         }),
-        'Cut the growth, or raise them on purpose with --allow-growth and say why in the pull request.'
+        'Cut the growth. A small one that earns its place takes --allow-growth, a bigger one the word of Victor.'
       ].join('\n')
     )
     process.exitCode = 1

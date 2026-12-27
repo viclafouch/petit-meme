@@ -39,18 +39,18 @@ Light in the brand colours, alive, never in the way.
 
 - **One sky, not a decoration per page.** It stays from one page to the next. A page never draws its own aurora: it moves the one that is already there.
 - **Light, not spotlights.** The colours blend inside the same shapes and add up where they meet, as light does. Never one colour in one place, never a visible source falling from an edge, never a hard edge.
-- **Always alive, never in a hurry.** It drifts all the time, slowly, stretching and turning without ever repeating itself. Every change runs at an even pace, with no acceleration, and takes its time: too slow beats too quick.
+- **Always alive, never in a hurry.** On a phone it breathes in place. On a larger screen it drifts all the time, slowly, stretching and turning without ever repeating itself. Every change runs at an even pace, with no acceleration, and takes its time: too slow beats too quick.
 - **It sets the tone of the page.** The showcase pages get a generous sky. The pages people stay on, the library and the bookmarks, get a discreet one, so the Memes come first. On a Meme page it stays present, and the video stays the star. A new page picks one of these, and never invents its own sky.
 - **It rises, then travels.** Each arrival on the site lights the sky up gently. Moving to another page, the aurora glides, stretches or dims towards its new place. It never vanishes to reappear somewhere else.
 - **Content first.** It never gets in the way of reading, never moves the page, and always sits behind the video.
 
 ### The starfield
 
-Small stars that drift behind the aurora, on every public page. They move slowly, and slower still on a phone, where a small screen full of motion tires the eyes. No star ever drifts over a video.
+Small stars that drift behind the aurora, on every public page but Reels and the embedded player, where the video is alone on black. They move slowly, and slower still on a phone, where a small screen full of motion tires the eyes. No star ever drifts over a video.
 
 ### Everywhere the same
 
-Every picture of Petit Meme, link previews and screenshots alike, shows this sky. Without motion, from a setting or an older browser, the sky keeps its colours: the motion is a bonus, never a condition.
+Every picture of a page of Petit Meme, link previews and screenshots alike, shows this sky. The link preview of a Meme shows the Meme. Without motion, from a setting or an older browser, the sky keeps its colours: the motion is a bonus, never a condition.
 
 ## How decisions get made
 
@@ -62,7 +62,7 @@ Every picture of Petit Meme, link previews and screenshots alike, shows this sky
 
 - **On the phone.** Phone Visitors watch more Memes and come back more often.
 - **Keep people watching.** There is always a new Meme to watch next.
-- **More Memes, with less effort.** The Creator adds a Meme and walks away: see [the life of a Meme](meme-lifecycle.md#where-it-goes).
+- **More Memes, with less effort.** Publication by default: see [the life of a Meme](meme-lifecycle.md#where-it-goes).
 - **Found on Google.** Many sites compete for the same memes, and video search brings people in.
 - **More subscribers.** Premium grows by being worth it. Free keeps the whole library to watch, and a daily share of it to take away.
 - **Still simple.** Growth adds Memes and comfort, never friction on the way to the video.

@@ -167,7 +167,7 @@ describe('buildBudget', () => {
     ).toStrictEqual({ ...BUDGET, shellJs: 146, routeJs: { '/reels': 14 } })
   })
 
-  it('should keep a budget the measured size would raise, unless growth is allowed', () => {
+  it('should keep a budget the measured size would raise, and add half a kilobyte when growth is allowed', () => {
     const grownReport = {
       shell: { bytes: 160_000, chunks: {} },
       routes: { '/settings': { bytes: 18_500, chunks: {} } }
@@ -178,7 +178,7 @@ describe('buildBudget', () => {
     ).toStrictEqual({ ...BUDGET, shellJs: 152, routeJs: { '/settings': 19 } })
     expect(
       buildBudget({ report: grownReport, budget: BUDGET, allowGrowth: true })
-    ).toStrictEqual({ ...BUDGET, shellJs: 165, routeJs: { '/settings': 19 } })
+    ).toStrictEqual({ ...BUDGET, shellJs: 152.5, routeJs: { '/settings': 19 } })
   })
 })
 

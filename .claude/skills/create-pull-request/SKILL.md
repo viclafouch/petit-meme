@@ -56,7 +56,7 @@ for (const theme of ['light', 'dark'] satisfies Theme[]) {
 - Each expected state gets an `expect`, so a red run leaves no misleading media.
 - Each media frames the surface the change touches. Seeded placeholders in view read as bugs to a reviewer.
 - A video needs `test.use({ video: 'on', reducedMotion: 'no-preference' })`. Playwright writes it to `e2e/.results/<test>/video.webm`. It records one frame pixel per CSS pixel, so a video shows the motion and a screenshot shows the detail at the device's pixel density.
-- Run `pnpm exec playwright test e2e/evidence.spec.ts --project=chromium --no-deps`, or `--project=mobile-safari` for the phone. A change to how something looks (colour, gradient, blend, mask, filter) runs on both projects, since the two engines render apart. A failed sign-in means the test branch lost its seed, which `--project=seed` restores. Delete the spec after the run.
+- Run `pnpm exec playwright test e2e/evidence.spec.ts --project=chromium --no-deps`, or `--project=mobile-safari` for the phone. A change to how something looks (colour, gradient, blend, mask, filter) runs on both projects, since the two engines render apart. A failed sign-in means the test database lost its seed, which `--project=seed` restores. Delete the spec after the run.
 - Every run empties `e2e/.results/`: copy each media into `.artifacts/<branch>/` before the next run.
 
 **An email** renders in a `.artifacts/<branch>/email.ts` script run with `pnpm exec tsx`, which resolves `~/`. The script renders `createElement(<Email>, <Email>.PreviewProps)` with `render` from `react-email`, passes the HTML to `page.setContent` in a `chromium` page, and screenshots it. The Playwright runner is skipped here because it would build the whole app.

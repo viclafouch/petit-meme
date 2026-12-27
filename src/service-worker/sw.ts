@@ -13,8 +13,6 @@ declare const self: ServiceWorkerGlobalScope
 
 const ENGLISH_PATH_PATTERN = /^\/en(?:\/|$)/u
 
-const NAVIGATIONS_LEFT_TO_THE_BROWSER = [/^\/api\//u, /^\/admin(?:\/|$)/u]
-
 const getOfflinePageUrl = (url: URL) => {
   return ENGLISH_PATH_PATTERN.test(url.pathname)
     ? OFFLINE_PAGE_PATH_BY_LOCALE.en
@@ -30,16 +28,13 @@ precacheAndRoute(self.__WB_MANIFEST)
 enableNavigationPreload()
 
 registerRoute(
-  new NavigationRoute(
-    async (options) => {
-      try {
-        return await network.handle(options)
-      } catch {
-        const offlinePage = await matchPrecache(getOfflinePageUrl(options.url))
+  new NavigationRoute(async (options) => {
+    try {
+      return await network.handle(options)
+    } catch {
+      const offlinePage = await matchPrecache(getOfflinePageUrl(options.url))
 
-        return offlinePage ?? Response.error()
-      }
-    },
-    { denylist: NAVIGATIONS_LEFT_TO_THE_BROWSER }
-  )
+      return offlinePage ?? Response.error()
+    }
+  })
 )

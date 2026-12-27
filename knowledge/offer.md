@@ -18,7 +18,7 @@ Every Meme, to watch, for every [audience](audiences.md). Each day, a free perso
 
 Premium is pushed in the right place and at the right moment. A free person keeps one quiet way in on every page, a link that waits to be chosen and never interrupts. Everything else waits for a reason. An invitation appears when a free person reaches for a Premium feature, and its secondary choice still gives them what Free allows: asking for the sound offers the video instead. The daily limit is the one place Premium stands in the way: past it, the next Meme waits for the next day, or for Premium. No count leads up to it: the pricing page gives the number, and the screens where people take Memes stay quiet. Premium never interrupts on its own: a free person who downloads or shares the video gets it straight away, watermark included, and only then may hear about Premium. It speaks once every few days at most, never over a dialog already open, and takes no for an answer. On a phone, the app is offered once Premium has spoken. A computer never gets the app offer after an export.
 
-The welcome offer has its own banner at the top of the site, for the people who can take it. It closes for good, and comes back only with a new offer.
+The welcome offer has its own banner at the top of the site, for the people who can take it. Closed, it stays closed, and comes back only with a new offer.
 
 Every screenshot and video that shows Petit Meme, on the site, in the browser's install dialog or in a pull request, is taken as a Premium persona: no watermark, no Premium badge, the whole product at its best.
 

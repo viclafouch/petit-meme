@@ -4,7 +4,7 @@ Reels is built on the model of Instagram Reels and X's video feed, not on the re
 
 ## Where it lives
 
-Reels is a phone and tablet screen, one tap away from anywhere on the site. On a computer it stays reachable by its address, and nothing points to it.
+Reels is a phone and tablet screen, one tap away from anywhere on the site. On a computer it stays reachable by its address, and no page points to it.
 
 ## How it should feel
 

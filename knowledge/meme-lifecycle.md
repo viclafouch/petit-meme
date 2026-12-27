@@ -10,17 +10,17 @@ Users can also propose a Meme, a path that stays secondary. The Creator decides 
 
 ## Import
 
-The Creator pastes an X link or uploads a file in the administration. The Meme is created at once, in the Pending status, with a default title. The video goes to the video platform, which encodes it and reports back when it is ready.
+The Creator pastes an X link or uploads a file in the administration. The Meme is Pending at once, so the Creator never waits for the video.
 
 ## Record
 
-Without new records, nothing new reaches the site, and a record is slow to write by hand. AI Assist watches the video, listens to its sound, and proposes the title, the description, the keywords and the translations. The tweet text plays no part: people rarely describe the video in it. The title leads with the cult line when someone says one, since that is what people type to find the Meme, and it always ends with the source: the show, the person on screen, or where the clip comes from. Search already reads the title, the description and the categories, so a keyword only earns its place with a word none of them holds. The first one names the action on screen as a plain verb, since that is what people type when no line comes to mind.
+Without new records, nothing new reaches the site, and a record is slow to write by hand. AI Assist watches the video, listens to its sound, and fills the record: the title, the description, the keywords, the categories, the content language and the translations. It runs on its own once the video is ready, so the Creator adds a Meme and walks away, and a digest lists the Memes ready to check. The tweet text plays no part: people rarely describe the video in it. The title leads with the cult line when someone says one, since that is what people type to find the Meme, and it always ends with the source: the show, the person on screen, or where the clip comes from. Search already reads the title, the description and the categories, so a keyword only earns its place with a word none of them holds. The first one names the action on screen as a plain verb, since that is what people type when no line comes to mind.
 
 A human still checks every record before it goes live. The page saves itself as the Creator types, so nothing gets lost.
 
 ## Publication
 
-Publishing builds the two files people take away: the video with the watermark, and the sound. A Meme needs both to go live. Once published, it appears on the site, in search, in its categories, and in what Google reads to show it in video results.
+Publishing builds the two files people take away: the video with the watermark, and the sound. A Meme needs both to go live, along with its first image and a title in each language it needs. Once published, it appears on the site, in search, in its categories, and in what Google reads to show it in video results.
 
 Before publishing, the Creator can open the Meme's public page as a preview, with a banner saying it is not live yet, and already download or share it. Everyone else gets a "not found" page.
 
@@ -30,4 +30,4 @@ A Meme is Pending, Published or Archived, as [the glossary](glossary.md) defines
 
 ## Where it goes
 
-The aim is for the Creator to add a Meme and walk away. AI fills the record in the background, the Creator gets a digest of the Memes ready to check, and validates them. The end goal is publication by default: the AI publishes, and the Creator corrects afterwards. That takes a record right on every Meme, with nothing left to fix, whatever the Meme. Each correction the Creator still makes shows what the AI instructions miss, and they change until no Meme needs one.
+The goal is publication by default: the AI publishes, and the Creator corrects afterwards. That takes a record right on every Meme, with nothing left to fix, whatever the Meme. Each correction the Creator still makes shows what the AI instructions miss, and they change until no Meme needs one.

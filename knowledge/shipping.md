@@ -1,13 +1,13 @@
 # Shipping
 
-Petit Meme has no staging environment. A change reaches production only when the automated checks pass.
+Petit Meme has no staging environment. A change reaches production only when the end-to-end tests pass.
 
 ## How a change reaches production
 
 1. **The checks run.** Types, lint, unused code and unit tests, plus the end-to-end tests in a real browser, with no network.
-2. **Production follows.** Vercel builds every change, but holds production on the previous version until every check is green. A red check leaves production untouched.
+2. **Production follows.** Vercel builds every change, but holds production on the previous version until the end-to-end tests are green. Red tests leave production untouched.
 
-These checks stay short: a few minutes, not more. A check that needs longer, like the speed comparison with the version before, runs once the change is live and never holds it back.
+These checks stay short: a few minutes, not more. A check that needs longer, like the speed comparison with the version before, runs once the change is merged and never holds it back.
 
 The end-to-end tests never reach the outside. Each run brings its own empty database and a stand-in for every outside service, so two runs never get in each other's way, and a slow service never slows them down.
 
@@ -19,8 +19,10 @@ The Creator signs in to a preview with an email and a password. A test payment t
 
 ## What the Creator hears about
 
-- **Each sign-up and each payment**: a notification from the Stripe app.
-- **Each week**: the weekly recap by email. It holds tables only, with this week's figures and the change from the week before. The rows cover accounts, views, exports, subscriptions, money and searches.
+- **Each sign-up**: a notification from the Stripe app.
+- **Each payment**: an email, with what the person paid so far.
+- **Each night with something to check**: the digest of the Memes AI Assist filled.
+- **Each week**: the weekly recap by email, this week's figures against those of the week before.
 - **Regularly**: a reminder of the Meme proposals waiting for a decision.
 - **Search costs**: an email when searches near the [search limit](glossary.md#the-creators-tools), another when the library leaves Algolia for its own search, and another when the search count cannot be read.
 - **Unusual exports**: an email when one person takes far more Memes in a day than anyone does.

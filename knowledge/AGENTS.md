@@ -1,25 +1,11 @@
 # Writing the knowledge
 
-The knowledge is Victor's vision, written to outlast every redesign.
+What this project is, for whom and why, for someone who never opens the code. An agent opens a page when its task touches the subject.
 
-## What a line holds
+- **Only what the repository cannot show**: an intent, a reason, a decision, a constraint from outside. How the code works, commands, versions, prices and counts are read where they live.
+- **The present.** A line is true today, checked against the running product before it is written. A change rewrites the line. Git keeps what came before, and the issues hold what to build. A direction Victor holds today belongs here.
+- **Settled by Victor.** When the code, his words or two lines disagree, he picks, and the answer is written once.
+- **One word, one meaning**, the one of [the glossary](glossary.md).
+- **One fact, one home**: the page whose line in `README.md` names the subject. Every other page links to it.
 
-- **What a person can do, and why.** Layout, looks, the code behind a feature, prices, quotas and counts live in the code and the issues.
-- **Intent.** A line reads true next year: "colour comes from the sky".
-- **The present.** A line says what is true today and why. What came before lives in Git.
-- **Settled decisions.** A direction enters once Victor settles it.
-- **The product as it runs.** Read the code before writing what Petit Meme does. When the code, Victor's words or two lines disagree, Victor picks the answer, and it is written once.
-
-## One fact, one home
-
-- A fact's home is the file whose line in `README.md` names its subject. Every other file links to that home, anchors included: `[the offer](offer.md#what-free-keeps)`.
-- Before adding a line, search every file for the same meaning. Found elsewhere: link to it, or move it to its home.
-
-## The glossary
-
-- `glossary.md` holds definitions, one meaning per word. A rule, a limit or a reason lives in its home file.
-- Every file writes the glossary's word for a thing. A new word gets its entry in the same change.
-
-## Done when
-
-Every line you touched passes each rule above, and every link and anchor points at a heading that exists.
+Done when every line you touched passes each rule, and every link and anchor points at a heading that exists.

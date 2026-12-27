@@ -28,7 +28,7 @@ One word, one meaning, across the product, the administration and these document
 
 ## What people do
 
-- **View**: one opening of a Meme's page.
+- **View**: a Meme really watched, on its page or in Reels. The same person counts once a day.
 - **Export**: taking a Meme away, as a download or through the share sheet.
 - **Download** and **share**: the two kinds of export. Copying a Meme's link counts as a share.
 - **Pace limit**: how fast one account, or one Visitor's connection, may export before it is taken for a script. See [content rules](content-rules.md#protecting-the-files).

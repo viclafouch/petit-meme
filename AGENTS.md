@@ -12,13 +12,11 @@ Before editing files for a substantial task:
 
 # Petit Meme
 
-A video meme library, live with real accounts, subscriptions and invoices, and no staging: `main` deploys to production once its checks pass. Victor, the Creator, is its only developer. The site is small, so a breaking change is cheap and the clean fix beats the compatible one.
+A video meme library, live with real accounts, subscriptions and invoices, and no staging: `main` deploys to production once its end-to-end tests pass. Victor, the Creator, is its only developer. The site is small, so a breaking change is cheap and the clean fix beats the compatible one.
 
 ## Before the first edit
 
-Every session, whatever the task, before any file changes:
-
-1. Read every file in `knowledge/`.
+1. `knowledge/` is Victor's product brain. When the task changes what a person sees, reads, pays or receives, open the pages it touches, from [the index](knowledge/README.md).
 2. Load with the Skill tool each skill whose trigger the task meets:
    - Anything a browser runs (HTML, CSS, client JS, a component): `modern-web-guidance:modern-web-guidance`.
    - A screen created or reshaped: `frontend-design:frontend-design`.
@@ -28,13 +26,11 @@ Every session, whatever the task, before any file changes:
 
    Pass the task as `args`: without one, the design skills answer with a greeting.
 
-Done when your first reply names the skills loaded, or says none applies.
+Done when your first reply names the pages and the skills loaded, or says none applies.
 
 ## Product
 
-`knowledge/` is Victor's product brain: the vision, the audiences, the offer, the words.
-
-Raw video URLs stay out of the DOM, the sitemap, the structured data and every API response.
+Raw video URLs stay out of the DOM, the sitemap, the structured data and every API response. One exception: the structured data gives a verified Googlebot a signed stream.
 
 ## Cost
 
@@ -49,6 +45,8 @@ Each route ships the least JS and CSS it can. A budget in `bundle-budget.json` r
 - **Read production freely, write it only when Victor asks.** Production migrations stay Victor's. A platform setting changes in development first, then in preview, then in production. Before a write, say which environment the command hits: database tooling aims at production by default.
 - **The repository is public.** Issues, PRs and commits carry no account ID, key or threshold.
 - `pnpm build` validates the production env, which lives on Vercel only. Build locally with `pnpm build:e2e`.
+- **Vercel never gives a secret back**: `vercel env pull` returns it empty. The development and preview values live in `.env.development` and `.env.preview`, out of Git. Those of production live on Vercel only, except the few the seed reads from `.env.production`.
+- **A preview answers `429` to a script**, `vercel curl` included. Open a share link in a real browser, then call the app from the page.
 
 ## Hit every surface
 

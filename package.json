@@ -127,7 +127,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@viclafouch/fallow-config": "^1.2.0",
-    "@viclafouch/oxc-config": "^6.0.0",
+    "@viclafouch/oxc-config": "^6.2.0",
     "@viclafouch/tsconfig": "^2.0.0",
     "@vite-pwa/assets-generator": "^2.0.0",
     "@vite-pwa/tanstack": "^0.0.7",

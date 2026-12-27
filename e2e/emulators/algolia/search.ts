@@ -84,7 +84,7 @@ const buildHighlightResult = ({
   const entries = highlightedNames.flatMap(
     (name): [string, HighlightResult][] => {
       const highlight =
-        name === 'objectID' || !(name in hit)
+        name === 'objectID' || !Object.hasOwn(hit, name)
           ? null
           : highlightValue(hit[name], queryWords)
 

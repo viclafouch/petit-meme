@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '~/components/ui/select'
-import { MemeFillStatus } from '~/db/generated/prisma/enums'
+import { MemeFillStatus } from '~/db/enums'
 import {
   CONTENT_LOCALE_TO_LOCALE,
   getContentLocaleOptions

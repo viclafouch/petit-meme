@@ -1,25 +1,28 @@
-import { createServerFn } from '@tanstack/react-start'
-import { USER_PREVIEW_SELECT } from '~/constants/user'
-import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
+import type { ResultType } from '@prisma/orm-postgres/components/runtime'
+import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
+import { USER_PREVIEW_FIELDS } from '~/constants/user'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
+import { requireRelated, type WithRelated } from '~/db/require-related.server'
 import { truncateToUtcDay } from '~/helpers/date'
 import { adminRequiredMiddleware } from '~/server/auth/auth.middleware'
 
-const AI_SEARCH_LOG_SELECT = {
-  id: true,
-  userId: true,
-  prompt: true,
-  keywords: true,
-  memeIds: true,
-  locale: true,
-  resultCount: true,
-  createdAt: true,
-  user: { select: USER_PREVIEW_SELECT }
-} as const satisfies Prisma.AiSearchLogSelect
+const LOGS_DISPLAYED_COUNT = 500
 
-export type AdminAiSearchLog = Prisma.AiSearchLogGetPayload<{
-  select: typeof AI_SEARCH_LOG_SELECT
-}>
+const buildLatestLogs = createServerOnlyFn(() => {
+  return db.orm.public.AiSearchLog.include('user', (user) => {
+    return user.select(...USER_PREVIEW_FIELDS)
+  })
+    .orderBy((log) => {
+      return log.createdAt.desc()
+    })
+    .limit(LOGS_DISPLAYED_COUNT)
+})
+
+export type AdminAiSearchLog = WithRelated<
+  ResultType<ReturnType<typeof buildLatestLogs>>,
+  'user'
+>
 
 export const listAdminAiSearchLogs = createServerFn({ method: 'GET' })
   .middleware([adminRequiredMiddleware])
@@ -27,22 +30,20 @@ export const listAdminAiSearchLogs = createServerFn({ method: 'GET' })
     const now = new Date()
 
     const [logs, totalCount, todayCount, zeroResultCount] = await Promise.all([
-      prismaClient.aiSearchLog.findMany({
-        select: AI_SEARCH_LOG_SELECT,
-        orderBy: { createdAt: 'desc' },
-        take: 500
-      }),
-      prismaClient.aiSearchLog.count(),
-      prismaClient.aiSearchLog.count({
-        where: { createdAt: { gte: truncateToUtcDay(now) } }
-      }),
-      prismaClient.aiSearchLog.count({
-        where: { resultCount: 0 }
-      })
+      buildLatestLogs().all(),
+      countRows(db.orm.public.AiSearchLog),
+      countRows(
+        db.orm.public.AiSearchLog.where((log) => {
+          return log.createdAt.gte(truncateToUtcDay(now))
+        })
+      ),
+      countRows(db.orm.public.AiSearchLog.where({ resultCount: 0 }))
     ])
 
     return {
-      logs,
+      logs: logs.map((log) => {
+        return requireRelated(log, 'user')
+      }),
       stats: {
         totalCount,
         todayCount,

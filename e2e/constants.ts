@@ -1,5 +1,5 @@
 import { PREMIUM_PLAN_NAME } from '~/constants/plan'
-import type { Meme, Subscription, User } from '~/db/generated/prisma/client'
+import type { Meme, Subscription, User } from '~/db/types'
 import { FREE_CAPS } from '~/helpers/cap'
 import { E2E_FILLER_MEMES, E2E_NAMED_MEMES } from './content'
 

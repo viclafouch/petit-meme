@@ -1,8 +1,10 @@
+import { and } from '@prisma/orm-postgres/orm-client'
 import * as Sentry from '@sentry/tanstackstart-react'
 import type { MemeExportMode } from '~/constants/meme'
 import { THIRTY_DAYS_MS } from '~/constants/time'
-import { prismaClient } from '~/db/client.server'
-import { ActivityEventType } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
+import { ActivityEventType } from '~/db/enums'
 import { sumSearchRequestsWithin } from '~/helpers/algolia-billing'
 import { toUnixSeconds } from '~/helpers/date'
 import {
@@ -79,25 +81,32 @@ const sumMemeActions = async (
   action: MemeExportMode,
   { start, end }: RecapWindow
 ) => {
-  const result = await prismaClient.memeActionDaily.aggregate({
-    where: { action, day: { gte: start, lt: end } },
-    _sum: { count: true }
-  })
+  const { total } = await db.orm.public.MemeActionDaily.where({ action })
+    .where(({ day }) => {
+      return and(day.gte(start), day.lt(end))
+    })
+    .aggregate((aggregate) => {
+      return { total: aggregate.sum('count') }
+    })
 
-  return result._sum.count ?? 0
+  return total ?? 0
 }
 
 const countBlockedExports = (
   reason: 'rate' | 'bot',
   { start, end }: RecapWindow
 ) => {
-  return prismaClient.activityEvent.count({
-    where: {
-      type: ActivityEventType.EXPORT_BLOCKED,
-      metadata: { path: ['reason'], equals: reason },
-      createdAt: { gte: start, lt: end }
-    }
-  })
+  return countRows(
+    db.orm.public.ActivityEvent.where({
+      type: ActivityEventType.EXPORT_BLOCKED
+    }).where(({ createdAt, metadata }, { fns }) => {
+      return and(
+        fns.raw`${metadata}->>'reason' = ${reason}`.returns('pg/bool@1'),
+        createdAt.gte(start),
+        createdAt.lt(end)
+      )
+    })
+  )
 }
 
 const findScraping = async (windows: RecapWindows) => {
@@ -116,14 +125,18 @@ const findScraping = async (windows: RecapWindows) => {
 const findActivity = async (windows: RecapWindows) => {
   const [signups, views, downloads, shares] = await Promise.all([
     compareWindows(({ start, end }) => {
-      return prismaClient.user.count({
-        where: { createdAt: { gte: start, lt: end } }
-      })
+      return countRows(
+        db.orm.public.User.where(({ createdAt }) => {
+          return and(createdAt.gte(start), createdAt.lt(end))
+        })
+      )
     }, windows),
     compareWindows(({ start, end }) => {
-      return prismaClient.memeViewDaily.count({
-        where: { day: { gte: start, lt: end } }
-      })
+      return countRows(
+        db.orm.public.MemeViewDaily.where(({ day }) => {
+          return and(day.gte(start), day.lt(end))
+        })
+      )
     }, windows),
     compareWindows((window) => {
       return sumMemeActions('download', window)

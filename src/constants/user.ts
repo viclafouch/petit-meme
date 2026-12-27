@@ -1,18 +1,18 @@
-import type { Prisma } from '~/db/generated/prisma/client'
+import type { User } from '~/db/types'
 
-export const USER_EMAIL_RECIPIENT_SELECT = {
-  email: true,
-  name: true,
-  locale: true
-} as const satisfies Prisma.UserSelect
+export const USER_EMAIL_RECIPIENT_FIELDS = [
+  'email',
+  'name',
+  'locale'
+] as const satisfies (keyof User)[]
 
-export const USER_PREVIEW_SELECT = {
-  id: true,
-  name: true,
-  image: true
-} as const satisfies Prisma.UserSelect
+export const USER_PREVIEW_FIELDS = [
+  'id',
+  'name',
+  'image'
+] as const satisfies (keyof User)[]
 
-export const USER_CONTACT_SELECT = {
-  ...USER_PREVIEW_SELECT,
-  email: true
-} as const satisfies Prisma.UserSelect
+export const USER_CONTACT_FIELDS = [
+  ...USER_PREVIEW_FIELDS,
+  'email'
+] as const satisfies (keyof User)[]

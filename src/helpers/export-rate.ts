@@ -12,8 +12,8 @@ export const EXPORT_RATE_KEYS = {
 } as const
 
 export type ExportRateEntry = {
-  windowsStartedAt: Date[]
-  windowsLeft: number[]
+  windowsStartedAt: readonly Date[]
+  windowsLeft: readonly number[]
   dayStartedAt: Date
   dayCount: number
   strikes: number

@@ -34,7 +34,7 @@ export const MemePageHeader = ({ meme, publisher }: MemePageHeaderProps) => {
               )
             })}
             {' · '}
-            {m.meme_bookmarks({ count: meme._count.bookmarkedBy })}
+            {m.meme_bookmarks({ count: meme.bookmarkCount })}
           </span>
           <span>Ajouté le {formatDate(meme.createdAt, getLocale())}</span>
         </div>

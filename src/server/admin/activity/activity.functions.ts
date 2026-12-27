@@ -1,42 +1,52 @@
+import { or } from '@prisma/orm-postgres/orm-client'
 import { createServerFn } from '@tanstack/react-start'
 import {
   ACTIVITY_FILTERS_SCHEMA,
-  type ActivityFilters,
-  type ActivityScope
+  type ActivityFilters
 } from '~/constants/activity'
 import { DASHBOARD_FEED_SIZE } from '~/constants/admin'
-import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
+import { db } from '~/db/client.server'
+import { toContainsPattern } from '~/db/like-pattern.server'
 import {
-  ACTIVITY_ROW_SELECT,
-  findActivityPage
+  findActivityPage,
+  withActivityRow
 } from '~/server/admin/activity/activity.server'
 import { adminRequiredMiddleware } from '~/server/auth/auth.middleware'
 
-const USER_ID_FILTER_BY_SCOPE = {
-  all: undefined,
-  users: { not: null },
-  anonymous: null
-} as const satisfies Record<
-  ActivityScope,
-  Prisma.ActivityEventWhereInput['userId']
->
-
-const buildActivityWhere = ({
-  types,
-  scope,
-  search
-}: ActivityFilters): Prisma.ActivityEventWhereInput => {
-  return {
-    type: types && types.length > 0 ? { in: types } : undefined,
-    userId: USER_ID_FILTER_BY_SCOPE[scope],
-    OR: search
-      ? [
-          { ipAddress: { contains: search } },
-          { user: { email: { contains: search, mode: 'insensitive' } } }
-        ]
-      : undefined
-  }
+const buildFilteredActivity = ({ types, scope, search }: ActivityFilters) => {
+  return db.orm.public.ActivityEvent.with((events) => {
+    return scope === 'anonymous' && events.where({ userId: null })
+  })
+    .with((events) => {
+      return (
+        scope === 'users' &&
+        events.where((event) => {
+          return event.userId.isNotNull()
+        })
+      )
+    })
+    .with((events) => {
+      return (
+        types !== undefined &&
+        types.length > 0 &&
+        events.where((event) => {
+          return event.type.in(types)
+        })
+      )
+    })
+    .with((events) => {
+      return (
+        search &&
+        events.where((event) => {
+          return or(
+            event.ipAddress.like(toContainsPattern(search)),
+            event.user.some((user) => {
+              return user.email.ilike(toContainsPattern(search))
+            })
+          )
+        })
+      )
+    })
 }
 
 export const listAdminActivity = createServerFn({ method: 'GET' })
@@ -44,7 +54,7 @@ export const listAdminActivity = createServerFn({ method: 'GET' })
   .validator(ACTIVITY_FILTERS_SCHEMA)
   .handler(({ data }) => {
     return findActivityPage({
-      where: buildActivityWhere(data),
+      events: buildFilteredActivity(data),
       page: data.page
     })
   })
@@ -52,9 +62,11 @@ export const listAdminActivity = createServerFn({ method: 'GET' })
 export const listAdminRecentActivity = createServerFn({ method: 'GET' })
   .middleware([adminRequiredMiddleware])
   .handler(() => {
-    return prismaClient.activityEvent.findMany({
-      take: DASHBOARD_FEED_SIZE,
-      orderBy: { createdAt: 'desc' },
-      select: ACTIVITY_ROW_SELECT
-    })
+    return db.orm.public.ActivityEvent.with(withActivityRow)
+      .orderBy((event) => {
+        return event.createdAt.desc()
+      })
+      .limit(DASHBOARD_FEED_SIZE)
+      .all()
+      .toArray()
   })

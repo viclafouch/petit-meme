@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import { Button } from '~/components/ui/button'
-import type { Meme } from '~/db/generated/prisma/client'
+import type { Meme } from '~/db/types'
 import { toastPromise } from '~/lib/toast'
 import {
   getAdminMemeQueryOpts,

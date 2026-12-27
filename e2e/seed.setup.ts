@@ -5,8 +5,8 @@ import { BUNNY_STATUS } from '~/constants/bunny'
 import { HTTP_STATUS } from '~/constants/http'
 import { TRENDING_CATEGORY_DAYS } from '~/constants/meme'
 import { DAY, THIRTY_DAYS_MS } from '~/constants/time'
-import { prismaClient } from '~/db/client.server'
-import { MemeStatus, UserLocale } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { MemeStatus, UserLocale } from '~/db/enums'
 import { getStripeClient } from '~/server/platforms/stripe.server'
 import { clearDatabase } from './clear-database'
 import { E2E_PASSWORD, E2E_ROLES, type E2eRole } from './constants'
@@ -62,17 +62,15 @@ const createSubscription = async (
 
   const now = new Date()
 
-  await prismaClient.subscription.create({
-    data: {
-      id: `${role.id}-subscription`,
-      plan: role.subscription.plan,
-      referenceId: role.id,
-      stripeCustomerId,
-      status: role.subscription.status ?? 'active',
-      billingInterval: role.subscription.billingInterval,
-      periodStart: now,
-      periodEnd: new Date(now.getTime() + THIRTY_DAYS_MS)
-    }
+  await db.orm.public.Subscription.create({
+    id: `${role.id}-subscription`,
+    plan: role.subscription.plan,
+    referenceId: role.id,
+    stripeCustomerId,
+    status: role.subscription.status ?? 'active',
+    billingInterval: role.subscription.billingInterval,
+    periodStart: now,
+    periodEnd: new Date(now.getTime() + THIRTY_DAYS_MS)
   })
 }
 
@@ -81,15 +79,15 @@ const createBookmarks = async (role: E2eRole) => {
     return
   }
 
-  await prismaClient.bookmark.createMany({
-    data: role.bookmarkedMemeIds.map((memeId) => {
+  await db.orm.public.Bookmark.createAndCount(
+    role.bookmarkedMemeIds.map((memeId) => {
       return {
         userId: role.id,
         memeId,
         createdAt: BOOKMARK_DATE_OUTSIDE_TRENDING_WINDOW
       }
     })
-  })
+  )
 }
 
 const createAiSearchLogs = async (role: E2eRole) => {
@@ -97,8 +95,8 @@ const createAiSearchLogs = async (role: E2eRole) => {
     return
   }
 
-  await prismaClient.aiSearchLog.createMany({
-    data: Array.from({ length: role.aiSearchCount }, (_, index) => {
+  await db.orm.public.AiSearchLog.createAndCount(
+    Array.from({ length: role.aiSearchCount }, (_, index) => {
       return {
         userId: role.id,
         prompt: `e2e seeded ai search ${index + 1}`,
@@ -108,37 +106,37 @@ const createAiSearchLogs = async (role: E2eRole) => {
         resultCount: 0
       }
     })
-  })
+  )
 }
 
 const createUser = async (role: E2eRole) => {
   const now = new Date()
   const stripeCustomerId = await createStripeCustomer(role)
 
-  await prismaClient.user.create({
-    data: {
-      id: role.id,
-      name: role.name,
-      email: role.email,
-      emailVerified: role.emailVerified,
-      role: role.role,
-      providerAvatar: role.providerAvatar,
-      generationCount: role.generationCount,
-      stripeCustomerId,
-      createdAt: now,
-      updatedAt: now,
-      termsAcceptedAt: now,
-      privacyAcceptedAt: now,
-      accounts: {
-        create: {
-          id: `${role.id}-account`,
-          accountId: role.id,
-          providerId: 'credential',
-          password: await hashPassword(E2E_PASSWORD),
-          createdAt: now,
-          updatedAt: now
-        }
-      }
+  const password = await hashPassword(E2E_PASSWORD)
+
+  await db.orm.public.User.create({
+    id: role.id,
+    name: role.name,
+    email: role.email,
+    emailVerified: role.emailVerified,
+    role: role.role,
+    providerAvatar: role.providerAvatar,
+    generationCount: role.generationCount,
+    stripeCustomerId,
+    createdAt: now,
+    updatedAt: now,
+    termsAcceptedAt: now,
+    privacyAcceptedAt: now,
+    accounts: (accounts) => {
+      return accounts.create({
+        id: `${role.id}-account`,
+        accountId: role.id,
+        providerId: 'credential',
+        password,
+        createdAt: now,
+        updatedAt: now
+      })
     }
   })
 
@@ -146,62 +144,57 @@ const createUser = async (role: E2eRole) => {
 }
 
 const createCategory = async (category: E2eCategory) => {
-  await prismaClient.category.create({
-    data: {
-      id: category.id,
-      slug: category.slug,
-      title: category.title,
-      keywords: [...category.keywords],
-      translations: {
-        create: category.translations.map((translation) => {
-          return {
-            locale: translation.locale,
-            title: translation.title,
-            keywords: [...translation.keywords]
-          }
-        })
-      }
+  await db.orm.public.Category.create({
+    id: category.id,
+    slug: category.slug,
+    title: category.title,
+    keywords: [...category.keywords],
+    translations: (translations) => {
+      return translations.create(category.translations)
     }
   })
+}
+
+const findCategoryId = (slug: string) => {
+  const category = Object.values(E2E_CATEGORIES).find((candidate) => {
+    return candidate.slug === slug
+  })
+
+  if (!category) {
+    throw new Error(`No e2e Category has the slug ${slug}.`)
+  }
+
+  return category.id
 }
 
 const createMeme = async (meme: E2eMeme) => {
   const publishedAt = new Date(Date.now() - meme.publishedDaysAgo * DAY)
 
-  await prismaClient.meme.create({
-    data: {
-      id: meme.id,
-      title: meme.title,
-      description: meme.description,
-      keywords: [...meme.keywords],
-      contentLocale: meme.contentLocale,
-      status: MemeStatus.PUBLISHED,
-      viewCount: meme.viewCount,
-      createdAt: publishedAt,
-      publishedAt,
-      video: {
-        create: {
-          bunnyId: meme.bunnyId,
-          duration: E2E_VIDEO_DURATION,
-          ...E2E_VIDEO_DIMENSIONS,
-          bunnyStatus: BUNNY_STATUS.RESOLUTION_FINISHED
-        }
-      },
-      translations: {
-        create: meme.translations.map((translation) => {
-          return {
-            locale: translation.locale,
-            title: translation.title,
-            description: translation.description,
-            keywords: [...translation.keywords]
-          }
-        })
-      },
-      categories: {
-        create: meme.categorySlugs.map((slug) => {
-          return { category: { connect: { slug } } }
-        })
-      }
+  await db.orm.public.Meme.create({
+    id: meme.id,
+    title: meme.title,
+    description: meme.description,
+    keywords: [...meme.keywords],
+    contentLocale: meme.contentLocale,
+    status: MemeStatus.PUBLISHED,
+    viewCount: meme.viewCount,
+    createdAt: publishedAt,
+    publishedAt,
+    video: (video) => {
+      return video.create({
+        bunnyId: meme.bunnyId,
+        duration: E2E_VIDEO_DURATION,
+        ...E2E_VIDEO_DIMENSIONS,
+        bunnyStatus: BUNNY_STATUS.RESOLUTION_FINISHED
+      })
+    },
+    translations: (translations) => {
+      return translations.create(meme.translations)
+    },
+    categories: (memeCategories) => {
+      return meme.categorySlugs.map((slug) => {
+        return memeCategories.create({ categoryId: findCategoryId(slug) })
+      })
     }
   })
 }
@@ -220,7 +213,7 @@ const syncAlgolia = async (request: APIRequestContext) => {
 
 setup.describe('the e2e environment', () => {
   setup.afterAll(async () => {
-    await prismaClient.$disconnect()
+    await db.close()
   })
 
   setup('is seeded', async ({ request }) => {

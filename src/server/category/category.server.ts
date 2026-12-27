@@ -2,37 +2,39 @@ import { z } from 'zod'
 import { QueryClient } from '@tanstack/react-query'
 import { createServerOnlyFn } from '@tanstack/react-start'
 import { MINUTE, ONE_DAY_IN_SECONDS } from '~/constants/time'
-import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
-import { MemeStatus } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { MemeStatus } from '~/db/enums'
 import { VISIBLE_CONTENT_LOCALES } from '~/helpers/i18n-content'
 import { type Locale, locales } from '~/paraglide/runtime'
 import {
   CATEGORY_SCHEMA,
   getLibraryCache
 } from '~/server/meme/library-cache.server'
-import { buildVisibleMemeWhere } from '~/server/meme/published-meme.server'
+import { buildVisibleMemeFilter } from '~/server/meme/published-meme.server'
 import {
   fetchThroughRuntimeCache,
   refreshRuntimeCache
 } from '~/server/platforms/vercel-runtime-cache.server'
 
-const CATEGORY_LIST_INCLUDE = {
-  translations: true,
-  _count: {
-    select: {
-      memes: {
-        where: { meme: { status: MemeStatus.PUBLISHED } }
-      }
-    }
-  }
-} as const satisfies Prisma.CategoryInclude
+const CATEGORY_LIST_SIZE = 100
 
-export const findCategories = () => {
-  return prismaClient.category.findMany({
-    take: 100,
-    orderBy: { createdAt: 'desc' },
-    include: CATEGORY_LIST_INCLUDE
+export const findCategories = async () => {
+  const categories = await db.orm.public.Category.include('translations')
+    .include('memes', (memeCategories) => {
+      return memeCategories
+        .where((memeCategory) => {
+          return memeCategory.meme.some({ status: MemeStatus.PUBLISHED })
+        })
+        .count()
+    })
+    .orderBy((category) => {
+      return category.createdAt.desc()
+    })
+    .limit(CATEGORY_LIST_SIZE)
+    .all()
+
+  return categories.map(({ memes, ...category }) => {
+    return { ...category, memeCount: memes }
   })
 }
 
@@ -41,7 +43,7 @@ export type CategoryListItem = Awaited<
 >[number]
 
 const CATEGORIES_SCHEMA = z.array(
-  CATEGORY_SCHEMA.extend({ _count: z.object({ memes: z.number() }) })
+  CATEGORY_SCHEMA.extend({ memeCount: z.number() })
 ) satisfies z.ZodType<CategoryListItem[]>
 
 const CATEGORY_MEME_COUNTS_SCHEMA = z.object({
@@ -55,16 +57,20 @@ const toCategoriesCacheOptions = () => {
 }
 
 const findPublishedMemeCounts = async (locale: Locale) => {
-  const groups = await prismaClient.memeCategory.groupBy({
-    by: ['categoryId'],
-    where: { meme: buildVisibleMemeWhere(VISIBLE_CONTENT_LOCALES[locale]) },
-    _count: { _all: true }
+  const groups = await db.orm.public.MemeCategory.where((memeCategory) => {
+    return memeCategory.meme.some(
+      buildVisibleMemeFilter(VISIBLE_CONTENT_LOCALES[locale])
+    )
   })
+    .groupBy('categoryId')
+    .aggregate((aggregate) => {
+      return { memeCount: aggregate.count() }
+    })
 
   return {
     byCategoryId: Object.fromEntries(
       groups.map((group) => {
-        return [group.categoryId, group._count._all]
+        return [group.categoryId, group.memeCount]
       })
     )
   }

@@ -7,7 +7,7 @@ import {
   TEN_MINUTES_MS,
   THIRTY_MINUTES_MS
 } from '~/constants/time'
-import type { Meme } from '~/db/generated/prisma/client'
+import type { Meme } from '~/db/types'
 import { resolveLibraryFilters } from '~/helpers/memes-sort'
 import { lowPriorityServerFnFetch } from '~/lib/server-fn-fetch'
 import {

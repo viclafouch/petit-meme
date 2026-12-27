@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import type { MemeFullData } from '~/constants/meme'
-import { MemeStatus } from '~/db/generated/prisma/enums'
+import { MemeStatus } from '~/db/enums'
 import { getErrorMessage } from '~/helpers/error'
 import { captureWithFeature } from '~/lib/sentry'
 import {

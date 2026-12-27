@@ -1,8 +1,7 @@
 import { parseArgs } from 'node:util'
 import { MEME_STORED_FILES, type MemeStoredFile } from '~/constants/bunny'
-import { MEME_BUNNY_ID_SELECT } from '~/constants/meme'
-import { prismaClient } from '~/db/client.server'
-import { MemeStatus } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { MemeStatus } from '~/db/enums'
 import { serverEnv } from '~/env/server.server'
 import { toErrorText } from '~/helpers/error'
 import { processWithConcurrency } from '~/helpers/promise'
@@ -80,11 +79,15 @@ const main = async () => {
   )
   console.log(`Mode:            ${dryRun ? 'DRY RUN' : 'WRITE'}\n`)
 
-  const memes = await prismaClient.meme.findMany({
-    where: { status: { in: [MemeStatus.PUBLISHED, MemeStatus.ARCHIVED] } },
-    select: { id: true, status: true, ...MEME_BUNNY_ID_SELECT },
-    orderBy: { downloadCount: 'desc' }
+  const memes = await db.orm.public.Meme.where((meme) => {
+    return meme.status.in([MemeStatus.PUBLISHED, MemeStatus.ARCHIVED])
   })
+    .select('id', 'status')
+    .include('video')
+    .orderBy((meme) => {
+      return meme.downloadCount.desc()
+    })
+    .all()
   console.log(`Found ${memes.length} published or archived memes\n`)
 
   const buildMissingFiles = async (

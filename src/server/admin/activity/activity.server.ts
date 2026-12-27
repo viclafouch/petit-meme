@@ -1,59 +1,67 @@
+import type { ResultType } from '@prisma/orm-postgres/components/runtime'
 import { createServerOnlyFn } from '@tanstack/react-start'
 import { PAGE_SIZE } from '~/constants/admin'
 import { DAY } from '~/constants/time'
-import { USER_CONTACT_SELECT } from '~/constants/user'
-import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
-import { ActivityEventType } from '~/db/generated/prisma/enums'
+import { USER_CONTACT_FIELDS } from '~/constants/user'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
+import { ActivityEventType } from '~/db/enums'
+
+type ActivityEvents = typeof db.orm.public.ActivityEvent
 
 type ActivityPageParams = {
-  where: Prisma.ActivityEventWhereInput
+  events: ActivityEvents
   page: number
 }
 
-export const buildRetainedActivityWhere = (
-  where: Prisma.ActivityEventWhereInput,
-  retentionDays: number
-) => {
-  return {
-    ...where,
-    createdAt: { gte: new Date(Date.now() - retentionDays * DAY) }
-  } satisfies Prisma.ActivityEventWhereInput
+export const buildRetainedActivity = (retentionDays: number) => {
+  return db.orm.public.ActivityEvent.where((event) => {
+    return event.createdAt.gte(new Date(Date.now() - retentionDays * DAY))
+  })
 }
 
-export const ACTIVITY_ROW_SELECT = {
-  id: true,
-  type: true,
-  createdAt: true,
-  ipAddress: true,
-  country: true,
-  metadata: true,
-  format: true,
-  user: { select: USER_CONTACT_SELECT },
-  meme: { select: { id: true, title: true } }
-} as const satisfies Prisma.ActivityEventSelect
+export const withActivityRow = db.orm.public.ActivityEvent.fragment(
+  (events) => {
+    return events
+      .select(
+        'id',
+        'type',
+        'createdAt',
+        'ipAddress',
+        'country',
+        'metadata',
+        'format'
+      )
+      .include('user', (user) => {
+        return user.select(...USER_CONTACT_FIELDS)
+      })
+      .include('meme', (meme) => {
+        return meme.select('id', 'title')
+      })
+  }
+)
 
-export type AdminActivityRow = Prisma.ActivityEventGetPayload<{
-  select: typeof ACTIVITY_ROW_SELECT
-}>
+export type AdminActivityRow = ResultType<ReturnType<typeof withActivityRow>>
 
 export const findActivityRows = createServerOnlyFn(
-  ({ where, page }: ActivityPageParams) => {
-    return prismaClient.activityEvent.findMany({
-      where,
-      select: ACTIVITY_ROW_SELECT,
-      orderBy: { createdAt: 'desc' },
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE
-    })
+  ({ events, page }: ActivityPageParams) => {
+    return events
+      .with(withActivityRow)
+      .orderBy((event) => {
+        return event.createdAt.desc()
+      })
+      .offset((page - 1) * PAGE_SIZE)
+      .limit(PAGE_SIZE)
+      .all()
+      .toArray()
   }
 )
 
 export const findActivityPage = createServerOnlyFn(
-  async ({ where, page }: ActivityPageParams) => {
+  async ({ events, page }: ActivityPageParams) => {
     const [rows, total] = await Promise.all([
-      findActivityRows({ where, page }),
-      prismaClient.activityEvent.count({ where })
+      findActivityRows({ events, page }),
+      countRows(events)
     ])
 
     return { rows, total }
@@ -74,18 +82,18 @@ const pickDateBound = (
 }
 
 export const findActivitySummary = createServerOnlyFn(
-  async (where: Prisma.ActivityEventWhereInput) => {
-    const groups = await prismaClient.activityEvent.groupBy({
-      by: ['type'],
-      where,
-      _count: { _all: true },
-      _min: { createdAt: true },
-      _max: { createdAt: true }
+  async (events: ActivityEvents) => {
+    const groups = await events.groupBy('type').aggregate((aggregate) => {
+      return {
+        total: aggregate.count(),
+        firstSeenAt: aggregate.min('createdAt'),
+        lastSeenAt: aggregate.max('createdAt')
+      }
     })
 
     const countByType = new Map(
       groups.map((group) => {
-        return [group.type, group._count._all] as const
+        return [group.type, group.total] as const
       })
     )
 
@@ -112,17 +120,17 @@ export const findActivitySummary = createServerOnlyFn(
     return {
       totals,
       total: groups.reduce((sum, group) => {
-        return sum + group._count._all
+        return sum + group.total
       }, 0),
       firstSeenAt: pickDateBound(
         groups.map((group) => {
-          return group._min.createdAt
+          return group.firstSeenAt
         }),
         Math.min
       ),
       lastSeenAt: pickDateBound(
         groups.map((group) => {
-          return group._max.createdAt
+          return group.lastSeenAt
         }),
         Math.max
       )

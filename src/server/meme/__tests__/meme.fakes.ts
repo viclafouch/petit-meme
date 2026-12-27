@@ -1,11 +1,11 @@
-import type { MemePageData } from '~/server/meme/meme-page.server'
+import type { MemeFullData } from '~/constants/meme'
 
 const PUBLISHED_AT = new Date('2026-11-01T10:00:00.000Z')
 const DATES = { createdAt: PUBLISHED_AT, updatedAt: PUBLISHED_AT }
 
 export const buildFakeMeme = (
-  overrides: Partial<MemePageData> = {}
-): MemePageData => {
+  overrides: Partial<MemeFullData> = {}
+): MemeFullData => {
   const { id = 'meme-id' } = overrides
 
   return {
@@ -67,8 +67,7 @@ export const buildFakeMeme = (
         ...DATES
       }
     ],
-    _count: { bookmarkedBy: 2 },
-    categoryIdsInFilingOrder: ['chats'],
+    bookmarkCount: 2,
     ...overrides
   }
 }

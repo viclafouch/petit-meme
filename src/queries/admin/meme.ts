@@ -2,7 +2,7 @@ import { queryOptions, type QueryClient } from '@tanstack/react-query'
 import type { AdminMemesFilters } from '~/constants/meme'
 import { PRIVATE_QUERY_META } from '~/constants/query'
 import { FIVE_MINUTES_MS, MINUTE, TWO_MINUTES_MS } from '~/constants/time'
-import type { Meme, Video } from '~/db/generated/prisma/client'
+import type { Meme, Video } from '~/db/types'
 import { getAdminDashboardTotalsQueryOpts } from '~/queries/admin/dashboard'
 import { getMemeQueryOpts } from '~/queries/meme'
 import {

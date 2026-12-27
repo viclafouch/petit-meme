@@ -12,7 +12,7 @@ import { Button } from '~/components/ui/button'
 import { buttonVariants } from '~/components/ui/button-variants'
 import { LoadingSpinner } from '~/components/ui/spinner'
 import type { MemeFullData } from '~/constants/meme'
-import { MemeStatus } from '~/db/generated/prisma/enums'
+import { MemeStatus } from '~/db/enums'
 import { cn } from '~/lib/utils'
 import {
   buildPublishTimeline,

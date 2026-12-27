@@ -1,14 +1,13 @@
-import {
-  type AdminMemesFilters,
-  MEME_ALGOLIA_INCLUDE,
-  MEMES_PER_PAGE
-} from '~/constants/meme'
-import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
+import { optionalFilters } from '@prisma/orm-postgres/orm-client'
+import { type AdminMemesFilters, MEMES_PER_PAGE } from '~/constants/meme'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
+import { toContainsPattern } from '~/db/like-pattern.server'
 import { baseLocale } from '~/paraglide/runtime'
-import { READY_MEME_DRAFT_WHERE } from '~/server/admin/ai-assist/meme-fill.server'
+import { READY_MEME_DRAFT } from '~/server/admin/ai-assist/meme-fill.server'
 import { buildMemeRecord } from '~/server/meme/meme-index-sync.server'
 import { searchAdminMemes } from '~/server/meme/meme-index.server'
+import { toMemeRecordRow, withRecord } from '~/server/meme/meme-rows.server'
 import {
   resolveAlgoliaIndexName,
   resolveAlgoliaReplicaCreated
@@ -22,25 +21,30 @@ export const searchReadyDrafts = async ({
   pageIndex,
   ...filters
 }: AdminMemesSearch) => {
-  const where = {
-    ...READY_MEME_DRAFT_WHERE,
-    contentLocale: filters.contentLocale,
-    title: filters.query
-      ? { contains: filters.query, mode: 'insensitive' }
-      : undefined
-  } satisfies Prisma.MemeWhereInput
-  const memes = await prismaClient.meme.findMany({
-    where,
-    include: MEME_ALGOLIA_INCLUDE,
-    orderBy: { updatedAt: 'asc' },
-    skip: pageIndex * MEMES_PER_PAGE,
-    take: MEMES_PER_PAGE
-  })
-  const total = await prismaClient.meme.count({ where })
+  const { contentLocale, query } = filters
+  const drafts = db.orm.public.Meme.where(READY_MEME_DRAFT)
+    .with(optionalFilters({ contentLocale }))
+    .with((memes) => {
+      return (
+        query &&
+        memes.where((meme) => {
+          return meme.title.ilike(toContainsPattern(query))
+        })
+      )
+    })
+  const memes = await drafts
+    .with(withRecord)
+    .orderBy((meme) => {
+      return meme.updatedAt.asc()
+    })
+    .offset(pageIndex * MEMES_PER_PAGE)
+    .limit(MEMES_PER_PAGE)
+    .all()
+  const total = await countRows(drafts)
 
   return {
     hits: memes.map((meme) => {
-      return buildMemeRecord(meme, baseLocale)
+      return buildMemeRecord(toMemeRecordRow(meme), baseLocale)
     }),
     page: pageIndex,
     totalPages: Math.ceil(total / MEMES_PER_PAGE)

@@ -1,55 +1,14 @@
 import type { VariantProps } from 'class-variance-authority'
 import { z } from 'zod'
+import type { Shape } from '@prisma/orm-postgres/components/runtime'
 import type { badgeVariants } from '~/components/ui/badge-variants'
-import type { MEME_FILL_OMIT } from '~/constants/meme-fill'
 import { BYTES_PER_KILOBYTE } from '~/constants/number'
 import {
   SEARCH_PARAM_MAX_PAGE,
   SEARCH_QUERY_MAX_LENGTH
 } from '~/constants/search-params'
-import type { Prisma } from '~/db/generated/prisma/client'
-import { MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
-
-const MEME_VIDEO_SELECT = {
-  id: true,
-  bunnyId: true,
-  duration: true,
-  width: true,
-  height: true,
-  bunnyStatus: true
-} as const satisfies Prisma.VideoSelect
-
-export const MEME_VIDEO_INCLUDE = {
-  video: { select: MEME_VIDEO_SELECT }
-} as const satisfies Prisma.MemeInclude
-
-export const MEME_FULL_INCLUDE = {
-  ...MEME_VIDEO_INCLUDE,
-  categories: { include: { category: { include: { translations: true } } } },
-  translations: true,
-  _count: { select: { bookmarkedBy: true } }
-} as const satisfies Prisma.MemeInclude
-
-export const MEME_ALGOLIA_INCLUDE = {
-  ...MEME_VIDEO_INCLUDE,
-  translations: true,
-  categories: { include: { category: { include: { translations: true } } } }
-} as const satisfies Prisma.MemeInclude
-
-export const MEME_TRANSLATION_SELECT = {
-  locale: true,
-  title: true,
-  description: true
-} as const satisfies Prisma.MemeTranslationSelect
-
-export const MEME_BUNNY_ID_SELECT = {
-  video: { select: { bunnyId: true } }
-} as const satisfies Prisma.MemeSelect
-
-export const MEME_LOCALIZABLE_INCLUDE = {
-  ...MEME_VIDEO_INCLUDE,
-  translations: { select: MEME_TRANSLATION_SELECT }
-} as const satisfies Prisma.MemeInclude
+import { MemeContentLocale, MemeStatus } from '~/db/enums'
+import type { Models } from '~/db/generated/contract'
 
 export const DEFAULT_MEME_TITLE = 'Sans titre'
 
@@ -175,25 +134,32 @@ export const MEMES_FILTERS_SCHEMA = z.object({
   category: z.string().regex(CATEGORY_SLUG_REGEX).optional().catch(undefined)
 })
 
-export type MemeFullData = Prisma.MemeGetPayload<{
-  include: typeof MEME_FULL_INCLUDE
-  omit: typeof MEME_FILL_OMIT
-}>
+type MemeFillField =
+  | 'fillStatus'
+  | 'fillAttempts'
+  | 'fillDoubt'
+  | 'fillSuggestion'
 
-export type MemeAlgoliaData = Prisma.MemeGetPayload<{
-  include: typeof MEME_ALGOLIA_INCLUDE
-  omit: typeof MEME_FILL_OMIT
-}>
+export type MemeWithVideo = Shape<
+  Models.public_Meme,
+  { '-': MemeFillField; '+': 'video' }
+>
 
-export type MemeWithVideo = Prisma.MemeGetPayload<{
-  include: typeof MEME_VIDEO_INCLUDE
-  omit: typeof MEME_FILL_OMIT
-}>
+export type MemeWithCategories = Shape<
+  Models.public_Meme,
+  { '-': MemeFillField; categories: { '+': 'category' } }
+>
 
-export type MemeWithCategories = Prisma.MemeGetPayload<{
-  include: { categories: { include: { category: true } } }
-  omit: typeof MEME_FILL_OMIT
-}>
+export type MemeAlgoliaData = Shape<
+  Models.public_Meme,
+  {
+    '-': MemeFillField
+    '+': 'video' | 'translations'
+    categories: { category: { '+': 'translations' } }
+  }
+>
+
+export type MemeFullData = MemeAlgoliaData & { bookmarkCount: number }
 
 const SIZE_IN_MB = 16
 export const MAX_SIZE_MEME_IN_BYTES =

@@ -1,13 +1,14 @@
-import { DEFAULT_MEME_TITLE, MEME_ALGOLIA_INCLUDE } from '~/constants/meme'
-import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
-import { MemeFillStatus, MemeStatus } from '~/db/generated/prisma/enums'
+import type { ResultType } from '@prisma/orm-postgres/components/runtime'
+import { DEFAULT_MEME_TITLE } from '~/constants/meme'
+import { db } from '~/db/client.server'
+import { MemeFillStatus, MemeStatus } from '~/db/enums'
 import {
   CONTENT_LOCALE_TO_LOCALE,
   REQUIRED_TRANSLATION_LOCALES,
   resolveCategoryTranslation
 } from '~/helpers/i18n-content'
 import { keepNewKeywords } from '~/helpers/keywords'
+import { processOneByOne } from '~/helpers/promise'
 import { type Locale, locales } from '~/paraglide/runtime'
 import {
   MEME_DRAFT_LOCALE,
@@ -15,6 +16,7 @@ import {
   type MemeDraftTranslation,
   translateMemeDraft
 } from '~/server/admin/ai-assist/meme-draft.server'
+import { toMemeRecordRow, withRecord } from '~/server/meme/meme-rows.server'
 
 const FILL_TRANSLATION_TIMEOUT_MS = 120_000
 
@@ -43,17 +45,18 @@ export const translateDraft = async (draft: MemeDraft) => {
   return { ...translations, ...translated }
 }
 
-export const DRAFT_CATEGORY_SELECT = {
-  id: true,
-  slug: true,
-  title: true,
-  keywords: true,
-  translations: { select: { locale: true, title: true, keywords: true } }
-} as const satisfies Prisma.CategorySelect
+export const buildDraftCategories = () => {
+  return db.orm.public.Category.select(
+    'id',
+    'slug',
+    'title',
+    'keywords'
+  ).include('translations', (translations) => {
+    return translations.select('locale', 'title', 'keywords')
+  })
+}
 
-type DraftCategory = Prisma.CategoryGetPayload<{
-  select: typeof DRAFT_CATEGORY_SELECT
-}>
+type DraftCategory = ResultType<ReturnType<typeof buildDraftCategories>>
 
 type KeepNewDraftKeywordsParams = {
   translations: DraftTranslations
@@ -136,50 +139,55 @@ export const writeFilledDraft = async ({
     return { locale, ...resolveTranslation(translations, locale) }
   })
 
-  return prismaClient.$transaction(async (transaction) => {
-    const { count } = await transaction.meme.updateMany({
-      where: {
+  return db.transaction(async (transaction) => {
+    const {
+      Meme: memes,
+      MemeCategory,
+      MemeTranslation
+    } = transaction.orm.public
+    const writtenCount = await memes
+      .where({
         id: memeId,
         status: MemeStatus.PENDING,
         title: DEFAULT_MEME_TITLE,
         fillStatus: MemeFillStatus.RUNNING,
         updatedAt: claimedAt
-      },
-      data: {
+      })
+      .updateAndCount({
         ...source,
         contentLocale: draft.contentLocale,
         fillStatus: MemeFillStatus.FILLED,
         fillDoubt: draft.doubt
-      }
-    })
+      })
 
-    if (count === 0) {
+    if (writtenCount === 0) {
       return null
     }
 
-    await transaction.memeTranslation.deleteMany({
-      where: { memeId, locale: { notIn: [...requiredLocales] } }
+    await MemeTranslation.where({ memeId })
+      .where((translation) => {
+        return translation.locale.notIn(requiredLocales)
+      })
+      .deleteAndCount()
+
+    await processOneByOne(records, ({ locale, ...record }) => {
+      return MemeTranslation.upsert({
+        create: { memeId, locale, ...record },
+        update: record,
+        conflictOn: ['memeId', 'locale']
+      })
     })
 
-    for (const { locale, ...record } of records) {
-      await transaction.memeTranslation.upsert({
-        where: { memeId_locale: { memeId, locale } },
-        update: record,
-        create: { memeId, locale, ...record }
-      })
-    }
-
-    await transaction.memeCategory.createMany({
-      data: categoryIds.map((categoryId) => {
+    await MemeCategory.createAndCount(
+      categoryIds.map((categoryId) => {
         return { memeId, categoryId }
       }),
-      skipDuplicates: true
-    })
+      { onConflict: 'skip' }
+    )
 
-    return transaction.meme.findUniqueOrThrow({
-      where: { id: memeId },
-      include: MEME_ALGOLIA_INCLUDE
-    })
+    return toMemeRecordRow(
+      await memes.with(withRecord).where({ id: memeId }).firstOrThrow()
+    )
   })
 }
 
@@ -199,14 +207,14 @@ export const storeSuggestion = async ({
       return [locale, resolveTranslation(translations, locale)]
     })
   )
-  const { count } = await prismaClient.meme.updateMany({
-    where: { id: memeId, fillStatus: MemeFillStatus.RUNNING },
-    data: {
-      fillStatus: MemeFillStatus.FILLED,
-      fillDoubt: draft.doubt,
-      fillSuggestion
-    }
+  const storedCount = await db.orm.public.Meme.where({
+    id: memeId,
+    fillStatus: MemeFillStatus.RUNNING
+  }).updateAndCount({
+    fillStatus: MemeFillStatus.FILLED,
+    fillDoubt: draft.doubt,
+    fillSuggestion
   })
 
-  return count === 1
+  return storedCount === 1
 }

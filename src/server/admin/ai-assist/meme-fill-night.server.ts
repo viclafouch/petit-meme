@@ -1,5 +1,5 @@
 import { MEME_FILL_MAX_DURATION_MS } from '~/constants/meme-fill'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
 import { CONTACT_EMAIL } from '~/emails/constants'
 import { MemeFillDigestEmail } from '~/emails/meme-fill-digest-email'
 import { truncateToUtcDay } from '~/helpers/date'
@@ -7,7 +7,7 @@ import { formatMemeFillDigestSummary } from '~/helpers/meme-fill-digest'
 import {
   findUnfilledMemeDrafts,
   type MemeFillFailure,
-  READY_MEME_DRAFT_WHERE,
+  READY_MEME_DRAFT,
   retryUnfilledMemeDraft,
   type UnfilledMemeDraft
 } from '~/server/admin/ai-assist/meme-fill.server'
@@ -52,11 +52,12 @@ const retryQueue = async ({
 }
 
 const findReadyDrafts = async () => {
-  const memes = await prismaClient.meme.findMany({
-    where: READY_MEME_DRAFT_WHERE,
-    select: { id: true, title: true, fillDoubt: true },
-    orderBy: { updatedAt: 'asc' }
-  })
+  const memes = await db.orm.public.Meme.where(READY_MEME_DRAFT)
+    .select('id', 'title', 'fillDoubt')
+    .orderBy((meme) => {
+      return meme.updatedAt.asc()
+    })
+    .all()
 
   return memes.map(({ id, title, fillDoubt }) => {
     return { id, title, doubt: fillDoubt }

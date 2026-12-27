@@ -65,6 +65,8 @@ export default defineConfig({
     '**/db/generated/**',
     // The video of the e2e library, in HLS: its `.ts` files are MPEG segments
     'e2e/emulators/bunny/fixture/files/**',
+    // Written by Prisma
+    'prisma/migrations/**',
     // Written by TanStack Router
     'src/routeTree.gen.ts'
   ],

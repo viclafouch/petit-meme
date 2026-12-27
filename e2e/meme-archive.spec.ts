@@ -1,8 +1,8 @@
 import { type APIRequestContext, expect } from '@playwright/test'
 import { BUNNY_STATUS } from '~/constants/bunny'
 import { HTTP_STATUS } from '~/constants/http'
-import { prismaClient } from '~/db/client.server'
-import { MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import { MemeContentLocale, MemeStatus } from '~/db/enums'
 import { resolveStorageStatePath } from './env'
 import { test } from './fixtures'
 
@@ -15,20 +15,18 @@ const PUBLIC_PATHS = [
 ] as const satisfies readonly string[]
 
 const createPublishedMeme = async () => {
-  await prismaClient.meme.create({
-    data: {
-      id: ARCHIVED_MEME_ID,
-      title: 'E2E Archive',
-      contentLocale: MemeContentLocale.UNIVERSAL,
-      status: MemeStatus.PUBLISHED,
-      publishedAt: new Date(),
-      video: {
-        create: {
-          bunnyId: ARCHIVED_MEME_ID,
-          duration: 1,
-          bunnyStatus: BUNNY_STATUS.RESOLUTION_FINISHED
-        }
-      }
+  await db.orm.public.Meme.create({
+    id: ARCHIVED_MEME_ID,
+    title: 'E2E Archive',
+    contentLocale: MemeContentLocale.UNIVERSAL,
+    status: MemeStatus.PUBLISHED,
+    publishedAt: new Date(),
+    video: (video) => {
+      return video.create({
+        bunnyId: ARCHIVED_MEME_ID,
+        duration: 1,
+        bunnyStatus: BUNNY_STATUS.RESOLUTION_FINISHED
+      })
     }
   })
 }

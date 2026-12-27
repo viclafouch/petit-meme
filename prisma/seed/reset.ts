@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { prismaClient } from '~/db/client.server'
+import { all } from '@prisma/orm-postgres/orm-client'
+import { db } from '~/db/client.server'
 import { fetchWithZod } from '~/server/http/fetch.server'
 import { deleteMemeFiles } from '~/server/meme/meme-file.server'
 import {
@@ -13,22 +14,23 @@ import { matchIsMissingStripeCustomer } from '~/server/subscription/stripe-custo
 const BUNNY_PAGE_SIZE = 1000
 
 const clearDatabase = async () => {
-  await prismaClient.adminAuditLog.deleteMany()
-  await prismaClient.user.deleteMany()
-  await prismaClient.meme.deleteMany()
-  await prismaClient.video.deleteMany()
-  await prismaClient.category.deleteMany()
-  await prismaClient.subscription.deleteMany()
-  await prismaClient.rateLimit.deleteMany()
-  await prismaClient.verification.deleteMany()
-  await prismaClient.recommendCache.deleteMany()
+  await db.orm.public.AdminAuditLog.where(all()).deleteAndCount()
+  await db.orm.public.User.where(all()).deleteAndCount()
+  await db.orm.public.Meme.where(all()).deleteAndCount()
+  await db.orm.public.Video.where(all()).deleteAndCount()
+  await db.orm.public.Category.where(all()).deleteAndCount()
+  await db.orm.public.Subscription.where(all()).deleteAndCount()
+  await db.orm.public.RateLimit.where(all()).deleteAndCount()
+  await db.orm.public.Verification.where(all()).deleteAndCount()
+  await db.orm.public.RecommendCache.where(all()).deleteAndCount()
 }
 
 const deleteTargetStripeCustomers = async () => {
-  const users = await prismaClient.user.findMany({
-    where: { stripeCustomerId: { not: null } },
-    select: { stripeCustomerId: true }
+  const users = await db.orm.public.User.where((user) => {
+    return user.stripeCustomerId.isNotNull()
   })
+    .select('stripeCustomerId')
+    .all()
 
   for (const { stripeCustomerId } of users) {
     if (stripeCustomerId) {

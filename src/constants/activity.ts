@@ -3,7 +3,7 @@ import {
   SEARCH_PARAM_MAX_PAGE,
   SEARCH_QUERY_MAX_LENGTH
 } from '~/constants/search-params'
-import { ActivityEventType } from '~/db/generated/prisma/enums'
+import { ActivityEventType } from '~/db/enums'
 
 export const ACTIVITY_IP_RETENTION_DAYS = 30
 export const ACTIVITY_RETENTION_DAYS = 90

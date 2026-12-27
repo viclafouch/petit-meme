@@ -5,13 +5,13 @@ import {
   findPremiumSubscription,
   matchCanTakeWelcomeOffer,
   matchIsUserPremium as matchIsSubscribedUserPremium,
-  PREMIUM_SUBSCRIPTION_WHERE
+  premiumSubscriptionFilter
 } from './subscription.server'
 
 export {
   findPremiumSubscription,
   matchCanTakeWelcomeOffer,
-  PREMIUM_SUBSCRIPTION_WHERE
+  premiumSubscriptionFilter
 }
 
 export const matchIsUserPremium = createServerOnlyFn(

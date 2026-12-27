@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
 import dotenv from 'dotenv'
-import { Pool } from 'pg'
 import { z } from 'zod'
-import { PrismaPg } from '@prisma/adapter-pg'
-import { type Prisma, PrismaClient } from '~/db/generated/prisma/client'
+import postgres from '@prisma/orm-postgres/runtime'
+import { contract } from '~/db/client.server'
+import { requireRelated } from '~/db/require-related.server'
+import type { Transaction } from '~/db/types'
 import { serverEnv } from '~/env/server.server'
 import { fetchSignedOriginal } from '~/server/platforms/bunny.server'
 
@@ -46,69 +47,91 @@ export const assertSeedTargetIsNotProduction = (source: ProductionSource) => {
   }
 }
 
-const PRODUCTION_MEME_SELECT = {
-  id: true,
-  title: true,
-  description: true,
-  keywords: true,
-  contentLocale: true,
-  tweetUrl: true,
-  viewCount: true,
-  shareCount: true,
-  downloadCount: true,
-  createdAt: true,
-  publishedAt: true,
-  video: { select: { bunnyId: true, duration: true } },
-  translations: {
-    select: { locale: true, title: true, description: true, keywords: true }
-  },
-  categories: { select: { category: { select: { slug: true } } } }
-} as const satisfies Prisma.MemeSelect
+const findProductionMemes = async (
+  transaction: Transaction,
+  memeIds: string[]
+) => {
+  const memes = await transaction.orm.public.Meme.where({ status: 'PUBLISHED' })
+    .where((meme) => {
+      return meme.id.in(memeIds)
+    })
+    .select(
+      'id',
+      'title',
+      'description',
+      'keywords',
+      'contentLocale',
+      'tweetUrl',
+      'viewCount',
+      'shareCount',
+      'downloadCount',
+      'createdAt',
+      'publishedAt'
+    )
+    .include('video')
+    .include('translations', (translations) => {
+      return translations.select('locale', 'title', 'description', 'keywords')
+    })
+    .include('categories', (memeCategories) => {
+      return memeCategories.include('category', (category) => {
+        return category.select('slug')
+      })
+    })
+    .all()
 
-export type ProductionMeme = Prisma.MemeGetPayload<{
-  select: typeof PRODUCTION_MEME_SELECT
-}>
+  return memes.map(({ categories, ...meme }) => {
+    return {
+      ...meme,
+      categorySlugs: categories.map((memeCategory) => {
+        return requireRelated(memeCategory, 'category').category.slug
+      })
+    }
+  })
+}
 
-const PRODUCTION_CATEGORY_SELECT = {
-  title: true,
-  slug: true,
-  keywords: true,
-  translations: { select: { locale: true, title: true, keywords: true } }
-} as const satisfies Prisma.CategorySelect
+export type ProductionMeme = Awaited<
+  ReturnType<typeof findProductionMemes>
+>[number]
 
-export type ProductionCategory = Prisma.CategoryGetPayload<{
-  select: typeof PRODUCTION_CATEGORY_SELECT
-}>
+const findProductionCategories = (transaction: Transaction) => {
+  return transaction.orm.public.Category.select('title', 'slug', 'keywords')
+    .include('translations', (translations) => {
+      return translations.select('locale', 'title', 'keywords')
+    })
+    .orderBy((category) => {
+      return category.createdAt.asc()
+    })
+    .all()
+    .toArray()
+}
+
+export type ProductionCategory = Awaited<
+  ReturnType<typeof findProductionCategories>
+>[number]
 
 export const readProductionLibrary = async (
   source: ProductionSource,
   memeIds: string[]
 ) => {
-  const pool = new Pool({ connectionString: source.DATABASE_URL, max: 1 })
-  const productionClient = new PrismaClient({ adapter: new PrismaPg(pool) })
+  await using production = postgres({
+    contract,
+    url: source.DATABASE_URL,
+    poolOptions: { max: 1 }
+  })
 
-  try {
-    return await productionClient.$transaction(
-      async (transaction) => {
-        await transaction.$executeRaw`SET TRANSACTION READ ONLY`
+  return await production.transaction(
+    async (transaction) => {
+      await transaction.execute(
+        transaction.raw.sql`SET TRANSACTION READ ONLY`.affectedCount().build()
+      )
 
-        const categories = await transaction.category.findMany({
-          select: PRODUCTION_CATEGORY_SELECT,
-          orderBy: { createdAt: 'asc' }
-        })
-        const memes = await transaction.meme.findMany({
-          where: { id: { in: memeIds }, status: 'PUBLISHED' },
-          select: PRODUCTION_MEME_SELECT
-        })
-
-        return { categories, memes }
-      },
-      { timeout: READ_TIMEOUT_MS }
-    )
-  } finally {
-    await productionClient.$disconnect()
-    await pool.end()
-  }
+      return {
+        categories: await findProductionCategories(transaction),
+        memes: await findProductionMemes(transaction, memeIds)
+      }
+    },
+    { timeout: READ_TIMEOUT_MS }
+  )
 }
 
 export const downloadProductionOriginal = async (

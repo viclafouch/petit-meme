@@ -25,7 +25,6 @@ export const AUTH_BASE_PATH = '/api/auth'
 export const AUTH_RATE_LIMIT = {
   window: 60,
   max: 100,
-  storage: 'database',
   customRules: {
     '/get-session': false,
     '/sign-in/email': { window: 300, max: 10 },

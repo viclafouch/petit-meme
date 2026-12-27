@@ -1,6 +1,7 @@
-import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
-import type { MemeProposalStatus } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import type { MemeProposalStatus } from '~/db/enums'
+import type { NewRow } from '~/db/types'
+import { insertInChunks } from './insert-in-chunks'
 import type { SeededPerson } from './people'
 import {
   randomChance,
@@ -9,13 +10,8 @@ import {
   randomPick,
   randomSample
 } from './random'
-import {
-  ACTIVITY_MEME_SELECT,
-  type ActivityMeme,
-  buildTraffic
-} from './traffic'
+import { type ActivityMeme, buildTraffic, findPublishedMemes } from './traffic'
 
-const INSERT_CHUNK_SIZE = 1000
 const MAX_BOOKMARKS_PER_PERSON = 8
 const STUDIO_USER_SHARE = 0.4
 const MAX_GENERATIONS_PER_PERSON = 4
@@ -39,21 +35,11 @@ const PROPOSAL_STATUSES = [
   'PENDING'
 ] as const satisfies readonly MemeProposalStatus[]
 
-const insertInChunks = async <TRow>(
-  rows: TRow[],
-  insert: (chunk: TRow[]) => Promise<Prisma.BatchPayload>
-) => {
-  for (let start = 0; start < rows.length; start += INSERT_CHUNK_SIZE) {
-    // oxlint-disable-next-line no-await-in-loop -- chunks land one after the other
-    await insert(rows.slice(start, start + INSERT_CHUNK_SIZE))
-  }
-}
-
 type PersonActivity = {
-  events: Prisma.ActivityEventCreateManyInput[]
-  bookmarks: Prisma.BookmarkCreateManyInput[]
-  generations: Prisma.StudioGenerationCreateManyInput[]
-  aiSearches: Prisma.AiSearchLogCreateManyInput[]
+  events: NewRow<'ActivityEvent'>[]
+  bookmarks: NewRow<'Bookmark'>[]
+  generations: NewRow<'StudioGeneration'>[]
+  aiSearches: NewRow<'AiSearchLog'>[]
 }
 
 const addPersonActivity = (
@@ -138,14 +124,12 @@ const buildPeopleActivity = async (
     }
   }
 
-  const subscriptions = await prismaClient.subscription.findMany({
-    select: {
-      referenceId: true,
-      plan: true,
-      billingInterval: true,
-      periodStart: true
-    }
-  })
+  const subscriptions = await db.orm.public.Subscription.select(
+    'referenceId',
+    'plan',
+    'billingInterval',
+    'periodStart'
+  ).all()
 
   for (const {
     referenceId,
@@ -183,28 +167,25 @@ const createProposals = async (
     }
 
     // oxlint-disable-next-line no-await-in-loop -- proposals land one after the other
-    await prismaClient.memeProposal.create({
-      data: {
-        userId: randomPick(proposers).id,
-        title: meme.title,
-        url: meme.tweetUrl,
-        urlType: 'TWEET',
-        contentLocale: 'FR',
-        status,
-        memeId: status === 'APPROVED' ? meme.id : null
-      }
+    await db.orm.public.MemeProposal.create({
+      userId: randomPick(proposers).id,
+      title: meme.title,
+      url: meme.tweetUrl,
+      urlType: 'TWEET',
+      contentLocale: 'FR',
+      status,
+      memeId: status === 'APPROVED' ? meme.id : null
     })
   }
 }
 
 const recordArchivesInAuditLog = async (adminId: string) => {
-  const archivedMemes = await prismaClient.meme.findMany({
-    where: { status: 'ARCHIVED' },
-    select: { id: true, title: true }
-  })
+  const archivedMemes = await db.orm.public.Meme.where({ status: 'ARCHIVED' })
+    .select('id', 'title')
+    .all()
 
-  await prismaClient.adminAuditLog.createMany({
-    data: archivedMemes.map(({ id, title }) => {
+  await db.orm.public.AdminAuditLog.createAndCount(
+    archivedMemes.map(({ id, title }) => {
       return {
         action: 'status_change',
         actingAdminId: adminId,
@@ -213,42 +194,34 @@ const recordArchivesInAuditLog = async (adminId: string) => {
         metadata: { title, from: 'PUBLISHED', to: 'ARCHIVED' }
       }
     })
-  })
+  )
 }
 
 export const createActivity = async (people: SeededPerson[]) => {
-  const memes = await prismaClient.meme.findMany({
-    where: { status: 'PUBLISHED' },
-    select: ACTIVITY_MEME_SELECT
-  })
+  const memes = await findPublishedMemes()
   const traffic = buildTraffic(people, memes)
   const activity = await buildPeopleActivity(people, memes)
   const events = [...traffic.events, ...activity.events]
 
   await insertInChunks(traffic.views, (data) => {
-    return prismaClient.memeViewDaily.createMany({ data })
+    return db.orm.public.MemeViewDaily.createAndCount(data)
   })
   await insertInChunks(traffic.actions, (data) => {
-    return prismaClient.memeActionDaily.createMany({ data })
+    return db.orm.public.MemeActionDaily.createAndCount(data)
   })
   await insertInChunks(events, (data) => {
-    return prismaClient.activityEvent.createMany({ data })
+    return db.orm.public.ActivityEvent.createAndCount(data)
   })
-  await prismaClient.bookmark.createMany({ data: activity.bookmarks })
-  await prismaClient.studioGeneration.createMany({
-    data: activity.generations
-  })
-  await prismaClient.aiSearchLog.createMany({ data: activity.aiSearches })
+  await db.orm.public.Bookmark.createAndCount(activity.bookmarks)
+  await db.orm.public.StudioGeneration.createAndCount(activity.generations)
+  await db.orm.public.AiSearchLog.createAndCount(activity.aiSearches)
 
   for (const person of people) {
     // oxlint-disable-next-line no-await-in-loop -- updates land one after the other
-    await prismaClient.user.update({
-      where: { id: person.id },
-      data: {
-        generationCount: activity.generations.filter(({ userId }) => {
-          return userId === person.id
-        }).length
-      }
+    await db.orm.public.User.where({ id: person.id }).updateAndCount({
+      generationCount: activity.generations.filter(({ userId }) => {
+        return userId === person.id
+      }).length
     })
   }
 

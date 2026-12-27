@@ -1,6 +1,6 @@
 import type { Stripe } from 'stripe'
 import { expect, type Page } from '@playwright/test'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
 import { m } from '~/paraglide/messages'
 import type { Locale } from '~/paraglide/runtime'
 import { getStripeClient } from '~/server/platforms/stripe.server'
@@ -14,8 +14,12 @@ const SUBSCRIPTION_WRITE_TIMEOUT_MS = 15_000
 const CHECKOUT_SESSION_ID = /\/(?<checkoutSessionId>cs_test_\w+)/u
 const CHECKOUT_SESSION_ID_TEMPLATE = '{CHECKOUT_SESSION_ID}'
 
-export const findSubscription = (referenceId: string) => {
-  return prismaClient.subscription.findFirst({ where: { referenceId } })
+export const findSubscription = async (referenceId: string) => {
+  const [subscription] = await db.orm.public.Subscription.where({
+    referenceId
+  }).all()
+
+  return subscription
 }
 
 export const startCheckout = async (
@@ -58,10 +62,11 @@ export const expectCheckoutSession = async (
   checkoutSession: Stripe.Checkout.Session,
   { referenceId, priceId, couponId }: ExpectedCheckoutSession
 ) => {
-  const { stripeCustomerId } = await prismaClient.user.findUniqueOrThrow({
-    where: { id: referenceId },
-    select: { stripeCustomerId: true }
+  const { stripeCustomerId } = await db.orm.public.User.whereUnique({
+    id: referenceId
   })
+    .select('stripeCustomerId')
+    .firstOrThrow()
 
   expect(checkoutSession).toMatchObject({
     mode: 'subscription',

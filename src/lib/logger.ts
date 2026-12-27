@@ -50,6 +50,7 @@ export const logger = pino({
   ...(!IS_PRODUCTION ? { transport: prettyTransport } : {})
 })
 
+export const databaseLogger = logger.child({ module: 'database' })
 export const authLogger = logger.child({ module: 'auth' })
 export const stripeLogger = logger.child({ module: 'stripe' })
 export const emailLogger = logger.child({ module: 'email' })

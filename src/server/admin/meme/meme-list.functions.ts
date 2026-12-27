@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { ADMIN_MEMES_FILTERS_SCHEMA } from '~/constants/meme'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
 import {
   searchIndexedMemes,
   searchReadyDrafts
@@ -27,15 +27,17 @@ export const listAdminMemes = createServerFn({ method: 'GET' })
       return hit.id
     })
 
-    const bookmarkCounts = await prismaClient.bookmark.groupBy({
-      by: ['memeId'],
-      where: { memeId: { in: memeIds } },
-      _count: { id: true }
+    const bookmarkCounts = await db.orm.public.Bookmark.where((bookmark) => {
+      return bookmark.memeId.in(memeIds)
     })
+      .groupBy('memeId')
+      .aggregate((aggregate) => {
+        return { total: aggregate.count() }
+      })
 
     const bookmarkCountByMemeId = new Map(
       bookmarkCounts.map((group) => {
-        return [group.memeId, group._count.id] as const
+        return [group.memeId, group.total] as const
       })
     )
 

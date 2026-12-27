@@ -6,7 +6,6 @@ import { getRequest } from '@tanstack/react-start/server'
 import { waitUntil } from '@vercel/functions'
 import { MEME_DERIVED_FORMATS } from '~/constants/bunny'
 import {
-  MEME_BUNNY_ID_SELECT,
   MEME_EXPORT_MODES,
   MEME_VIDEO_INTENTS,
   type MemeVideoIntent
@@ -17,12 +16,13 @@ import {
   RATE_LIMIT_VIEW
 } from '~/constants/rate-limit'
 import { HOUR } from '~/constants/time'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
 import {
   type ActivityEventType,
   ActivityEventType as ActivityEventTypeEnum,
   MemeStatus
-} from '~/db/generated/prisma/enums'
+} from '~/db/enums'
 import { serverEnv } from '~/env/server.server'
 import { truncateToUtcDay } from '~/helpers/date'
 import {
@@ -46,7 +46,7 @@ import { findExportCapState, throwCapReached } from '~/server/cap/cap.server'
 import { exportGuardMiddleware } from '~/server/export-guard/export-guard.middleware'
 import { readMeme } from '~/server/meme/cached-meme.server'
 import { serveMemeExport } from '~/server/meme/meme-file.server'
-import { buildVisibleMemeWhere } from '~/server/meme/published-meme.server'
+import { buildVisibleMemeFilter } from '~/server/meme/published-meme.server'
 import {
   getAlgoliaInsightsClient,
   resolveAlgoliaIndexName,
@@ -102,14 +102,14 @@ const matchCanRequestViewMeme = createServerOnlyFn(
 )
 
 const findViewableMeme = createServerOnlyFn(async (memeId: string) => {
-  const page = await readMeme(memeId)
+  const meme = await readMeme(memeId)
 
-  if (!page || !(await matchCanRequestViewMeme(page.status))) {
+  if (!meme || !(await matchCanRequestViewMeme(meme.status))) {
     throw notFound()
   }
 
-  const { categoryIdsInFilingOrder: _onlyForCards, ...meme } = page
   const locale = getLocale()
+
   return {
     ...withDefaultMemeTitle(localizeMeme(meme, locale)),
     categories: meme.categories.map((memeCategory) => {
@@ -159,12 +159,19 @@ const RANDOM_MEME_SCHEMA = z.object({
 export const getRandomMeme = createServerFn({ method: 'GET' })
   .validator(RANDOM_MEME_SCHEMA)
   .handler(async ({ data }) => {
-    const whereCondition = {
-      ...buildVisibleMemeWhere(VISIBLE_CONTENT_LOCALES[getLocale()]),
-      ...(!data.exceptId ? {} : { id: { not: data.exceptId } })
-    }
+    const { exceptId } = data
+    const candidates = db.orm.public.Meme.where(
+      buildVisibleMemeFilter(VISIBLE_CONTENT_LOCALES[getLocale()])
+    ).with((memes) => {
+      return (
+        exceptId &&
+        memes.where((meme) => {
+          return meme.id.neq(exceptId)
+        })
+      )
+    })
 
-    const count = await prismaClient.meme.count({ where: whereCondition })
+    const count = await countRows(candidates)
 
     if (count === 0) {
       return null
@@ -172,14 +179,7 @@ export const getRandomMeme = createServerFn({ method: 'GET' })
 
     const randomOffset = Math.floor(Math.random() * count)
 
-    const [meme] = await prismaClient.meme.findMany({
-      where: whereCondition,
-      select: { id: true },
-      skip: randomOffset,
-      take: 1
-    })
-
-    return meme ?? null
+    return candidates.select('id').offset(randomOffset).first()
   })
 
 export const getMemeExportFile = createServerFn({ method: 'GET' })
@@ -190,10 +190,10 @@ export const getMemeExportFile = createServerFn({ method: 'GET' })
     const { session } = context
     const { headers } = getRequest()
 
-    const meme = await prismaClient.meme.findUnique({
-      where: { id: memeId },
-      select: { status: true, ...MEME_BUNNY_ID_SELECT }
-    })
+    const meme = await db.orm.public.Meme.whereUnique({ id: memeId })
+      .select('status')
+      .include('video')
+      .first()
 
     if (
       !meme ||
@@ -248,24 +248,36 @@ export const recordMemeExport = createServerFn({ method: 'POST' })
   .middleware([createRateLimitMiddleware(RATE_LIMIT_TRACK)])
   .handler(async ({ data }) => {
     const { memeId, action } = data
-    const countField = action === 'share' ? 'shareCount' : 'downloadCount'
+
     const day = truncateToUtcDay(new Date())
 
-    await prismaClient.$transaction(async (transaction) => {
-      const updated = await transaction.meme.updateMany({
-        where: { id: memeId, status: MemeStatus.PUBLISHED },
-        data: { [countField]: { increment: 1 } }
+    await db.transaction(async (transaction) => {
+      const { Meme, MemeActionDaily } = transaction.orm.public
+      const countedMemes = await Meme.where({
+        id: memeId,
+        status: MemeStatus.PUBLISHED
+      }).updateAndCount((meme, { fns }) => {
+        return action === 'share'
+          ? { shareCount: fns.add(meme.shareCount, 1) }
+          : { downloadCount: fns.add(meme.downloadCount, 1) }
       })
 
-      if (updated.count === 0) {
+      if (countedMemes === 0) {
         return
       }
 
-      await transaction.memeActionDaily.upsert({
-        where: { memeId_day_action: { memeId, day, action } },
-        create: { memeId, day, action, count: 1 },
-        update: { count: { increment: 1 } }
-      })
+      const createdRows = await MemeActionDaily.createAndCount(
+        [{ memeId, day, action, count: 1 }],
+        { onConflict: 'skip', conflictOn: ['memeId', 'day', 'action'] }
+      )
+
+      if (createdRows === 0) {
+        await MemeActionDaily.where({ memeId, day, action }).updateAndCount(
+          (row, { fns }) => {
+            return { count: fns.add(row.count, 1) }
+          }
+        )
+      }
     })
   })
 
@@ -290,16 +302,16 @@ export const recordMemeView = createServerFn({ method: 'POST' })
     const visitorKey = buildVisitorKey(extractClientIp(headers), now)
     const day = truncateToUtcDay(now)
 
-    const viewTransaction = prismaClient.$transaction(async (transaction) => {
-      const result = await transaction.memeViewDaily.createMany({
-        data: [{ memeId, viewerKey: visitorKey, day, watchMs }],
-        skipDuplicates: true
-      })
+    const viewTransaction = db.transaction(async (transaction) => {
+      const { Meme, MemeViewDaily } = transaction.orm.public
+      const createdViews = await MemeViewDaily.createAndCount(
+        [{ memeId, viewerKey: visitorKey, day, watchMs }],
+        { onConflict: 'skip' }
+      )
 
-      if (result.count === 1) {
-        await transaction.meme.update({
-          where: { id: memeId },
-          data: { viewCount: { increment: 1 } }
+      if (createdViews === 1) {
+        await Meme.where({ id: memeId }).updateAndCount((meme, { fns }) => {
+          return { viewCount: fns.add(meme.viewCount, 1) }
         })
       }
     })

@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
 import { m } from '~/paraglide/messages'
 import { signInWithPassword } from './auth-flows'
 import { E2E_PASSWORD, E2E_ROLES, E2E_WRONG_PASSWORD } from './constants'
@@ -50,9 +51,9 @@ test.describe('a deletion that goes through', () => {
 
     await expect
       .poll(() => {
-        return prismaClient.user.count({
-          where: { id: E2E_ROLES.deletion.id }
-        })
+        return countRows(
+          db.orm.public.User.where({ id: E2E_ROLES.deletion.id })
+        )
       })
       .toBe(0)
 
@@ -77,10 +78,11 @@ test.describe('a deletion without the password', () => {
       dialog.getByText(m.auth_error_invalid_password())
     ).toBeVisible()
 
-    const keptUser = await prismaClient.user.findUnique({
-      where: { id: E2E_ROLES.deletionRefused.id },
-      select: { id: true }
+    const keptUser = await db.orm.public.User.whereUnique({
+      id: E2E_ROLES.deletionRefused.id
     })
+      .select('id')
+      .firstOrThrow()
 
     expect(keptUser).toStrictEqual({ id: E2E_ROLES.deletionRefused.id })
   })

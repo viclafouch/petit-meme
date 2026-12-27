@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { MEME_PROPOSAL_SCHEMA } from '~/constants/meme-proposal'
-import { MemeContentLocale } from '~/db/generated/prisma/enums'
+import { MemeContentLocale } from '~/db/enums'
 import { m } from '~/paraglide/messages'
 import {
   getLocale,

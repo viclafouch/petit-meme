@@ -1,7 +1,7 @@
 import { MEME_STORED_FILE_CONTENT_TYPES } from '~/constants/bunny'
 import { PERCENT_SCALE } from '~/constants/number'
 import { WATERMARK_ASSET_PATH } from '~/constants/watermark'
-import type { Meme } from '~/db/generated/prisma/client'
+import type { Meme } from '~/db/types'
 import { fetchThumbnailBytes } from '~/lib/first-frame'
 import type {
   MemeFiles,

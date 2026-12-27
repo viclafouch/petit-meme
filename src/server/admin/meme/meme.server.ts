@@ -1,7 +1,6 @@
 import { HTTP_STATUS } from '~/constants/http'
-import { MEME_BUNNY_ID_SELECT } from '~/constants/meme'
-import { prismaClient } from '~/db/client.server'
-import type { Meme } from '~/db/generated/prisma/client'
+import { db } from '~/db/client.server'
+import type { Meme } from '~/db/types'
 import { throwNotFound, throwWithStatus } from '~/server/http/http.server'
 
 export const throwMemeNotFound = () => {
@@ -18,10 +17,10 @@ export const throwMemeStillCached = (retryLabel: 'Rejeter' | 'Supprimer') => {
 }
 
 export const findMemeBunnyId = async (memeId: Meme['id']) => {
-  const meme = await prismaClient.meme.findUnique({
-    where: { id: memeId },
-    select: MEME_BUNNY_ID_SELECT
-  })
+  const meme = await db.orm.public.Meme.whereUnique({ id: memeId })
+    .select('id')
+    .include('video')
+    .first()
 
   if (!meme) {
     return throwMemeNotFound()

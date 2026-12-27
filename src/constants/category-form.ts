@@ -5,7 +5,7 @@ import {
   CATEGORY_SLUG_REGEX,
   LEGACY_SORT_CATEGORY_SLUGS
 } from '~/constants/meme'
-import { CategoryFamily } from '~/db/generated/prisma/enums'
+import { CategoryFamily } from '~/db/enums'
 import { buildLocaleRecord } from '~/helpers/i18n-content'
 
 const CATEGORY_TITLE_MIN_LENGTH = 3

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MemeFillStatus } from '~/db/generated/prisma/enums'
+import { MemeFillStatus } from '~/db/enums'
 import { resolveFillNotice } from '~/routes/admin/library/-lib/meme-fill'
 
 const FILL = {

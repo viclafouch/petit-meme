@@ -13,6 +13,8 @@ export default defineConfig({
     'perf/contract.lock.json',
     // Written by Prisma
     '**/db/generated/**',
+    // Written by Prisma
+    'prisma/migrations/**',
     // The video of the e2e library, in HLS: its `.ts` files are MPEG segments
     'e2e/emulators/bunny/fixture/files/**'
   ]

@@ -170,3 +170,32 @@ test.describe('the sign in', () => {
     expect(await findUserByEmail(account.email)).toBeNull()
   })
 })
+
+test.describe('the sign in, once the service worker runs', () => {
+  test.use({ serviceWorkers: 'allow' })
+
+  test('a Visitor comes back from Discord signed in once, with no error', async ({
+    page
+  }) => {
+    const account = DISCORD_ACCOUNTS.verified
+    const accountSessions = { user: { email: account.email } }
+
+    await prismaClient.session.deleteMany({ where: accountSessions })
+    await page.goto('/')
+    await page.waitForFunction(() => {
+      return navigator.serviceWorker.controller?.state === 'activated'
+    })
+    await signInWithProvider(page, {
+      provider: DISCORD,
+      accountId: account.id
+    })
+
+    await expect(
+      page.getByRole('banner').getByText(account.global_name)
+    ).toBeVisible()
+    await expect(page).toHaveURL('/')
+    expect(
+      await prismaClient.session.findMany({ where: accountSessions })
+    ).toHaveLength(1)
+  })
+})

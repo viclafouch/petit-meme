@@ -4,14 +4,13 @@ import { useExportFollowUp } from '~/components/meme/use-export-follow-up'
 import { WatermarkedVideoButton } from '~/components/meme/watermarked-video-button'
 import { PremiumUpsellDialog } from '~/components/premium/premium-upsell-dialog'
 import type { MemeExportMode } from '~/constants/meme'
-import type { InsightsTracking } from '~/lib/algolia-insights'
 import type { ExportableMeme } from '~/lib/meme-export'
 import { m } from '~/paraglide/messages'
 
 type AudioUpsellDialogProps = WithDialog<{
   meme: ExportableMeme
   mode: MemeExportMode
-  tracking: InsightsTracking
+  queryID?: string
 }>
 
 export const AudioUpsellDialog = ({
@@ -19,9 +18,9 @@ export const AudioUpsellDialog = ({
   onOpenChange,
   meme,
   mode,
-  tracking
+  queryID
 }: AudioUpsellDialogProps) => {
-  const { followUp } = useExportFollowUp()
+  const { followUp, prepareFollowUp } = useExportFollowUp()
 
   return (
     <PremiumUpsellDialog
@@ -34,11 +33,12 @@ export const AudioUpsellDialog = ({
         <WatermarkedVideoButton
           meme={meme}
           mode={mode}
-          tracking={tracking}
+          queryID={queryID}
           label={MEME_FORMAT_EXPORT_LABELS[mode].mp4()}
+          onExportStart={prepareFollowUp}
           onExported={() => {
             onOpenChange(false)
-            followUp()
+            void followUp()
           }}
         />
       }

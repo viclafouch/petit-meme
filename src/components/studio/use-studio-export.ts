@@ -8,9 +8,11 @@ import type {
 } from '~/components/studio/use-caption-render'
 import type { MemeExportMode } from '~/constants/meme'
 import { STUDIO_CELEBRATION_MS } from '~/constants/studio'
+import { preloadOnIntent } from '~/helpers/preload-on-intent'
 import { useChangeEffect } from '~/hooks/use-change-effect'
 import { useTimeout } from '~/hooks/use-timeout'
 import { deliverMemeBlob } from '~/lib/meme-export'
+import { keepaliveServerFnFetch } from '~/lib/server-fn-fetch'
 import { m } from '~/paraglide/messages'
 import { getGenerationQuotaQueryOpts } from '~/queries/studio'
 import { createGeneration } from '~/server/studio/studio.functions'
@@ -111,7 +113,7 @@ export const useStudioExport = ({
     }
 
     isFollowUpOwedRef.current = false
-    followUp()
+    void followUp()
   })
 
   useChangeEffect(celebratedId, (nextCelebratedId) => {
@@ -140,7 +142,9 @@ export const useStudioExport = ({
   })
 
   const recordGeneration = async () => {
-    await Promise.allSettled([createGeneration({ data: { memeId } })])
+    await Promise.allSettled([
+      createGeneration({ data: { memeId }, fetch: keepaliveServerFnFetch })
+    ])
     await queryClient.invalidateQueries(getGenerationQuotaQueryOpts())
   }
 
@@ -165,7 +169,6 @@ export const useStudioExport = ({
       }
     })
     isFollowUpOwedRef.current = true
-    prepareFollowUp()
     void recordGeneration()
   }
 
@@ -216,6 +219,10 @@ export const useStudioExport = ({
     await deliverAfterRender(mode)
   }
 
+  const followUpIntent = preloadOnIntent(async () => {
+    prepareFollowUp()
+  })
+
   const blockingDialog = resolveGateDialog({
     isSignedIn,
     isCapReached: isQuotaReached === true,
@@ -251,7 +258,8 @@ export const useStudioExport = ({
           : previous
       })
     },
-    exportIntent: dialogIntent(blockingDialog),
+    exportIntent:
+      blockingDialog === null ? followUpIntent : dialogIntent(blockingDialog),
     pendingMode,
     isCompleting,
     isShareAwaitingTap: file !== null && shareKeyAwaitingTap === file.key,

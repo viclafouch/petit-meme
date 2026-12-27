@@ -80,13 +80,9 @@ const pushEvent = (event: EventsItems) => {
 export type ConversionEventName =
   | 'Meme Bookmarked'
   | 'Meme Studio Opened'
-  | 'Meme MP4 Downloaded'
-  | 'Meme MP3 Downloaded'
-  | 'Meme MP4 Shared'
-  | 'Meme MP3 Shared'
   | 'Meme Link Copied'
 
-export type InsightsTracking = {
+type InsightsTracking = {
   queryID?: string
   authenticatedUserToken?: string
 }

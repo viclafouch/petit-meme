@@ -1,3 +1,4 @@
+import React from 'react'
 import { useMatchRoute } from '@tanstack/react-router'
 import { useInstallMethod } from '~/components/install/use-install-app'
 import { useIsPremium } from '~/components/premium/use-is-premium'
@@ -11,16 +12,22 @@ import {
   readPremiumReminderSnoozedAt,
   snoozePremiumReminder
 } from '~/lib/premium-reminder'
-import { preloadDialog, useDialogStore } from '~/stores/dialog.store'
+import { matchDialogLoads, useDialogStore } from '~/stores/dialog.store'
 
 const FOLLOW_UP_DIALOGS = {
   install: 'install-offer',
   premium: 'premium-reminder'
 } as const satisfies Record<ExportFollowUp, string>
 
+type PreparedFollowUp = {
+  name: ExportFollowUp
+  isLoaded: Promise<boolean>
+}
+
 export const useExportFollowUp = () => {
   const dialogStore = useDialogStore()
   const isPremium = useIsPremium()
+  const preparedFollowUpRef = React.useRef<PreparedFollowUp | null>(null)
   const matchRoute = useMatchRoute()
   const installMethod = useInstallMethod()
   const isOnPhone = useIsCoarsePointer()
@@ -52,23 +59,30 @@ export const useExportFollowUp = () => {
   const prepareFollowUp = () => {
     const nextFollowUp = resolveFollowUp()
 
-    if (nextFollowUp !== null) {
-      void preloadDialog(FOLLOW_UP_DIALOGS[nextFollowUp])
-    }
+    preparedFollowUpRef.current =
+      nextFollowUp === null
+        ? null
+        : {
+            name: nextFollowUp,
+            isLoaded: matchDialogLoads(FOLLOW_UP_DIALOGS[nextFollowUp])
+          }
   }
 
-  const followUp = () => {
-    if (dialogStore.state.isOpen) {
+  const followUp = async () => {
+    const preparedFollowUp = preparedFollowUpRef.current
+
+    if (
+      preparedFollowUp === null ||
+      !(await preparedFollowUp.isLoaded) ||
+      dialogStore.state.isOpen ||
+      preparedFollowUp.name !== resolveFollowUp()
+    ) {
       return
     }
 
-    const nextFollowUp = resolveFollowUp()
-
-    if (nextFollowUp === 'install') {
+    if (preparedFollowUp.name === 'install') {
       offerInstall()
-    }
-
-    if (nextFollowUp === 'premium') {
+    } else {
       offerPremium()
     }
   }

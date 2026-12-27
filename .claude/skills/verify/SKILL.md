@@ -7,19 +7,22 @@ description: See a change to Petit Meme work in the real app, as a Visitor, a Us
 
 The proof is what you saw: the page open in a browser, the button pressed, the screenshot read. Green tests and types are where this starts.
 
-A change that reaches no screen, such as tooling, docs or a type, ends here in one line.
+A change that reaches no person, such as tooling, docs or a type, ends here in one line. An email and a link preview reach one.
 
 ## 1. List the views
 
-A **view** is a page, an audience and a width. From the whole diff against `origin/main`, committed or not, write the list before you open anything:
+The most common defect here is a change that works on the tested path and is missing everywhere else. A **view** is a page, an audience and a width. From the whole diff against `origin/main`, committed or not, write the list before you open anything:
 
-- **The path**: what the change lets a person do, from the page they start on to the end, then the way back.
-- **The audiences**: Visitor, User and Premium. Add the Creator when the administration changes.
+- **The path**: what the change lets a person do, from the page they start on to the end, then the way back. A dialog that opens meets one already open.
+- **The audiences**: Visitor, User and Premium. Add the Creator when the administration changes. A gate for one needs a state for the others.
 - **The widths**: phone (`390x844x3,mobile,touch`) and desktop (`1440x900x1`). A layout that changes also gets `1024x768x1`, where columns are tightest. A colour that changes also gets the light theme.
 - **The neighbours**: one other page for each shared component, style or helper the diff touches.
-- **The surfaces** of "Hit every surface" in `AGENTS.md` that apply, starting with the English page.
+- **The languages**: French and English, emails, metadata and legal pages included.
+- **The emails**: a flow that changes an account state usually sends one.
+- **The way in from outside**: a new public route needs its metadata, structured data and OG image.
+- **The pictures of Petit Meme**: the OG images, the phones on `/app` and the home, the install dialog screenshots and the Studio demo all show the site. A page whose look changes gets every picture of it matched to production, in both languages: redrawn in code (OG images with `OG_VERSION` bumped), or recaptured with `pnpm screens` once the change is live.
 
-Done when each changed file that reaches a screen has its view.
+Done when each changed file that reaches a person has its view, and each surface that applies has its line.
 
 ## 2. Hold the app
 
@@ -65,6 +68,8 @@ pnpm exec playwright screenshot --browser=webkit --device="iPhone 15" --load-sto
 
 The banners stay in these captures.
 
+An email never opens in the held app. Render it as step 4 of `create-pull-request` shows, in both languages.
+
 The seeded library shows one three-second video under placeholder titles: that is the test data.
 
 Done when every view of the list has its screenshot read.
@@ -79,6 +84,6 @@ Done when a full pass finds nothing left to fix.
 
 Stop the background run, delete `e2e/evidence.spec.ts`, and close the pages you opened. Keep in `.artifacts/<branch>/` only the screenshots the pull request will show.
 
-Report the views seen, what you fixed, and what this app cannot show: a real phone's keyboard, touch and share sheet, or a real payment. For those, say what Victor should try, in order.
+Report the views seen, the surfaces above that applied, what you fixed, the pictures still to recapture once the change is live, and what this app cannot show: a real phone's keyboard, touch and share sheet, or a real payment. For those, say what Victor should try, in order.
 
 Done when the port is free and the report names every view.

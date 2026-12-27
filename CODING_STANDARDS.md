@@ -1,6 +1,6 @@
 # Coding standards
 
-How Victor's code reads, checked in review. The tooling, the TanStack docs and the skills `AGENTS.md` loads cover the rest.
+How Victor's code reads, checked in review. The tooling, the TanStack docs and the skills cover the rest.
 
 ## Placement
 

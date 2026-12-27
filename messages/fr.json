@@ -822,5 +822,8 @@
   "llms_guide": "Chaque lien mène à la version Markdown d'une page. Son champ `url` donne la page à montrer à une personne : c'est là qu'elle regarde le mème, le partage ou le télécharge. Pour trouver un mème précis, cherche son titre dans la liste de tous les mèmes, ou dans celle d'une catégorie.",
   "llms_note_home": "les mèmes les plus regardés et partagés en ce moment",
   "llms_note_library": "le titre de chaque mème",
-  "llms_note_faq": "ce qui est gratuit, comment partager, télécharger et ajouter un texte"
+  "llms_note_faq": "ce qui est gratuit, comment partager, télécharger et ajouter un texte",
+  "llms_other_language": "Autre langue",
+  "llms_note_french": "toute la bibliothèque, les mèmes en français compris",
+  "llms_note_english": "une partie de la bibliothèque : les mèmes qu'on comprend sans parler français"
 }

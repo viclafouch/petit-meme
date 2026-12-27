@@ -804,7 +804,7 @@
   "pricing_row_studio_free": "{cap} au total",
   "pricing_row_ai_search_detail": "décris, on trouve",
   "pricing_row_ai_search_detail_long": "décris la scène, l'IA retrouve le mème",
-  "markdown_all_pages": "Toutes les pages du site, en Markdown",
+  "markdown_index": "Index des pages en Markdown",
   "markdown_not_found": "Page introuvable",
   "markdown_trending": "Ce qui circule en ce moment",
   "markdown_categories": "Catégories",

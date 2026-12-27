@@ -26,8 +26,6 @@ A video meme library, live with real accounts, subscriptions and invoices, and n
 
    Pass the task as `args`: without one, the design skills answer with a greeting.
 
-Done when your first reply names the pages and the skills loaded, or says none applies.
-
 ## Product
 
 Raw video URLs stay out of the DOM, the sitemap, the structured data and every API response. One exception: the structured data gives a verified Googlebot a signed stream.
@@ -52,16 +50,9 @@ Each route ships the least JS and CSS it can. A budget in `bundle-budget.json` r
 
 The most common defect here is a change that works on the tested path and is missing everywhere else. Before calling a change done, say which of these applied:
 
-- **Both locales**: strings, plurals, emails, metadata, legal pages, the URL with and without `/en/`.
+- **Both locales**, emails, metadata and legal pages included.
 - **Every audience**: Visitor, User, Premium, and Victor in the administration. A gate for one needs a state for the others.
 - **Both directions**: a way in comes with the way out. A dialog that opens meets one already open.
-- **Server and client**: the same route renders on the server and hydrates on the client.
-- **Phone and desktop**: layout, touch targets, native share, the video player.
 - **Discoverability**: a new public route needs its sitemap entry, metadata, structured data and OG image.
 - **Pictures of Petit Meme**: the OG images, the phones on `/app` and the home, the install dialog screenshots and the Studio demo all show the site. A page whose look changes gets every picture of it matched to production, in both locales: redrawn in code (OG images with `OG_VERSION` bumped), or recaptured with `pnpm screens` once the change is live.
 - **Emails**: a flow that changes an account state usually sends one.
-
-## Docs
-
-- `knowledge/` changes only with a product decision, written the way `knowledge/AGENTS.md` says.
-- Agent docs (`AGENTS.md` files, project skills) change only when Victor asks. A skill reads the live setup instead of holding IDs or values, and its description triggers it on its own.

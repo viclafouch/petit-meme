@@ -46,7 +46,7 @@ Sends every email Petit Meme writes, to people and to the Creator.
 
 Runs AI Assist. It is the one model that takes video and sound together, and it searches Google to confirm where a clip comes from. When Google's service is saturated, AI Assist gives up after a set time instead of hanging.
 
-Gemini 3.8 Flash writes records as good as Gemini 4 Argon, and answers faster, where Argon sometimes never answers. Maximum video settings make the records slower and dearer, not better. A sharper prompt makes them better. Models change from month to month: the right one gives the best record at the lowest cost.
+The fast model wins over the large one: its records are as good, and it always answers. Maximum video settings make the records slower and dearer, not better. A sharper prompt makes them better. Models change from month to month: the right one gives the best record at the lowest cost.
 
 ### Anthropic Claude: AI search
 

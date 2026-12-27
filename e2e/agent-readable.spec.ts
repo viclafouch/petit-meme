@@ -1,5 +1,5 @@
 import { type APIRequestContext, expect, test } from '@playwright/test'
-import { HTTP_STATUS } from '~/constants/http'
+import { CDN_CACHE_CONTROL_HEADER, HTTP_STATUS } from '~/constants/http'
 import { buildMarkdownPathname } from '~/helpers/markdown'
 import { E2E_CATEGORIES, E2E_MISSING_MEME_ID, E2E_NAMED_MEMES } from './content'
 import { E2E_BASE_URL } from './env'
@@ -62,7 +62,8 @@ test.describe('an AI agent', () => {
         expect(response.headers()).toMatchObject({
           'content-type': 'text/markdown; charset=utf-8',
           link: `<${E2E_BASE_URL}${pathname}>; rel="canonical"`,
-          vary: expect.stringMatching(/\bAccept\b(?!-)/u)
+          vary: expect.stringMatching(/\bAccept\b(?!-)/u),
+          [CDN_CACHE_CONTROL_HEADER.toLowerCase()]: 'no-store'
         })
         expect(await response.text()).not.toMatch(/\.(?:m3u8|mp4|mp3)\b/u)
       })
@@ -88,12 +89,27 @@ test.describe('an AI agent', () => {
     expect(french.headers().vary ?? '').not.toContain('Cookie')
   })
 
+  for (const [address, other] of [
+    ['/llms.txt', '/en/llms.txt'],
+    ['/en/llms.txt', '/llms.txt']
+  ] as const) {
+    test(`goes from ${address} to the library of the other language`, async ({
+      request
+    }) => {
+      const index = await request.get(address)
+
+      expect(readLinks(await index.text())).toContain(`${E2E_BASE_URL}${other}`)
+    })
+  }
+
   for (const prefix of ['', '/en']) {
     test(`finds only live pages of its language in ${prefix}/llms.txt`, async ({
       request
     }) => {
       const index = await request.get(`${prefix}/llms.txt`)
-      const links = readLinks(await index.text())
+      const links = readLinks(await index.text()).filter((link) => {
+        return link.endsWith('.md')
+      })
 
       expect(index.headers()['content-type']).toContain('text/plain')
       expect(links).toContain(`${E2E_BASE_URL}${prefix}/faq.md`)

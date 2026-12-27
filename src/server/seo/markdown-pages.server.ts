@@ -5,6 +5,7 @@ import { sortByMemeCount } from '~/helpers/category'
 import { formatClockDuration } from '~/helpers/duration'
 import {
   getContentLocaleLabel,
+  LOCALE_META,
   localizeCategory,
   localizeMeme
 } from '~/helpers/i18n-content'
@@ -14,7 +15,7 @@ import { buildCategoryPathname, buildMemePathname } from '~/helpers/pathname'
 import { buildVideoImageUrl } from '~/lib/bunny-public-urls'
 import { buildEmbedUrl, buildUrl } from '~/lib/seo/url'
 import { m } from '~/paraglide/messages'
-import { getLocale } from '~/paraglide/runtime'
+import { getLocale, type Locale, locales } from '~/paraglide/runtime'
 import { getFaqItems } from '~/routes/_public__root/_default/faq/-lib/faq-items'
 import {
   readCachedCategories,
@@ -263,6 +264,27 @@ export const renderMarkdownPage = async (pathname: string) => {
   return { markdown: `${markdown}\n`, url }
 }
 
+const LIBRARY_NOTES = {
+  fr: m.llms_note_french,
+  en: m.llms_note_english
+} as const satisfies Record<Locale, () => string>
+
+const buildOtherLanguages = () => {
+  return locales
+    .filter((locale) => {
+      return locale !== getLocale()
+    })
+    .map((locale) => {
+      const link = buildMarkdownLink({
+        label: LOCALE_META[locale].label,
+        url: buildUrl(LLMS_PATHNAME, locale)
+      })
+
+      return `- ${link}: ${LIBRARY_NOTES[locale]()}`
+    })
+    .join('\n')
+}
+
 export const renderLlmsTxt = async () => {
   const pages = [
     `${buildPageLink(m.markdown_trending(), '/')}: ${m.llms_note_home()}`,
@@ -278,6 +300,8 @@ export const renderLlmsTxt = async () => {
     m.llms_guide(),
     `## ${m.markdown_pages()}`,
     pages.join('\n'),
+    `## ${m.llms_other_language()}`,
+    buildOtherLanguages(),
     `## ${m.markdown_categories()}`,
     await buildCategoryList()
   ].join('\n\n')}\n`

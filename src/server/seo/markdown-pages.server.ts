@@ -230,7 +230,7 @@ const findPage = (pathname: string) => {
 }
 
 const buildIndexNotice = () => {
-  return `${m.markdown_all_pages()}: ${buildUrl(LLMS_PATHNAME, getLocale())}`
+  return `${m.markdown_index()}: ${buildUrl(LLMS_PATHNAME, getLocale())}`
 }
 
 export const renderNotFoundPage = () => {

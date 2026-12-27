@@ -1,6 +1,7 @@
 import { DAY, DAYS_PER_WEEK, SECOND, THIRTY_DAYS_MS } from '~/constants/time'
-import type { Prisma } from '~/db/generated/prisma/client'
-import type { MemeExportFormat } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import type { MemeExportFormat } from '~/db/enums'
+import type { NewRow } from '~/db/types'
 import { truncateToUtcDay } from '~/helpers/date'
 import type { SeededPerson } from './people'
 import {
@@ -40,20 +41,25 @@ const EXPORT_ACTIONS = [
   { action: 'share', type: 'SHARE', counter: 'shareCount' }
 ] as const
 
-export const ACTIVITY_MEME_SELECT = {
-  id: true,
-  title: true,
-  tweetUrl: true,
-  viewCount: true,
-  downloadCount: true,
-  shareCount: true,
-  publishedAt: true,
-  video: { select: { duration: true } }
-} as const satisfies Prisma.MemeSelect
+export const findPublishedMemes = () => {
+  return db.orm.public.Meme.where({ status: 'PUBLISHED' })
+    .select(
+      'id',
+      'title',
+      'tweetUrl',
+      'viewCount',
+      'downloadCount',
+      'shareCount',
+      'publishedAt'
+    )
+    .include('video')
+    .all()
+    .toArray()
+}
 
-export type ActivityMeme = Prisma.MemeGetPayload<{
-  select: typeof ACTIVITY_MEME_SELECT
-}>
+export type ActivityMeme = Awaited<
+  ReturnType<typeof findPublishedMemes>
+>[number]
 
 type WindowDay = {
   day: Date
@@ -61,9 +67,9 @@ type WindowDay = {
 }
 
 type Traffic = {
-  views: Prisma.MemeViewDailyCreateManyInput[]
-  actions: Prisma.MemeActionDailyCreateManyInput[]
-  events: Prisma.ActivityEventCreateManyInput[]
+  views: NewRow<'MemeViewDaily'>[]
+  actions: NewRow<'MemeActionDaily'>[]
+  events: NewRow<'ActivityEvent'>[]
 }
 
 type TrafficContext = {

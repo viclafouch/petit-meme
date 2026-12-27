@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test'
-import { prismaClient } from '~/db/client.server'
-import type { User } from '~/db/generated/prisma/client'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
+import type { User } from '~/db/types'
 import { m } from '~/paraglide/messages'
 import { getStripeClient } from '~/server/platforms/stripe.server'
 import { signInWithPassword } from './auth-flows'
@@ -25,21 +26,21 @@ const ban = async (page: Page, { id, name }: Pick<User, 'id' | 'name'>) => {
 }
 
 const findBan = async (userId: string) => {
-  const [user, auditCount] = await Promise.all([
-    prismaClient.user.findUniqueOrThrow({
-      where: { id: userId },
-      select: { banned: true, _count: { select: { sessions: true } } }
-    }),
-    prismaClient.adminAuditLog.count({
-      where: { action: 'ban', targetType: 'user', targetId: userId }
-    })
+  const [user, sessionCount, auditCount] = await Promise.all([
+    db.orm.public.User.whereUnique({ id: userId })
+      .select('banned')
+      .firstOrThrow(),
+    countRows(db.orm.public.Session.where({ userId })),
+    countRows(
+      db.orm.public.AdminAuditLog.where({
+        action: 'ban',
+        targetType: 'user',
+        targetId: userId
+      })
+    )
   ])
 
-  return {
-    isBanned: user.banned,
-    sessionCount: user._count.sessions,
-    auditCount
-  }
+  return { isBanned: user.banned, sessionCount, auditCount }
 }
 
 test.describe('the Creator', () => {
@@ -79,10 +80,9 @@ test.describe('the Creator', () => {
   test('learns that Stripe failed to end the subscription of a User who is banned all the same', async ({
     page
   }) => {
-    await prismaClient.user.update({
-      where: { id: E2E_ROLES.bannedDuringOutage.id },
-      data: { stripeCustomerId: STRIPE_OUTAGE_CUSTOMER_ID }
-    })
+    await db.orm.public.User.where({
+      id: E2E_ROLES.bannedDuringOutage.id
+    }).updateAndCount({ stripeCustomerId: STRIPE_OUTAGE_CUSTOMER_ID })
 
     await ban(page, E2E_ROLES.bannedDuringOutage)
 

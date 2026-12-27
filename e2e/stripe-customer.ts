@@ -1,4 +1,4 @@
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
 import { getStripeClient } from '~/server/platforms/stripe.server'
 import { STRIPE_TEST_PAYMENT_METHOD } from './constants'
 
@@ -28,10 +28,11 @@ export const createStripeSubscription = async ({
 }
 
 const findStripeCustomerId = async (userId: string) => {
-  const { stripeCustomerId } = await prismaClient.user.findUniqueOrThrow({
-    where: { id: userId },
-    select: { stripeCustomerId: true }
+  const { stripeCustomerId } = await db.orm.public.User.whereUnique({
+    id: userId
   })
+    .select('stripeCustomerId')
+    .firstOrThrow()
 
   return stripeCustomerId
 }

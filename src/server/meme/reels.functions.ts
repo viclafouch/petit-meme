@@ -2,7 +2,6 @@ import { randomInt } from 'node:crypto'
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 import { getCookie } from '@tanstack/react-start/server'
 import { COOKIE_REELS_POSITION_KEY } from '~/constants/cookie'
-import { MEME_VIDEO_INCLUDE } from '~/constants/meme'
 import { RATE_LIMIT_REELS } from '~/constants/rate-limit'
 import {
   MAX_REELS_SEED,
@@ -10,14 +9,15 @@ import {
   REELS_PAGE_SIZE,
   type ReelsCursor
 } from '~/constants/reels'
-import { prismaClient } from '~/db/client.server'
-import { Prisma } from '~/db/generated/prisma/client'
-import type { MemeContentLocale } from '~/db/generated/prisma/enums'
+import { db } from '~/db/client.server'
+import type { MemeContentLocale } from '~/db/enums'
 import { orderByIds } from '~/helpers/array'
 import { localizeMeme, VISIBLE_CONTENT_LOCALES } from '~/helpers/i18n-content'
 import { withDefaultMemeTitle } from '~/helpers/meme'
 import { parseReelsPositionCookie, toNextReelsCursor } from '~/helpers/reels'
 import { getLocale } from '~/paraglide/runtime'
+import { withVideo } from '~/server/meme/meme-rows.server'
+import { buildVisibleMemeFilter } from '~/server/meme/published-meme.server'
 import { buildSignedStreamUrl } from '~/server/platforms/bunny.server'
 import { createRateLimitMiddleware } from '~/server/rate-limit/rate-limit.middleware'
 
@@ -26,13 +26,19 @@ const findShuffledMemeIds = createServerOnlyFn(
     { seed, offset }: NonNullable<ReelsCursor>,
     visibleContentLocales: MemeContentLocale[]
   ) => {
-    return prismaClient.$queryRaw<{ id: string }[]>`
-      SELECT "id" FROM "meme"
-      WHERE "status" = 'PUBLISHED'
-      AND "content_locale" IN (${Prisma.join(visibleContentLocales)})
-      ORDER BY md5("id" || ${String(seed)})
-      LIMIT ${REELS_PAGE_SIZE} OFFSET ${offset}
-    `
+    return db.orm.public.Meme.where(
+      buildVisibleMemeFilter(visibleContentLocales)
+    )
+      .select('id')
+      .orderBy((meme, { fns }) => {
+        return fns.raw`md5(${meme.id} || ${String(seed)})`
+          .returns('pg/text@1')
+          .asc()
+      })
+      .limit(REELS_PAGE_SIZE)
+      .offset(offset)
+      .all()
+      .toArray()
   }
 )
 
@@ -78,10 +84,12 @@ export const listReels = createServerFn({ method: 'GET' })
     const memeIds = shuffledIds.map(({ id }) => {
       return id
     })
-    const memes = await prismaClient.meme.findMany({
-      where: { id: { in: memeIds } },
-      include: { ...MEME_VIDEO_INCLUDE, translations: true }
-    })
+    const memes = await db.orm.public.Meme.with(withVideo)
+      .include('translations')
+      .where((meme) => {
+        return meme.id.in(memeIds)
+      })
+      .all()
 
     const reels = await Promise.all(
       orderByIds(memes, memeIds).map(async (meme) => {

@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
 import { m } from '~/paraglide/messages'
 import { openAuthDialog, signInWithPassword } from './auth-flows'
 import { E2E_PASSWORD, E2E_ROLES } from './constants'
@@ -64,16 +65,13 @@ const signInWithProvider = async (
   return { redirectUri }
 }
 
-const findUserByEmail = (email: string) => {
-  return prismaClient.user.findUnique({
-    where: { email },
-    select: {
-      name: true,
-      emailVerified: true,
-      providerAvatar: true,
-      accounts: { select: { providerId: true, accountId: true } }
-    }
-  })
+const findUsersByEmail = (email: string) => {
+  return db.orm.public.User.where({ email })
+    .select('name', 'emailVerified', 'providerAvatar')
+    .include('accounts', (accounts) => {
+      return accounts.select('providerId', 'accountId')
+    })
+    .all()
 }
 
 test.describe('the sign in', () => {
@@ -121,12 +119,14 @@ test.describe('the sign in', () => {
     await expect(
       page.getByRole('banner').getByText(X_ACCOUNT.name)
     ).toBeVisible()
-    expect(await findUserByEmail(X_ACCOUNT.confirmed_email)).toStrictEqual({
-      name: X_ACCOUNT.name,
-      emailVerified: true,
-      providerAvatar: X_ACCOUNT.profile_image_url,
-      accounts: [{ providerId: 'twitter', accountId: X_ACCOUNT.id }]
-    })
+    expect(await findUsersByEmail(X_ACCOUNT.confirmed_email)).toStrictEqual([
+      {
+        name: X_ACCOUNT.name,
+        emailVerified: true,
+        providerAvatar: X_ACCOUNT.profile_image_url,
+        accounts: [{ providerId: 'twitter', accountId: X_ACCOUNT.id }]
+      }
+    ])
   })
 
   test('a Visitor arrives with Discord, then comes back to the same account', async ({
@@ -149,11 +149,13 @@ test.describe('the sign in', () => {
     await expect(
       page.getByRole('banner').getByText(account.global_name)
     ).toBeVisible()
-    expect(await findUserByEmail(account.email)).toMatchObject({
-      name: account.global_name,
-      emailVerified: true,
-      accounts: [{ providerId: 'discord', accountId: account.id }]
-    })
+    expect(await findUsersByEmail(account.email)).toMatchObject([
+      {
+        name: account.global_name,
+        emailVerified: true,
+        accounts: [{ providerId: 'discord', accountId: account.id }]
+      }
+    ])
   })
 
   test('a Discord account with an unverified address gets no account here', async ({
@@ -167,7 +169,7 @@ test.describe('the sign in', () => {
     })
 
     await expect(page).toHaveURL(/error=email_not_verified/u)
-    expect(await findUserByEmail(account.email)).toBeNull()
+    expect(await findUsersByEmail(account.email)).toStrictEqual([])
   })
 })
 
@@ -178,9 +180,14 @@ test.describe('the sign in, once the service worker runs', () => {
     page
   }) => {
     const account = DISCORD_ACCOUNTS.verified
-    const accountSessions = { user: { email: account.email } }
+    const { id: userId } = await db.orm.public.User.where({
+      email: account.email
+    })
+      .select('id')
+      .firstOrThrow()
+    const accountSessions = db.orm.public.Session.where({ userId })
 
-    await prismaClient.session.deleteMany({ where: accountSessions })
+    await accountSessions.deleteAndCount()
     await page.goto('/')
     await page.waitForFunction(() => {
       return navigator.serviceWorker.controller?.state === 'activated'
@@ -194,8 +201,6 @@ test.describe('the sign in, once the service worker runs', () => {
       page.getByRole('banner').getByText(account.global_name)
     ).toBeVisible()
     await expect(page).toHaveURL('/')
-    expect(
-      await prismaClient.session.findMany({ where: accountSessions })
-    ).toHaveLength(1)
+    expect(await countRows(accountSessions)).toBe(1)
   })
 })

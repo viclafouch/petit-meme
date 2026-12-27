@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
 import { buildSubscriptionHistory } from '~/helpers/subscription-history'
+import { orNotFound } from '~/server/admin/user/user-record.server'
 import { adminRequiredMiddleware } from '~/server/auth/auth.middleware'
 import { fetchCustomerBilling } from '~/server/platforms/stripe.server'
 
@@ -14,17 +14,13 @@ export const getAdminUserSubscriptionHistory = createServerFn({
   .middleware([adminRequiredMiddleware])
   .validator(z.string())
   .handler(async ({ data: userId }) => {
-    const user = await prismaClient.user.findUnique({
-      where: { id: userId },
-      select: { stripeCustomerId: true }
-    })
-
-    if (!user) {
-      throw notFound()
-    }
-
-    const billing = user.stripeCustomerId
-      ? await fetchCustomerBilling(user.stripeCustomerId)
+    const { stripeCustomerId } = orNotFound(
+      await db.orm.public.User.whereUnique({ id: userId })
+        .select('stripeCustomerId')
+        .first()
+    )
+    const billing = stripeCustomerId
+      ? await fetchCustomerBilling(stripeCustomerId)
       : NO_STRIPE_BILLING
 
     return buildSubscriptionHistory(billing)

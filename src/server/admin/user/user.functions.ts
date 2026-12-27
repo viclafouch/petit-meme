@@ -1,13 +1,13 @@
 import { z } from 'zod'
-import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { ACTIVITY_PAGE_SCHEMA } from '~/constants/activity'
 import type { AuthProviderId } from '~/constants/auth'
 import { BAN_REASONS } from '~/constants/ban'
 import { HTTP_STATUS } from '~/constants/http'
-import { prismaClient } from '~/db/client.server'
-import type { Prisma } from '~/db/generated/prisma/client'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
+import type { User } from '~/db/types'
 import { AccountUnbannedEmail } from '~/emails/account-unbanned-email'
 import { PremiumGrantedEmail } from '~/emails/premium-granted-email'
 import { emailSubjects } from '~/emails/subjects'
@@ -23,19 +23,21 @@ import {
   recordUserAction
 } from '~/server/admin/user/user-moderation.server'
 import {
-  buildUserActivityWhere,
+  buildUserActivity,
+  findLatestIpAddresses,
+  orNotFound,
   resolveAuthProvider,
-  SUBSCRIPTION_LIST_SELECT,
-  USER_DETAIL_SELECT,
-  USER_LIST_SELECT
+  SUBSCRIPTION_LIST_FIELDS,
+  USER_DETAIL_FIELDS,
+  USER_LIST_FIELDS
 } from '~/server/admin/user/user-record.server'
 import { adminRequiredMiddleware } from '~/server/auth/auth.middleware'
 import { auth } from '~/server/auth/auth.server'
 import { throwUnprocessable, throwWithStatus } from '~/server/http/http.server'
 import { sendEmailInBackground } from '~/server/platforms/resend.server'
-import { PREMIUM_SUBSCRIPTION_WHERE } from '~/server/subscription/subscription.server'
+import { premiumSubscriptionFilter } from '~/server/subscription/subscription.server'
 
-const USER_IP_LIST_SIZE = 8
+const USERS_DISPLAYED_COUNT = 500
 
 const BAN_USER_SCHEMA = z.object({
   userId: z.string(),
@@ -46,9 +48,10 @@ const USER_ACTIVITY_SCHEMA = ACTIVITY_PAGE_SCHEMA.extend({
   userId: z.string()
 })
 
-export type AdminUserListItem = Prisma.UserGetPayload<{
-  select: typeof USER_LIST_SELECT
-}> & {
+export type AdminUserListItem = Pick<
+  User,
+  (typeof USER_LIST_FIELDS)[number]
+> & {
   provider: AuthProviderId
   subscription: SubscriptionInfo
 }
@@ -58,25 +61,28 @@ export type AdminUserActivityFilters = z.infer<typeof USER_ACTIVITY_SCHEMA>
 export const listAdminUsers = createServerFn({ method: 'GET' })
   .middleware([adminRequiredMiddleware])
   .handler(async () => {
-    const users = await prismaClient.user.findMany({
-      select: USER_LIST_SELECT,
-      orderBy: { createdAt: 'asc' },
-      take: 500
-    })
+    const users = await db.orm.public.User.select(...USER_LIST_FIELDS)
+      .orderBy((user) => {
+        return user.createdAt.asc()
+      })
+      .limit(USERS_DISPLAYED_COUNT)
+      .all()
 
     const userIds = users.map((user) => {
       return user.id
     })
 
     const [accounts, subscriptions] = await Promise.all([
-      prismaClient.account.findMany({
-        where: { userId: { in: userIds } },
-        select: { userId: true, providerId: true }
-      }),
-      prismaClient.subscription.findMany({
-        where: { referenceId: { in: userIds } },
-        select: SUBSCRIPTION_LIST_SELECT
+      db.orm.public.Account.where((account) => {
+        return account.userId.in(userIds)
       })
+        .select('userId', 'providerId')
+        .all(),
+      db.orm.public.Subscription.where((subscription) => {
+        return subscription.referenceId.in(userIds)
+      })
+        .select(...SUBSCRIPTION_LIST_FIELDS)
+        .all()
     ])
 
     const providerByUserId = new Map(
@@ -109,49 +115,20 @@ export const getAdminUser = createServerFn({ method: 'GET' })
   .middleware([adminRequiredMiddleware])
   .validator(z.string())
   .handler(async ({ data: userId }) => {
-    const user = await prismaClient.user.findUnique({
-      where: { id: userId },
-      select: USER_DETAIL_SELECT
-    })
+    const user = orNotFound(
+      await db.orm.public.User.whereUnique({ id: userId })
+        .select(...USER_DETAIL_FIELDS)
+        .first()
+    )
 
-    if (!user) {
-      throw notFound()
-    }
-
-    const [account, subscriptions, summary, ipGroups] = await Promise.all([
-      prismaClient.account.findFirst({
-        where: { userId },
-        select: { providerId: true }
-      }),
-      prismaClient.subscription.findMany({
-        where: { referenceId: userId },
-        select: SUBSCRIPTION_LIST_SELECT
-      }),
-      findActivitySummary(buildUserActivityWhere(userId)),
-      prismaClient.activityEvent.groupBy({
-        by: ['ipAddress'],
-        where: { userId, ipAddress: { not: null } },
-        _count: { _all: true },
-        _max: { createdAt: true, country: true },
-        orderBy: { _max: { createdAt: 'desc' } },
-        take: USER_IP_LIST_SIZE
-      })
+    const [account, subscriptions, summary, ipAddresses] = await Promise.all([
+      db.orm.public.Account.where({ userId }).select('providerId').first(),
+      db.orm.public.Subscription.where({ referenceId: userId })
+        .select(...SUBSCRIPTION_LIST_FIELDS)
+        .all(),
+      findActivitySummary(buildUserActivity(userId)),
+      findLatestIpAddresses(userId)
     ])
-
-    const ipAddresses = ipGroups.flatMap((group) => {
-      if (!group.ipAddress) {
-        return []
-      }
-
-      return [
-        {
-          ipAddress: group.ipAddress,
-          country: group._max.country,
-          eventCount: group._count._all,
-          lastSeenAt: group._max.createdAt
-        }
-      ]
-    })
 
     return {
       user,
@@ -169,7 +146,7 @@ export const listAdminUserActivity = createServerFn({ method: 'GET' })
   .validator(USER_ACTIVITY_SCHEMA)
   .handler(({ data }) => {
     return findActivityRows({
-      where: buildUserActivityWhere(data.userId),
+      events: buildUserActivity(data.userId),
       page: data.page
     })
   })
@@ -298,20 +275,22 @@ export const grantPremium = createServerFn({ method: 'POST' })
       )
     }
 
-    const premiumSubscriptionCount = await prismaClient.subscription.count({
-      where: { ...PREMIUM_SUBSCRIPTION_WHERE, referenceId: userId }
-    })
+    const premiumSubscriptionCount = await countRows(
+      db.orm.public.Subscription.where({ referenceId: userId }).where(
+        premiumSubscriptionFilter
+      )
+    )
 
     if (premiumSubscriptionCount > 0) {
       return throwUnprocessable('Abonnement payant en cours')
     }
 
-    const { count } = await prismaClient.user.updateMany({
-      where: { id: userId, premiumGrantedAt: null },
-      data: { premiumGrantedAt: new Date() }
-    })
+    const grantedCount = await db.orm.public.User.where({
+      id: userId,
+      premiumGrantedAt: null
+    }).updateAndCount({ premiumGrantedAt: new Date() })
 
-    if (count === 0) {
+    if (grantedCount === 0) {
       return throwUnprocessable('Premium est déjà offert à cet utilisateur')
     }
 
@@ -339,12 +318,13 @@ export const revokePremium = createServerFn({ method: 'POST' })
   .middleware([adminRequiredMiddleware])
   .validator(z.string())
   .handler(async ({ data: userId, context }) => {
-    const { count } = await prismaClient.user.updateMany({
-      where: { id: userId, premiumGrantedAt: { not: null } },
-      data: { premiumGrantedAt: null }
-    })
+    const revokedCount = await db.orm.public.User.where({ id: userId })
+      .where((user) => {
+        return user.premiumGrantedAt.isNotNull()
+      })
+      .updateAndCount({ premiumGrantedAt: null })
 
-    if (count === 0) {
+    if (revokedCount === 0) {
       return throwUnprocessable("Premium n'est pas offert à cet utilisateur")
     }
 

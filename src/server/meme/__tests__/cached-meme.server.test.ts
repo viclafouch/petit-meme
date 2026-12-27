@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { HTTP_STATUS } from '~/constants/http'
+import type { MemeFullData } from '~/constants/meme'
 import { DAY, SECOND, TEN_MINUTES_MS } from '~/constants/time'
 import { captureWithFeature } from '~/lib/sentry'
 import { buildFakeMeme } from '~/server/meme/__tests__/meme.fakes'
@@ -9,10 +10,7 @@ import {
   refreshMemes,
   withdrawMeme
 } from '~/server/meme/cached-meme.server'
-import {
-  findMemePageData,
-  type MemePageData
-} from '~/server/meme/meme-page.server'
+import { findMemePageData } from '~/server/meme/meme-page.server'
 import { createFakeRuntimeCache } from '~/server/platforms/__tests__/runtime-cache.fakes'
 import { respondToOembedRequest } from '~/server/seo/oembed.server'
 
@@ -50,7 +48,7 @@ const MEME_PAGE_URL_BY_LOCALE = {
   en: `https://www.petit-meme.io/en/memes/${MEME_ID}`
 } as const
 
-const storeInDatabase = (meme: MemePageData | null) => {
+const storeInDatabase = (meme: MemeFullData | null) => {
   vi.mocked(findMemePageData).mockResolvedValue(meme)
 }
 

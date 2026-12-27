@@ -56,7 +56,7 @@ const columns = columnHelper.columns([
   }),
   columnHelper.accessor(
     (row) => {
-      return row._count.memes
+      return row.memeCount
     },
     {
       id: 'publishedMemes',

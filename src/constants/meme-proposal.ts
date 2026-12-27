@@ -6,7 +6,7 @@ import {
   MemeContentLocale,
   MemeProposalUrlType,
   type MemeProposalStatus
-} from '~/db/generated/prisma/enums'
+} from '~/db/enums'
 import { m } from '~/paraglide/messages'
 
 const detectUrlType = (url: string): MemeProposalUrlType | null => {

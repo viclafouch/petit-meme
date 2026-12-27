@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { z } from 'zod'
 import { STRIPE_BILLING_INTERVALS } from '~/constants/plan'
-import { ActivityEventType } from '~/db/generated/prisma/enums'
+import { ActivityEventType } from '~/db/enums'
 import { pickFrenchPlural } from '~/helpers/number'
 import { getLocale } from '~/paraglide/runtime'
 import type { AdminActivityRow } from '~/server/admin/activity/activity.server'

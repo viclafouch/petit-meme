@@ -1,5 +1,5 @@
 import fs from 'node:fs/promises'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
 import { logEnvironmentInfo } from './lib/env-guard'
 
 const exportJson = async () => {
@@ -7,11 +7,11 @@ const exportJson = async () => {
 
   const [categories, videos, memes, memeCategories, userBookmarks] =
     await Promise.all([
-      prismaClient.category.findMany(),
-      prismaClient.video.findMany(),
-      prismaClient.meme.findMany(),
-      prismaClient.memeCategory.findMany(),
-      prismaClient.bookmark.findMany()
+      db.orm.public.Category.all(),
+      db.orm.public.Video.all(),
+      db.orm.public.Meme.all(),
+      db.orm.public.MemeCategory.all(),
+      db.orm.public.Bookmark.all()
     ])
 
   const data = {

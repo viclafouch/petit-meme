@@ -1,9 +1,9 @@
 import type { Stripe } from 'stripe'
 import type { BanReason } from '~/constants/ban'
 import { SECOND } from '~/constants/time'
-import { USER_EMAIL_RECIPIENT_SELECT } from '~/constants/user'
-import { prismaClient } from '~/db/client.server'
-import type { Prisma, User } from '~/db/generated/prisma/client'
+import { USER_EMAIL_RECIPIENT_FIELDS } from '~/constants/user'
+import { db } from '~/db/client.server'
+import type { User } from '~/db/types'
 import { AccountBannedEmail } from '~/emails/account-banned-email'
 import { emailSubjects } from '~/emails/subjects'
 import { matchIsPremiumSubscriptionStatus } from '~/helpers/subscription'
@@ -17,12 +17,12 @@ import { throwNotFound } from '~/server/http/http.server'
 import { sendEmailInBackground } from '~/server/platforms/resend.server'
 import { getStripeClient } from '~/server/platforms/stripe.server'
 
-const TARGET_USER_SELECT = {
-  ...USER_EMAIL_RECIPIENT_SELECT,
-  role: true,
-  banned: true,
-  stripeCustomerId: true
-} as const satisfies Prisma.UserSelect
+const TARGET_USER_FIELDS = [
+  ...USER_EMAIL_RECIPIENT_FIELDS,
+  'role',
+  'banned',
+  'stripeCustomerId'
+] as const satisfies (keyof User)[]
 
 type RecordUserActionParams = {
   action: AuditAction
@@ -38,10 +38,9 @@ type CancelSubscriptionAndNotifyBanParams = {
 }
 
 export const findTargetUser = async (userId: string) => {
-  const user = await prismaClient.user.findUnique({
-    where: { id: userId },
-    select: TARGET_USER_SELECT
-  })
+  const user = await db.orm.public.User.whereUnique({ id: userId })
+    .select(...TARGET_USER_FIELDS)
+    .first()
 
   if (!user) {
     return throwNotFound('Utilisateur introuvable')

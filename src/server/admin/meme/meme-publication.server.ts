@@ -1,6 +1,7 @@
 import type { MemeAlgoliaData } from '~/constants/meme'
 import { REQUIRED_MEME_TRANSLATION_SCHEMA } from '~/constants/meme-form'
-import type { Meme, MemeTranslation, Video } from '~/db/generated/prisma/client'
+import { db } from '~/db/client.server'
+import type { Meme, MemeTranslation, Video } from '~/db/types'
 import {
   findTranslationByLocale,
   REQUIRED_TRANSLATION_LOCALES
@@ -13,6 +14,7 @@ import {
 } from '~/server/meme/cached-meme.server'
 import { findMissingMemeFiles } from '~/server/meme/meme-file.server'
 import { syncMemeToAllIndices } from '~/server/meme/meme-index-sync.server'
+import { toMemeRecordRow, withRecord } from '~/server/meme/meme-rows.server'
 import { invalidateAlgoliaCache } from '~/server/platforms/algolia-cache.server'
 import { safeAlgoliaOp } from '~/server/platforms/algolia.server'
 
@@ -74,4 +76,16 @@ export const putMemeOnSite = async (meme: MemeAlgoliaData) => {
   refreshMemeInBackground(meme.id)
   await safeAlgoliaOp(syncMemeToAllIndices(meme))
   await Promise.all([invalidateAlgoliaCache(), invalidateCategoriesCache()])
+}
+
+export const writeMemeStatus = async (
+  memeId: string,
+  changes: Pick<Meme, 'status' | 'publishedAt'> &
+    Partial<Pick<Meme, 'viewCount'>>
+) => {
+  const meme = await db.orm.public.Meme.with(withRecord)
+    .where({ id: memeId })
+    .updateFirst(changes)
+
+  return meme && toMemeRecordRow(meme)
 }

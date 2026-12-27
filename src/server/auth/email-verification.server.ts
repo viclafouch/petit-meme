@@ -7,8 +7,8 @@ import {
 import { createEmailVerificationToken } from 'better-auth/api'
 import { verifyJWT } from 'better-auth/crypto'
 import { z } from 'zod'
-import type { User } from '~/db/generated/prisma/client'
-import type { UserLocale } from '~/db/generated/prisma/enums'
+import type { UserLocale } from '~/db/enums'
+import type { User } from '~/db/types'
 import { localizeHref } from '~/paraglide/runtime'
 
 type EmailVerificationPathParams = {

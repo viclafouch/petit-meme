@@ -1,7 +1,8 @@
 import { expect } from '@playwright/test'
 import { HTTP_STATUS } from '~/constants/http'
 import { PREMIUM_PLAN_NAME } from '~/constants/plan'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
+import { countRows } from '~/db/count-rows.server'
 import { getStripeClient } from '~/server/platforms/stripe.server'
 import { findSubscription } from './checkout-flow'
 import { E2E_ROLES } from './constants'
@@ -18,7 +19,7 @@ const FAILED_INVOICE_ID = 'in_e2e_failed'
 const expectEmailSent = async (idempotencyKey: string) => {
   await expect
     .poll(() => {
-      return prismaClient.sentEmail.count({ where: { idempotencyKey } })
+      return countRows(db.orm.public.SentEmail.where({ idempotencyKey }))
     })
     .toBe(1)
 }

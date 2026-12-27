@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { GENERIC_MEME_WORDS, type MemeAlgoliaData } from '~/constants/meme'
-import type { MemeContentLocale } from '~/db/generated/prisma/enums'
+import type { MemeContentLocale } from '~/db/enums'
 import { removeDuplicates } from '~/helpers/array'
 import {
   CONTENT_LOCALE_TO_LOCALE,

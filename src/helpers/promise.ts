@@ -85,3 +85,10 @@ export const processWithConcurrency = async <TItem, TResult>(
 
   return results
 }
+
+export const processOneByOne = async <TItem, TResult>(
+  items: TItem[],
+  fn: (item: TItem) => Promise<TResult>
+) => {
+  return processWithConcurrency(items, 1, fn)
+}

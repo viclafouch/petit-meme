@@ -1,5 +1,5 @@
 import { CONTENT_LOCALE_FLAGS } from '~/components/icon/flags'
-import type { MemeContentLocale } from '~/db/generated/prisma/enums'
+import type { MemeContentLocale } from '~/db/enums'
 import { getContentLocaleLabel } from '~/helpers/i18n-content'
 import { m } from '~/paraglide/messages'
 

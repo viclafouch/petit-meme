@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test'
 import { AUTH_BASE_PATH } from '~/constants/auth'
 import { HTTP_STATUS } from '~/constants/http'
 import { DAY, DAYS_PER_WEEK, HOUR } from '~/constants/time'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
 import { E2E_ROLES } from './constants'
 import { E2E_BASE_URL, resolveStorageStatePath } from './env'
 import { test } from './fixtures'
@@ -27,9 +27,9 @@ const readSessionUserId = async (page: Page) => {
 }
 
 const findSessionEnd = async () => {
-  const { expiresAt } = await prismaClient.session.findFirstOrThrow({
-    where: { userId: E2E_ROLES.session.id }
-  })
+  const { expiresAt } = await db.orm.public.Session.where({
+    userId: E2E_ROLES.session.id
+  }).firstOrThrow()
 
   return expiresAt.getTime()
 }
@@ -40,10 +40,9 @@ test.describe('the session', () => {
   }) => {
     const agedSessionEnd = Date.now() + SESSION_LIFETIME_MS - SESSION_AGE_MS
 
-    await prismaClient.session.updateMany({
-      where: { userId: E2E_ROLES.session.id },
-      data: { expiresAt: new Date(agedSessionEnd) }
-    })
+    await db.orm.public.Session.where({
+      userId: E2E_ROLES.session.id
+    }).updateAndCount({ expiresAt: new Date(agedSessionEnd) })
 
     expect(await readSessionUserId(page)).toBe(E2E_ROLES.session.id)
     expect(await findSessionEnd()).toBe(agedSessionEnd)

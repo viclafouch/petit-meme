@@ -9,7 +9,12 @@ trustPolicyExclude:
   - '@vercel/cli-exec@1.0.1'
   - '@vercel/functions@3.10.1'
   - '@vercel/oidc@4.0.1'
-  - 'prisma@7.10.1'
+
+overrides:
+  # Better Auth refuses Prisma 8 for its own Prisma adapter, which the app replaces
+  # with Prisma's. Drop both once Better Auth accepts Prisma 8 (better-auth#9636).
+  'better-auth>prisma:peer': '^8.0.1'
+  '@better-auth/prisma-adapter>prisma:peer': '^8.0.1'
 
 minimumReleaseAgeStrict: true
 minimumReleaseAgeExcludePrune: true
@@ -27,16 +32,12 @@ permissions:
       build: true
     '@google/genai':
       build: false
-    '@prisma/engines':
-      build: true
     esbuild:
       build: true
     lefthook:
       build: true
     node-av:
       build: false
-    prisma:
-      build: true
     protobufjs:
       build: false
 

@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { PRIVATE_QUERY_META } from '~/constants/query'
-import type { Meme } from '~/db/generated/prisma/client'
+import type { Meme } from '~/db/types'
 import { getAdminMemeFill } from '~/server/admin/ai-assist/ai-assist.functions'
 
 export const getAdminMemeFillQueryOpts = (memeId: Meme['id']) => {

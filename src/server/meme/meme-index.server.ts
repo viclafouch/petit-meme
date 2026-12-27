@@ -4,7 +4,7 @@ import type {
   HighlightResultOption,
   Hit
 } from '@algolia/client-search'
-import { MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
+import { MemeContentLocale, MemeStatus } from '~/db/enums'
 import { parseHighlightedHtml } from '~/helpers/highlight'
 import { algoliaLogger } from '~/lib/logger'
 import type { MemeRecord } from '~/server/meme/meme-index-sync.server'

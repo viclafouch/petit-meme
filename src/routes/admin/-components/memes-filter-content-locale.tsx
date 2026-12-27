@@ -11,7 +11,7 @@ import {
 import {
   type MemeContentLocale,
   MemeContentLocale as MemeContentLocaleEnum
-} from '~/db/generated/prisma/enums'
+} from '~/db/enums'
 import {
   getContentLocaleLabel,
   matchIsMemeContentLocale

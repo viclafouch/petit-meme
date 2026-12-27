@@ -1,9 +1,12 @@
-import type { Prisma } from '~/db/generated/prisma/client'
-import { type MemeContentLocale, MemeStatus } from '~/db/generated/prisma/enums'
+import { and } from '@prisma/orm-postgres/orm-client'
+import { type MemeContentLocale, MemeStatus } from '~/db/enums'
+import type { FilterFields } from '~/db/types'
 
-export const buildVisibleMemeWhere = (contentLocales: MemeContentLocale[]) => {
-  return {
-    status: MemeStatus.PUBLISHED,
-    contentLocale: { in: contentLocales }
-  } satisfies Prisma.MemeWhereInput
+export const buildVisibleMemeFilter = (contentLocales: MemeContentLocale[]) => {
+  return (meme: FilterFields<'Meme'>) => {
+    return and(
+      meme.status.eq(MemeStatus.PUBLISHED),
+      meme.contentLocale.in(contentLocales)
+    )
+  }
 }

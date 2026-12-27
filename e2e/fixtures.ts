@@ -1,11 +1,11 @@
 import { expect, type Request, test as base } from '@playwright/test'
-import { prismaClient } from '~/db/client.server'
+import { db } from '~/db/client.server'
 import { applyCleanVisitor } from '../scripts/lib/clean-visitor'
 import { matchIsLeavingTheMachine } from './loopback'
 import { SERVER_FUNCTION_URL_PATTERN } from './server-functions'
 
 type E2eWorkerFixtures = {
-  prismaClosedOncePerWorker: typeof prismaClient
+  databaseClosedOncePerWorker: typeof db
 }
 
 export const test = base.extend<object, E2eWorkerFixtures>({
@@ -70,10 +70,10 @@ export const test = base.extend<object, E2eWorkerFixtures>({
       'requests that leave the machine: point them at an e2e emulator'
     ).toStrictEqual([])
   },
-  prismaClosedOncePerWorker: [
+  databaseClosedOncePerWorker: [
     async ({}, provide) => {
-      await provide(prismaClient)
-      await prismaClient.$disconnect()
+      await provide(db)
+      await db.close()
     },
     { scope: 'worker', auto: true }
   ]

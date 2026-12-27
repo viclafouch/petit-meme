@@ -14,7 +14,7 @@ import {
   type ActivityFilters,
   type ActivityScope
 } from '~/constants/activity'
-import type { ActivityEventType } from '~/db/generated/prisma/enums'
+import type { ActivityEventType } from '~/db/enums'
 import {
   ACTIVITY_TYPE_DISPLAY,
   ACTIVITY_TYPE_OPTIONS

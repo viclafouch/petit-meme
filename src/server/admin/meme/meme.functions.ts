@@ -3,31 +3,21 @@ import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { HTTP_STATUS } from '~/constants/http'
 import {
-  MEME_ALGOLIA_INCLUDE,
-  MEME_BUNNY_ID_SELECT,
-  MEME_FULL_INCLUDE
-} from '~/constants/meme'
-import {
   MEME_FORM_SCHEMA,
   PUBLISHABLE_MEME_FORM_SCHEMA
 } from '~/constants/meme-form'
-import { prismaClient } from '~/db/client.server'
-import { MemeStatus } from '~/db/generated/prisma/enums'
-import { matchIsPrismaError } from '~/db/prisma-error.server'
-import { REQUIRED_TRANSLATION_LOCALES } from '~/helpers/i18n-content'
-import { normalizeKeywords } from '~/helpers/keywords'
+import { db } from '~/db/client.server'
+import { matchIsUniqueViolation } from '~/db/database-error.server'
+import { MemeStatus } from '~/db/enums'
 import { adminLogger } from '~/lib/logger'
 import { logAuditAction } from '~/server/admin/audit/audit.server'
-import {
-  buildTranslationUpserts,
-  computeCategoryDiff,
-  resolveSourceTranslation
-} from '~/server/admin/meme/meme-edit.server'
+import { writeMemeForm } from '~/server/admin/meme/meme-edit.server'
 import {
   ensureMemeIsPublishable,
   putMemeOnSite,
   resolveGoLiveViewCount,
-  takeMemeOffSite
+  takeMemeOffSite,
+  writeMemeStatus
 } from '~/server/admin/meme/meme-publication.server'
 import {
   throwMemeNotFound,
@@ -45,6 +35,7 @@ import {
   deleteMemeFromAllIndices,
   syncMemeToAllIndices
 } from '~/server/meme/meme-index-sync.server'
+import { findMemePageData } from '~/server/meme/meme-page.server'
 import { invalidateAlgoliaCache } from '~/server/platforms/algolia-cache.server'
 import { safeAlgoliaOp } from '~/server/platforms/algolia.server'
 
@@ -52,10 +43,7 @@ export const getAdminMeme = createServerFn({ method: 'GET' })
   .validator(z.string())
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: memeId }) => {
-    const meme = await prismaClient.meme.findUnique({
-      where: { id: memeId },
-      include: MEME_FULL_INCLUDE
-    })
+    const meme = await findMemePageData(memeId)
 
     if (!meme) {
       throw notFound()
@@ -68,10 +56,9 @@ export const getAdminVideoStatus = createServerFn({ method: 'GET' })
   .validator(z.number())
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: videoId }) => {
-    const video = await prismaClient.video.findUnique({
-      where: { id: videoId },
-      select: { bunnyStatus: true }
-    })
+    const video = await db.orm.public.Video.whereUnique({ id: videoId })
+      .select('bunnyStatus')
+      .first()
 
     if (!video) {
       throw notFound()
@@ -84,15 +71,10 @@ export const updateMeme = createServerFn({ method: 'POST' })
   .validator(MEME_FORM_SCHEMA.extend({ id: z.string() }))
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: values, context }) => {
-    const meme = await prismaClient.meme.findUnique({
-      where: {
-        id: values.id
-      },
-      select: {
-        status: true,
-        categories: { select: { categoryId: true } }
-      }
-    })
+    const meme = await db.orm.public.Meme.whereUnique({ id: values.id })
+      .select('status')
+      .include('categories')
+      .first()
 
     if (!meme) {
       adminLogger.warn({ memeId: values.id }, 'Meme not found for edit')
@@ -111,56 +93,9 @@ export const updateMeme = createServerFn({ method: 'POST' })
     const currentCategoryIds = meme.categories.map(({ categoryId }) => {
       return categoryId
     })
-    const { toAdd, toRemove } = computeCategoryDiff(
-      currentCategoryIds,
-      values.categoryIds
-    )
-
-    const sourceTranslation = resolveSourceTranslation(
-      values.contentLocale,
-      values.translations
-    )
-    const requiredLocales = REQUIRED_TRANSLATION_LOCALES[values.contentLocale]
-
-    const memeUpdated = await prismaClient.meme
-      .update({
-        where: {
-          id: values.id
-        },
-        data: {
-          contentLocale: values.contentLocale,
-          title: sourceTranslation.title,
-          description: sourceTranslation.description,
-          categories: {
-            deleteMany:
-              toRemove.length > 0
-                ? { categoryId: { in: toRemove } }
-                : undefined,
-            create: toAdd.map((categoryId) => {
-              return {
-                category: {
-                  connect: { id: categoryId }
-                }
-              }
-            })
-          },
-          keywords: normalizeKeywords(sourceTranslation.keywords),
-          tweetUrl: values.tweetUrl ?? null,
-          translations: {
-            upsert: buildTranslationUpserts({
-              memeId: values.id,
-              contentLocale: values.contentLocale,
-              translations: values.translations
-            }),
-            deleteMany: {
-              locale: { notIn: [...requiredLocales] }
-            }
-          }
-        },
-        include: MEME_ALGOLIA_INCLUDE
-      })
-      .catch((error: unknown) => {
-        if (matchIsPrismaError(error, 'UNIQUE_CONSTRAINT_FAILED')) {
+    const memeUpdated = await writeMemeForm(values, currentCategoryIds).catch(
+      (error: unknown) => {
+        if (matchIsUniqueViolation(error)) {
           return throwWithStatus(
             HTTP_STATUS.CONFLICT,
             new Error('Ce tweet appartient déjà à un autre Meme', {
@@ -170,7 +105,8 @@ export const updateMeme = createServerFn({ method: 'POST' })
         }
 
         throw error
-      })
+      }
+    )
 
     if (isPublished) {
       refreshMemeInBackground(memeUpdated.id)
@@ -187,7 +123,7 @@ export const updateMeme = createServerFn({ method: 'POST' })
       actingAdminId: context.user.id,
       targetId: memeUpdated.id,
       targetType: 'meme',
-      metadata: { title: sourceTranslation.title }
+      metadata: { title: memeUpdated.title }
     })
 
     adminLogger.info({ memeId: memeUpdated.id }, 'Meme edited')
@@ -199,17 +135,11 @@ export const updateMemeStatus = createServerFn({ method: 'POST' })
   .validator(z.object({ id: z.string(), status: z.enum(MemeStatus) }))
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data, context }) => {
-    const meme = await prismaClient.meme.findUnique({
-      where: { id: data.id },
-      select: {
-        status: true,
-        title: true,
-        viewCount: true,
-        contentLocale: true,
-        translations: { select: { locale: true, title: true } },
-        ...MEME_BUNNY_ID_SELECT
-      }
-    })
+    const meme = await db.orm.public.Meme.whereUnique({ id: data.id })
+      .select('status', 'title', 'viewCount', 'contentLocale')
+      .include('translations')
+      .include('video')
+      .first()
 
     if (!meme) {
       adminLogger.warn({ memeId: data.id }, 'Meme not found for status change')
@@ -235,17 +165,17 @@ export const updateMemeStatus = createServerFn({ method: 'POST' })
       await ensureMemeIsPublishable(meme)
     }
 
-    const memeUpdated = await prismaClient.meme.update({
-      where: { id: data.id },
-      data: {
-        status: data.status,
-        publishedAt: isGoingLive ? new Date() : null,
-        viewCount: isGoingLive
-          ? resolveGoLiveViewCount(meme.viewCount)
-          : meme.viewCount
-      },
-      include: MEME_ALGOLIA_INCLUDE
+    const memeUpdated = await writeMemeStatus(data.id, {
+      status: data.status,
+      publishedAt: isGoingLive ? new Date() : null,
+      viewCount: isGoingLive
+        ? resolveGoLiveViewCount(meme.viewCount)
+        : meme.viewCount
     })
+
+    if (!memeUpdated) {
+      return throwMemeNotFound()
+    }
 
     const isOffSite = !isLeavingSite || (await takeMemeOffSite(memeUpdated))
 
@@ -279,16 +209,10 @@ export const deleteMeme = createServerFn({ method: 'POST' })
   .validator(z.string())
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: memeId, context }) => {
-    const meme = await prismaClient.meme.findUnique({
-      where: { id: memeId },
-      select: {
-        id: true,
-        title: true,
-        status: true,
-        videoId: true,
-        ...MEME_BUNNY_ID_SELECT
-      }
-    })
+    const meme = await db.orm.public.Meme.whereUnique({ id: memeId })
+      .select('id', 'title', 'status', 'videoId')
+      .include('video')
+      .first()
 
     if (!meme) {
       adminLogger.warn({ memeId }, 'Meme not found for deletion')
@@ -297,11 +221,14 @@ export const deleteMeme = createServerFn({ method: 'POST' })
     }
 
     if (meme.status !== MemeStatus.PENDING) {
-      const memeArchived = await prismaClient.meme.update({
-        where: { id: memeId },
-        data: { status: MemeStatus.ARCHIVED, publishedAt: null },
-        include: MEME_ALGOLIA_INCLUDE
+      const memeArchived = await writeMemeStatus(memeId, {
+        status: MemeStatus.ARCHIVED,
+        publishedAt: null
       })
+
+      if (!memeArchived) {
+        return throwMemeNotFound()
+      }
 
       if (!(await takeMemeOffSite(memeArchived))) {
         logAuditAction({
@@ -320,10 +247,12 @@ export const deleteMeme = createServerFn({ method: 'POST' })
       }
     }
 
-    await prismaClient.$transaction([
-      prismaClient.meme.delete({ where: { id: memeId } }),
-      prismaClient.video.delete({ where: { id: meme.videoId } })
-    ])
+    await db.transaction(async (transaction) => {
+      await transaction.orm.public.Meme.where({ id: memeId }).deleteAndCount()
+      await transaction.orm.public.Video.where({
+        id: meme.videoId
+      }).deleteAndCount()
+    })
 
     const [, undeletedFiles] = await Promise.all([
       safeAlgoliaOp(deleteMemeFromAllIndices(meme.id)),

@@ -1,0 +1,850 @@
+[
+  {
+    "id": "alterNullability.setNotNull.ai_search_log.keywords",
+    "label": "Set NOT NULL on \"ai_search_log\".\"keywords\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "keywords",
+        "table": "ai_search_log"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"keywords\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ai_search_log",
+          "keywords"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"keywords\" on \"ai_search_log\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"keywords\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"ai_search_log\" WHERE \"keywords\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "ai_search_log",
+            "column": "keywords",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"keywords\"",
+        "sql": "ALTER TABLE \"public\".\"ai_search_log\" ALTER COLUMN \"keywords\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"keywords\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ai_search_log",
+          "keywords",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.ai_search_log.meme_ids",
+    "label": "Set NOT NULL on \"ai_search_log\".\"meme_ids\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "meme_ids",
+        "table": "ai_search_log"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"meme_ids\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ai_search_log",
+          "meme_ids"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"meme_ids\" on \"ai_search_log\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"meme_ids\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"ai_search_log\" WHERE \"meme_ids\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "ai_search_log",
+            "column": "meme_ids",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"meme_ids\"",
+        "sql": "ALTER TABLE \"public\".\"ai_search_log\" ALTER COLUMN \"meme_ids\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"meme_ids\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ai_search_log",
+          "meme_ids",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.category.keywords",
+    "label": "Set NOT NULL on \"category\".\"keywords\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "keywords",
+        "table": "category"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"keywords\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "category",
+          "keywords"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"keywords\" on \"category\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"keywords\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"category\" WHERE \"keywords\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "category",
+            "column": "keywords",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"keywords\"",
+        "sql": "ALTER TABLE \"public\".\"category\" ALTER COLUMN \"keywords\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"keywords\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "category",
+          "keywords",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.category_translation.keywords",
+    "label": "Set NOT NULL on \"category_translation\".\"keywords\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "keywords",
+        "table": "category_translation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"keywords\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "category_translation",
+          "keywords"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"keywords\" on \"category_translation\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"keywords\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"category_translation\" WHERE \"keywords\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "category_translation",
+            "column": "keywords",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"keywords\"",
+        "sql": "ALTER TABLE \"public\".\"category_translation\" ALTER COLUMN \"keywords\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"keywords\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "category_translation",
+          "keywords",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.export_rate.windows_left",
+    "label": "Set NOT NULL on \"export_rate\".\"windows_left\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "windows_left",
+        "table": "export_rate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"windows_left\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "export_rate",
+          "windows_left"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"windows_left\" on \"export_rate\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"windows_left\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"export_rate\" WHERE \"windows_left\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "export_rate",
+            "column": "windows_left",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"windows_left\"",
+        "sql": "ALTER TABLE \"public\".\"export_rate\" ALTER COLUMN \"windows_left\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"windows_left\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "export_rate",
+          "windows_left",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.export_rate.windows_started_at",
+    "label": "Set NOT NULL on \"export_rate\".\"windows_started_at\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "windows_started_at",
+        "table": "export_rate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"windows_started_at\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "export_rate",
+          "windows_started_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"windows_started_at\" on \"export_rate\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"windows_started_at\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"export_rate\" WHERE \"windows_started_at\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "export_rate",
+            "column": "windows_started_at",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"windows_started_at\"",
+        "sql": "ALTER TABLE \"public\".\"export_rate\" ALTER COLUMN \"windows_started_at\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"windows_started_at\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "export_rate",
+          "windows_started_at",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.meme.keywords",
+    "label": "Set NOT NULL on \"meme\".\"keywords\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "keywords",
+        "table": "meme"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"keywords\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "meme",
+          "keywords"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"keywords\" on \"meme\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"keywords\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"meme\" WHERE \"keywords\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "meme",
+            "column": "keywords",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"keywords\"",
+        "sql": "ALTER TABLE \"public\".\"meme\" ALTER COLUMN \"keywords\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"keywords\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "meme",
+          "keywords",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.meme_translation.keywords",
+    "label": "Set NOT NULL on \"meme_translation\".\"keywords\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "keywords",
+        "table": "meme_translation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"keywords\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "meme_translation",
+          "keywords"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"keywords\" on \"meme_translation\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"keywords\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"meme_translation\" WHERE \"keywords\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "meme_translation",
+            "column": "keywords",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"keywords\"",
+        "sql": "ALTER TABLE \"public\".\"meme_translation\" ALTER COLUMN \"keywords\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"keywords\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "meme_translation",
+          "keywords",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.ai_search_log.ai_search_log_keywords_elem_not_null_f10c6f3f",
+    "label": "Add check constraint \"ai_search_log_keywords_elem_not_null_f10c6f3f\" on \"ai_search_log\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ai_search_log_keywords_elem_not_null_f10c6f3f",
+        "table": "ai_search_log"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ai_search_log_keywords_elem_not_null_f10c6f3f\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ai_search_log_keywords_elem_not_null_f10c6f3f",
+          "public",
+          "\"public\".\"ai_search_log\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ai_search_log_keywords_elem_not_null_f10c6f3f\" on \"ai_search_log\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"ai_search_log_keywords_elem_not_null_f10c6f3f\"",
+        "sql": "ALTER TABLE \"public\".\"ai_search_log\" ADD CONSTRAINT \"ai_search_log_keywords_elem_not_null_f10c6f3f\" CHECK (array_position(\"keywords\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"ai_search_log_keywords_elem_not_null_f10c6f3f\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "ai_search_log_keywords_elem_not_null_f10c6f3f",
+          "public",
+          "\"public\".\"ai_search_log\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.ai_search_log.ai_search_log_meme_ids_elem_not_null_e655d80c",
+    "label": "Add check constraint \"ai_search_log_meme_ids_elem_not_null_e655d80c\" on \"ai_search_log\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ai_search_log_meme_ids_elem_not_null_e655d80c",
+        "table": "ai_search_log"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ai_search_log_meme_ids_elem_not_null_e655d80c\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ai_search_log_meme_ids_elem_not_null_e655d80c",
+          "public",
+          "\"public\".\"ai_search_log\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ai_search_log_meme_ids_elem_not_null_e655d80c\" on \"ai_search_log\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"ai_search_log_meme_ids_elem_not_null_e655d80c\"",
+        "sql": "ALTER TABLE \"public\".\"ai_search_log\" ADD CONSTRAINT \"ai_search_log_meme_ids_elem_not_null_e655d80c\" CHECK (array_position(\"meme_ids\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"ai_search_log_meme_ids_elem_not_null_e655d80c\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "ai_search_log_meme_ids_elem_not_null_e655d80c",
+          "public",
+          "\"public\".\"ai_search_log\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.category.category_keywords_elem_not_null_f10c6f3f",
+    "label": "Add check constraint \"category_keywords_elem_not_null_f10c6f3f\" on \"category\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "category_keywords_elem_not_null_f10c6f3f",
+        "table": "category"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"category_keywords_elem_not_null_f10c6f3f\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "category_keywords_elem_not_null_f10c6f3f",
+          "public",
+          "\"public\".\"category\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"category_keywords_elem_not_null_f10c6f3f\" on \"category\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"category_keywords_elem_not_null_f10c6f3f\"",
+        "sql": "ALTER TABLE \"public\".\"category\" ADD CONSTRAINT \"category_keywords_elem_not_null_f10c6f3f\" CHECK (array_position(\"keywords\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"category_keywords_elem_not_null_f10c6f3f\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "category_keywords_elem_not_null_f10c6f3f",
+          "public",
+          "\"public\".\"category\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.category_translation.category_translation_keywords_elem_not_null_f10c6f3f",
+    "label": "Add check constraint \"category_translation_keywords_elem_not_null_f10c6f3f\" on \"category_translation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "category_translation_keywords_elem_not_null_f10c6f3f",
+        "table": "category_translation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"category_translation_keywords_elem_not_null_f10c6f3f\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "category_translation_keywords_elem_not_null_f10c6f3f",
+          "public",
+          "\"public\".\"category_translation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"category_translation_keywords_elem_not_null_f10c6f3f\" on \"category_translation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"category_translation_keywords_elem_not_null_f10c6f3f\"",
+        "sql": "ALTER TABLE \"public\".\"category_translation\" ADD CONSTRAINT \"category_translation_keywords_elem_not_null_f10c6f3f\" CHECK (array_position(\"keywords\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"category_translation_keywords_elem_not_null_f10c6f3f\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "category_translation_keywords_elem_not_null_f10c6f3f",
+          "public",
+          "\"public\".\"category_translation\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.export_rate.export_rate_windows_left_elem_not_null_e5e4c6e7",
+    "label": "Add check constraint \"export_rate_windows_left_elem_not_null_e5e4c6e7\" on \"export_rate\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "export_rate_windows_left_elem_not_null_e5e4c6e7",
+        "table": "export_rate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"export_rate_windows_left_elem_not_null_e5e4c6e7\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "export_rate_windows_left_elem_not_null_e5e4c6e7",
+          "public",
+          "\"public\".\"export_rate\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"export_rate_windows_left_elem_not_null_e5e4c6e7\" on \"export_rate\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"export_rate_windows_left_elem_not_null_e5e4c6e7\"",
+        "sql": "ALTER TABLE \"public\".\"export_rate\" ADD CONSTRAINT \"export_rate_windows_left_elem_not_null_e5e4c6e7\" CHECK (array_position(\"windows_left\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"export_rate_windows_left_elem_not_null_e5e4c6e7\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "export_rate_windows_left_elem_not_null_e5e4c6e7",
+          "public",
+          "\"public\".\"export_rate\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.export_rate.export_rate_windows_started_at_elem_not_null_2c3d05c0",
+    "label": "Add check constraint \"export_rate_windows_started_at_elem_not_null_2c3d05c0\" on \"export_rate\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "export_rate_windows_started_at_elem_not_null_2c3d05c0",
+        "table": "export_rate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"export_rate_windows_started_at_elem_not_null_2c3d05c0\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "export_rate_windows_started_at_elem_not_null_2c3d05c0",
+          "public",
+          "\"public\".\"export_rate\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"export_rate_windows_started_at_elem_not_null_2c3d05c0\" on \"export_rate\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"export_rate_windows_started_at_elem_not_null_2c3d05c0\"",
+        "sql": "ALTER TABLE \"public\".\"export_rate\" ADD CONSTRAINT \"export_rate_windows_started_at_elem_not_null_2c3d05c0\" CHECK (array_position(\"windows_started_at\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"export_rate_windows_started_at_elem_not_null_2c3d05c0\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "export_rate_windows_started_at_elem_not_null_2c3d05c0",
+          "public",
+          "\"public\".\"export_rate\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.meme.meme_keywords_elem_not_null_f10c6f3f",
+    "label": "Add check constraint \"meme_keywords_elem_not_null_f10c6f3f\" on \"meme\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "meme_keywords_elem_not_null_f10c6f3f",
+        "table": "meme"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"meme_keywords_elem_not_null_f10c6f3f\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "meme_keywords_elem_not_null_f10c6f3f",
+          "public",
+          "\"public\".\"meme\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"meme_keywords_elem_not_null_f10c6f3f\" on \"meme\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"meme_keywords_elem_not_null_f10c6f3f\"",
+        "sql": "ALTER TABLE \"public\".\"meme\" ADD CONSTRAINT \"meme_keywords_elem_not_null_f10c6f3f\" CHECK (array_position(\"keywords\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"meme_keywords_elem_not_null_f10c6f3f\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "meme_keywords_elem_not_null_f10c6f3f",
+          "public",
+          "\"public\".\"meme\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.meme_translation.meme_translation_keywords_elem_not_null_f10c6f3f",
+    "label": "Add check constraint \"meme_translation_keywords_elem_not_null_f10c6f3f\" on \"meme_translation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "meme_translation_keywords_elem_not_null_f10c6f3f",
+        "table": "meme_translation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"meme_translation_keywords_elem_not_null_f10c6f3f\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "meme_translation_keywords_elem_not_null_f10c6f3f",
+          "public",
+          "\"public\".\"meme_translation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"meme_translation_keywords_elem_not_null_f10c6f3f\" on \"meme_translation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"meme_translation_keywords_elem_not_null_f10c6f3f\"",
+        "sql": "ALTER TABLE \"public\".\"meme_translation\" ADD CONSTRAINT \"meme_translation_keywords_elem_not_null_f10c6f3f\" CHECK (array_position(\"keywords\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"meme_translation_keywords_elem_not_null_f10c6f3f\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "meme_translation_keywords_elem_not_null_f10c6f3f",
+          "public",
+          "\"public\".\"meme_translation\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

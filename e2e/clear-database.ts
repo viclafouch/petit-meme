@@ -1,5 +1,6 @@
-import { prismaClient } from '~/db/client.server'
+import { serverEnv } from '~/env/server.server'
 import { matchIsE2eDatabaseInUse } from './env'
+import { truncateTables } from './truncate-tables'
 
 export const clearDatabase = async () => {
   if (!matchIsE2eDatabaseInUse()) {
@@ -8,18 +9,5 @@ export const clearDatabase = async () => {
     )
   }
 
-  const tables = await prismaClient.$queryRaw<{ tablename: string }[]>`
-    SELECT tablename FROM pg_tables
-    WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'
-  `
-
-  const quoted = tables
-    .map((table) => {
-      return `"public"."${table.tablename}"`
-    })
-    .join(', ')
-
-  await prismaClient.$executeRawUnsafe(
-    `TRUNCATE TABLE ${quoted} RESTART IDENTITY CASCADE`
-  )
+  await truncateTables(serverEnv.DATABASE_URL)
 }

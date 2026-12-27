@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildSearchSuggestionGroups } from '~/components/search/search-suggestion-groups'
-import { CategoryFamily } from '~/db/generated/prisma/enums'
+import { CategoryFamily } from '~/db/enums'
 import {
   buildFakeCategory,
   buildFakeMeme

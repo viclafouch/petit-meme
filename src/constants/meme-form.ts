@@ -4,7 +4,7 @@ import { TWEET_LINK_SCHEMA } from '~/constants/url'
 import {
   MemeContentLocale as MemeContentLocaleEnum,
   MemeStatus
-} from '~/db/generated/prisma/enums'
+} from '~/db/enums'
 import {
   buildLocaleRecord,
   REQUIRED_TRANSLATION_LOCALES

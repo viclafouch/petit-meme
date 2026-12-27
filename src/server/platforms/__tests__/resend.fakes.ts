@@ -15,7 +15,9 @@ export const stubForgetfulResend = () => {
     const body: unknown =
       typeof init?.body === 'string' ? JSON.parse(init.body) : null
     const readField = (field: string) => {
-      return typeof body === 'object' && body !== null && field in body
+      return typeof body === 'object' &&
+        body !== null &&
+        Object.hasOwn(body, field)
         ? String(Reflect.get(body, field))
         : ''
     }

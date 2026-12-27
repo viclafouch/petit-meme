@@ -37,7 +37,7 @@ const NUMERIC_OPERATORS = {
 const matchIsNumericOperator = (
   operator: string
 ): operator is keyof typeof NUMERIC_OPERATORS => {
-  return operator in NUMERIC_OPERATORS
+  return Object.hasOwn(NUMERIC_OPERATORS, operator)
 }
 
 const readFacetValues = (value: unknown): string[] => {

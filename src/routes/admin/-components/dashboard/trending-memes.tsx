@@ -55,7 +55,7 @@ const PODIUM_CONFIGS = {
 } as const satisfies Record<number, PodiumConfig>
 
 function matchIsPodiumRank(rank: number): rank is keyof typeof PODIUM_CONFIGS {
-  return rank in PODIUM_CONFIGS
+  return Object.hasOwn(PODIUM_CONFIGS, rank)
 }
 
 type TrendingMemesProps = {

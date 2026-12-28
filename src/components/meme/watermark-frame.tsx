@@ -2,7 +2,10 @@ import type { MemeWithVideo } from '~/constants/meme'
 import { PERCENT_SCALE } from '~/constants/number'
 import { SMALL_WATERMARK_PATH } from '~/constants/watermark'
 import { getWatermarkBox } from '~/helpers/watermark'
-import { buildVideoImageUrl } from '~/lib/bunny-public-urls'
+import {
+  buildVideoImageUrl,
+  buildVideoPreviewUrl
+} from '~/lib/bunny-public-urls'
 import { cn } from '~/lib/utils'
 
 const FALLBACK_FRAME_SIZE = { width: 1280, height: 720 } as const
@@ -14,12 +17,14 @@ const toPercent = (length: number, total: number) => {
 type WatermarkFrameProps = {
   video: MemeWithVideo['video']
   isWatermarked: boolean
+  isAnimated?: boolean
   className?: string
 }
 
 export const WatermarkFrame = ({
   video,
   isWatermarked,
+  isAnimated = false,
   className
 }: WatermarkFrameProps) => {
   const width = video.width ?? FALLBACK_FRAME_SIZE.width
@@ -45,6 +50,15 @@ export const WatermarkFrame = ({
           decoding="async"
           className="size-full object-cover"
         />
+        {isAnimated && width >= height ? (
+          <img
+            src={buildVideoPreviewUrl(video.bunnyId)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 hidden size-full object-cover motion-reduce:hidden mouse:block"
+          />
+        ) : null}
         <img
           src={SMALL_WATERMARK_PATH}
           alt=""

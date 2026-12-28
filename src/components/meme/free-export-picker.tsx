@@ -1,5 +1,5 @@
 import React from 'react'
-import { AudioLines, Crown, Play } from 'lucide-react'
+import { Crown, Play } from 'lucide-react'
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { Link } from '@tanstack/react-router'
@@ -7,6 +7,7 @@ import {
   MEME_EXPORT_MODE_DISPLAY,
   MEME_FORMAT_EXPORT_LABELS
 } from '~/components/meme/meme-sheet'
+import { SoundWave } from '~/components/meme/sound-wave'
 import { WatermarkFrame } from '~/components/meme/watermark-frame'
 import { useWelcomeOffer } from '~/components/premium/use-welcome-offer'
 import { Badge } from '~/components/ui/badge'
@@ -70,6 +71,7 @@ const ExportPreview = ({ meme, choice }: ExportPreviewProps) => {
       <WatermarkFrame
         video={meme.video}
         isWatermarked={choice === 'watermarked'}
+        isAnimated
         className="absolute inset-0"
       />
       <Badge
@@ -80,12 +82,7 @@ const ExportPreview = ({ meme, choice }: ExportPreviewProps) => {
         <Play className="fill-current" />
         {formatClockDuration(meme.video.duration, getLocale())}
       </Badge>
-      <div
-        data-shown={choice === 'sound'}
-        className="absolute inset-0 grid place-items-center bg-linear-150 from-emerald-400 to-emerald-600 text-white transition-opacity duration-(--duration-base) ease-out-strong data-[shown=false]:opacity-0 motion-reduce:transition-none"
-      >
-        <AudioLines className="size-16" />
-      </div>
+      <SoundWave isShown={choice === 'sound'} />
     </div>
   )
 }

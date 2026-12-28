@@ -124,6 +124,7 @@
   --duration-slow: 320ms;
   --duration-sheet: 450ms;
   --duration-sparkle: 700ms;
+  --duration-sound-wave: 900ms;
   --duration-spin: 800ms;
   --duration-sheen: 700ms;
   --duration-bookmark-demo: 5s;
@@ -181,6 +182,8 @@
   --z-sheet: 45;
   --z-celebration: 60;
 
+  --shadow-sound-wave: 0 0 0.75rem
+    color-mix(in oklab, var(--color-emerald-400) 70%, transparent);
   --shadow-sheet:
     0 0 0 1px var(--color-veil-subtle),
     0 -20px 60px -20px var(--color-shade-strong);
@@ -1036,7 +1039,7 @@ input:autofill {
       &[data-format='mp3'] path {
         transform-box: fill-box;
         transform-origin: center;
-        animation: format-row-equalizer 560ms ease-in-out infinite alternate;
+        animation: equalizer 560ms ease-in-out infinite alternate;
 
         &:nth-child(2) {
           animation-delay: -360ms;
@@ -1082,7 +1085,7 @@ input:autofill {
     }
   }
 
-  @keyframes format-row-equalizer {
+  @keyframes equalizer {
     to {
       scale: 1 0.35;
     }

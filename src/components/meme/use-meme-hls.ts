@@ -48,7 +48,7 @@ export const useMemeHls = ({
 
     const playbackUrlQueryOpts = getMemePlaybackUrlQueryOpts(memeId)
 
-    const detachHlsSource = attachHlsSource({
+    return attachHlsSource({
       video,
       videoSrc: streamUrl,
       onFatalError: () => {
@@ -64,13 +64,6 @@ export const useMemeHls = ({
         setFailedStreamUrl(streamUrl)
       }
     })
-
-    return () => {
-      detachHlsSource()
-      video.pause()
-      video.removeAttribute('src')
-      video.load()
-    }
   }, [isEnabled, video, streamUrl, hasPlaybackFailed, memeId, queryClient])
 
   const handleRetryPlayback = () => {

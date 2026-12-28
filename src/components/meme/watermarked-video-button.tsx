@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { useMutation } from '@tanstack/react-query'
 import { useExportCap } from '~/components/meme/use-export-cap'
 import { LoadingSpinner } from '~/components/ui/spinner'
-import type { MemeExportMode } from '~/constants/meme'
+import type { MemeExportMode, MemeExportSource } from '~/constants/meme'
 import { getErrorMessage } from '~/helpers/error'
 import type { InsightsTracking } from '~/lib/algolia-insights'
 import { exportMeme, type ExportableMeme } from '~/lib/meme-export'
@@ -14,6 +14,7 @@ import { m } from '~/paraglide/messages'
 type WatermarkedVideoButtonProps = {
   meme: ExportableMeme
   mode: MemeExportMode
+  source: MemeExportSource
   tracking: InsightsTracking
   label: string
   onExported: () => void
@@ -27,6 +28,7 @@ const MODE_ICONS = {
 export const WatermarkedVideoButton = ({
   meme,
   mode,
+  source,
   tracking,
   label,
   onExported
@@ -34,7 +36,7 @@ export const WatermarkedVideoButton = ({
   const { inviteWhenCapReached } = useExportCap()
   const exportMutation = useMutation({
     mutationFn: () => {
-      return exportMeme({ meme, mode, format: 'mp4', tracking })
+      return exportMeme({ meme, mode, format: 'mp4', source, tracking })
     },
     onSuccess: (wasExported) => {
       if (wasExported) {

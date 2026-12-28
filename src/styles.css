@@ -124,7 +124,6 @@
   --duration-slow: 320ms;
   --duration-sheet: 450ms;
   --duration-sparkle: 700ms;
-  --duration-sound-wave: 900ms;
   --duration-spin: 800ms;
   --duration-sheen: 700ms;
   --duration-bookmark-demo: 5s;
@@ -182,8 +181,6 @@
   --z-sheet: 45;
   --z-celebration: 60;
 
-  --shadow-sound-wave: 0 0 0.75rem
-    color-mix(in oklab, var(--color-emerald-400) 70%, transparent);
   --shadow-sheet:
     0 0 0 1px var(--color-veil-subtle),
     0 -20px 60px -20px var(--color-shade-strong);
@@ -604,6 +601,33 @@
 
   @starting-style {
     opacity: 0;
+  }
+}
+@utility animate-equalizer {
+  & path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: equalizer 560ms ease-in-out infinite alternate;
+
+    &:nth-child(2) {
+      animation-delay: -360ms;
+    }
+
+    &:nth-child(3) {
+      animation-delay: -120ms;
+    }
+
+    &:nth-child(4) {
+      animation-delay: -480ms;
+    }
+
+    &:nth-child(5) {
+      animation-delay: -240ms;
+    }
+
+    &:nth-child(6) {
+      animation-delay: -420ms;
+    }
   }
 }
 @utility min-h-content-screen {
@@ -1036,30 +1060,8 @@ input:autofill {
         animation: format-row-clap 420ms 80ms both;
       }
 
-      &[data-format='mp3'] path {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: equalizer 560ms ease-in-out infinite alternate;
-
-        &:nth-child(2) {
-          animation-delay: -360ms;
-        }
-
-        &:nth-child(3) {
-          animation-delay: -120ms;
-        }
-
-        &:nth-child(4) {
-          animation-delay: -480ms;
-        }
-
-        &:nth-child(5) {
-          animation-delay: -240ms;
-        }
-
-        &:nth-child(6) {
-          animation-delay: -420ms;
-        }
+      &[data-format='mp3'] svg {
+        @apply animate-equalizer;
       }
     }
   }

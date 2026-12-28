@@ -13,6 +13,7 @@ import { MemeActionsSheet } from '~/components/meme/meme-actions-sheet'
 import { MemeExportSubmenu } from '~/components/meme/meme-export-menu'
 import { MemeHighlightedTitle } from '~/components/meme/meme-highlighted-title'
 import { MemeLanguageBadge } from '~/components/meme/meme-language-badge'
+import { MEME_ACTION_ICON_CLASS_NAMES } from '~/components/meme/meme-sheet'
 import { useCloseWhenDialogOpens } from '~/components/meme/use-close-when-dialog-opens'
 import { useMemeExports } from '~/components/meme/use-meme-export'
 import { studioSheetIntent } from '~/components/studio/lazy-studio-sheet'
@@ -98,7 +99,7 @@ const MemeCardMenu = ({
 }: MemeCardMenuProps) => {
   const isCoarsePointer = useIsCoarsePointer()
   const [isMenuOpen, setIsMenuOpen] = React.useState(false)
-  const memeExports = useMemeExports({ queryID })
+  const memeExports = useMemeExports({ source: 'card', queryID })
   const openStudioSheet = useOpenStudioSheet()
   const bookmark = useBookmark({
     memeId: meme.id,
@@ -171,7 +172,7 @@ const MemeCardMenu = ({
         />
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleOpenStudio} {...studioSheetIntent}>
-          <Clapperboard />
+          <Clapperboard className={MEME_ACTION_ICON_CLASS_NAMES.studio} />
           {m.meme_open_studio()}
         </DropdownMenuItem>
         <DropdownMenuItem
@@ -187,7 +188,7 @@ const MemeCardMenu = ({
         <DropdownMenuLinkItem
           render={<Link to="/memes/$memeId" params={{ memeId: meme.id }} />}
         >
-          <ArrowRight />
+          <ArrowRight className={MEME_ACTION_ICON_CLASS_NAMES.details} />
           {m.meme_details()}
         </DropdownMenuLinkItem>
       </DropdownMenuContent>

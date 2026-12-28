@@ -4,7 +4,11 @@ import { useExportCap } from '~/components/meme/use-export-cap'
 import { useExportFollowUp } from '~/components/meme/use-export-follow-up'
 import { useIsPremium } from '~/components/premium/use-is-premium'
 import type { MemeDerivedFormat } from '~/constants/bunny'
-import type { MemeExportMode, MemeWithVideo } from '~/constants/meme'
+import type {
+  MemeExportMode,
+  MemeExportSource,
+  MemeWithVideo
+} from '~/constants/meme'
 import { matchIsExportCapError } from '~/helpers/error'
 import { matchIsFormatLocked } from '~/helpers/premium'
 import type { InsightsTracking } from '~/lib/algolia-insights'
@@ -16,6 +20,7 @@ import { useDialogStore } from '~/stores/dialog.store'
 
 type UseMemeExportParams = {
   mode: MemeExportMode
+  source: MemeExportSource
   queryID?: string
 }
 
@@ -34,7 +39,7 @@ const settleExportCapRefusal = async (filePromise: Promise<Blob>) => {
   }
 }
 
-const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
+const useMemeExport = ({ mode, source, queryID }: UseMemeExportParams) => {
   const dialogStore = useDialogStore()
   const { user } = useRouteContext({ from: '__root__' })
   const isPremium = useIsPremium()
@@ -51,6 +56,7 @@ const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
         meme,
         mode,
         format,
+        source,
         tracking,
         onFileRequested: (filePromise) => {
           void toastPromise(settleExportCapRefusal(filePromise), {
@@ -82,7 +88,12 @@ const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
     }
 
     if (matchIsFormatLocked(format, isPremium)) {
-      dialogStore.actions.showDialog('audio-upsell', { meme, mode, tracking })
+      dialogStore.actions.showDialog('audio-upsell', {
+        meme,
+        mode,
+        source,
+        tracking
+      })
 
       return
     }
@@ -91,7 +102,12 @@ const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
   }
 
   const inviteToRemoveWatermark = (meme: MemeWithVideo) => {
-    dialogStore.actions.showDialog('watermark-upsell', { meme, mode, tracking })
+    dialogStore.actions.showDialog('watermark-upsell', {
+      meme,
+      mode,
+      source,
+      tracking
+    })
   }
 
   return {
@@ -102,10 +118,11 @@ const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
 }
 
 export const useMemeExports = ({
+  source,
   queryID
-}: Pick<UseMemeExportParams, 'queryID'> = {}) => {
-  const share = useMemeExport({ mode: 'share', queryID })
-  const download = useMemeExport({ mode: 'download', queryID })
+}: Omit<UseMemeExportParams, 'mode'>) => {
+  const share = useMemeExport({ mode: 'share', source, queryID })
+  const download = useMemeExport({ mode: 'download', source, queryID })
 
   const trigger = (
     mode: MemeExportMode,

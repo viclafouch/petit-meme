@@ -112,6 +112,8 @@ enregistrons côté serveur chaque action effectuée sur le service :
   Nous ne déduisons ni votre ville, ni votre région, ni vos coordonnées
   géographiques
 - L'identifiant du mème concerné, lorsque l'action en vise un
+- L'endroit du site d'où part un téléchargement ou un partage : la page du mème,
+  sa carte dans une liste, ou les Reels
 - L'identifiant de votre compte, si vous êtes connecté
 
 Ce traitement repose sur l'**intérêt légitime** : la majorité du trafic n'étant

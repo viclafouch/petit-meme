@@ -5,6 +5,7 @@ import { BookmarkStar } from '~/components/bookmark/bookmark-star'
 import { useBookmark } from '~/components/bookmark/use-bookmark'
 import { LazyMemeExportDrawerBody } from '~/components/meme/lazy-meme-export-panel-body'
 import {
+  MEME_ACTION_ICON_CLASS_NAMES,
   MEME_EXPORT_MODE_DISPLAY,
   SHEET_BODY_CLASS_NAME,
   SHEET_GROUP_CLASS_NAME,
@@ -85,7 +86,7 @@ export const MemeActionsSheet = ({
                     className={SHEET_ROW_CLASS_NAME}
                     {...preloadOnIntent(LazyMemeExportDrawerBody.preload)}
                   >
-                    <ModeIcon />
+                    <ModeIcon className={MEME_ACTION_ICON_CLASS_NAMES[mode]} />
                     {label()}
                     <ChevronRight className="ml-auto text-muted-foreground" />
                   </DrawerTrigger>
@@ -140,7 +141,7 @@ export const MemeActionsSheet = ({
               }}
               {...studioSheetIntent}
             >
-              <Clapperboard />
+              <Clapperboard className={MEME_ACTION_ICON_CLASS_NAMES.studio} />
               {m.meme_open_studio()}
             </DrawerClose>
             <Link
@@ -151,7 +152,7 @@ export const MemeActionsSheet = ({
                 setIsOpen(false)
               }}
             >
-              <ArrowRight />
+              <ArrowRight className={MEME_ACTION_ICON_CLASS_NAMES.details} />
               {m.meme_details()}
             </Link>
           </div>

@@ -3,13 +3,18 @@ import { MEME_FORMAT_EXPORT_LABELS } from '~/components/meme/meme-sheet'
 import { WatermarkFrame } from '~/components/meme/watermark-frame'
 import { WatermarkedVideoButton } from '~/components/meme/watermarked-video-button'
 import { PremiumUpsellDialog } from '~/components/premium/premium-upsell-dialog'
-import type { MemeExportMode, MemeWithVideo } from '~/constants/meme'
+import type {
+  MemeExportMode,
+  MemeExportSource,
+  MemeWithVideo
+} from '~/constants/meme'
 import type { InsightsTracking } from '~/lib/algolia-insights'
 import { m } from '~/paraglide/messages'
 
 type WatermarkUpsellDialogProps = WithDialog<{
   meme: MemeWithVideo
   mode: MemeExportMode
+  source: MemeExportSource
   tracking: InsightsTracking
 }>
 
@@ -21,6 +26,7 @@ export const WatermarkUpsellDialog = ({
   onOpenChange,
   meme,
   mode,
+  source,
   tracking
 }: WatermarkUpsellDialogProps) => {
   return (
@@ -60,6 +66,7 @@ export const WatermarkUpsellDialog = ({
         <WatermarkedVideoButton
           meme={meme}
           mode={mode}
+          source={source}
           tracking={tracking}
           label={MEME_FORMAT_EXPORT_LABELS[mode].mp4()}
           onExported={() => {

@@ -46,6 +46,7 @@ describe('exportMeme', () => {
       meme: MEME,
       mode: 'download',
       format: 'mp3',
+      source: 'page',
       tracking: { queryID: 'query-1', authenticatedUserToken: 'user-1' }
     })
 
@@ -64,6 +65,7 @@ describe('exportMeme', () => {
       meme: MEME,
       mode: 'share',
       format: 'mp4',
+      source: 'page',
       tracking: {}
     })
 
@@ -77,6 +79,7 @@ describe('exportMeme', () => {
       meme: MEME,
       mode: 'share',
       format: 'mp3',
+      source: 'page',
       tracking: {}
     })
 
@@ -97,6 +100,7 @@ describe('exportMeme counting', () => {
       meme: MEME,
       mode: 'download',
       format: 'mp4',
+      source: 'page',
       tracking: {}
     })
 
@@ -114,6 +118,7 @@ describe('exportMeme counting', () => {
       meme: MEME,
       mode: 'share',
       format: 'mp4',
+      source: 'page',
       tracking: {}
     })
 

@@ -26,6 +26,13 @@ export const MEME_EXPORT_MODE_DISPLAY = {
   { icon: React.ElementType; label: () => string }
 >
 
+export const MEME_ACTION_ICON_CLASS_NAMES = {
+  download: 'text-sky-600! dark:text-sky-400!',
+  share: 'text-emerald-600! dark:text-emerald-400!',
+  studio: 'text-pink-600! dark:text-pink-400!',
+  details: 'text-indigo-600! dark:text-indigo-400!'
+} as const satisfies Record<MemeExportMode | 'studio' | 'details', string>
+
 export const MEME_FORMAT_DISPLAY = {
   mp4: {
     icon: Film,
@@ -46,4 +53,24 @@ export const MEME_FORMAT_EXPORT_LABELS = {
 } as const satisfies Record<
   MemeExportMode,
   Record<MemeDerivedFormat, () => string>
+>
+
+export type MemeExportChoice = 'watermarked' | 'original' | 'sound'
+
+export const MEME_EXPORT_CHOICE_LABELS = {
+  watermarked: {
+    title: m.meme_export_choice_video,
+    detail: m.meme_export_choice_with_logo
+  },
+  original: {
+    title: m.meme_export_choice_video,
+    detail: m.meme_export_choice_without_logo
+  },
+  sound: {
+    title: m.meme_export_choice_sound,
+    detail: m.meme_export_choice_as_mp3
+  }
+} as const satisfies Record<
+  MemeExportChoice,
+  { title: () => string; detail: () => string }
 >

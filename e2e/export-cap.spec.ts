@@ -84,6 +84,13 @@ test.describe('the daily limit', () => {
     await downloadMemeVideo(page, FIRST_MEME.id)
     await downloadMemeVideo(page, FIRST_MEME.id)
     await expectRefusedWithInvitation(page, SECOND_MEME.id)
+
+    const takenMemes = await prismaClient.activityEvent.findMany({
+      where: { ...exporter, memeId: FIRST_MEME.id },
+      select: { metadata: true }
+    })
+
+    expect(takenMemes).toContainEqual({ metadata: { source: 'page' } })
   })
 
   test.describe('a free User one Meme away from the limit', () => {

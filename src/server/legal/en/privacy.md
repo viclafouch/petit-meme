@@ -104,6 +104,8 @@ performed on the service:
 - The country inferred from your IP address, as a two-letter code. We infer
   neither your city, nor your region, nor your geographic coordinates
 - The identifier of the meme concerned, when the action targets one
+- Where on the site a download or a share starts from: the meme's page, its card
+  in a list, or Reels
 - Your account identifier, if you are signed in
 
 This processing relies on **legitimate interest**: since most traffic is not

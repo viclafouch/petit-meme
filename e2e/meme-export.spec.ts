@@ -40,12 +40,12 @@ const openDownloadSubmenu = async (page: Page) => {
 const LOCKED_MENU_ITEMS = [
   {
     name: 'the sound',
-    label: m.meme_export_sound_only,
+    label: m.meme_export_choice_as_mp3,
     invitation: m.audio_upsell_title
   },
   {
     name: 'the video without the logo',
-    label: m.meme_export_video_without_logo,
+    label: m.meme_export_choice_without_logo,
     invitation: m.watermark_upsell_title
   }
 ] as const

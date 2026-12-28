@@ -150,13 +150,16 @@
     --backdrop-filter: var(--filter-backdrop);
   }
 
+  .meme-pill-bookmark > span > svg {
+    stroke: var(--color-bookmark-stroke);
+  }
+
   .meme-pill-bookmark[aria-pressed='true'] {
     background: var(--color-bookmark-surface);
     color: --theme(--color-bookmark-foreground);
 
     & > span > svg {
       fill: var(--color-bookmark-fill);
-      stroke: var(--color-bookmark-stroke);
     }
 
     @variant mouse {

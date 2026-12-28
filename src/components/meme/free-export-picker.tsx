@@ -1,13 +1,14 @@
 import React from 'react'
-import { Crown, Play } from 'lucide-react'
+import { AudioLines, Crown, Play } from 'lucide-react'
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { Link } from '@tanstack/react-router'
 import {
+  MEME_EXPORT_CHOICE_LABELS,
   MEME_EXPORT_MODE_DISPLAY,
-  MEME_FORMAT_EXPORT_LABELS
+  MEME_FORMAT_EXPORT_LABELS,
+  type MemeExportChoice
 } from '~/components/meme/meme-sheet'
-import { SoundWave } from '~/components/meme/sound-wave'
 import { WatermarkFrame } from '~/components/meme/watermark-frame'
 import { useWelcomeOffer } from '~/components/premium/use-welcome-offer'
 import { Badge } from '~/components/ui/badge'
@@ -23,43 +24,23 @@ import {
 import { m } from '~/paraglide/messages'
 import { getLocale } from '~/paraglide/runtime'
 
-type ExportChoice = 'watermarked' | 'original' | 'sound'
+const PREMIUM_SURFACES = {
+  watermarked: null,
+  original: 'watermark',
+  sound: 'sound'
+} as const satisfies Record<MemeExportChoice, PremiumSurface | null>
 
-type ExportChoiceDisplay = {
-  title: () => string
-  detail: () => string
-  premiumSurface: PremiumSurface | null
-}
-
-const EXPORT_CHOICES = {
-  watermarked: {
-    title: m.meme_export_choice_video,
-    detail: m.meme_export_choice_with_logo,
-    premiumSurface: null
-  },
-  original: {
-    title: m.meme_export_choice_video,
-    detail: m.meme_export_choice_without_logo,
-    premiumSurface: 'watermark'
-  },
-  sound: {
-    title: m.meme_export_choice_sound,
-    detail: m.meme_export_choice_as_mp3,
-    premiumSurface: 'sound'
-  }
-} as const satisfies Record<ExportChoice, ExportChoiceDisplay>
-
-const EXPORT_CHOICE_KEYS = [
+const EXPORT_CHOICES = [
   'watermarked',
   'original',
   'sound'
-] as const satisfies readonly ExportChoice[]
+] as const satisfies readonly MemeExportChoice[]
 
 const ACTION_CLASS_NAME = 'pill pill-brand min-h-12 w-full text-base'
 
 type ExportPreviewProps = {
   meme: MemeWithVideo
-  choice: ExportChoice
+  choice: MemeExportChoice
 }
 
 const ExportPreview = ({ meme, choice }: ExportPreviewProps) => {
@@ -82,14 +63,19 @@ const ExportPreview = ({ meme, choice }: ExportPreviewProps) => {
         <Play className="fill-current" />
         {formatClockDuration(meme.video.duration, getLocale())}
       </Badge>
-      <SoundWave isShown={choice === 'sound'} />
+      <div
+        data-shown={choice === 'sound'}
+        className="group/sound absolute inset-0 grid place-items-center bg-black/50 bg-linear-to-t from-emerald-500/35 to-transparent to-70% text-white transition-opacity duration-(--duration-base) ease-out-strong data-[shown=false]:opacity-0 motion-reduce:transition-none"
+      >
+        <AudioLines className="size-16 overflow-visible group-data-[shown=true]/sound:motion-safe:animate-equalizer" />
+      </div>
     </div>
   )
 }
 
 type ExportChoicesProps = {
-  choice: ExportChoice
-  onChoiceChange: (choice: ExportChoice) => void
+  choice: MemeExportChoice
+  onChoiceChange: (choice: MemeExportChoice) => void
 }
 
 const ExportChoices = ({ choice, onChoiceChange }: ExportChoicesProps) => {
@@ -105,8 +91,8 @@ const ExportChoices = ({ choice, onChoiceChange }: ExportChoicesProps) => {
         aria-hidden="true"
         className="absolute inset-y-1 left-1 z-(--z-behind) w-[calc((100%-0.5rem)/3)] rounded-xl bg-background shadow-sm transition-[translate] duration-(--duration-base) ease-out-strong group-data-[choice=original]/choices:translate-x-full group-data-[choice=sound]/choices:translate-x-[200%] motion-reduce:transition-none"
       />
-      {EXPORT_CHOICE_KEYS.map((key) => {
-        const { title, detail, premiumSurface } = EXPORT_CHOICES[key]
+      {EXPORT_CHOICES.map((key) => {
+        const { title, detail } = MEME_EXPORT_CHOICE_LABELS[key]
 
         return (
           <Radio.Root
@@ -116,7 +102,7 @@ const ExportChoices = ({ choice, onChoiceChange }: ExportChoicesProps) => {
           >
             <span className="relative text-sm font-semibold">
               {title()}
-              {premiumSurface === null ? null : (
+              {PREMIUM_SURFACES[key] === null ? null : (
                 <>
                   <Crown
                     aria-hidden="true"
@@ -172,14 +158,14 @@ export const FreeExportPicker = ({
   onExportVideo,
   onLeave
 }: FreeExportPickerProps) => {
-  const [choice, setChoice] = React.useState<ExportChoice>('watermarked')
+  const [choice, setChoice] = React.useState<MemeExportChoice>('watermarked')
   const trackedSurfacesRef = React.useRef(new Set<PremiumSurface>())
   const hasWelcomeOffer = useWelcomeOffer()
-  const { premiumSurface } = EXPORT_CHOICES[choice]
+  const premiumSurface = PREMIUM_SURFACES[choice]
   const { icon: ModeIcon } = MEME_EXPORT_MODE_DISPLAY[mode]
 
-  const handleChoiceChange = (nextChoice: ExportChoice) => {
-    const nextSurface = EXPORT_CHOICES[nextChoice].premiumSurface
+  const handleChoiceChange = (nextChoice: MemeExportChoice) => {
+    const nextSurface = PREMIUM_SURFACES[nextChoice]
 
     setChoice(nextChoice)
 

@@ -263,7 +263,7 @@ export const MemePage = () => {
     memeId: meme.id,
     isEnabled: isPlaybackWanted
   })
-  const memeExports = useMemeExports()
+  const memeExports = useMemeExports({ source: 'page' })
 
   useMemeMediaSession({ video, isActive: true, meme })
   useRegisterMemeView({

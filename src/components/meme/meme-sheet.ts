@@ -10,7 +10,7 @@ export const SHEET_TITLE_CLASS_NAME =
   'text-lg leading-snug font-semibold text-balance'
 
 export const SHEET_BODY_CLASS_NAME =
-  'flex flex-col gap-3 px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]'
+  'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]'
 
 export const SHEET_GROUP_CLASS_NAME =
   'flex flex-col divide-y divide-border overflow-hidden rounded-2xl bg-secondary'

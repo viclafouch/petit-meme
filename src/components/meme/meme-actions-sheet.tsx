@@ -13,7 +13,6 @@ import {
   SHEET_TITLE_CLASS_NAME
 } from '~/components/meme/meme-sheet'
 import { useCloseWhenDialogOpens } from '~/components/meme/use-close-when-dialog-opens'
-import { useIsPremium } from '~/components/premium/use-is-premium'
 import { studioSheetIntent } from '~/components/studio/lazy-studio-sheet'
 import {
   Drawer,
@@ -26,7 +25,6 @@ import {
 import type { MemeDerivedFormat } from '~/constants/bunny'
 import type { MemeExportMode, MemeWithVideo } from '~/constants/meme'
 import { preloadOnIntent } from '~/helpers/preload-on-intent'
-import { matchIsFormatLocked } from '~/helpers/premium'
 import { useActionAfterClose } from '~/hooks/use-action-after-close'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
@@ -51,7 +49,6 @@ export const MemeActionsSheet = ({
   authenticatedUserToken
 }: MemeActionsSheetProps) => {
   const [isOpen, setIsOpen] = React.useState(false)
-  const isPremium = useIsPremium()
 
   useCloseWhenDialogOpens(() => {
     setIsOpen(false)
@@ -102,14 +99,7 @@ export const MemeActionsSheet = ({
                           return
                         }
 
-                        if (matchIsFormatLocked(format, isPremium)) {
-                          runAfterClose(() => {
-                            onExport(mode, format)
-                          })
-                        } else {
-                          onExport(mode, format)
-                        }
-
+                        onExport(mode, format)
                         setIsOpen(false)
                       }}
                       onDone={() => {

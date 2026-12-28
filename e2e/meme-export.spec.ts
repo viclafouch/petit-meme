@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
-import type { MemeDerivedFormat } from '~/constants/bunny'
 import { m } from '~/paraglide/messages'
 import { E2E_NAMED_MEMES } from './content'
+import { openDownloadPanel } from './download-panel'
 import { expectMemeFileDownloaded } from './downloads'
 import { resolveStorageStatePath } from './env'
 import { test } from './fixtures'
@@ -10,25 +10,6 @@ import { buildNamedMemeActionPattern, getMemeList } from './library'
 
 const EXPORTABLE_MEME = E2E_NAMED_MEMES.mostViewed
 const EXPORTABLE_MEME_PATHNAME = `/memes/${EXPORTABLE_MEME.id}`
-
-const FORMAT_LABELS = {
-  mp4: m.meme_download_video,
-  mp3: m.meme_export_sound_only
-} as const satisfies Record<MemeDerivedFormat, () => string>
-
-const pickDownloadFormat = async (page: Page, format: MemeDerivedFormat) => {
-  const formatTile = page
-    .getByRole('dialog', { name: m.meme_download() })
-    .getByRole('button', { name: FORMAT_LABELS[format]() })
-
-  await repeatUntilVisible(() => {
-    return page
-      .getByRole('button', { name: m.meme_download(), exact: true })
-      .click()
-  }, formatTile)
-
-  await formatTile.click()
-}
 
 const getFirstMemeCardOptionsButton = (page: Page) => {
   return (
@@ -41,58 +22,98 @@ const getFirstMemeCardOptionsButton = (page: Page) => {
   )
 }
 
+const openDownloadSubmenu = async (page: Page) => {
+  await page.goto('/memes')
+
+  const downloadSubmenu = page.getByRole('menuitem', {
+    name: m.meme_download(),
+    exact: true
+  })
+
+  await repeatUntilVisible(() => {
+    return getFirstMemeCardOptionsButton(page).click()
+  }, downloadSubmenu)
+
+  await downloadSubmenu.press('ArrowRight')
+}
+
+const LOCKED_MENU_ITEMS = [
+  {
+    name: 'the sound',
+    label: m.meme_export_sound_only,
+    invitation: m.audio_upsell_title
+  },
+  {
+    name: 'the video without the logo',
+    label: m.meme_export_video_without_logo,
+    invitation: m.watermark_upsell_title
+  }
+] as const
+
+const LOCKED_CHOICES = [
+  { name: 'the sound', detail: m.meme_export_choice_as_mp3 },
+  {
+    name: 'the video without the logo',
+    detail: m.meme_export_choice_without_logo
+  }
+] as const
+
 test.describe('a free User', () => {
   test.use({ storageState: resolveStorageStatePath('free') })
 
-  test('picks the sound from the download submenu of a Meme card', async ({
-    page
-  }) => {
-    await page.goto('/memes')
+  for (const { name, label, invitation } of LOCKED_MENU_ITEMS) {
+    test(`is offered Premium for ${name} from a Meme card, and says no with the free video`, async ({
+      page
+    }) => {
+      await openDownloadSubmenu(page)
 
-    const downloadSubmenu = page.getByRole('menuitem', {
-      name: m.meme_download(),
-      exact: true
+      const lockedItem = page.getByRole('menuitem', { name: label() })
+
+      await expect(lockedItem).toBeVisible()
+      await lockedItem.press('Enter')
+
+      const upsellDialog = page.getByRole('dialog', { name: invitation() })
+      const downloadPromise = page.waitForEvent('download')
+
+      await upsellDialog
+        .getByRole('button', { name: m.meme_download_video() })
+        .click()
+
+      await expectMemeFileDownloaded({
+        download: await downloadPromise,
+        format: 'mp4'
+      })
+      await expect(upsellDialog).toBeHidden()
     })
+  }
 
-    await repeatUntilVisible(() => {
-      return getFirstMemeCardOptionsButton(page).click()
-    }, downloadSubmenu)
+  for (const { name, detail } of LOCKED_CHOICES) {
+    test(`reaches the pricing page from ${name} in the download panel`, async ({
+      page
+    }) => {
+      await page.goto(EXPORTABLE_MEME_PATHNAME)
 
-    await downloadSubmenu.press('ArrowRight')
+      const panel = await openDownloadPanel(page)
 
-    const audioItem = page.getByRole('menuitem', {
-      name: m.meme_export_sound_only()
+      await panel.getByRole('radio', { name: detail() }).click()
+      await panel.getByRole('link', { name: m.nav_upgrade_premium() }).click()
+
+      await expect(page).toHaveURL('/pricing')
+      await expect(panel).toBeHidden()
     })
+  }
+})
 
-    await expect(audioItem).toBeVisible()
-    await audioItem.press('Enter')
+test.describe('a Visitor on a tablet in landscape', () => {
+  test.use({ viewport: { width: 1180, height: 750 }, hasTouch: true })
 
-    await expect(
-      page.getByRole('dialog', { name: m.audio_upsell_title() })
-    ).toBeVisible()
-  })
-
-  test('is offered Premium for the sound and says no with the video', async ({
-    page
-  }) => {
+  test('sees the whole download action without scrolling', async ({ page }) => {
     await page.goto(EXPORTABLE_MEME_PATHNAME)
 
-    await pickDownloadFormat(page, 'mp3')
+    const panel = await openDownloadPanel(page)
 
-    const upsellDialog = page.getByRole('dialog', {
-      name: m.audio_upsell_title()
-    })
-
-    const downloadPromise = page.waitForEvent('download')
-
-    await upsellDialog
-      .getByRole('button', { name: m.meme_download_video() })
-      .click()
-
-    await expectMemeFileDownloaded({
-      download: await downloadPromise,
-      format: 'mp4'
-    })
-    await expect(upsellDialog).toBeHidden()
+    await expect(
+      panel.getByRole('button', { name: m.meme_download_video() })
+    ).toBeInViewport({ ratio: 1 })
   })
 })

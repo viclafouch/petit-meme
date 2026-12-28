@@ -4,12 +4,11 @@ import { useExportCap } from '~/components/meme/use-export-cap'
 import { useExportFollowUp } from '~/components/meme/use-export-follow-up'
 import { useIsPremium } from '~/components/premium/use-is-premium'
 import type { MemeDerivedFormat } from '~/constants/bunny'
-import type { MemeExportMode } from '~/constants/meme'
+import type { MemeExportMode, MemeWithVideo } from '~/constants/meme'
 import { matchIsExportCapError } from '~/helpers/error'
 import { matchIsFormatLocked } from '~/helpers/premium'
 import type { InsightsTracking } from '~/lib/algolia-insights'
 import { exportMeme, type ExportableMeme } from '~/lib/meme-export'
-import { snoozePremiumReminder } from '~/lib/premium-reminder'
 import { captureWithFeature } from '~/lib/sentry'
 import { toastPromise } from '~/lib/toast'
 import { m } from '~/paraglide/messages'
@@ -83,7 +82,6 @@ const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
     }
 
     if (matchIsFormatLocked(format, isPremium)) {
-      snoozePremiumReminder()
       dialogStore.actions.showDialog('audio-upsell', { meme, mode, tracking })
 
       return
@@ -92,8 +90,13 @@ const useMemeExport = ({ mode, queryID }: UseMemeExportParams) => {
     exportMutation.mutate({ meme, format })
   }
 
+  const inviteToRemoveWatermark = (meme: MemeWithVideo) => {
+    dialogStore.actions.showDialog('watermark-upsell', { meme, mode, tracking })
+  }
+
   return {
     trigger,
+    inviteToRemoveWatermark,
     isPending: exportMutation.isPending
   }
 }

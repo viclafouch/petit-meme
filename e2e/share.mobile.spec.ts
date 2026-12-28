@@ -58,7 +58,7 @@ test.describe('the native share', () => {
       ])
 
       await expect(
-        page.getByRole('dialog', { name: m.premium_reminder_title() })
+        page.getByRole('dialog', { name: m.meme_share_heading() })
       ).toBeHidden()
     })
   })

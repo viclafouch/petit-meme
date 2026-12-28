@@ -41,6 +41,7 @@ type PremiumUpsellDialogProps = WithDialog<{
   title: string
   description: string
   pictureSrc?: string
+  picture?: React.ReactNode
   secondaryAction?: React.ReactNode
 }>
 
@@ -51,6 +52,7 @@ export const PremiumUpsellDialog = ({
   title,
   description,
   pictureSrc = '/images/premium-upsell.webp',
+  picture,
   secondaryAction
 }: PremiumUpsellDialogProps) => {
   const hasWelcomeOffer = useWelcomeOffer()
@@ -62,6 +64,7 @@ export const PremiumUpsellDialog = ({
       open={open}
       onOpenChange={onOpenChange}
       pictureSrc={pictureSrc}
+      picture={picture}
       title={title}
       description={description}
     >

@@ -165,6 +165,9 @@ const MemeCardMenu = ({
           onExport={(format) => {
             handleExport('download', format)
           }}
+          onRemoveWatermark={() => {
+            memeExports.download.inviteToRemoveWatermark(meme)
+          }}
         />
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleOpenStudio} {...studioSheetIntent}>

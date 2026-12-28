@@ -44,6 +44,12 @@ const DIALOGS = {
 
     return AudioUpsellDialog
   }),
+  'watermark-upsell': lazyDialog(async () => {
+    const { WatermarkUpsellDialog } =
+      await import('~/components/premium/watermark-upsell-dialog')
+
+    return WatermarkUpsellDialog
+  }),
   'ai-search-upsell': lazyDialog(async () => {
     const { AiSearchUpsellDialog } =
       await import('~/components/premium/ai-search-upsell-dialog')
@@ -67,12 +73,6 @@ const DIALOGS = {
       await import('~/components/premium/export-upsell-dialog')
 
     return ExportUpsellDialog
-  }),
-  'premium-reminder': lazyDialog(async () => {
-    const { PremiumReminderDialog } =
-      await import('~/components/premium/premium-reminder-dialog')
-
-    return PremiumReminderDialog
   })
 }
 

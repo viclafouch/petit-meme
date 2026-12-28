@@ -11,7 +11,8 @@ import {
 import { m } from '~/paraglide/messages'
 
 type PictureDialogProps = WithDialog<{
-  pictureSrc: string
+  pictureSrc?: string
+  picture?: React.ReactNode
   pictureOverlay?: React.ReactNode
   title: string
   description: string
@@ -22,6 +23,7 @@ export const PictureDialog = ({
   open,
   onOpenChange,
   pictureSrc,
+  picture,
   pictureOverlay,
   title,
   description,
@@ -37,12 +39,14 @@ export const PictureDialog = ({
           aria-hidden="true"
           className="relative aspect-2/1 w-full overflow-hidden bg-muted"
         >
-          <img
-            src={pictureSrc}
-            alt=""
-            decoding="async"
-            className="size-full object-cover object-top"
-          />
+          {picture ?? (
+            <img
+              src={pictureSrc}
+              alt=""
+              decoding="async"
+              className="size-full object-cover object-top"
+            />
+          )}
           {pictureOverlay}
         </div>
         <div className="flex flex-col gap-4 px-5 pt-5 pb-4 xs:gap-5">

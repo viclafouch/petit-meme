@@ -117,13 +117,13 @@ const ExportChoices = ({ choice, onChoiceChange }: ExportChoicesProps) => {
             value={key}
             className="flex min-h-13 cursor-pointer touch-tap flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-center text-muted-foreground transition-[color,scale] duration-(--duration-fast) ease-out-strong focus-visible:focus-ring active:scale-(--scale-press) data-checked:text-foreground mouse:hover:text-foreground"
           >
-            <span className="flex items-center gap-1 text-sm font-semibold">
+            <span className="relative text-sm font-semibold">
               {title()}
               {premiumSurface === null ? null : (
                 <>
                   <Crown
                     aria-hidden="true"
-                    className="size-3.5 fill-current text-amber-600 dark:text-amber-400"
+                    className="absolute inset-y-0 left-full my-auto ml-1 size-3.5 fill-current text-amber-600 dark:text-amber-400"
                   />
                   <span className="sr-only">{m.premium_badge()}</span>
                 </>

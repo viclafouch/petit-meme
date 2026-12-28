@@ -1,3 +1,4 @@
+import React from 'react'
 import { Crown } from 'lucide-react'
 import {
   MEME_ACTION_ICON_CLASS_NAMES,
@@ -23,6 +24,7 @@ type ChoiceItemProps = {
   choice: MemeExportChoice
   onSelect: () => void
   isLocked?: boolean
+  descriptionId?: string
 }
 
 const LOCKED_CHOICE_DIALOGS = {
@@ -34,7 +36,8 @@ const LOCKED_CHOICE_DIALOGS = {
 const ChoiceItem = ({
   choice,
   onSelect,
-  isLocked = false
+  isLocked = false,
+  descriptionId
 }: ChoiceItemProps) => {
   const { icon: ChoiceIcon, iconClassName } =
     MEME_FORMAT_DISPLAY[choice === 'sound' ? 'mp3' : 'mp4']
@@ -43,6 +46,7 @@ const ChoiceItem = ({
   return (
     <DropdownMenuItem
       onClick={onSelect}
+      aria-describedby={descriptionId}
       {...dialogIntent(isLocked ? LOCKED_CHOICE_DIALOGS[choice] : null)}
     >
       <ChoiceIcon className={iconClassName} />
@@ -72,6 +76,7 @@ export const MemeExportSubmenu = ({
   onRemoveWatermark
 }: MemeExportSubmenuProps) => {
   const isPremium = useIsPremium()
+  const limitId = React.useId()
   const { icon: ModeIcon, label } = MEME_EXPORT_MODE_DISPLAY[mode]
 
   const exportVideo = () => {
@@ -86,7 +91,11 @@ export const MemeExportSubmenu = ({
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent>
         {isPremium ? null : (
-          <ChoiceItem choice="watermarked" onSelect={exportVideo} />
+          <ChoiceItem
+            choice="watermarked"
+            onSelect={exportVideo}
+            descriptionId={limitId}
+          />
         )}
         <ChoiceItem
           choice="original"
@@ -101,7 +110,10 @@ export const MemeExportSubmenu = ({
           }}
         />
         {isPremium ? null : (
-          <p className="px-2 pt-1 pb-1.5 text-xs text-muted-foreground">
+          <p
+            id={limitId}
+            className="px-2 pt-1 pb-1.5 text-xs text-muted-foreground"
+          >
             {m.meme_export_free_note({ cap: FREE_CAPS.export })}
           </p>
         )}

@@ -53,10 +53,11 @@ export const WatermarkFrame = ({
         {isAnimated && width >= height ? (
           <img
             src={buildVideoPreviewUrl(video.bunnyId)}
+            data-testid="animated-preview"
             alt=""
             loading="lazy"
             decoding="async"
-            className="absolute inset-0 hidden size-full object-cover motion-reduce:hidden mouse:block"
+            className="absolute inset-0 hidden size-full object-cover motion-safe:mouse:block"
           />
         ) : null}
         <img

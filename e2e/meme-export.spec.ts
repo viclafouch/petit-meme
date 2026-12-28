@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { m } from '~/paraglide/messages'
-import { E2E_NAMED_MEMES } from './content'
+import { E2E_LANDSCAPE_MEME, E2E_NAMED_MEMES } from './content'
 import { openDownloadPanel } from './download-panel'
 import { expectMemeFileDownloaded } from './downloads'
 import { resolveStorageStatePath } from './env'
@@ -115,5 +115,30 @@ test.describe('a Visitor on a tablet in landscape', () => {
     await expect(
       panel.getByRole('button', { name: m.meme_download_video() })
     ).toBeInViewport({ ratio: 1 })
+  })
+})
+
+const openLandscapeMemePanel = async (page: Page) => {
+  await page.goto(`/memes/${E2E_LANDSCAPE_MEME.id}`)
+
+  const panel = await openDownloadPanel(page)
+
+  return panel.getByTestId('animated-preview')
+}
+
+test.describe('the animated preview of a landscape Meme on a computer', () => {
+  test('never plays for a person who reduced motion', async ({ page }) => {
+    const preview = await openLandscapeMemePanel(page)
+
+    await expect(preview).toHaveCount(1)
+    await expect(preview).toBeHidden()
+  })
+
+  test.describe('without that setting', () => {
+    test.use({ reducedMotion: 'no-preference' })
+
+    test('plays in the download panel', async ({ page }) => {
+      await expect(await openLandscapeMemePanel(page)).toBeVisible()
+    })
   })
 })

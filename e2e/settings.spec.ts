@@ -11,7 +11,6 @@ import { E2E_STRIPE_ORIGIN, resolveStorageStatePath } from './env'
 import { test } from './fixtures'
 import { repeatUntilRequested, repeatUntilVisible } from './hydration'
 import { E2E_ENGLISH_LOCALE, E2E_LOCALE } from './locales'
-import { SERVER_FUNCTION_URL_PATTERN } from './server-functions'
 
 const NEW_PASSWORD = 'e2e-settings-password-2026'
 const IN_ENGLISH = { locale: E2E_ENGLISH_LOCALE } as const satisfies {
@@ -107,12 +106,9 @@ test.describe('a free User', () => {
 
     const downloadStarted = page.waitForEvent('download')
 
-    await repeatUntilRequested(
-      async () => {
-        await getSettingsButton(page, m.settings_download_data()).click()
-      },
-      { page, urlPattern: SERVER_FUNCTION_URL_PATTERN }
-    )
+    await repeatUntilVisible(() => {
+      return getSettingsButton(page, m.settings_download_data()).click()
+    }, page.getByText(m.settings_data_exported()))
 
     const download = await downloadStarted
 
@@ -261,7 +257,7 @@ test.describe('a Premium', () => {
       async () => {
         await getSettingsButton(page, m.nav_manage_subscription()).click()
       },
-      { page, urlPattern: BILLING_PORTAL_URL_PATTERN }
+      { page, request: BILLING_PORTAL_URL_PATTERN }
     )
 
     const portalRequest = await portalRequested

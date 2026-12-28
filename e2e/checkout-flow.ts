@@ -30,7 +30,7 @@ export const startCheckout = async (
         })
         .click()
     },
-    { page, urlPattern: /subscription\/upgrade/u }
+    { page, request: /subscription\/upgrade/u }
   )
 
   await page.waitForURL(`${E2E_STRIPE_ORIGIN}/c/pay/**`)

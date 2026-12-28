@@ -30,7 +30,7 @@ export const BookmarkStar = ({ isActive, className }: BookmarkStarProps) => {
       aria-hidden="true"
       data-active={isActive || undefined}
       className={cn(
-        'relative inline-grid size-4 shrink-0 place-items-center data-active:text-bookmark-foreground! data-active:[&_svg]:fill-bookmark-fill data-active:[&_svg]:stroke-bookmark-stroke',
+        'relative inline-grid size-4 shrink-0 place-items-center [&_svg]:stroke-bookmark-stroke data-active:[&_svg]:fill-bookmark-fill',
         className
       )}
     >

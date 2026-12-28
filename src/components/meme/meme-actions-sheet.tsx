@@ -5,6 +5,7 @@ import { BookmarkStar } from '~/components/bookmark/bookmark-star'
 import { useBookmark } from '~/components/bookmark/use-bookmark'
 import { LazyMemeExportDrawerBody } from '~/components/meme/lazy-meme-export-panel-body'
 import {
+  MEME_ACTION_ICON_CLASS_NAMES,
   MEME_EXPORT_MODE_DISPLAY,
   SHEET_BODY_CLASS_NAME,
   SHEET_GROUP_CLASS_NAME,
@@ -13,7 +14,6 @@ import {
   SHEET_TITLE_CLASS_NAME
 } from '~/components/meme/meme-sheet'
 import { useCloseWhenDialogOpens } from '~/components/meme/use-close-when-dialog-opens'
-import { useIsPremium } from '~/components/premium/use-is-premium'
 import { studioSheetIntent } from '~/components/studio/lazy-studio-sheet'
 import {
   Drawer,
@@ -26,7 +26,6 @@ import {
 import type { MemeDerivedFormat } from '~/constants/bunny'
 import type { MemeExportMode, MemeWithVideo } from '~/constants/meme'
 import { preloadOnIntent } from '~/helpers/preload-on-intent'
-import { matchIsFormatLocked } from '~/helpers/premium'
 import { useActionAfterClose } from '~/hooks/use-action-after-close'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
@@ -51,7 +50,6 @@ export const MemeActionsSheet = ({
   authenticatedUserToken
 }: MemeActionsSheetProps) => {
   const [isOpen, setIsOpen] = React.useState(false)
-  const isPremium = useIsPremium()
 
   useCloseWhenDialogOpens(() => {
     setIsOpen(false)
@@ -88,7 +86,7 @@ export const MemeActionsSheet = ({
                     className={SHEET_ROW_CLASS_NAME}
                     {...preloadOnIntent(LazyMemeExportDrawerBody.preload)}
                   >
-                    <ModeIcon />
+                    <ModeIcon className={MEME_ACTION_ICON_CLASS_NAMES[mode]} />
                     {label()}
                     <ChevronRight className="ml-auto text-muted-foreground" />
                   </DrawerTrigger>
@@ -102,14 +100,7 @@ export const MemeActionsSheet = ({
                           return
                         }
 
-                        if (matchIsFormatLocked(format, isPremium)) {
-                          runAfterClose(() => {
-                            onExport(mode, format)
-                          })
-                        } else {
-                          onExport(mode, format)
-                        }
-
+                        onExport(mode, format)
                         setIsOpen(false)
                       }}
                       onDone={() => {
@@ -150,7 +141,7 @@ export const MemeActionsSheet = ({
               }}
               {...studioSheetIntent}
             >
-              <Clapperboard />
+              <Clapperboard className={MEME_ACTION_ICON_CLASS_NAMES.studio} />
               {m.meme_open_studio()}
             </DrawerClose>
             <Link
@@ -161,7 +152,7 @@ export const MemeActionsSheet = ({
                 setIsOpen(false)
               }}
             >
-              <ArrowRight />
+              <ArrowRight className={MEME_ACTION_ICON_CLASS_NAMES.details} />
               {m.meme_details()}
             </Link>
           </div>

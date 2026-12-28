@@ -58,9 +58,8 @@ One word, one meaning, across the product, the administration and these document
 - **Cap**: the limit Free puts on bookmarks, generations, AI searches and the Memes taken each day.
 - **Daily limit**: how many Memes a free person may take away in a day. See [the offer](offer.md#what-free-keeps).
 - **Welcome offer**: the reduced first month of Premium. See [the offer](offer.md#the-welcome-offer).
-- **Invitation** (to subscribe): the dialog shown when a free person reaches for a Premium feature, or for one Meme past the daily limit.
+- **Invitation** (to subscribe): what a free person sees when they reach for a Premium feature, or for one Meme past the daily limit: a dialog, or the price in the panel where they take a Meme away.
 - **Premium persona**: the Premium account every picture of Petit Meme is taken with.
-- **Reminder**: the prompt that suggests Premium after an export.
 - **Subscription states**: Active, Ending, Payment failing, Ended, Offered. See [the offer](offer.md).
 - **Offered Premium**: lifetime Premium the Creator gives, with no payment.
 - **Paid months**: the months a User really paid for.

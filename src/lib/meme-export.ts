@@ -1,5 +1,9 @@
 import type { MemeDerivedFormat } from '~/constants/bunny'
-import type { MemeExportMode, MemeWithVideo } from '~/constants/meme'
+import type {
+  MemeExportMode,
+  MemeExportSource,
+  MemeWithVideo
+} from '~/constants/meme'
 import {
   sendConversionEvent,
   type ConversionEventName,
@@ -31,11 +35,17 @@ type MemeExportParams = {
   meme: ExportableMeme
   mode: MemeExportMode
   format: MemeDerivedFormat
+  source: MemeExportSource
 }
 
-const fetchMemeExport = async ({ meme, mode, format }: MemeExportParams) => {
+const fetchMemeExport = async ({
+  meme,
+  mode,
+  format,
+  source
+}: MemeExportParams) => {
   const response = await getMemeExportFile({
-    data: { memeId: meme.id, mode, format }
+    data: { memeId: meme.id, mode, format, source }
   })
 
   return response.blob()
@@ -77,10 +87,11 @@ export const exportMeme = async ({
   meme,
   mode,
   format,
+  source,
   tracking,
   onFileRequested
 }: ExportMemeParams) => {
-  const filePromise = fetchMemeExport({ meme, mode, format })
+  const filePromise = fetchMemeExport({ meme, mode, format, source })
 
   onFileRequested?.(filePromise)
 

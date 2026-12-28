@@ -6,7 +6,7 @@ import { FREE_CAPS } from '~/helpers/cap'
 import { m } from '~/paraglide/messages'
 import { E2E_PASSWORD, E2E_ROLES } from './constants'
 import { E2E_FILLER_MEMES, E2E_NAMED_MEMES } from './content'
-import { expectMemeFileDownloaded } from './downloads'
+import { downloadVideo, openDownloadPanel } from './download-panel'
 import { resolveStorageStatePath } from './env'
 import { test } from './fixtures'
 import { repeatUntilVisible } from './hydration'
@@ -39,30 +39,15 @@ const recordExports = async ({
   })
 }
 
-const openDownloadPanel = async (page: Page, memeId: string) => {
+const openMemeDownloadPanel = async (page: Page, memeId: string) => {
   await page.goto(`/memes/${memeId}`)
 
-  const panel = page.getByRole('dialog', { name: m.meme_download() })
-
-  await repeatUntilVisible(() => {
-    return page
-      .getByRole('button', { name: m.meme_download(), exact: true })
-      .click()
-  }, panel)
-
-  return panel
+  return openDownloadPanel(page)
 }
 
-const downloadVideo = async (page: Page, memeId: string) => {
-  const panel = await openDownloadPanel(page, memeId)
-  const downloadPromise = page.waitForEvent('download')
-
-  await panel.getByRole('button', { name: m.meme_download_video() }).click()
-
-  await expectMemeFileDownloaded({
-    download: await downloadPromise,
-    format: 'mp4'
-  })
+const downloadMemeVideo = async (page: Page, memeId: string) => {
+  await page.goto(`/memes/${memeId}`)
+  await downloadVideo(page)
 }
 
 const getInvitation = (page: Page) => {
@@ -70,7 +55,7 @@ const getInvitation = (page: Page) => {
 }
 
 const expectRefusedWithInvitation = async (page: Page, memeId: string) => {
-  const panel = await openDownloadPanel(page, memeId)
+  const panel = await openMemeDownloadPanel(page, memeId)
 
   await panel.getByRole('button', { name: m.meme_download_video() }).click()
 
@@ -90,13 +75,26 @@ test.describe('the daily limit', () => {
     await recordExports({ exporter, count: FREE_CAPS.export, daysAgo: 1 })
     await recordExports({ exporter, count: FREE_CAPS.export - 1 })
 
-    await downloadVideo(page, FIRST_MEME.id)
-    await downloadVideo(page, FIRST_MEME.id)
+    const panel = await openMemeDownloadPanel(page, FIRST_MEME.id)
+
+    await expect(
+      panel.getByText(m.meme_export_free_note({ cap: FREE_CAPS.export }))
+    ).toBeVisible()
+
+    await downloadMemeVideo(page, FIRST_MEME.id)
+    await downloadMemeVideo(page, FIRST_MEME.id)
     await expectRefusedWithInvitation(page, SECOND_MEME.id)
+
+    const takenMemes = await prismaClient.activityEvent.findMany({
+      where: { ...exporter, memeId: FIRST_MEME.id },
+      select: { metadata: true }
+    })
+
+    expect(takenMemes).toContainEqual({ metadata: { source: 'page' } })
   })
 
   test.describe('a free User one Meme away from the limit', () => {
-    test('takes the fifth, is refused the sixth, and stays refused after signing out and back in', async ({
+    test('takes the last one, is refused the next, and stays refused after signing out and back in', async ({
       page,
       baseURL
     }) => {
@@ -117,7 +115,7 @@ test.describe('the daily limit', () => {
 
       expect(signIn.ok()).toBe(true)
 
-      await downloadVideo(page, FIRST_MEME.id)
+      await downloadMemeVideo(page, FIRST_MEME.id)
       await expectRefusedWithInvitation(page, SECOND_MEME.id)
 
       const header = page.getByRole('banner')
@@ -157,7 +155,7 @@ test.describe('the daily limit', () => {
         count: FREE_CAPS.export
       })
 
-      await downloadVideo(page, FIRST_MEME.id)
+      await downloadMemeVideo(page, FIRST_MEME.id)
 
       await expect(getInvitation(page)).toBeHidden()
     })

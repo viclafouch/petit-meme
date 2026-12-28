@@ -26,7 +26,6 @@ import { getAppErrorCode } from '~/constants/error'
 import { EASE_OUT } from '~/constants/motion'
 import { buildReachedCapState } from '~/helpers/cap'
 import { getErrorMessage } from '~/helpers/error'
-import { snoozePremiumReminder } from '~/lib/premium-reminder'
 import { captureWithFeature } from '~/lib/sentry'
 import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
@@ -95,7 +94,6 @@ export const AiSearchPage = () => {
           quotaQueryOpts.queryKey,
           buildReachedCapState('aiSearch')
         )
-        snoozePremiumReminder()
         dialogStore.actions.showDialog('ai-search-upsell')
 
         return
@@ -157,7 +155,6 @@ export const AiSearchPage = () => {
       }
 
       if (blockingDialog === 'ai-search-upsell') {
-        snoozePremiumReminder()
         dialogStore.actions.showDialog('ai-search-upsell')
 
         return

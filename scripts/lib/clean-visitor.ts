@@ -4,7 +4,6 @@ import {
   OFFER_BANNER_DISMISSAL
 } from '~/constants/banner'
 import { CONSENT_COOKIE_KEY, CONSENT_VERSION } from '~/constants/cookie'
-import { PREMIUM_REMINDER_STORAGE_KEY } from '~/constants/plan'
 import { INSTALL_OFFER_STORAGE_KEY } from '~/constants/pwa'
 import type { ConsentState } from '~/helpers/cookie-consent'
 
@@ -43,11 +42,7 @@ export const getCleanVisitor = ({
         return { name: cookieKey, value: dismissedValue }
       })
     ],
-    localStorage: Object.fromEntries(
-      [PREMIUM_REMINDER_STORAGE_KEY, INSTALL_OFFER_STORAGE_KEY].map((key) => {
-        return [key, String(now)]
-      })
-    )
+    localStorage: { [INSTALL_OFFER_STORAGE_KEY]: String(now) }
   }
 }
 

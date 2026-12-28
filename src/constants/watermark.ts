@@ -1,5 +1,7 @@
 export const WATERMARK_ASSET_PATH = '/images/watermark.png'
 
+export const SMALL_WATERMARK_PATH = '/images/watermark-small.webp'
+
 export const WATERMARK_ASSET_SIZE = { width: 1200, height: 290 } as const
 
 export const WATERMARK_SIZE_RATIOS = {

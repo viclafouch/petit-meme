@@ -7,7 +7,6 @@ import { buildCapState } from '~/helpers/cap'
 import { preloadOnIntent } from '~/helpers/preload-on-intent'
 import { useSyncedMutation } from '~/hooks/use-synced-mutation'
 import { sendConversionEvent } from '~/lib/algolia-insights'
-import { snoozePremiumReminder } from '~/lib/premium-reminder'
 import { captureWithFeature } from '~/lib/sentry'
 import { m } from '~/paraglide/messages'
 import {
@@ -50,7 +49,6 @@ export const useBookmark = ({
     }).data ?? false
 
   const openUpsell = () => {
-    snoozePremiumReminder()
     dialogStore.actions.showDialog('bookmark-upsell')
   }
 

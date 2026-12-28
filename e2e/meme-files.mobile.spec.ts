@@ -172,11 +172,25 @@ for (const audience of AUDIENCES) {
         test(`is offered Premium when it ${MODE_VERBS[mode]} the sound`, async ({
           page
         }) => {
-          await pickFormat(page, mode, 'mp3')
+          const panel = page.getByRole('dialog', { name: PANEL_NAMES[mode]() })
+          const soundChoice = panel.getByRole('radio', {
+            name: m.meme_export_choice_as_mp3()
+          })
+
+          await repeatUntilVisible(() => {
+            return page
+              .getByRole('button', { name: TRIGGER_NAMES[mode](), exact: true })
+              .click()
+          }, soundChoice)
+
+          await soundChoice.click()
 
           await expect(
-            page.getByRole('dialog', { name: m.audio_upsell_title() })
+            panel.getByRole('link', { name: m.nav_upgrade_premium() })
           ).toBeVisible()
+          await expect(
+            panel.getByRole('button', { name: FORMAT_LABELS[mode].mp4() })
+          ).toBeHidden()
         })
       }
     }

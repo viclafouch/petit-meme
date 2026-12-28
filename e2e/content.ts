@@ -43,6 +43,7 @@ export type E2eMeme = {
   contentLocale: Meme['contentLocale']
   viewCount: Meme['viewCount']
   bunnyId: Video['bunnyId']
+  dimensions?: { width: number; height: number }
   publishedDaysAgo: number
   categorySlugs: readonly Category['slug'][]
   translations: readonly {
@@ -235,9 +236,15 @@ export const E2E_FILLER_MEMES = Array.from(
   }
 )
 
+export const E2E_LANDSCAPE_MEME = {
+  ...buildFillerMeme(FILLER_MEME_COUNT),
+  dimensions: { width: 1280, height: 720 }
+} satisfies E2eMeme
+
 export const E2E_MEMES: readonly E2eMeme[] = [
   ...Object.values(E2E_NAMED_MEMES),
-  ...E2E_FILLER_MEMES
+  ...E2E_FILLER_MEMES.slice(0, -1),
+  E2E_LANDSCAPE_MEME
 ]
 
 const NEWS_WINDOW_IN_DAYS = THIRTY_DAYS_MS / DAY

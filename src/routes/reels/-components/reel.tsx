@@ -106,7 +106,7 @@ export const Reel = ({
     isEnabled: loading !== 'poster'
   })
   const videoState = useVideoState(video)
-  const memeExports = useMemeExports()
+  const memeExports = useMemeExports({ source: 'reels' })
   const shouldPlay = isActive && isOnScreen && !isPausedByUser
   const isWaiting = shouldPlay && videoState !== 'playing'
 

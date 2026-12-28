@@ -2,7 +2,7 @@ export const FREE_CAPS = {
   bookmark: 20,
   generation: 3,
   aiSearch: 3,
-  export: 5
+  export: 3
 } as const satisfies Record<string, number>
 
 export type CapKind = keyof typeof FREE_CAPS

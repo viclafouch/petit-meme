@@ -603,6 +603,33 @@
     opacity: 0;
   }
 }
+@utility animate-equalizer {
+  & path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: equalizer 560ms ease-in-out infinite alternate;
+
+    &:nth-child(2) {
+      animation-delay: -360ms;
+    }
+
+    &:nth-child(3) {
+      animation-delay: -120ms;
+    }
+
+    &:nth-child(4) {
+      animation-delay: -480ms;
+    }
+
+    &:nth-child(5) {
+      animation-delay: -240ms;
+    }
+
+    &:nth-child(6) {
+      animation-delay: -420ms;
+    }
+  }
+}
 @utility min-h-content-screen {
   min-height: calc(100svh - var(--navbar-space) - var(--tab-bar-space));
 }
@@ -1033,30 +1060,8 @@ input:autofill {
         animation: format-row-clap 420ms 80ms both;
       }
 
-      &[data-format='mp3'] path {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: format-row-equalizer 560ms ease-in-out infinite alternate;
-
-        &:nth-child(2) {
-          animation-delay: -360ms;
-        }
-
-        &:nth-child(3) {
-          animation-delay: -120ms;
-        }
-
-        &:nth-child(4) {
-          animation-delay: -480ms;
-        }
-
-        &:nth-child(5) {
-          animation-delay: -240ms;
-        }
-
-        &:nth-child(6) {
-          animation-delay: -420ms;
-        }
+      &[data-format='mp3'] svg {
+        @apply animate-equalizer;
       }
     }
   }
@@ -1082,7 +1087,7 @@ input:autofill {
     }
   }
 
-  @keyframes format-row-equalizer {
+  @keyframes equalizer {
     to {
       scale: 1 0.35;
     }

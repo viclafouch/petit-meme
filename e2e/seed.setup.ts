@@ -183,7 +183,7 @@ const createMeme = async (meme: E2eMeme) => {
         create: {
           bunnyId: meme.bunnyId,
           duration: E2E_VIDEO_DURATION,
-          ...E2E_VIDEO_DIMENSIONS,
+          ...(meme.dimensions ?? E2E_VIDEO_DIMENSIONS),
           bunnyStatus: BUNNY_STATUS.RESOLUTION_FINISHED
         }
       },

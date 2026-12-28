@@ -3,7 +3,6 @@ import {
   LazyMemeExportDrawerBody,
   LazyMemeExportPopoverBody
 } from '~/components/meme/lazy-meme-export-panel-body'
-import { useIsPremium } from '~/components/premium/use-is-premium'
 import { Drawer, DrawerContent, DrawerTrigger } from '~/components/ui/drawer'
 import {
   Popover,
@@ -13,31 +12,7 @@ import {
 import type { MemeDerivedFormat } from '~/constants/bunny'
 import type { MemeExportMode, MemeWithVideo } from '~/constants/meme'
 import { preloadOnIntent } from '~/helpers/preload-on-intent'
-import { matchIsFormatLocked } from '~/helpers/premium'
-import { useActionAfterClose } from '~/hooks/use-action-after-close'
 import { useIsCoarsePointer } from '~/hooks/use-is-coarse-pointer'
-
-const useMemeExportSelection = (
-  onExport: (format: MemeDerivedFormat) => void,
-  onClose: () => void
-) => {
-  const isPremium = useIsPremium()
-  const { runAfterClose, handleOpenChangeComplete } = useActionAfterClose()
-
-  const handleSelectFormat = (format: MemeDerivedFormat) => {
-    if (matchIsFormatLocked(format, isPremium)) {
-      runAfterClose(() => {
-        onExport(format)
-      })
-    } else {
-      onExport(format)
-    }
-
-    onClose()
-  }
-
-  return { handleSelectFormat, handleOpenChangeComplete }
-}
 
 type MemeExportPanelProps = {
   mode: MemeExportMode
@@ -65,8 +40,11 @@ export const MemeExportPanel = ({
     setIsOpen(false)
   }
 
-  const { handleSelectFormat, handleOpenChangeComplete } =
-    useMemeExportSelection(onExport, handleClose)
+  const handleSelectFormat = (format: MemeDerivedFormat) => {
+    onExport(format)
+    handleClose()
+  }
+
   const bodyProps = {
     mode,
     meme,
@@ -77,12 +55,7 @@ export const MemeExportPanel = ({
 
   if (isCoarsePointer) {
     return (
-      <Drawer
-        showSwipeHandle
-        open={isOpen}
-        onOpenChange={setIsOpen}
-        onOpenChangeComplete={handleOpenChangeComplete}
-      >
+      <Drawer showSwipeHandle open={isOpen} onOpenChange={setIsOpen}>
         <DrawerTrigger
           render={render}
           {...preloadOnIntent(LazyMemeExportDrawerBody.preload)}
@@ -97,11 +70,7 @@ export const MemeExportPanel = ({
   }
 
   return (
-    <Popover
-      open={isOpen}
-      onOpenChange={setIsOpen}
-      onOpenChangeComplete={handleOpenChangeComplete}
-    >
+    <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger
         render={render}
         {...preloadOnIntent(LazyMemeExportPopoverBody.preload)}

@@ -8,6 +8,7 @@ import { MEME_DERIVED_FORMATS } from '~/constants/bunny'
 import {
   MEME_BUNNY_ID_SELECT,
   MEME_EXPORT_MODES,
+  MEME_EXPORT_SOURCES,
   MEME_VIDEO_INTENTS,
   type MemeVideoIntent
 } from '~/constants/meme'
@@ -68,7 +69,8 @@ const ACTIVITY_EVENT_TYPE_BY_VIDEO_INTENT = {
 const MEME_EXPORT_FILE_SCHEMA = z.object({
   memeId: z.string(),
   mode: z.enum(MEME_VIDEO_INTENTS),
-  format: z.enum(MEME_DERIVED_FORMATS)
+  format: z.enum(MEME_DERIVED_FORMATS),
+  source: z.enum(MEME_EXPORT_SOURCES).optional()
 })
 
 const MEME_EXPORT_SCHEMA = z.object({
@@ -186,7 +188,7 @@ export const getMemeExportFile = createServerFn({ method: 'GET' })
   .validator(MEME_EXPORT_FILE_SCHEMA)
   .middleware([exportGuardMiddleware])
   .handler(async ({ data, context }) => {
-    const { memeId, mode, format } = data
+    const { memeId, mode, format, source } = data
     const { session } = context
     const { headers } = getRequest()
 
@@ -236,7 +238,8 @@ export const getMemeExportFile = createServerFn({ method: 'GET' })
         actor: session?.user,
         headers,
         memeId,
-        format
+        format,
+        metadata: source ? { source } : undefined
       })
     }
 

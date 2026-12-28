@@ -2,13 +2,13 @@ import type React from 'react'
 import { Clapperboard, LinkHorizontal } from 'lucide-react'
 import { toast } from 'sonner'
 import { MessagingAppIcon } from '~/components/icon/messaging-app-icon'
+import { FreeExportPicker } from '~/components/meme/free-export-picker'
 import {
   MEME_FORMAT_DISPLAY,
   MEME_FORMAT_EXPORT_LABELS,
   SHEET_BODY_CLASS_NAME,
   SHEET_HEADER_CLASS_NAME
 } from '~/components/meme/meme-sheet'
-import { PremiumLockBadge } from '~/components/premium/premium-lock-badge'
 import { useIsPremium } from '~/components/premium/use-is-premium'
 import { Badge } from '~/components/ui/badge'
 import {
@@ -22,7 +22,6 @@ import type { MemeExportMode, MemeWithVideo } from '~/constants/meme'
 import { MESSAGING_APPS } from '~/constants/messaging-apps'
 import { formatClockDuration } from '~/helpers/duration'
 import { buildMemePathname } from '~/helpers/pathname'
-import { matchIsFormatLocked } from '~/helpers/premium'
 import { useClientSnapshot } from '~/hooks/use-client-snapshot'
 import { useIsCoarsePointer } from '~/hooks/use-is-coarse-pointer'
 import { buildVideoImageUrl } from '~/lib/bunny-public-urls'
@@ -31,7 +30,6 @@ import { buildUrl } from '~/lib/seo/url'
 import { m } from '~/paraglide/messages'
 import { getLocale } from '~/paraglide/runtime'
 import { recordMemeExport } from '~/server/meme/meme.functions'
-import { dialogIntent } from '~/stores/dialog.store'
 
 const FORMAT_ROW_HOVER_ICONS = {
   mp4: Clapperboard,
@@ -62,20 +60,10 @@ const useCanShareFiles = () => {
   return useClientSnapshot(matchCanShareFiles, true)
 }
 
-type FormatDetailParams = {
-  format: MemeDerivedFormat
-  isPremium: boolean
-}
-
-const getFormatDetail = ({ format, isPremium }: FormatDetailParams) => {
-  if (format === 'mp3') {
-    return m.meme_export_sound_detail()
-  }
-
-  return isPremium
-    ? m.meme_export_video_detail_original()
-    : m.meme_export_video_detail_watermarked()
-}
+const FORMAT_DETAILS = {
+  mp4: m.meme_export_video_detail_original,
+  mp3: m.meme_export_sound_detail
+} as const satisfies Record<MemeDerivedFormat, () => string>
 
 type FormatRowsProps = {
   mode: MemeExportMode
@@ -84,14 +72,11 @@ type FormatRowsProps = {
 }
 
 const FormatRows = ({ mode, isPending, onSelect }: FormatRowsProps) => {
-  const isPremium = useIsPremium()
-
   return (
     <div className="flex flex-col gap-1.5">
       {MEME_DERIVED_FORMATS.map((format) => {
         const FormatIcon = MEME_FORMAT_DISPLAY[format].icon
         const HoverIcon = FORMAT_ROW_HOVER_ICONS[format]
-        const isLocked = matchIsFormatLocked(format, isPremium)
 
         return (
           <button
@@ -103,7 +88,6 @@ const FormatRows = ({ mode, isPending, onSelect }: FormatRowsProps) => {
             onClick={() => {
               onSelect(format)
             }}
-            {...dialogIntent(isLocked ? 'audio-upsell' : null)}
           >
             <span className={FORMAT_ROW_ICON_CLASS_NAME}>
               <FormatIcon
@@ -123,10 +107,9 @@ const FormatRows = ({ mode, isPending, onSelect }: FormatRowsProps) => {
                 {MEME_FORMAT_EXPORT_LABELS[mode][format]()}
               </span>
               <span className="truncate text-xs text-muted-foreground">
-                {getFormatDetail({ format, isPremium })}
+                {FORMAT_DETAILS[format]()}
               </span>
             </span>
-            {isLocked ? <PremiumLockBadge /> : null}
           </button>
         )
       })}
@@ -217,6 +200,7 @@ const MemeExportHeading = ({
 }: MemeExportHeadingProps) => {
   const isCoarsePointer = useIsCoarsePointer()
   const canShareFiles = useCanShareFiles()
+  const isPremium = useIsPremium()
 
   if (mode === 'share') {
     return (
@@ -245,21 +229,23 @@ const MemeExportHeading = ({
 
   return (
     <div className="flex items-center gap-3 text-start">
-      <span className="relative aspect-video w-26 shrink-0 overflow-hidden rounded-lg bg-black ring-1 ring-border">
-        <img
-          src={buildVideoImageUrl(meme.video.bunnyId)}
-          alt=""
-          decoding="async"
-          className="size-full object-contain"
-        />
-        <Badge
-          variant="black"
-          size="sm"
-          className="absolute right-1 bottom-1 font-semibold tabular-nums"
-        >
-          {formatClockDuration(meme.video.duration, getLocale())}
-        </Badge>
-      </span>
+      {isPremium ? (
+        <span className="relative aspect-video w-26 shrink-0 overflow-hidden rounded-lg bg-black ring-1 ring-border">
+          <img
+            src={buildVideoImageUrl(meme.video.bunnyId)}
+            alt=""
+            decoding="async"
+            className="size-full object-contain"
+          />
+          <Badge
+            variant="black"
+            size="sm"
+            className="absolute right-1 bottom-1 font-semibold tabular-nums"
+          >
+            {formatClockDuration(meme.video.duration, getLocale())}
+          </Badge>
+        </span>
+      ) : null}
       <div className="flex min-w-0 flex-col gap-1">
         <Title className={HEADING_TITLE_CLASS_NAME}>{m.meme_download()}</Title>
         <Description className={HEADING_DESCRIPTION_CLASS_NAME}>
@@ -306,12 +292,23 @@ const MemeExportPanelBody = ({
   onDone
 }: MemeExportPanelBodyProps) => {
   const isCoarsePointer = useIsCoarsePointer()
-  const rows = (
+  const isPremium = useIsPremium()
+  const choices = isPremium ? (
     <FormatRows mode={mode} isPending={isPending} onSelect={onSelectFormat} />
+  ) : (
+    <FreeExportPicker
+      mode={mode}
+      meme={meme}
+      isPending={isPending}
+      onExportVideo={() => {
+        onSelectFormat('mp4')
+      }}
+      onLeave={onDone}
+    />
   )
 
   if (mode === 'download') {
-    return rows
+    return choices
   }
 
   if (!isCoarsePointer) {
@@ -320,7 +317,7 @@ const MemeExportPanelBody = ({
 
   return (
     <div className="flex flex-col gap-2.5">
-      {rows}
+      {choices}
       <CopyLinkField meme={meme} onDone={onDone} />
     </div>
   )

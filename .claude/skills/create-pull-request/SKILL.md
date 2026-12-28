@@ -42,7 +42,7 @@ Playwright drives, ffmpeg assembles.
 ```ts
 for (const theme of ['light', 'dark'] satisfies Theme[]) {
   test(`evidence ${theme}`, async ({ page, context, baseURL }) => {
-    await context.addCookies([{ name: THEME_COOKIE_KEY, value: theme, url: baseURL }])
+    await context.addCookies([{ name: COOKIE_THEME_KEY, value: theme, url: baseURL }])
     const signIn = await page.request.post('/api/auth/sign-in/email', {
       headers: { origin: baseURL ?? '' },
       data: { email: E2E_ROLES.<role>.email, password: E2E_PASSWORD }

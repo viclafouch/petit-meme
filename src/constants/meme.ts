@@ -72,6 +72,14 @@ export const MEME_EXPORT_MODES = [
 
 export type MemeExportMode = (typeof MEME_EXPORT_MODES)[number]
 
+export const MEME_EXPORT_SOURCES = [
+  'page',
+  'card',
+  'reels'
+] as const satisfies readonly string[]
+
+export type MemeExportSource = (typeof MEME_EXPORT_SOURCES)[number]
+
 export const MEME_VIDEO_INTENTS = [
   ...MEME_EXPORT_MODES,
   'studio'

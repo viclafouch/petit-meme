@@ -1,10 +1,12 @@
-import { MemeFormatChip } from '~/components/meme/meme-format-chip'
+import React from 'react'
+import { Crown } from 'lucide-react'
 import {
+  MEME_ACTION_ICON_CLASS_NAMES,
+  MEME_EXPORT_CHOICE_LABELS,
   MEME_EXPORT_MODE_DISPLAY,
   MEME_FORMAT_DISPLAY,
-  MEME_FORMAT_EXPORT_LABELS
+  type MemeExportChoice
 } from '~/components/meme/meme-sheet'
-import { PremiumLockBadge } from '~/components/premium/premium-lock-badge'
 import { useIsPremium } from '~/components/premium/use-is-premium'
 import {
   DropdownMenuItem,
@@ -12,81 +14,109 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger
 } from '~/components/ui/dropdown-menu'
-import { MEME_DERIVED_FORMATS, type MemeDerivedFormat } from '~/constants/bunny'
+import type { MemeDerivedFormat } from '~/constants/bunny'
 import type { MemeExportMode } from '~/constants/meme'
-import { matchIsFormatLocked } from '~/helpers/premium'
-import { cn } from '~/lib/utils'
+import { FREE_CAPS } from '~/helpers/cap'
+import { m } from '~/paraglide/messages'
+import { dialogIntent } from '~/stores/dialog.store'
 
-const MENU_ITEM_CLASS_NAME = 'py-2.5 md:py-1.5'
-
-type FormatContentProps = {
-  mode: MemeExportMode
-  format: MemeDerivedFormat
-  isLocked: boolean
+type ChoiceItemProps = {
+  choice: MemeExportChoice
+  onSelect: () => void
+  isLocked?: boolean
+  descriptionId?: string
 }
 
-const FormatContent = ({ mode, format, isLocked }: FormatContentProps) => {
-  const { icon: FormatIcon, iconClassName } = MEME_FORMAT_DISPLAY[format]
+const LOCKED_CHOICE_DIALOGS = {
+  watermarked: null,
+  original: 'watermark-upsell',
+  sound: 'audio-upsell'
+} as const satisfies Record<MemeExportChoice, string | null>
+
+const ChoiceItem = ({
+  choice,
+  onSelect,
+  isLocked = false,
+  descriptionId
+}: ChoiceItemProps) => {
+  const { icon: ChoiceIcon, iconClassName } =
+    MEME_FORMAT_DISPLAY[choice === 'sound' ? 'mp3' : 'mp4']
+  const { title, detail } = MEME_EXPORT_CHOICE_LABELS[choice]
 
   return (
-    <>
-      <FormatIcon className={iconClassName} />
-      {MEME_FORMAT_EXPORT_LABELS[mode][format]()}
-      <span className="ml-auto flex items-center gap-1.5 pl-4">
-        <MemeFormatChip format={format} />
-        {isLocked ? <PremiumLockBadge /> : null}
-      </span>
-    </>
+    <DropdownMenuItem
+      onClick={onSelect}
+      aria-describedby={descriptionId}
+      {...dialogIntent(isLocked ? LOCKED_CHOICE_DIALOGS[choice] : null)}
+    >
+      <ChoiceIcon className={iconClassName} />
+      {title()} {detail()}
+      {isLocked ? (
+        <span className="ml-auto pl-6">
+          <Crown
+            aria-hidden="true"
+            className="size-3.5 fill-current text-amber-600! dark:text-amber-400!"
+          />
+          <span className="sr-only"> {m.premium_badge()}</span>
+        </span>
+      ) : null}
+    </DropdownMenuItem>
   )
 }
 
-type MemeExportMenuItemsProps = {
+type MemeExportSubmenuProps = {
   mode: MemeExportMode
   onExport: (format: MemeDerivedFormat) => void
-}
-
-const MemeExportMenuItems = ({ mode, onExport }: MemeExportMenuItemsProps) => {
-  const isPremium = useIsPremium()
-
-  return MEME_DERIVED_FORMATS.map((format) => {
-    const isLocked = matchIsFormatLocked(format, isPremium)
-
-    return (
-      <DropdownMenuItem
-        key={format}
-        className={cn(
-          MENU_ITEM_CLASS_NAME,
-          isLocked ? 'text-muted-foreground' : null
-        )}
-        onClick={() => {
-          onExport(format)
-        }}
-      >
-        <FormatContent mode={mode} format={format} isLocked={isLocked} />
-      </DropdownMenuItem>
-    )
-  })
-}
-
-type MemeExportSubmenuProps = MemeExportMenuItemsProps & {
-  className?: string
+  onRemoveWatermark: () => void
 }
 
 export const MemeExportSubmenu = ({
   mode,
   onExport,
-  className
+  onRemoveWatermark
 }: MemeExportSubmenuProps) => {
+  const isPremium = useIsPremium()
+  const limitId = React.useId()
   const { icon: ModeIcon, label } = MEME_EXPORT_MODE_DISPLAY[mode]
+
+  const exportVideo = () => {
+    onExport('mp4')
+  }
 
   return (
     <DropdownMenuSub>
-      <DropdownMenuSubTrigger className={cn(MENU_ITEM_CLASS_NAME, className)}>
-        <ModeIcon />
+      <DropdownMenuSubTrigger>
+        <ModeIcon className={MEME_ACTION_ICON_CLASS_NAMES[mode]} />
         {label()}
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent>
-        <MemeExportMenuItems mode={mode} onExport={onExport} />
+        {isPremium ? null : (
+          <ChoiceItem
+            choice="watermarked"
+            onSelect={exportVideo}
+            descriptionId={limitId}
+          />
+        )}
+        <ChoiceItem
+          choice="original"
+          isLocked={!isPremium}
+          onSelect={isPremium ? exportVideo : onRemoveWatermark}
+        />
+        <ChoiceItem
+          choice="sound"
+          isLocked={!isPremium}
+          onSelect={() => {
+            onExport('mp3')
+          }}
+        />
+        {isPremium ? null : (
+          <p
+            id={limitId}
+            className="px-2 pt-1 pb-1.5 text-xs text-muted-foreground"
+          >
+            {m.meme_export_free_note({ cap: FREE_CAPS.export })}
+          </p>
+        )}
       </DropdownMenuSubContent>
     </DropdownMenuSub>
   )

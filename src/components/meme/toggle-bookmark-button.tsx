@@ -3,6 +3,7 @@ import { Star } from 'lucide-react'
 import { IconButtonStars } from '~/components/animate-ui/buttons/icon-button-stars'
 import { useBookmark } from '~/components/bookmark/use-bookmark'
 import type { MemeWithVideo } from '~/constants/meme'
+import { cn } from '~/lib/utils'
 import { m } from '~/paraglide/messages'
 
 type ToggleBookmarkButtonProps = {
@@ -11,6 +12,7 @@ type ToggleBookmarkButtonProps = {
 
 export const ToggleBookmarkButton = ({
   meme,
+  className,
   ...restProps
 }: ToggleBookmarkButtonProps) => {
   const bookmark = useBookmark({ memeId: meme.id })
@@ -18,6 +20,10 @@ export const ToggleBookmarkButton = ({
   return (
     <IconButtonStars
       {...restProps}
+      className={cn(
+        className,
+        '[&>svg]:stroke-bookmark-stroke aria-pressed:[&>svg]:fill-bookmark-fill!'
+      )}
       active={bookmark.isBookmarked}
       onClick={(event) => {
         event.preventDefault()

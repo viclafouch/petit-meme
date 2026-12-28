@@ -1,3 +1,4 @@
+import { setTimeout as delay } from 'node:timers/promises'
 import { z } from 'zod'
 import { expect, type Page } from '@playwright/test'
 import { COOKIE_ALGOLIA_USER_TOKEN_KEY } from '~/constants/cookie'
@@ -7,7 +8,7 @@ import { AI_SEARCH_PATH, getPromptField, submitPrompt } from './ai-search'
 import { E2E_NAMED_MEMES, E2E_UNIQUE_SEARCH_WORD } from './content'
 import { E2E_ALGOLIA_ORIGIN, resolveStorageStatePath } from './env'
 import { test } from './fixtures'
-import { repeatUntilVisible } from './hydration'
+import { repeatUntilNavigated, repeatUntilVisible } from './hydration'
 import { getFirstMemeCardLink, getMemeLink, getMemeCardLinks } from './library'
 
 const PLAYABLE_MEME_PATHNAME = `/memes/${E2E_NAMED_MEMES.mostViewed.id}`
@@ -28,17 +29,61 @@ const ALGOLIA_INSIGHTS_BODY_SCHEMA = z.object({
   )
 })
 
-const openSearchDrawer = async (page: Page) => {
-  const searchDrawer = page.getByRole('dialog', { name: m.nav_search() })
+const SERVER_FUNCTION_PATTERN = '**/_serverFn/**'
+
+const SLOW_ANSWER_MS = 1000
+
+const SEARCH_PATHNAME = '/memes/search'
+
+const getSearchField = (page: Page) => {
+  return page
+    .getByRole('main')
+    .getByRole('searchbox', { name: m.search_label() })
+}
+
+const getSearchTab = (page: Page) => {
+  return page
+    .getByTestId('tab-bar')
+    .getByRole('link', { name: m.nav_search(), exact: true })
+}
+
+const openSearch = async (page: Page) => {
+  await getSearchTab(page).click()
+  await expect(page).toHaveURL(SEARCH_PATHNAME)
+}
+
+const typeSearch = async (page: Page, query: string) => {
+  await repeatUntilNavigated(
+    () => {
+      return getSearchField(page).fill(query)
+    },
+    { page, from: SEARCH_PATHNAME }
+  )
+  await expect(page).toHaveURL(`${SEARCH_PATHNAME}?query=${query}`)
+}
+
+const getSuggestedMeme = (page: Page, title: string) => {
+  return page
+    .getByRole('region', { name: m.search_group_memes() })
+    .getByRole('button')
+    .filter({ hasText: title })
+}
+
+const getLogoLink = (page: Page) => {
+  return page.getByRole('link', { name: m.common_logo_alt(), exact: true })
+}
+
+const openAccountDrawer = async (page: Page) => {
+  const accountDrawer = page.getByRole('dialog', { name: m.nav_account() })
 
   await repeatUntilVisible(() => {
     return page
       .getByTestId('tab-bar')
-      .getByRole('button', { name: m.nav_search(), exact: true })
+      .getByRole('button', { name: m.nav_account(), exact: true })
       .click()
-  }, searchDrawer)
+  }, accountDrawer)
 
-  return searchDrawer
+  return accountDrawer
 }
 
 test.describe('the phone journey', () => {
@@ -51,10 +96,6 @@ test.describe('the phone journey', () => {
       exact: true
     })
 
-    await expect(
-      tabBar.getByRole('link', { name: m.nav_home(), exact: true })
-    ).toHaveAttribute('aria-current', 'page')
-
     await memesLink.click()
 
     await expect(page).toHaveURL('/memes/category/all')
@@ -62,7 +103,7 @@ test.describe('the phone journey', () => {
     await expect(page.getByRole('contentinfo')).toBeHidden()
   })
 
-  test('the Reels tab opens the feed, and the tab bar leads back out', async ({
+  test('the Reels tab opens the feed, and the logo leads back out', async ({
     page
   }) => {
     await page.goto('/')
@@ -81,7 +122,7 @@ test.describe('the phone journey', () => {
       page.getByRole('feed', { name: m.meme_video_feed() })
     ).toBeVisible()
 
-    await tabBar.getByRole('link', { name: m.nav_home(), exact: true }).click()
+    await getLogoLink(page).click()
 
     await expect(page).toHaveURL('/')
   })
@@ -114,60 +155,47 @@ test.describe('the phone journey', () => {
     await expect(
       page.getByRole('feed', { name: m.meme_video_feed() })
     ).toBeFocused()
-    await tabBar.getByRole('link', { name: m.nav_home(), exact: true }).click()
+    await getLogoLink(page).click()
     await expect(page).toHaveURL('/')
     expect(hasFailedAModule).toBe(true)
   })
 
-  test('the search tab finds a Meme by its title', async ({ page }) => {
+  test('going back closes the account drawer', async ({ page }) => {
     await page.goto('/')
+    await openSearch(page)
 
-    const searchDrawer = await openSearchDrawer(page)
+    const accountDrawer = await openAccountDrawer(page)
 
-    await searchDrawer
-      .getByRole('searchbox', { name: m.search_label() })
-      .fill('cookie')
-    await searchDrawer
-      .getByRole('region', { name: m.search_group_memes() })
-      .getByRole('button')
-      .filter({ hasText: E2E_NAMED_MEMES.mostViewed.title })
-      .click()
+    await page.goBack()
 
-    await expect(page).toHaveURL(PLAYABLE_MEME_PATHNAME)
-    await expect(searchDrawer).toBeHidden()
+    await expect(page).toHaveURL('/')
+    await expect(accountDrawer).toBeHidden()
   })
 
-  test('the search tab shows every result of what was typed', async ({
-    page
-  }) => {
+  test('going back closes the sign-in dialog', async ({ page }) => {
     await page.goto('/')
+    await openSearch(page)
 
-    const searchDrawer = await openSearchDrawer(page)
-    const searchField = searchDrawer.getByRole('searchbox', {
-      name: m.search_label()
-    })
+    const accountDrawer = await openAccountDrawer(page)
 
-    await searchField.fill(E2E_UNIQUE_SEARCH_WORD)
-    await searchField.press('Enter')
+    await accountDrawer
+      .getByRole('button', { name: m.nav_sign_in(), exact: true })
+      .click()
 
-    await expect(page).toHaveURL(
-      `/memes/category/all?query=${E2E_UNIQUE_SEARCH_WORD}`
-    )
-    await expect(searchDrawer).toBeHidden()
-    await expect(getMemeLink(page, E2E_NAMED_MEMES.searchTarget)).toBeVisible()
+    const signInPanel = page.getByRole('dialog').getByRole('tabpanel')
+
+    await expect(signInPanel).toBeVisible()
+
+    await page.goBack()
+
+    await expect(page).toHaveURL('/')
+    await expect(signInPanel).toBeHidden()
   })
 
   test('a Visitor signs in from the account tab', async ({ page }) => {
     await page.goto('/')
 
-    const accountDrawer = page.getByRole('dialog', { name: m.nav_account() })
-
-    await repeatUntilVisible(() => {
-      return page
-        .getByTestId('tab-bar')
-        .getByRole('button', { name: m.nav_account(), exact: true })
-        .click()
-    }, accountDrawer)
+    const accountDrawer = await openAccountDrawer(page)
 
     await expect(
       accountDrawer
@@ -256,6 +284,154 @@ test.describe('the phone journey', () => {
 
     await clickEventRequest
     await expect(page).toHaveURL(memePathname ?? '')
+  })
+})
+
+test.describe('the phone search', () => {
+  test('a Meme opened from the search hands the search back', async ({
+    page
+  }) => {
+    await page.goto('/')
+    await openSearch(page)
+    await typeSearch(page, 'cookie')
+    await getSuggestedMeme(page, E2E_NAMED_MEMES.mostViewed.title).click()
+    await expect(page).toHaveURL(PLAYABLE_MEME_PATHNAME)
+
+    await page.goBack()
+
+    await expect(page).toHaveURL(`${SEARCH_PATHNAME}?query=cookie`)
+    await expect(getSearchField(page)).toHaveValue('cookie')
+    await expect(getSearchField(page)).not.toBeFocused()
+    await expect(
+      getSuggestedMeme(page, E2E_NAMED_MEMES.mostViewed.title)
+    ).toBeVisible()
+  })
+
+  test('the search tab is ready to type in, and typing adds no step on the way back', async ({
+    page
+  }) => {
+    await page.goto('/')
+    await openSearch(page)
+
+    await expect(getSearchTab(page)).toHaveAttribute('aria-current', 'page')
+    await expect(getSearchField(page)).toBeFocused()
+
+    await typeSearch(page, 'cookie')
+    await page.goBack()
+
+    await expect(page).toHaveURL('/')
+  })
+
+  test('the search never says that nothing matches before it knows', async ({
+    page
+  }) => {
+    await page.goto('/')
+    await openSearch(page)
+
+    const trending = page.getByRole('region', {
+      name: m.search_group_trending()
+    })
+
+    await expect(trending).toBeVisible()
+
+    const answer = Promise.withResolvers<null>()
+
+    await page.route(SERVER_FUNCTION_PATTERN, async (route) => {
+      await answer.promise
+      await route.fallback()
+    })
+    await typeSearch(page, 'cookie')
+
+    await expect(trending).toBeVisible()
+    await expect(page.getByText(m.search_ai_no_match())).toBeHidden()
+
+    answer.resolve(null)
+
+    await expect(
+      getSuggestedMeme(page, E2E_NAMED_MEMES.mostViewed.title)
+    ).toBeVisible()
+  })
+
+  test('a tab tapped right after typing opens, even on a slow network', async ({
+    page
+  }) => {
+    await page.goto('/')
+    await openSearch(page)
+    await typeSearch(page, 'cookie')
+    await page.route(SERVER_FUNCTION_PATTERN, async (route) => {
+      await delay(SLOW_ANSWER_MS)
+      await route.fallback()
+    })
+
+    await getSearchField(page).fill('cook')
+    await page
+      .getByTestId('tab-bar')
+      .getByRole('link', { name: m.nav_memes(), exact: true })
+      .click()
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: m.meme_all_memes() })
+    ).toBeVisible()
+    await expect(page).toHaveURL(LIBRARY_PATHNAME)
+  })
+
+  test('every result of a search hands the search back, however fast it was typed', async ({
+    page
+  }) => {
+    await page.goto('/')
+    await openSearch(page)
+
+    await getSearchField(page).fill(E2E_UNIQUE_SEARCH_WORD)
+    await getSearchField(page).press('Enter')
+
+    await expect(page).toHaveURL(
+      `${LIBRARY_PATHNAME}?query=${E2E_UNIQUE_SEARCH_WORD}`
+    )
+    await expect(getMemeLink(page, E2E_NAMED_MEMES.searchTarget)).toBeVisible()
+
+    await page.goBack()
+
+    await expect(page).toHaveURL(
+      `${SEARCH_PATHNAME}?query=${E2E_UNIQUE_SEARCH_WORD}`
+    )
+    await expect(getSearchField(page)).toHaveValue(E2E_UNIQUE_SEARCH_WORD)
+  })
+
+  test('the search tab picks up the search of the results on screen', async ({
+    page
+  }) => {
+    await page.goto(`${LIBRARY_PATHNAME}?query=${E2E_UNIQUE_SEARCH_WORD}`)
+    await getSearchTab(page).click()
+
+    await expect(getSearchField(page)).toHaveValue(E2E_UNIQUE_SEARCH_WORD)
+
+    await repeatUntilVisible(
+      () => {
+        return page
+          .getByRole('button', { name: m.search_clear(), exact: true })
+          .click()
+      },
+      page.getByRole('region', { name: m.search_group_trending() })
+    )
+
+    await expect(page).toHaveURL(SEARCH_PATHNAME)
+    await expect(getSearchField(page)).toHaveValue('')
+  })
+
+  test('a search that failed says so, and never that nothing matches', async ({
+    page
+  }) => {
+    await page.goto('/')
+    await openSearch(page)
+    await page.route(SERVER_FUNCTION_PATTERN, (route) => {
+      return route.abort()
+    })
+    await typeSearch(page, 'cookie')
+
+    await expect(
+      page.getByRole('main').getByText(m.error_search_timeout())
+    ).toBeVisible()
+    await expect(page.getByText(m.search_ai_no_match())).toBeHidden()
   })
 })
 

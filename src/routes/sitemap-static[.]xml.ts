@@ -29,6 +29,7 @@ const IS_IN_SITEMAP = {
   '/dmca': true,
   '/memes': false,
   '/memes/bookmarks': false,
+  '/memes/search': false,
   '/bookmarks': false,
   '/random': false,
   '/settings': false,

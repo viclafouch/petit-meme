@@ -48,6 +48,7 @@ const listMemesPagesQueryOpts = (
       return lastPage.hasNextPage ? lastPage.page + 1 : undefined
     },
     staleTime: THIRTY_MINUTES_MS,
+    gcTime: THIRTY_MINUTES_MS,
     refetchOnWindowFocus: false
   })
 }

@@ -1,36 +1,42 @@
-import { useDebouncedValue } from '@tanstack/react-pacer'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { getLocale } from '~/paraglide/runtime'
 import { listCategoriesQueryOpts } from '~/queries/category'
 import { listMemesQueryOpts, listTrendingMemesQueryOpts } from '~/queries/meme'
 import { buildSearchSuggestionGroups } from './search-suggestion-groups'
 
-const QUERY_DEBOUNCE_MS = 300
+export const SEARCH_DEBOUNCE_MS = 300
 
-export const useSearchSuggestions = (inputValue: string, isOpen: boolean) => {
-  const [debouncedValue] = useDebouncedValue(inputValue, {
-    wait: QUERY_DEBOUNCE_MS
-  })
-  const query = debouncedValue.trim()
+type UseSearchSuggestionsParams = {
+  query: string
+  isEnabled?: boolean
+}
+
+export const useSearchSuggestions = ({
+  query,
+  isEnabled = true
+}: UseSearchSuggestionsParams) => {
   const categoriesQuery = useQuery({
     ...listCategoriesQueryOpts(getLocale()),
-    enabled: isOpen
+    enabled: isEnabled
   })
   const trendingMemesQuery = useQuery({
     ...listTrendingMemesQueryOpts(),
-    enabled: isOpen && query === ''
+    enabled: isEnabled && query === ''
   })
   const memesQuery = useQuery({
     ...listMemesQueryOpts({ query }),
-    enabled: isOpen && query !== '',
+    enabled: isEnabled && query !== '',
     placeholderData: keepPreviousData
   })
 
+  const hasAnswer = query === '' || memesQuery.data !== undefined
+
   return {
-    query,
-    isPending: query !== '' && memesQuery.isPlaceholderData,
+    isPending:
+      query !== '' && (memesQuery.isPending || memesQuery.isPlaceholderData),
+    hasFailed: query !== '' && memesQuery.isError,
     groups: buildSearchSuggestionGroups({
-      query,
+      query: hasAnswer ? query : '',
       categories: categoriesQuery.data ?? [],
       trendingMemes: trendingMemesQuery.data ?? [],
       memes: memesQuery.data?.memes ?? [],

@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
 import { PRIVATE_QUERY_META } from '~/constants/query'
-import { FIVE_MINUTES_MS } from '~/constants/time'
+import { FIVE_MINUTES_MS, THIRTY_MINUTES_MS } from '~/constants/time'
 import {
   type BookmarksPageParam,
   listBookmarkIds,
@@ -45,6 +45,7 @@ export const listBookmarksQueryOpts = () => {
       return lastPage.next ?? undefined
     },
     staleTime: FIVE_MINUTES_MS,
+    gcTime: THIRTY_MINUTES_MS,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false
   })

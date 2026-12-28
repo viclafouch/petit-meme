@@ -2,6 +2,7 @@ import React from 'react'
 import { Search, X } from 'lucide-react'
 import { Autocomplete } from '@base-ui/react/autocomplete'
 import { mergeProps } from '@base-ui/react/merge-props'
+import { useDebouncedValue } from '@tanstack/react-pacer'
 import { useMatch } from '@tanstack/react-router'
 import { Kbd } from '~/components/ui/kbd'
 import { preloadOnIntent } from '~/helpers/preload-on-intent'
@@ -11,7 +12,10 @@ import { lazyComponent } from '~/lib/lazy-component'
 import { m } from '~/paraglide/messages'
 import type { SearchSuggestion } from './search-suggestion-groups'
 import { useSearchNavigation } from './use-search-navigation'
-import { useSearchSuggestions } from './use-search-suggestions'
+import {
+  SEARCH_DEBOUNCE_MS,
+  useSearchSuggestions
+} from './use-search-suggestions'
 
 const LazyNavbarSearchPopup = lazyComponent(async () => {
   const { NavbarSearchPopup } = await import('./navbar-search-popup')
@@ -33,7 +37,12 @@ const useCurrentQuery = () => {
     shouldThrow: false
   })
 
-  return categoryMatch ? (categoryMatch.search.query ?? '') : ''
+  const searchMatch = useMatch({
+    from: '/_public__root/memes/search',
+    shouldThrow: false
+  })
+
+  return (categoryMatch ?? searchMatch)?.search.query ?? ''
 }
 
 export const NavbarSearch = () => {
@@ -43,7 +52,13 @@ export const NavbarSearch = () => {
   const [inputValue, setInputValue] = useResettableState(currentQuery)
   const [isOpen, setIsOpen] = React.useState(false)
   const [hasOpenedSuggestions, setHasOpenedSuggestions] = React.useState(false)
-  const { groups } = useSearchSuggestions(inputValue, isOpen)
+  const [debouncedValue] = useDebouncedValue(inputValue, {
+    wait: SEARCH_DEBOUNCE_MS
+  })
+  const { groups } = useSearchSuggestions({
+    query: debouncedValue.trim(),
+    isEnabled: isOpen
+  })
   const { showResults, selectSuggestion } = useSearchNavigation()
   const isLargeScreen = useIsLargeScreen()
 

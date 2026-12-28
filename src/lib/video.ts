@@ -23,6 +23,15 @@ const BUFFER_CONFIG_BY_BUFFERING = {
   { maxBufferLength: number; maxMaxBufferLength: number }
 >
 
+/*
+ * Chrome on Android keeps the last 10 to 30 ms of a Video unloaded as it pauses, and plays them when the next Video starts.
+ * A paused Video plays silence instead, which clears them: 100 ms is enough on a Pixel 9.
+ * YouTube has the same bug: https://crbug.com/576472301. Chrome 159 fixes it behind AAudioVariableSizedCallbacks, a flag off by default. Delete this delay once the flag is on.
+ */
+const ANDROID_STALE_SOUND_FLUSH_MS = 150
+
+const unloadingByVideo = new WeakMap<HTMLVideoElement, Promise<void>>()
+
 export type VideoBuffering = keyof typeof BUFFER_CONFIG_BY_BUFFERING
 
 const bufferingByVideo = new WeakMap<HTMLVideoElement, VideoBuffering>()
@@ -159,6 +168,10 @@ const startHlsPlayer = ({
   }
 
   hls.on(Hls.Events.ERROR, (_event, data) => {
+    if (signal.aborted) {
+      return
+    }
+
     if (!data.fatal) {
       if (data.details === Hls.ErrorDetails.BUFFER_STALLED_ERROR) {
         nudgePlayheadFrozenInBuffer(video, hls.config.nudgeOffset)
@@ -182,14 +195,6 @@ const startHlsPlayer = ({
     hls.recoverMediaError()
   })
 
-  signal.addEventListener(
-    'abort',
-    () => {
-      destroyHlsPlayer(video, hls)
-    },
-    { once: true }
-  )
-
   if (isLoadingOnPlay) {
     video.addEventListener(
       'play',
@@ -205,7 +210,10 @@ const startHlsPlayer = ({
 }
 
 const attachSource = async (params: AttachSourceParams) => {
-  const Hls = await loadHls()
+  const [Hls] = await Promise.all([
+    loadHls(),
+    unloadingByVideo.get(params.video)
+  ])
 
   if (params.signal.aborted) {
     return
@@ -230,6 +238,26 @@ const attachSource = async (params: AttachSourceParams) => {
   params.onFatalError()
 }
 
+const unloadOnceSoundIsFlushed = async (video: HTMLVideoElement) => {
+  video.pause()
+  hlsPlayerByVideo.get(video)?.stopLoad()
+
+  if (video.readyState !== HTMLMediaElement.HAVE_NOTHING) {
+    await new Promise((resolve) => {
+      window.setTimeout(resolve, ANDROID_STALE_SOUND_FLUSH_MS)
+    })
+  }
+
+  const hls = hlsPlayerByVideo.get(video)
+
+  if (hls) {
+    destroyHlsPlayer(video, hls)
+  }
+
+  video.removeAttribute('src')
+  video.load()
+}
+
 export const attachHlsSource = createClientOnlyFn(
   (params: AttachHlsSourceParams) => {
     const abortController = new AbortController()
@@ -238,6 +266,7 @@ export const attachHlsSource = createClientOnlyFn(
 
     return () => {
       abortController.abort()
+      unloadingByVideo.set(params.video, unloadOnceSoundIsFlushed(params.video))
     }
   }
 )

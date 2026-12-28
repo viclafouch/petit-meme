@@ -2,9 +2,14 @@ import { expect, type Locator, type Page } from '@playwright/test'
 import { m } from '~/paraglide/messages'
 import { E2E_NAMED_MEMES } from './content'
 import { test } from './fixtures'
-import { readVideoIsMuted } from './video'
+import { getMemeLink } from './library'
+import { readVideoCurrentTime, readVideoIsMuted } from './video'
 
 const MEME_PATHNAME = `/memes/${E2E_NAMED_MEMES.mostViewed.id}`
+
+const LIBRARY_PATHNAME = '/memes/category/all'
+
+const SILENCE_THAT_CLEARS_ANDROID_MS = 100
 
 const RIGHT_OF_CENTER = { x: 0.8, y: 0.55 }
 
@@ -151,5 +156,46 @@ test.describe('the player on a phone', () => {
     await lowQualitySegment
 
     await expectPaused(video, false)
+  })
+
+  test('a Meme left while it plays falls silent before its Video unloads', async ({
+    page
+  }) => {
+    await page.goto(LIBRARY_PATHNAME)
+    await getMemeLink(page, E2E_NAMED_MEMES.mostViewed).click()
+
+    const { video } = getPlayer(page)
+
+    await expect
+      .poll(() => {
+        return readVideoCurrentTime(video)
+      })
+      .toBeGreaterThan(0)
+    await video.evaluate((element: HTMLVideoElement) => {
+      const pause = element.pause.bind(element)
+      const load = element.load.bind(element)
+      let pausedAt = Number.NaN
+
+      element.pause = () => {
+        pausedAt = performance.now()
+        pause()
+      }
+      element.load = () => {
+        document.documentElement.dataset.silenceMs ??= String(
+          performance.now() - pausedAt
+        )
+        load()
+      }
+    })
+
+    await page.goBack()
+
+    await expect
+      .poll(() => {
+        return page.evaluate(() => {
+          return Number(document.documentElement.dataset.silenceMs)
+        })
+      })
+      .toBeGreaterThanOrEqual(SILENCE_THAT_CLEARS_ANDROID_MS)
   })
 })

@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test'
+import { expect, type Locator, type Page, type Request } from '@playwright/test'
 
 const HYDRATED_ACTION_MS = 5000
 const HYDRATION_GIVE_UP_MS = 20_000
@@ -37,16 +37,16 @@ export const repeatUntilNavigated = async (
 
 type RepeatUntilRequestedParams = {
   page: Page
-  urlPattern: RegExp
+  request: RegExp | ((request: Request) => boolean)
 }
 
 export const repeatUntilRequested = async (
   act: () => Promise<void>,
-  { page, urlPattern }: RepeatUntilRequestedParams
+  { page, request }: RepeatUntilRequestedParams
 ) => {
   await expect(async () => {
     await Promise.all([
-      page.waitForRequest(urlPattern, { timeout: HYDRATED_ACTION_MS }),
+      page.waitForRequest(request, { timeout: HYDRATED_ACTION_MS }),
       act()
     ])
   }).toPass({ timeout: HYDRATION_GIVE_UP_MS })

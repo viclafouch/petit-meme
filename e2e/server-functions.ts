@@ -62,7 +62,7 @@ export const holdServerFunctionCall = async (
 
   await repeatUntilRequested(act, {
     page,
-    urlPattern: SERVER_FUNCTION_URL_PATTERN
+    request: matchIsServerFunctionRequest
   })
 
   return promise

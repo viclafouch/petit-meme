@@ -55,7 +55,7 @@ test.describe('the password reset', () => {
 
         await submitNewPassword(page)
       },
-      { page, urlPattern: /auth\/reset-password/u }
+      { page, request: /auth\/reset-password/u }
     )
 
     await page.waitForURL('/')

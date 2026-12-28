@@ -15,7 +15,8 @@ import {
 import { READY_MEME_DRAFT_WHERE } from '~/server/admin/ai-assist/meme-fill.server'
 import {
   AUDIT_METADATA_SCHEMA,
-  type AuditMetadata
+  type AuditMetadata,
+  X_PAYMENT_ACTION
 } from '~/server/admin/audit/audit.server'
 import { adminRequiredMiddleware } from '~/server/auth/auth.middleware'
 import {
@@ -247,6 +248,7 @@ const parseAuditMetadata = (metadata: RawAuditLogEntry['metadata']) => {
 
 const findRecentAudit = async () => {
   const entries = await prismaClient.adminAuditLog.findMany({
+    where: { action: { not: X_PAYMENT_ACTION } },
     take: DASHBOARD_FEED_SIZE,
     orderBy: { createdAt: 'desc' },
     select: RECENT_AUDIT_SELECT

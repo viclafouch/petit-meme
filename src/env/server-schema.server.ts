@@ -18,6 +18,7 @@ export const serverEnvSchema = {
   AUTH_DISCORD_SECRET: z.string(),
   AUTH_TWITTER_ID: z.string(),
   AUTH_TWITTER_SECRET: z.string(),
+  X_API_BEARER_TOKEN: z.string().min(TOKEN_MIN_LENGTH),
   BETTER_AUTH_SECRET: z.string().min(SECRET_MIN_LENGTH),
   VISITOR_KEY_SALT: z.string().min(SECRET_MIN_LENGTH),
   BUNNY_STREAM_API_ORIGIN: z.url().default('https://video.bunnycdn.com'),

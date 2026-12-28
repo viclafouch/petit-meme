@@ -12,6 +12,11 @@ const URLS_WITH_TWEET_ID = [
   `https://x.com/Monty_Brogan69/status/${TWEET_ID}?s=20&t=oMLuUpAO`,
   `https://x.com/Monty_Brogan69/status/${TWEET_ID}#comments`,
   `https://twitter.com/Monty_Brogan69/status/${TWEET_ID}`,
+  `https://www.x.com/Monty_Brogan69/status/${TWEET_ID}`,
+  `https://mobile.twitter.com/Monty_Brogan69/status/${TWEET_ID}`,
+  `https://x.com/i/status/${TWEET_ID}`,
+  `https://x.com/i/web/status/${TWEET_ID}`,
+  `https://x.com/Monty_Brogan69/article/${TWEET_ID}`,
   `https://x.com/i/bookmarks?post_id=${TWEET_ID}`,
   `https://x.com/i/bookmarks?cursor=abc&post_id=${TWEET_ID}`
 ]
@@ -26,6 +31,8 @@ const URLS_WITHOUT_TWEET_ID = [
   `https://x.com.evil.test/Monty_Brogan69/status/${TWEET_ID}`,
   `https://evil.test/https://x.com/Monty_Brogan69/status/${TWEET_ID}`,
   'https://x.com/i/bookmarks',
+  `https://x.com/i/broadcasts/${TWEET_ID}`,
+  `https://x.com/i/spaces/${TWEET_ID}`,
   'not a url at all'
 ]
 

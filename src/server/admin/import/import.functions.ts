@@ -1,248 +1,80 @@
 import { z } from 'zod'
 import { createServerFn } from '@tanstack/react-start'
 import { HTTP_STATUS } from '~/constants/http'
-import {
-  DEFAULT_MEME_TITLE,
-  MAX_SIZE_MEME_IN_BYTES,
-  MEME_ALGOLIA_INCLUDE
-} from '~/constants/meme'
 import { MEME_FILE_IMPORT_SCHEMA } from '~/constants/meme-form'
 import { TWEET_LINK_SCHEMA } from '~/constants/url'
-import { prismaClient } from '~/db/client.server'
+import { createMemeWithVideo } from '~/server/admin/import/meme-creation.server'
 import {
-  MemeContentLocale as MemeContentLocaleEnum,
-  MemeFillStatus,
-  MemeStatus
-} from '~/db/generated/prisma/enums'
-import { matchIsPrismaError } from '~/db/prisma-error.server'
-import { formatMegabytes } from '~/helpers/number'
-import { extractTweetIdFromUrl } from '~/helpers/tweet-url'
-import { adminLogger } from '~/lib/logger'
-import { captureWithFeature } from '~/lib/sentry'
-import { baseLocale } from '~/paraglide/runtime'
-import { logAuditAction } from '~/server/admin/audit/audit.server'
+  importTweetVideos,
+  readTweetForCreator
+} from '~/server/admin/import/tweet-import.server'
 import { adminRequiredMiddleware } from '~/server/auth/auth.middleware'
-import { throwUnprocessable, throwWithStatus } from '~/server/http/http.server'
-import { deleteMemeFiles } from '~/server/meme/meme-file.server'
-import {
-  deleteMemeFromAllIndices,
-  syncMemeToAllIndices
-} from '~/server/meme/meme-index-sync.server'
-import { invalidateAlgoliaCache } from '~/server/platforms/algolia-cache.server'
-import { safeAlgoliaOp } from '~/server/platforms/algolia.server'
-import { createVideo, uploadVideo } from '~/server/platforms/bunny.server'
-import { getTweetByUrl, getTweetMedia } from '~/server/platforms/twitter.server'
+import { throwWithStatus } from '~/server/http/http.server'
+import { fetchTweetVideo, TweetError } from '~/server/platforms/twitter.server'
 
-const TWITTER_MEDIA_HOSTNAME = /^(video|pbs)\.twimg\.com$/u
-
-const TWEET_VIDEO_SCHEMA = z.object({
-  videoUrl: z.url({ protocol: /^https$/u, hostname: TWITTER_MEDIA_HOSTNAME })
-})
-
-const throwTwitterUnavailable = (
-  error: unknown,
-  { url, message }: { url: string; message: string }
-) => {
-  adminLogger.error({ error, url }, message)
-  captureWithFeature(error, 'admin-downloader')
-
-  return throwWithStatus(
-    HTTP_STATUS.BAD_GATEWAY,
-    new Error(message, { cause: error })
-  )
-}
-
-const fetchAsBase64 = async (url: string) => {
-  try {
-    const response = await fetch(url)
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status} ${response.statusText}`)
-    }
-
-    return Buffer.from(await response.arrayBuffer()).toString('base64')
-  } catch (error) {
-    return throwTwitterUnavailable(error, {
-      url,
-      message: 'Impossible de télécharger le média depuis Twitter'
-    })
-  }
-}
-
-type CreateMemeWithVideoParams = {
-  buffer: Buffer<ArrayBuffer>
-  adminId: string
-  tweetUrl?: string
-}
-
-const ALREADY_IMPORTED_MESSAGE = 'Ce tweet est déjà dans la librairie'
-
-export type ImportedMeme = {
-  id: string
-  isAlreadyImported: boolean
-}
-
-const findMemeIdByTweetId = async (tweetId: string) => {
-  const meme = await prismaClient.meme.findFirst({
-    where: {
-      OR: [
-        { tweetUrl: { endsWith: `/status/${tweetId}` } },
-        { tweetUrl: { contains: `/status/${tweetId}/` } },
-        { tweetUrl: { contains: `/status/${tweetId}?` } }
-      ]
-    },
-    select: { id: true }
-  })
-
-  return meme?.id ?? null
-}
-
-const rollbackMemeCreation = async (memeId: string, bunnyId: string) => {
-  await Promise.all([
-    prismaClient.meme
-      .delete({ where: { id: memeId } })
-      .catch((cleanupError: unknown) => {
-        adminLogger.error(
-          { error: cleanupError, memeId },
-          'Failed to rollback meme from DB'
-        )
-      }),
-    safeAlgoliaOp(deleteMemeFromAllIndices(memeId)),
-    deleteMemeFiles(bunnyId)
-  ])
-}
-
-const createMemeWithVideo = async ({
-  buffer,
-  tweetUrl,
-  adminId
-}: CreateMemeWithVideoParams): Promise<ImportedMeme> => {
-  const title = DEFAULT_MEME_TITLE
-  const { videoId } = await createVideo(title)
-  const meme = await prismaClient.meme
-    .create({
-      data: {
-        title,
-        tweetUrl,
-        status: MemeStatus.PENDING,
-        fillStatus: MemeFillStatus.WAITING,
-        contentLocale: MemeContentLocaleEnum.FR,
-        video: {
-          create: {
-            duration: 0,
-            bunnyId: videoId
-          }
-        },
-        translations: {
-          create: {
-            locale: baseLocale,
-            title,
-            description: '',
-            keywords: []
-          }
-        }
-      },
-      include: MEME_ALGOLIA_INCLUDE
-    })
-    .catch(async (error: unknown) => {
-      await deleteMemeFiles(videoId)
-
-      if (matchIsPrismaError(error, 'UNIQUE_CONSTRAINT_FAILED')) {
-        return throwWithStatus(
-          HTTP_STATUS.CONFLICT,
-          new Error(ALREADY_IMPORTED_MESSAGE, { cause: error })
-        )
-      }
-
-      throw error
-    })
-
-  try {
-    await Promise.all([
-      safeAlgoliaOp(syncMemeToAllIndices(meme)),
-      uploadVideo(videoId, buffer)
-    ])
-  } catch (error) {
-    captureWithFeature(error, 'admin-meme-edit')
-    adminLogger.error(
-      { error, memeId: meme.id, bunnyVideoId: videoId },
-      'Upload/Algolia failed after DB create, rolling back'
-    )
-    await rollbackMemeCreation(meme.id, videoId)
-    throw error
-  }
-
-  await invalidateAlgoliaCache()
-
-  logAuditAction({
-    action: 'create',
-    actingAdminId: adminId,
-    targetId: meme.id,
-    targetType: 'meme',
-    metadata: {
-      title,
-      source: tweetUrl ? 'twitter' : 'upload'
-    }
-  })
-
-  adminLogger.info({ memeId: meme.id, tweetUrl }, 'Meme created')
-
-  return { id: meme.id, isAlreadyImported: false }
-}
-
-export const getTweet = createServerFn({ method: 'GET' })
+export const getTweetVideos = createServerFn({ method: 'GET' })
   .validator(TWEET_LINK_SCHEMA)
   .middleware([adminRequiredMiddleware])
-  .handler(async ({ data: url }) => {
-    try {
-      return await getTweetByUrl(url)
-    } catch (error) {
-      return throwTwitterUnavailable(error, {
-        url,
-        message: 'Impossible de récupérer le tweet'
+  .handler(async ({ data: tweetUrl, context }) => {
+    const { videos, meantVideoUrl } = await readTweetForCreator({
+      tweetUrl,
+      adminId: context.user.id
+    })
+
+    return {
+      tweetUrl,
+      meantVideoUrl,
+      videos: videos.map(({ url, origin, posterUrl, durationMs, memeId }) => {
+        return { url, origin, posterUrl, durationMs, memeId }
       })
     }
   })
 
-export const getTweetVideo = createServerFn({ method: 'GET' })
-  .validator(TWEET_VIDEO_SCHEMA)
+export type TweetVideos = Awaited<ReturnType<typeof getTweetVideos>>
+
+export const getTweetVideoFile = createServerFn({ method: 'GET' })
+  .validator(z.object({ tweetUrl: TWEET_LINK_SCHEMA, videoUrl: z.url() }))
   .middleware([adminRequiredMiddleware])
-  .handler(async ({ data }) => {
-    return fetchAsBase64(data.videoUrl)
+  .handler(async ({ data, context }) => {
+    const { videos } = await readTweetForCreator({
+      tweetUrl: data.tweetUrl,
+      adminId: context.user.id
+    })
+    const video = videos.find(({ url }) => {
+      return url === data.videoUrl
+    })
+
+    if (video === undefined) {
+      return throwWithStatus(
+        HTTP_STATUS.NOT_FOUND,
+        new TweetError('video-unavailable')
+      )
+    }
+
+    return new Response(await fetchTweetVideo(video), {
+      headers: { 'Content-Type': 'video/mp4' }
+    })
   })
 
-export const createMemeFromTweet = createServerFn({ method: 'POST' })
-  .validator(TWEET_LINK_SCHEMA)
+export const createMemesFromTweet = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      tweetUrl: TWEET_LINK_SCHEMA,
+      videoUrls: z.array(z.url()).min(1)
+    })
+  )
   .middleware([adminRequiredMiddleware])
-  .handler(async ({ data: url, context }): Promise<ImportedMeme> => {
-    const tweetId = extractTweetIdFromUrl(url)
-    const existingMemeId = tweetId ? await findMemeIdByTweetId(tweetId) : null
+  .handler(async ({ data, context }) => {
+    const { videos } = await readTweetForCreator({
+      tweetUrl: data.tweetUrl,
+      adminId: context.user.id
+    })
+    const chosenVideos = videos.filter(({ url }) => {
+      return data.videoUrls.includes(url)
+    })
 
-    if (existingMemeId) {
-      adminLogger.info(
-        { memeId: existingMemeId, tweetId },
-        'Tweet already imported'
-      )
-
-      return { id: existingMemeId, isAlreadyImported: true }
-    }
-
-    const tweet = await getTweetByUrl(url)
-    const media = await getTweetMedia(tweet.video.url, tweet.poster.url)
-    const videoSize = formatMegabytes(media.video.blob.size, baseLocale)
-
-    if (media.video.blob.size > MAX_SIZE_MEME_IN_BYTES) {
-      adminLogger.warn(
-        { tweetId: tweet.id, size: videoSize },
-        'Video size too big from Twitter'
-      )
-
-      return throwUnprocessable(`La vidéo est trop volumineuse : ${videoSize}`)
-    }
-
-    return createMemeWithVideo({
-      buffer: Buffer.from(await media.video.blob.arrayBuffer()),
-      tweetUrl: tweet.url,
+    return importTweetVideos({
+      videos: chosenVideos,
       adminId: context.user.id
     })
   })
@@ -258,7 +90,7 @@ export const createMemeFromFile = createServerFn({ method: 'POST' })
   .middleware([adminRequiredMiddleware])
   .handler(async ({ data: values, context }) => {
     return createMemeWithVideo({
-      buffer: Buffer.from(await values.video.arrayBuffer()),
+      video: values.video,
       adminId: context.user.id
     })
   })

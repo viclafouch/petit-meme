@@ -13,8 +13,11 @@ export type AuditAction =
   | 'watermark_upload'
   | 'premium_grant'
   | 'premium_revoke'
+  | 'x_payment'
 
 type AuditTargetType = 'category' | 'meme' | 'proposal' | 'user'
+
+export const X_PAYMENT_ACTION = 'x_payment' satisfies AuditAction
 
 export const AUDIT_METADATA_SCHEMA = z
   .object({

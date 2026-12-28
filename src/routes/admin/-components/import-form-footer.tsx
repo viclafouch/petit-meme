@@ -1,38 +1,45 @@
+import type React from 'react'
 import { Alert, AlertDescription, AlertTitle } from '~/components/ui/alert'
-import { Button } from '~/components/ui/button'
-import { DialogClose, DialogFooter } from '~/components/ui/dialog'
 import { LoadingButton } from '~/components/ui/loading-button'
-import { getErrorMessage } from '~/helpers/error'
 
 type ImportFormFooterProps = {
-  error: Error | null
+  error: React.ReactNode
   isSubmitting: boolean
+  errorTitle?: string
+  isDisabled?: boolean
+  submitLabel?: string
+  loadingText?: string
+  cancelAction?: React.ReactNode
 }
 
 export const ImportFormFooter = ({
   error,
-  isSubmitting
+  errorTitle = 'Import impossible',
+  isSubmitting,
+  isDisabled = false,
+  submitLabel = 'Importer',
+  loadingText = 'Import en cours...',
+  cancelAction
 }: ImportFormFooterProps) => {
   return (
     <>
       {error ? (
         <Alert variant="destructive">
-          <AlertTitle>Import impossible</AlertTitle>
-          <AlertDescription>{getErrorMessage(error)}</AlertDescription>
+          <AlertTitle>{errorTitle}</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
-      <DialogFooter>
-        <DialogClose render={<Button type="button" variant="outline" />}>
-          Annuler
-        </DialogClose>
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        {cancelAction}
         <LoadingButton
           type="submit"
           isLoading={isSubmitting}
-          loadingText="Import en cours..."
+          disabled={isDisabled}
+          loadingText={loadingText}
         >
-          Importer
+          {submitLabel}
         </LoadingButton>
-      </DialogFooter>
+      </div>
     </>
   )
 }

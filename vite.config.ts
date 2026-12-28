@@ -144,7 +144,6 @@ const SERVER_ONLY_PACKAGES = [
   'better-auth/tanstack-start',
   'pg',
   'react-email',
-  'react-tweet/api',
   'resend',
   'stripe',
   'takumi-js',

@@ -1,7 +1,7 @@
 import React from 'react'
 import { Check, ExternalLink, Eye, Trash, X } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Link, useRouter } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { AlertDialogContent } from '~/components/ui/alert-dialog'
 import {
   DropdownMenu,
@@ -24,7 +24,11 @@ import {
 } from '~/queries/admin/proposal'
 import { ConfirmAlertDialog } from '~/routes/admin/-components/confirm-alert-dialog'
 import { RowActionsTrigger } from '~/routes/admin/-components/row-actions-trigger'
-import { createMemeFromTweet } from '~/server/admin/import/import.functions'
+import { useTweetLookup } from '~/routes/admin/-components/use-tweet-lookup'
+import {
+  approveTweetIntent,
+  LazyApproveTweetDialog
+} from '~/routes/admin/proposals/-components/lazy-approve-tweet-dialog'
 import {
   type AdminProposal,
   deleteProposal,
@@ -49,13 +53,13 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
         setAdminNote('')
       }
     })
-  const router = useRouter()
+  const tweetLookup = useTweetLookup()
   const queryClient = useQueryClient()
 
-  const handleMutationSuccess = () => {
+  const handleMutationSuccess = async () => {
     closeDialog()
 
-    return Promise.all([
+    await Promise.all([
       queryClient.invalidateQueries({
         queryKey: listAdminProposalsQueryOpts.all
       }),
@@ -80,41 +84,6 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
       )
     },
     onSuccess: handleMutationSuccess,
-    onError: handleMutationError
-  })
-
-  const approveTweetMutation = useMutation({
-    mutationFn: async () => {
-      const result = await toastPromise(
-        createMemeFromTweet({ data: proposal.url }),
-        {
-          loading: 'Création du mème depuis Twitter...',
-          success: ({ isAlreadyImported }) => {
-            return isAlreadyImported
-              ? 'Déjà dans la librairie, proposition reliée à son Meme'
-              : 'Mème créé avec succès'
-          }
-        }
-      )
-
-      await updateProposalStatus({
-        data: {
-          proposalId: proposal.id,
-          status: MemeProposalStatus.APPROVED,
-          memeId: result.id
-        }
-      })
-
-      return result
-    },
-    onSuccess: (result) => {
-      void router.navigate({
-        to: '/admin/library/$memeId',
-        params: { memeId: result.id }
-      })
-
-      return handleMutationSuccess()
-    },
     onError: handleMutationError
   })
 
@@ -166,11 +135,12 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
                 <DropdownMenuItem
                   onClick={() => {
                     openDialog('approve-tweet')
+                    tweetLookup.findVideos(proposal.url)
                   }}
-                  {...AlertDialogContent.intent}
+                  {...approveTweetIntent}
                 >
                   <Check className="size-4" />
-                  Approuver (Twitter)
+                  Approuver
                 </DropdownMenuItem>
               ) : null}
               <DropdownMenuItem
@@ -216,15 +186,16 @@ export const ProposalActionsCell = ({ proposal }: ProposalActionsCellProps) => {
           maxLength={500}
         />
       </ConfirmAlertDialog>
-      <ConfirmAlertDialog
-        {...getDialogProps('approve-tweet')}
-        title={`Approuver « ${proposal.title} »`}
-        description="Le mème sera créé automatiquement depuis le tweet. Vous serez redirigé vers la page d'édition du mème."
-        actionLabel="Créer le mème"
-        onConfirm={() => {
-          approveTweetMutation.mutate()
-        }}
-      />
+      {tweetLookup.isStarted ? (
+        <React.Suspense fallback={null}>
+          <LazyApproveTweetDialog
+            {...getDialogProps('approve-tweet')}
+            proposal={proposal}
+            lookup={tweetLookup}
+            onApproved={handleMutationSuccess}
+          />
+        </React.Suspense>
+      ) : null}
       <ConfirmAlertDialog
         {...getDialogProps('delete')}
         title={`Supprimer « ${proposal.title} »`}

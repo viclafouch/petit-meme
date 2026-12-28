@@ -11,7 +11,7 @@ import {
   BUNNY_SUCCESS_RESPONSE_SCHEMA,
   BUNNY_VIDEO_PLAY_DATA_SCHEMA
 } from '~/constants/bunny-api'
-import { FIVE_MINUTES_IN_SECONDS } from '~/constants/time'
+import { FIVE_MINUTES_IN_SECONDS, MINUTE } from '~/constants/time'
 import { serverEnv } from '~/env/server.server'
 import { toUnixSeconds } from '~/helpers/date'
 import { bunnyLogger } from '~/lib/logger'
@@ -179,8 +179,10 @@ export const createVideo = createServerOnlyFn(async (title: string) => {
   return { videoId }
 })
 
+const VIDEO_UPLOAD_TIMEOUT_MS = MINUTE
+
 export const uploadVideo = createServerOnlyFn(
-  async (videoId: string, videoBuffer: Buffer<ArrayBuffer>) => {
+  async (videoId: string, video: Blob) => {
     const headers = getBunnyHeaders()
     headers.set('Content-Type', 'video/mp4')
 
@@ -190,14 +192,12 @@ export const uploadVideo = createServerOnlyFn(
       {
         method: 'PUT',
         headers,
-        body: videoBuffer
+        body: video,
+        timeoutMs: VIDEO_UPLOAD_TIMEOUT_MS
       }
     )
 
-    bunnyLogger.info(
-      { videoId, sizeBytes: videoBuffer.length },
-      'Video uploaded'
-    )
+    bunnyLogger.info({ videoId, sizeBytes: video.size }, 'Video uploaded')
 
     return {
       videoId

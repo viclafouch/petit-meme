@@ -73,7 +73,7 @@ export const copyMemes = async ({
         meme.video.bunnyId
       )
       const { videoId } = await createVideo(meme.title)
-      await uploadVideo(videoId, original)
+      await uploadVideo(videoId, new Blob([original]))
 
       await prismaClient.meme.create({
         data: {

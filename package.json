@@ -92,7 +92,6 @@
     "react-dom": "^19.3.1",
     "react-email": "6.11.23",
     "react-error-boundary": "^6.1.7",
-    "react-tweet": "^3.3.1",
     "resend": "^6.51.2",
     "shadcn": "^4.24.1",
     "sonner": "^2.0.8",

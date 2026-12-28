@@ -99,7 +99,7 @@ const buildManifest = () => {
         name: m.nav_search(),
         short_name: m.nav_search(),
         description: m.manifest_shortcut_search_description(),
-        url: withLauncherTracking('/memes'),
+        url: withLauncherTracking('/memes/search'),
         icons: [
           {
             src: '/images/shortcuts/search.png',

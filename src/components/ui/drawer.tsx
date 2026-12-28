@@ -2,6 +2,7 @@ import React from 'react'
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
 import { mergeProps } from '@base-ui/react/merge-props'
 import { preloadOnIntent } from '~/helpers/preload-on-intent'
+import { useHistoryBack } from '~/hooks/use-history-back'
 import { lazyComponent } from '~/lib/lazy-component'
 import { cn } from '~/lib/utils'
 import type { DrawerContextProps, DrawerPopupProps } from './drawer-popup'
@@ -24,7 +25,7 @@ function useDrawer() {
   return context
 }
 
-type DrawerProps = DrawerPrimitive.Root.Props & {
+type DrawerProps = Omit<DrawerPrimitive.Root.Props, 'actionsRef'> & {
   showSwipeHandle?: boolean
 }
 
@@ -35,6 +36,12 @@ const Drawer = ({
   swipeDirection = 'down',
   ...props
 }: DrawerProps) => {
+  const actionsRef = React.useRef<DrawerPrimitive.Root.Actions>(null)
+
+  useHistoryBack(() => {
+    actionsRef.current?.close()
+  })
+
   const hasSnapPoints = snapPoints !== undefined && snapPoints.length > 0
   const contextValue = React.useMemo(() => {
     return { hasSnapPoints, modal, showSwipeHandle, swipeDirection }
@@ -44,6 +51,7 @@ const Drawer = ({
     <DrawerContext value={contextValue}>
       <DrawerPrimitive.Root
         data-slot="drawer"
+        actionsRef={actionsRef}
         modal={modal}
         snapPoints={snapPoints}
         swipeDirection={swipeDirection}

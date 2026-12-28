@@ -3,6 +3,7 @@ import {
   captureException,
   init,
   reactErrorHandler,
+  setAttribute,
   setTag,
   setUser,
   tanstackRouterBrowserTracingIntegration
@@ -44,12 +45,14 @@ init({
   beforeSend: dropExpectedError,
   beforeBreadcrumb: scrubSensitiveBreadcrumbs,
   initialScope: {
-    tags: { display_mode: getDisplayMode() }
+    tags: { display_mode: getDisplayMode() },
+    attributes: { display_mode: getDisplayMode() }
   }
 })
 
 subscribeToDisplayMode(() => {
   setTag('display_mode', getDisplayMode())
+  setAttribute('display_mode', getDisplayMode())
 })
 
 export const sentryClient = {

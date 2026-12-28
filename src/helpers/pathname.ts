@@ -1,6 +1,7 @@
 import type { LegalPageSlug } from '~/constants/legal'
 
-const MEME_PATHNAME = /^(?:\/en)?\/memes\/(?!(?:ai-search|bookmarks)$)[^/]+$/u
+const MEME_PATHNAME =
+  /^(?:\/en)?\/memes\/(?!(?:ai-search|bookmarks|search)$)[^/]+$/u
 
 export const buildMemePathname = (memeId: string) => {
   return `/memes/${memeId}`

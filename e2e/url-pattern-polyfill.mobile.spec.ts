@@ -28,21 +28,24 @@ test.describe('a phone without URLPattern', () => {
       )
     ])
 
-    const tabBar = page.getByTestId('tab-bar')
+    const accountDrawer = page.getByRole('dialog', {
+      name: m.nav_account({}, IN_ENGLISH)
+    })
 
-    await repeatUntilVisible(
-      () => {
-        return tabBar
-          .getByRole('button', {
-            name: m.nav_search({}, IN_ENGLISH),
-            exact: true
-          })
-          .click()
-      },
-      page.getByRole('dialog', { name: m.nav_search({}, IN_ENGLISH) })
-    )
+    await repeatUntilVisible(() => {
+      return page
+        .getByTestId('tab-bar')
+        .getByRole('button', {
+          name: m.nav_account({}, IN_ENGLISH),
+          exact: true
+        })
+        .click()
+    }, accountDrawer)
     await expect(
-      page.getByRole('searchbox', { name: m.search_label({}, IN_ENGLISH) })
+      accountDrawer.getByRole('button', {
+        name: m.nav_sign_in({}, IN_ENGLISH),
+        exact: true
+      })
     ).toBeVisible()
   })
 })

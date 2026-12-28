@@ -45,6 +45,7 @@ import { Route as Public__rootAppIndexRouteImport } from './routes/_public__root
 import { Route as Public__rootMemesIndexRouteImport } from './routes/_public__root/memes/index'
 import { Route as Public__rootMemesMemeIdRouteImport } from './routes/_public__root/memes/$memeId'
 import { Route as Public__rootMemesLibraryRouteImport } from './routes/_public__root/memes/_library'
+import { Route as Public__rootMemesSearchRouteImport } from './routes/_public__root/memes/search'
 import { Route as AdminActivityIndexRouteImport } from './routes/admin/activity/index'
 import { Route as AdminActivityIpRouteImport } from './routes/admin/activity/$ip'
 import { Route as AdminAiSearchIndexRouteImport } from './routes/admin/ai-search/index'
@@ -262,6 +263,11 @@ const Public__rootMemesLibraryRoute =
     path: '/memes',
     getParentRoute: () => Public__rootRouteRoute,
   } as any)
+const Public__rootMemesSearchRoute = Public__rootMemesSearchRouteImport.update({
+  id: '/memes/search',
+  path: '/memes/search',
+  getParentRoute: () => Public__rootRouteRoute,
+} as any)
 const AdminActivityIndexRoute = AdminActivityIndexRouteImport.update({
   id: '/activity/',
   path: '/activity/',
@@ -461,6 +467,7 @@ export interface FileRoutesByFullPath {
   '/verify-email': typeof Public__rootDefaultVerifyEmailRoute
   '/memes/$memeId': typeof Public__rootMemesMemeIdRouteWithChildren
   '/memes': typeof Public__rootMemesLibraryRouteWithChildren
+  '/memes/search': typeof Public__rootMemesSearchRoute
   '/admin/activity/$ip': typeof AdminActivityIpRoute
   '/admin/library/$memeId': typeof AdminLibraryMemeIdRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
@@ -525,6 +532,7 @@ export interface FileRoutesByTo {
   '/verify-email': typeof Public__rootDefaultVerifyEmailRoute
   '/memes/$memeId': typeof Public__rootMemesMemeIdRouteWithChildren
   '/memes': typeof Public__rootMemesIndexRoute
+  '/memes/search': typeof Public__rootMemesSearchRoute
   '/admin/activity/$ip': typeof AdminActivityIpRoute
   '/admin/library/$memeId': typeof AdminLibraryMemeIdRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
@@ -593,6 +601,7 @@ export interface FileRoutesById {
   '/_public__root/_default/verify-email': typeof Public__rootDefaultVerifyEmailRoute
   '/_public__root/memes/$memeId': typeof Public__rootMemesMemeIdRouteWithChildren
   '/_public__root/memes/_library': typeof Public__rootMemesLibraryRouteWithChildren
+  '/_public__root/memes/search': typeof Public__rootMemesSearchRoute
   '/admin/activity/$ip': typeof AdminActivityIpRoute
   '/admin/library/$memeId': typeof AdminLibraryMemeIdRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
@@ -661,6 +670,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/memes/$memeId'
     | '/memes'
+    | '/memes/search'
     | '/admin/activity/$ip'
     | '/admin/library/$memeId'
     | '/admin/users/$userId'
@@ -725,6 +735,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/memes/$memeId'
     | '/memes'
+    | '/memes/search'
     | '/admin/activity/$ip'
     | '/admin/library/$memeId'
     | '/admin/users/$userId'
@@ -792,6 +803,7 @@ export interface FileRouteTypes {
     | '/_public__root/_default/verify-email'
     | '/_public__root/memes/$memeId'
     | '/_public__root/memes/_library'
+    | '/_public__root/memes/search'
     | '/admin/activity/$ip'
     | '/admin/library/$memeId'
     | '/admin/users/$userId'
@@ -1112,6 +1124,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Public__rootMemesLibraryRouteImport
       parentRoute: typeof Public__rootRouteRoute
     }
+    '/_public__root/memes/search': {
+      id: '/_public__root/memes/search'
+      path: '/memes/search'
+      fullPath: '/memes/search'
+      preLoaderRoute: typeof Public__rootMemesSearchRouteImport
+      parentRoute: typeof Public__rootRouteRoute
+    }
     '/admin/activity/': {
       id: '/admin/activity/'
       path: '/activity'
@@ -1424,6 +1443,7 @@ interface Public__rootRouteRouteChildren {
   Public__rootIndexRoute: typeof Public__rootIndexRoute
   Public__rootMemesMemeIdRoute: typeof Public__rootMemesMemeIdRouteWithChildren
   Public__rootMemesLibraryRoute: typeof Public__rootMemesLibraryRouteWithChildren
+  Public__rootMemesSearchRoute: typeof Public__rootMemesSearchRoute
   Public__rootAppIndexRoute: typeof Public__rootAppIndexRoute
   Public__rootMemesIndexRoute: typeof Public__rootMemesIndexRoute
 }
@@ -1434,6 +1454,7 @@ const Public__rootRouteRouteChildren: Public__rootRouteRouteChildren = {
   Public__rootIndexRoute: Public__rootIndexRoute,
   Public__rootMemesMemeIdRoute: Public__rootMemesMemeIdRouteWithChildren,
   Public__rootMemesLibraryRoute: Public__rootMemesLibraryRouteWithChildren,
+  Public__rootMemesSearchRoute: Public__rootMemesSearchRoute,
   Public__rootAppIndexRoute: Public__rootAppIndexRoute,
   Public__rootMemesIndexRoute: Public__rootMemesIndexRoute,
 }

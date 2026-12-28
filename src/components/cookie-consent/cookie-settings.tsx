@@ -19,6 +19,7 @@ import {
   getAllAcceptedCategories,
   getDefaultCategories
 } from '~/helpers/cookie-consent'
+import { useHistoryBack } from '~/hooks/use-history-back'
 import { getCookieConsentCategories } from '~/lib/cookie-consent'
 import { m } from '~/paraglide/messages'
 import { useCookieConsentStore } from '~/stores/cookie-consent.store'
@@ -150,6 +151,8 @@ export const CookieSettings = () => {
     return state.isSettingsOpen
   })
   const { closeSettings } = cookieConsentStore.actions
+
+  useHistoryBack(closeSettings)
 
   return (
     <Dialog

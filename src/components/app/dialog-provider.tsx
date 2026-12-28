@@ -2,6 +2,7 @@ import React from 'react'
 import { ClientOnly } from '@tanstack/react-router'
 import { useCreateStore, useSelector } from '@tanstack/react-store'
 import { OverlaySpinner } from '~/components/ui/overlay-spinner'
+import { useHistoryBack } from '~/hooks/use-history-back'
 import {
   createDialogActions,
   DialogStoreProvider,
@@ -17,6 +18,8 @@ export const DialogOutlet = () => {
   const dialogStore = useDialogStore()
   const { renderDialog, isOpen } = useSelector(dialogStore)
   const { closeDialog, forceCloseDialog } = dialogStore.actions
+
+  useHistoryBack(closeDialog)
 
   return (
     <ClientOnly>

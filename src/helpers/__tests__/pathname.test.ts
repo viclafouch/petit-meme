@@ -16,6 +16,7 @@ describe('matchIsMemePathname', () => {
     '/memes',
     '/memes/bookmarks',
     '/en/memes/ai-search',
+    '/memes/search',
     '/memes/category/all',
     '/memes/meme-id/studio'
   ])('should leave out %s', (pathname) => {

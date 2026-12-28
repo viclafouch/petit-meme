@@ -2,7 +2,10 @@ import { z } from 'zod'
 import { extractTweetIdFromUrl } from '~/helpers/tweet-url'
 
 export const TWEET_LINK_SCHEMA = z
-  .url({ protocol: /^https$/u, hostname: /^(twitter|x)\.com$/u })
+  .url({
+    protocol: /^https$/u,
+    hostname: /^(?:(?:www|mobile)\.)?(?:twitter|x)\.com$/u
+  })
   .refine((url) => {
     return extractTweetIdFromUrl(url) !== null
   }, 'Invalid tweet URL')

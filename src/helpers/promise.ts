@@ -57,29 +57,18 @@ export const createLatch = <TArgs extends unknown[]>(
 }
 
 export const processWithConcurrency = async <TItem, TResult>(
-  items: TItem[],
+  items: readonly TItem[],
   concurrency: number,
   fn: (item: TItem, index: number) => Promise<TResult>
 ) => {
   const results: TResult[] = []
-  let nextIndex = 0
-
-  const worker = async () => {
-    while (nextIndex < items.length) {
-      const index = nextIndex
-      nextIndex += 1
-      const item = items[index]
-
-      if (item !== undefined) {
-        // oxlint-disable-next-line no-await-in-loop -- intentional sequential processing within each concurrent worker
-        results[index] = await fn(item, index)
-      }
-    }
-  }
+  const queue = items.entries()
 
   await Promise.all(
-    Array.from({ length: Math.min(concurrency, items.length) }, () => {
-      return worker()
+    Array.from({ length: concurrency }, () => {
+      return Array.fromAsync(queue, async ([index, item]) => {
+        results[index] = await fn(item, index)
+      })
     })
   )
 

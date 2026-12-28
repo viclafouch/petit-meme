@@ -9,19 +9,12 @@ import { RATE_LIMIT_SUBMIT_MEME } from '~/constants/rate-limit'
 import { lockUntilTransactionEnds } from '~/db/advisory-lock.server'
 import { prismaClient } from '~/db/client.server'
 import type { Prisma } from '~/db/generated/prisma/client'
-import {
-  MemeProposalStatus,
-  MemeProposalUrlType
-} from '~/db/generated/prisma/enums'
+import { MemeProposalStatus } from '~/db/generated/prisma/enums'
 import { matchIsPrismaError } from '~/db/prisma-error.server'
 import { proposalLogger } from '~/lib/logger'
 import { captureWithFeature } from '~/lib/sentry'
 import { userRequiredMiddleware } from '~/server/auth/auth.middleware'
 import { throwWithStatus } from '~/server/http/http.server'
-import {
-  getTweetByUrl,
-  TweetNoVideoError
-} from '~/server/platforms/twitter.server'
 import { createUserRateLimitMiddleware } from '~/server/rate-limit/rate-limit.middleware'
 
 const USER_PROPOSAL_SELECT = {
@@ -40,30 +33,6 @@ export const createProposal = createServerFn({ method: 'POST' })
   .middleware([createUserRateLimitMiddleware(RATE_LIMIT_SUBMIT_MEME)])
   .handler(async ({ data, context }) => {
     const userId = context.user.id
-
-    if (data.urlType === MemeProposalUrlType.TWEET) {
-      try {
-        await getTweetByUrl(data.url)
-      } catch (error) {
-        proposalLogger.warn(
-          { userId, url: data.url, error },
-          'Tweet video verification failed'
-        )
-        const isTweetNoVideo = error instanceof TweetNoVideoError
-
-        return throwWithStatus(
-          HTTP_STATUS.UNPROCESSABLE_CONTENT,
-          new AppError(
-            isTweetNoVideo ? 'tweet_no_video' : 'tweet_verification_failed',
-            {
-              code: isTweetNoVideo
-                ? 'TWEET_NO_VIDEO'
-                : 'TWEET_VERIFICATION_FAILED'
-            }
-          )
-        )
-      }
-    }
 
     try {
       const proposal = await prismaClient.$transaction(async (transaction) => {

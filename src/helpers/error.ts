@@ -20,12 +20,6 @@ const APP_ERROR_MESSAGES = {
   DUPLICATE_URL: () => {
     return m.submit_error_duplicate_url()
   },
-  TWEET_NO_VIDEO: () => {
-    return m.submit_error_tweet_no_video()
-  },
-  TWEET_VERIFICATION_FAILED: () => {
-    return m.submit_error_tweet_verification_failed()
-  },
   AI_SEARCH_QUOTA_EXCEEDED: () => {
     return m.ai_search_upsell_title()
   },

@@ -15,16 +15,18 @@ type RequestWithoutId = StudioExportRequest extends infer TRequest
   : never
 
 export class StudioRenderUnsupportedError extends Error {
+  override name = 'StudioRenderUnsupportedError'
+
   constructor() {
     super('This browser cannot encode H.264 video')
-    this.name = 'StudioRenderUnsupportedError'
   }
 }
 
 export class StudioRenderCanceledError extends Error {
+  override name = 'StudioRenderCanceledError'
+
   constructor() {
     super('The render was canceled')
-    this.name = 'StudioRenderCanceledError'
   }
 }
 

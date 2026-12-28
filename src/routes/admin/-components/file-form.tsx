@@ -1,5 +1,6 @@
 import { FilePlay, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { useMutation } from '@tanstack/react-query'
 import { useAppForm } from '~/components/form/use-app-form'
 import { Button } from '~/components/ui/button'
 import { Field, FieldDescription, FieldError } from '~/components/ui/field'
@@ -16,12 +17,11 @@ import {
   FileUploadItemPreview
 } from '~/components/ui/file-upload-item'
 import { MEME_FILE_IMPORT_SCHEMA } from '~/constants/meme-form'
+import { getErrorMessage } from '~/helpers/error'
 import { focusFirstInvalidField, matchIsFieldInvalid } from '~/lib/form'
+import { captureWithFeature } from '~/lib/sentry'
+import { DialogCancelButton } from '~/routes/admin/-components/dialog-cancel-button'
 import { ImportFormFooter } from '~/routes/admin/-components/import-form-footer'
-import {
-  useImportMeme,
-  type ImportFormProps
-} from '~/routes/admin/-components/use-import-meme'
 import { createMemeFromFile } from '~/server/admin/import/import.functions'
 
 type FileFormValues = {
@@ -36,18 +36,25 @@ const handleFileReject = (file: File, message: string) => {
   toast.error(message, { description: file.name })
 }
 
-type FileFormProps = ImportFormProps
+type FileFormProps = {
+  onImported: (memeIds: string[]) => Promise<void>
+}
 
 export const FileForm = ({ onImported }: FileFormProps) => {
-  const importMutation = useImportMeme({
-    mutationKey: 'import-meme-from-file',
+  const importMutation = useMutation({
+    mutationKey: ['import-meme-from-file'],
     mutationFn: (video: File) => {
       const formData = new FormData()
       formData.append('video', video)
 
       return createMemeFromFile({ data: formData })
     },
-    onImported
+    onSuccess: (memeId) => {
+      return onImported([memeId])
+    },
+    onError: (error) => {
+      captureWithFeature(error, 'admin-meme-import')
+    }
   })
 
   const form = useAppForm({
@@ -136,8 +143,11 @@ export const FileForm = ({ onImported }: FileFormProps) => {
           }}
         />
         <ImportFormFooter
-          error={importMutation.error}
+          error={
+            importMutation.error ? getErrorMessage(importMutation.error) : null
+          }
           isSubmitting={importMutation.isPending}
+          cancelAction={<DialogCancelButton />}
         />
       </form.Form>
     </form.AppForm>

@@ -1,0 +1,11 @@
+@reference '../../../styles.css';
+@import '../../../styles/side-rail.css';
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  .tweet-videos {
+    @apply side-rail-scroll side-rail-fade;
+    max-height: 50dvh;
+  }
+}

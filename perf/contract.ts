@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { z } from 'zod'
+import { processWithConcurrency } from '~/helpers/promise'
 import type { PerfRequest } from './catalogue'
 import { replaceRunDependentValues, toComparableBody } from './comparable-body'
 
@@ -107,34 +108,6 @@ export const toContractKey = (request: PerfRequest) => {
   return `${request.endpoint} ${request.name} ${caller}`
 }
 
-const mapWithConcurrency = async <TItem, TResult>(
-  items: readonly TItem[],
-  map: (item: TItem) => Promise<TResult>
-) => {
-  const results: TResult[] = []
-  let next = 0
-
-  const takeNextUntilDone = async (): Promise<void> => {
-    const item = items[next]
-
-    if (item === undefined) {
-      return
-    }
-
-    const index = next
-    next += 1
-    results[index] = await map(item)
-
-    return takeNextUntilDone()
-  }
-
-  await Promise.all(
-    Array.from({ length: CONTRACT_CONCURRENCY }, takeNextUntilDone)
-  )
-
-  return results
-}
-
 const loadEachEndpointOnce = async (requests: readonly PerfRequest[]) => {
   const firstOfEachEndpoint = [
     ...Map.groupBy(requests, (request) => {
@@ -144,21 +117,29 @@ const loadEachEndpointOnce = async (requests: readonly PerfRequest[]) => {
     return group.slice(0, 1)
   })
 
-  await mapWithConcurrency(firstOfEachEndpoint, async (request) => {
-    const response = await fetch(request.url, { headers: request.headers })
-    await response.arrayBuffer()
-  })
+  await processWithConcurrency(
+    firstOfEachEndpoint,
+    CONTRACT_CONCURRENCY,
+    async (request) => {
+      const response = await fetch(request.url, { headers: request.headers })
+      await response.arrayBuffer()
+    }
+  )
 }
 
 const fetchAll = async (requests: readonly PerfRequest[], seedDay: number) => {
   await loadEachEndpointOnce(requests)
 
-  return mapWithConcurrency(requests, async (request) => {
-    const key = toContractKey(request)
-    const { entry, body } = await fetchEntry({ request, key, seedDay })
+  return processWithConcurrency(
+    requests,
+    CONTRACT_CONCURRENCY,
+    async (request) => {
+      const key = toContractKey(request)
+      const { entry, body } = await fetchEntry({ request, key, seedDay })
 
-    return { key, entry, body: `${key}\n${request.url}\n\n${body}` }
-  })
+      return { key, entry, body: `${key}\n${request.url}\n\n${body}` }
+    }
+  )
 }
 
 const writeBodies = async (

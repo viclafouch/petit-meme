@@ -1,9 +1,7 @@
 import type { Plugin } from 'vite'
 
-// oxlint-disable-next-line viclafouch/comment-policy -- a temporary workaround tells why it exists and when to delete it
 /**
- * Why this plugin exists
- *
+ * WORKAROUND(https://github.com/parcel-bundler/lightningcss/issues/1012):
  * Lightning CSS rewrites scroll-driven animations wrongly, and only at build
  * time: dev serves the source CSS, so the bug shows in production only. It
  * runs twice on our CSS, in Tailwind's build pass (the lightningcss version
@@ -14,8 +12,7 @@ import type { Plugin } from 'vite'
  * fade came out with `animation-duration: 0s`, so the top fade showed before
  * any scroll (fixed in meme-page.css with `animation-duration: auto`).
  *
- * Upstream issues, all open on 2026-11-16 (lightningcss 1.32.0 and 1.33.0):
- * - https://github.com/parcel-bundler/lightningcss/issues/1012
+ * Two more upstream issues, open like the first on 2026-11-16 (lightningcss 1.32.0 and 1.33.0):
  * - https://github.com/parcel-bundler/lightningcss/issues/1283
  * - https://github.com/parcel-bundler/lightningcss/issues/1226
  * Spec: `animation-duration` defaults to `auto`, and a time on a

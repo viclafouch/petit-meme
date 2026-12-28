@@ -134,13 +134,6 @@ export default defineConfig({
       }
     },
     {
-      // The player works around a Chrome bug that only a real phone lets you hear, and without its reason the delay looks useless
-      files: ['src/lib/video.ts'],
-      rules: {
-        'viclafouch/comment-policy': 'off'
-      }
-    },
-    {
       // Takumi draws these images, and reads the Tailwind classes from the `tw` prop
       files: ['src/components/og/**'],
       rules: {

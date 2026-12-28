@@ -10,6 +10,8 @@ import { truncateToUtcDay } from '~/helpers/date'
 
 const ALGOLIA_USAGE_ORIGIN = 'https://usage.algolia.com'
 
+const USAGE_TIMEOUT_MS = 10_000
+
 const USAGE_RESPONSE_SCHEMA = z.object({
   total_search_requests: z.array(z.object({ t: z.number(), v: z.number() }))
 })
@@ -38,7 +40,8 @@ const fetchDailySearchRequests = async (
     headers: {
       'X-Algolia-Application-Id': serverEnv.VITE_ALGOLIA_APP_ID,
       'X-Algolia-API-Key': serverEnv.ALGOLIA_ADMIN_KEY
-    }
+    },
+    signal: AbortSignal.timeout(USAGE_TIMEOUT_MS)
   })
 
   if (!response.ok) {

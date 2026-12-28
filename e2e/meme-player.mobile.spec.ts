@@ -2,12 +2,9 @@ import { expect, type Locator, type Page } from '@playwright/test'
 import { m } from '~/paraglide/messages'
 import { E2E_NAMED_MEMES } from './content'
 import { test } from './fixtures'
-import { getMemeLink } from './library'
 import { readVideoCurrentTime, readVideoIsMuted } from './video'
 
 const MEME_PATHNAME = `/memes/${E2E_NAMED_MEMES.mostViewed.id}`
-
-const LIBRARY_PATHNAME = '/memes/category/all'
 
 const SILENCE_THAT_CLEARS_ANDROID_MS = 100
 
@@ -161,8 +158,7 @@ test.describe('the player on a phone', () => {
   test('a Meme left while it plays falls silent before its Video unloads', async ({
     page
   }) => {
-    await page.goto(LIBRARY_PATHNAME)
-    await getMemeLink(page, E2E_NAMED_MEMES.mostViewed).click()
+    await page.goto(MEME_PATHNAME)
 
     const { video } = getPlayer(page)
 
@@ -188,7 +184,10 @@ test.describe('the player on a phone', () => {
       }
     })
 
-    await page.goBack()
+    await page
+      .getByTestId('tab-bar')
+      .getByRole('link', { name: m.nav_memes(), exact: true })
+      .click()
 
     await expect
       .poll(() => {

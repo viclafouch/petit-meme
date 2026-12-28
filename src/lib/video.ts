@@ -24,9 +24,9 @@ const BUFFER_CONFIG_BY_BUFFERING = {
 >
 
 /*
- * Chrome on Android keeps the last 10 to 30 ms of a Video unloaded as it pauses, and plays them when the next Video starts.
+ * WORKAROUND(https://crbug.com/576472301): Chrome on Android keeps the last 10 to 30 ms of a Video unloaded as it pauses, and plays them when the next Video starts.
  * A paused Video plays silence instead, which clears them: 100 ms is enough on a Pixel 9.
- * YouTube has the same bug: https://crbug.com/576472301. Chrome 159 fixes it behind AAudioVariableSizedCallbacks, a flag off by default. Delete this delay once the flag is on.
+ * The report is about YouTube. Chrome 159 fixes it behind AAudioVariableSizedCallbacks, a flag off by default. Delete this delay once the flag is on.
  */
 const ANDROID_STALE_SOUND_FLUSH_MS = 150
 
